@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Vaping Adventure – Auth-Recovery-Tests</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:850px;margin:32px auto;padding:0 16px;background:#111827;color:#f3f4f6}button{padding:12px 18px;border:0;border-radius:8px;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;background:#1f2937;padding:18px;border-radius:10px;min-height:180px}.note{color:#cbd5e1}</style></head>
+<body><h1>Auth-gebundene Recovery – Simulationstests</h1>
+<p class="note">Ausschließlich synthetische Testdaten. Kein echter Supabase-Login, keine Cloud-Schreibzugriffe und keine App-Integration.</p>
+<button id="run">Tests starten</button><pre id="out">Bereit.</pre>
+<script src="../cloud-auth-bound-recovery.js"></script>
+<script>
+const out=document.getElementById("out"),button=document.getElementById("run");
+const ok=(condition,message)=>{if(!condition)throw Error(message)};
+async function run(){
+ button.disabled=true;const lines=["Tests laufen …"];out.textContent=lines.join("\n");
+ const log=s=>{lines.push("✓ "+s);out.textContent=lines.join("\n")};
+ const fail=s=>{lines.push("✗ "+s);out.textContent=lines.join("\n")};
+ try{
+  ok(!!window.MVAAuthBoundRecovery,"Auth-Recovery-Modul fehlt.");
+  const saved=[];
+  const store={save:async record=>{saved.push(record);return {verified:true}}};
+  let authCalls=0;
+  const authClient={auth:{getUser:async()=>{authCalls++;return {data:{user:{id:"synthetic-user-17"}},error:null}}}};
+  const adapter=MVAAuthBoundRecovery.create({authClient,recoveryStore:store});
+  const callback=adapter.createSaveCallback();
+  const info={legacySnapshot:{entries:[{id:"old"}]},targetSnapshot:{entries:[{id:"new"}]},baselineAudit:{complete:true},expectedRevisions:[{type:"entries",expectedRevision:4}]};
+  const confirmed=await callback(info);
+  ok(confirmed===true&&saved.length===1,"Recovery-Callback wurde nicht bestätigt.");
+  ok(saved[0].userId==="synthetic-user-17","Benutzer-ID stammt nicht aus auth.getUser().");
+  ok(authCalls===1,"Auth-Benutzer wurde nicht bei jedem Speichern abgefragt.");
+  log("Recovery-Kopie verwendet die bestätigte Supabase-Benutzer-ID");
+  ok(saved[0].legacySnapshot.entries[0].id==="old"&&saved[0].targetSnapshot.entries[0].id==="new","Recovery-Paket wurde nicht vollständig weitergereicht.");
+  log("Legacy-, Zielstand, Audit und Revisionen werden vollständig weitergegeben");
+  const countBefore=saved.length;
+  let rejected=false;
+  try{await MVAAuthBoundRecovery.create({authClient:{auth:{getUser:async()=>({data:{user:null},error:null})}},recoveryStore:store}).createSaveCallback()(info)}catch(e){rejected=true}
+  ok(rejected&&saved.length===countBefore,"Ohne bestätigten Benutzer wurde trotzdem gespeichert.");
+  log("Fehlender angemeldeter Benutzer stoppt vor jedem Recovery-Schreiben");
+  rejected=false;
+  try{await MVAAuthBoundRecovery.create({authClient:{auth:{getUser:async()=>({data:{user:null},error:{message:"invalid token"}})}},recoveryStore:store}).createSaveCallback()(info)}catch(e){rejected=true}
+  ok(rejected&&saved.length===countBefore,"Auth-Fehler wurde nicht sicher gestoppt.");
+  log("Supabase-Auth-Fehler stoppt vor jedem Recovery-Schreiben");
+  const maliciousCallback=adapter.createSaveCallback();
+  await maliciousCallback(info,{userId:"attacker-selected-user"});
+  ok(saved.at(-1).userId==="synthetic-user-17","Aufrufer konnte Benutzer-ID einschleusen.");
+  log("Zusätzliche Aufruferargumente können die Benutzer-ID nicht überschreiben");
+  lines.push("\nERGEBNIS: Alle Auth-Recovery-Simulationen bestanden. Kein echter Supabase-Login und keine App-Integration.");
+  out.textContent=lines.join("\n");
+ }catch(error){fail(error?.stack||error?.message||String(error));lines.push("\nERGEBNIS: Mindestens ein Test fehlgeschlagen.");out.textContent=lines.join("\n")}
+ finally{button.disabled=false}
+}
+button.addEventListener("click",run);
+</script></body></html>
