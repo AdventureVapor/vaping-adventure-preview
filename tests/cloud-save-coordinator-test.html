@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Vaping Adventure – Cloud-Schreibkoordination</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:850px;margin:32px auto;padding:0 18px;background:#101713;color:#edf4ee}
+h1{font-size:1.5rem}.note{padding:14px;border:1px solid #54705c;border-radius:10px;background:#1b2920}
+button{padding:11px 18px;border:0;border-radius:8px;background:#8bd49a;color:#102016;font-weight:700;cursor:pointer}
+pre{white-space:pre-wrap;background:#080d0a;padding:16px;border-radius:10px;min-height:130px}
+</style></head>
+<body>
+<h1>Cloud-Schreibkoordination – isolierter Test</h1>
+<p class="note"><b>Nur Simulation:</b> Diese Seite nutzt ausschließlich Arbeitsspeicher. Keine Anmeldung, keine Supabase-Verbindung und keine echten Nutzerdaten. Der Koordinator ist noch nicht mit app.js verbunden.</p>
+<button id="run">Tests starten</button><pre id="out">Bereit.</pre>
+<script src="../cloud-migration-codec.js"></script>
+<script src="../cloud-sync-preflight.js"></script>
+<script src="../cloud-save-coordinator.js"></script>
+<script>
+"use strict";
+const out=document.getElementById("out"),button=document.getElementById("run");
+function assert(ok,message){if(!ok)throw Error(message)}
+const codec=window.MVACloudMigrationCodec;
+const base={
+ entries:[{id:"e1",notes:"Alt"}],devices:[{name:"Testgerät"}],strains:[],photos:[],
+ game:{xp:7,coins:2,quests:[],courses:{}},controlledVaping:{startDate:"2026-01-01"},settings:{theme:"dark"}
+};
+function recordsFor(snapshot,revision=1){
+ const groups=codec.split(snapshot);
+ return Object.fromEntries(codec.types.map(type=>[type,{type,revision,data:JSON.parse(JSON.stringify(groups[type])),exists:true}]));
+}
+function makeHarness({mismatch=false,conflict=false,corruptReadback=false}={}){
+ let records=recordsFor(base),writes=0,recoveryCalls=0,sequence=[];
+ if(mismatch)records.entries.data[0].notes="Fremde Änderung";
+ const access={
+  async readAll(){sequence.push("read");return JSON.parse(JSON.stringify(records))},
+  async writeBatch(changes){
+   sequence.push("write");writes++;
+   if(conflict){const e=Error("MVA_REVISION_CONFLICT");e.code="MVA_REVISION_CONFLICT";throw e}
+   for(const change of changes){
+    const row=records[change.type];
+    if(!row||row.revision!==change.expectedRevision)throw Error("MVA_REVISION_CONFLICT");
+   }
+   for(const change of changes)records[change.type]={type:change.type,revision:change.expectedRevision+1,data:JSON.parse(JSON.stringify(change.value)),exists:true};
+   return changes.map(change=>({type:change.type,revision:change.expectedRevision+1}));
+  }
+ };
+ if(corruptReadback){const read=access.readAll;access.readAll=async()=>{const value=await read();if(writes)value.devices.data[0].name="Read-back-Abweichung";return value}}
+ const preflight=window.MVACloudSyncPreflight.create({access,codec});
+ const coordinator=window.MVACloudSaveCoordinator.create({preflight,access,codec});
+ return {access,coordinator,get writes(){return writes},get recoveryCalls(){return recoveryCalls},sequence,async backup(){recoveryCalls++;sequence.push("backup");return true},get records(){return records}};
+}
+async function run(){
+ button.disabled=true;out.textContent="Tests laufen …\n";
+ const log=s=>out.textContent+="✓ "+s+"\n";
+ try{
+  assert(!!window.MVACloudSaveCoordinator,"Koordinator fehlt");
+  const target=JSON.parse(JSON.stringify(base));target.entries[0].notes="Neu";target.settings.theme="light";
+  const ok=makeHarness();
+  const saved=await ok.coordinator.save({legacySnapshot:base,targetSnapshot:target,saveRecoveryCopy:()=>ok.backup()});
+  assert(saved.status==="saved"&&saved.verified&&saved.changes===2&&ok.writes===1,"Änderungspaket wurde nicht korrekt gespeichert und bestätigt");
+  assert(ok.sequence.indexOf("backup")<ok.sequence.indexOf("write"),"Notfallkopie wurde nicht vor dem Schreiben erstellt");
+  assert(codec.types.every(type=>JSON.stringify(ok.records[type].data)===JSON.stringify(codec.split(target)[type])),"Vollständiger Read-back stimmt nicht");
+  log("Notfallkopie wird zuerst bestätigt; geänderte Gruppen werden atomar geschrieben und alle sieben Gruppen entschlüsselt zurückgelesen");
+  const mismatch=makeHarness({mismatch:true});let stopped=false;
+  try{await mismatch.coordinator.save({legacySnapshot:base,targetSnapshot:target,saveRecoveryCopy:()=>mismatch.backup()})}catch(e){stopped=e.code==="MVA_GROUP_BASELINE_MISMATCH"}
+  assert(stopped&&mismatch.writes===0&&mismatch.recoveryCalls===0,"Baseline-Abweichung hat nicht vor jedem Schreibzugriff gestoppt");
+  log("Abweichende Legacy-Baseline stoppt vor Notfallkopie und vor jedem Cloud-Schreibzugriff");
+  const noBackup=makeHarness();let backupStopped=false;
+  try{await noBackup.coordinator.save({legacySnapshot:base,targetSnapshot:target,saveRecoveryCopy:async()=>false})}catch(e){backupStopped=true}
+  assert(backupStopped&&noBackup.writes===0,"Schreiben ohne bestätigte Notfallkopie wurde zugelassen");
+  log("Fehlende Bestätigung der lokalen Notfallkopie verhindert Cloud-Schreiben");
+  const conflict=makeHarness({conflict:true});let conflictSeen=false;
+  try{await conflict.coordinator.save({legacySnapshot:base,targetSnapshot:target,saveRecoveryCopy:()=>conflict.backup()})}catch(e){conflictSeen=e.code==="MVA_REVISION_CONFLICT"}
+  assert(conflictSeen&&conflict.writes===1,"Versionskonflikt wurde nicht sicher weitergereicht");
+  log("Versionskonflikt wird gemeldet; es gibt keinen automatischen Legacy-Rückschreib-Fallback");
+  const badRead=makeHarness({corruptReadback:true});let readbackStopped=false;
+  try{await badRead.coordinator.save({legacySnapshot:base,targetSnapshot:target,saveRecoveryCopy:()=>badRead.backup()})}catch(e){readbackStopped=e.code==="MVA_POST_WRITE_READBACK_MISMATCH"&&e.mismatches.includes("devices")}
+  assert(readbackStopped&&badRead.writes===1,"Abweichender entschlüsselter Read-back wurde nicht gestoppt");
+  log("Abweichender Read-back nach dem Schreiben löst Sicherheitsstopp aus und erhält die Notfallkopie");
+  const unchanged=makeHarness();const same=await unchanged.coordinator.save({legacySnapshot:base,targetSnapshot:base,saveRecoveryCopy:()=>unchanged.backup()});
+  assert(same.status==="unchanged"&&unchanged.writes===0&&unchanged.recoveryCalls===0,"Unveränderter Spielstand löste unnötige Aktionen aus");
+  log("Unveränderter Spielstand benötigt weder Notfallkopie noch Cloud-Schreibvorgang");
+  out.textContent+="\nERGEBNIS: Alle Koordinator-Simulationen bestanden. Kein Supabase-Test.";
+ }catch(error){out.textContent+="\nFEHLER: "+(error.stack||error.message);console.error(error)}
+ finally{button.disabled=false}
+}
+button.addEventListener("click",run);
+</script></body></html>
