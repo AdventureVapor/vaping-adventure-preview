@@ -42,8 +42,9 @@ async function run(){
   assert(invalidStopped&&(await store.listForUser("user-test-A")).length===1,"Ungültiger neuer Stand veränderte vorhandene Recovery-Kopien");
   log("Ungültige neue Sicherung stoppt vor dem Schreiben; vorhandene Kopie bleibt erhalten");
   const db=await requestResult(indexedDB.open(dbName,1));
-  const tx=db.transaction("recoveryCopies","readwrite"),done=txDone(tx),objectStore=tx.objectStore("recoveryCopies");
-  const raw=await requestResult(objectStore.get(listA[0].id));raw.payload=raw.payload.replace("Künstlicher Alttext","Manipulierter Text");objectStore.put(raw);await done;db.close();
+  const tx=db.transaction("recoveryCopies","readwrite"),done=txDone(tx),objectStore=tx.objectStore("recoveryCopies"),get=objectStore.get(listA[0].id);
+  get.onsuccess=()=>{const raw=get.result;raw.payload=raw.payload.replace("Künstlicher Alttext","Manipulierter Text");objectStore.put(raw)};
+  await done;db.close();
   let tamperStopped=false;try{await store.getById({id:listA[0].id,userId:"user-test-A"})}catch(e){tamperStopped=/SHA-256/.test(e.message)}
   assert(tamperStopped,"Manipulierte Recovery-Kopie wurde nicht erkannt");
   log("Nachträgliche Veränderung der gespeicherten Kopie wird durch SHA-256-Prüfung erkannt");
