@@ -1259,4 +1259,21 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Erst nach separaten Tests von Login, Offline-/Timeout-Fällen, mehreren Geräten und Wiederherstellung eine spätere App-Integration planen.
 - [ ] Normale App-Speichervorgänge bleiben bis zur ausdrücklichen Freigabe auf dem bisherigen Legacy-Speicherweg.
 
-**Sicherheitsgrenze:** Dieses Modul führt selbst keine Datenbank- oder Netzwerkoperationen aus. Es ist nicht in `app.js` eingebunden. Production und bestehende Nutzerdaten werden nicht verändert.
+**Sicherheitsgrenze:** Der Recovery-Store speichert ausschließlich lokal im jeweiligen Browserprofil; er ist keine geräteübergreifende oder externe Sicherung. Browserdaten können durch Browserbereinigung, Profilverlust oder Geräteverlust verloren gehen. Das Modul ist nicht in `app.js` eingebunden und wird noch nicht von regulären Speichervorgängen aufgerufen. Production und bestehende Nutzerdaten werden nicht verändert.
+
+
+## Lokale IndexedDB-Notfallkopie – Vorbereitung (Preview, 28.11.2026)
+
+- [x] Eigenständigen lokalen Recovery-Store mit IndexedDB ergänzt; keine Supabase- oder Netzwerkzugriffe.
+- [x] Vollständige Legacy- und Ziel-Spielstände zusammen mit Baseline-Prüfung und erwarteten Revisionen als Recovery-Paket speichern.
+- [x] Jede Sicherung erhält eine eigene ID und Zeitangabe; vorhandene Sicherungen werden nicht überschrieben oder automatisch gelöscht.
+- [x] Sicherungen sind an die übergebene Supabase-Auth-Benutzer-ID gebunden; Abruf unter einer anderen Benutzer-ID wird verweigert.
+- [x] SHA-256-Prüfsumme und erneuter Read-back nach erfolgreichem IndexedDB-Commit; Callback bestätigt erst danach mit `true`.
+- [x] Separate Browser-Testseite mit ausschließlich synthetischen Daten ergänzt.
+- [ ] Browser-Testseite in Preview ausführen; alle Tests müssen erfolgreich sein.
+- [ ] Fehler-/Quota-/Transaktionsabbruch unter realen Browserbedingungen weiter prüfen; bei jedem Fehler muss der Cloud-Schreibkoordinator sicher stoppen.
+- [ ] Recovery-Kopie später in der App-Oberfläche auffindbar und wiederherstellbar machen, bevor die reguläre App-Integration erwogen wird.
+- [ ] Erst nach Praxistest und separater Freigabe den Recovery-Callback an den echten angemeldeten Benutzer und den Cloud-Schreibkoordinator anbinden.
+- [ ] Normale App-Speichervorgänge bleiben bis zur ausdrücklichen Freigabe unverändert auf dem Legacy-Speicherweg.
+
+**Hinweis:** IndexedDB ist persistenter lokaler Browser-Speicher, aber keine Garantie gegen Browserdatenlöschung, Geräteverlust oder Defekt. Die Sicherung bleibt auf diesem Browserprofil und wird nicht automatisch in die Cloud oder auf andere Geräte übertragen.
