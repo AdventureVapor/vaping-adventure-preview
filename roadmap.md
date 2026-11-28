@@ -27,7 +27,8 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 - [x] Migrationsprüfung stoppt bei abweichenden/nicht abrufbaren Medien oder einer gemischten, noch nicht gezielt unterstützten Referenzlage.
 - [x] Fehlende Datengruppen werden über einen neuen atomaren Batch-RPC als eine Datenbanktransaktion geschrieben; ein Teilpaket kann nicht unbemerkt stehen bleiben.
 - [x] Neue SQL-Funktion `mva_write_data_batch` im Supabase-Projekt eingerichtet; Berechtigungen geprüft: `authenticated` darf ausführen, `anon` nicht; Funktion läuft als Security Invoker.
-- [ ] Isolierte Batch-, Konflikt- und Timeout-Fehlertests mit kontrollierten Testdaten noch separat ausführen.
+- [x] Isolierter Supabase-Live-Konflikt-/Rollback-Test im Preview-Testkonto bestanden: absichtlich veraltete Revision löste `MVA_REVISION_CONFLICT` aus; beide Gruppen blieben in Revision und Inhalt unverändert (keine Teilübernahme).
+- [x] Supabase-Live-Timeout-Test im Preview-Testkonto bestanden: nach erfolgreichem Batch-Commit wurde ein Antwortabbruch simuliert; die App bestätigte beide Gruppen durch erneutes Lesen/Entschlüsseln (Revision 1 → 2, Inhalte unverändert).
 - [x] Live-Migrationsprobe im angemeldeten Preview-Testkonto mit aktuellem JSON-Backup erfolgreich: alle sieben Datengruppen geschrieben, erneut gelesen und entschlüsselt; vollständige Übereinstimmung mit dem bisherigen Cloud-Spielstand bestätigt.
 - [x] Legacy-Sicherung blieb bei der Live-Migrationsprobe unverändert.
 - [x] Beide im Testkonto eingebetteten Fotos nach der Migration bytegenau bestätigt; keine fehlenden, abweichenden oder nicht abrufbaren Referenzen.
@@ -1235,5 +1236,6 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Live-Migrationsprobe im Preview-Testkonto erfolgreich: JSON-Backup erstellt; alle sieben Datengruppen migriert und nach erneutem Lesen/Entschlüsseln vollständig bestätigt; Legacy-Sicherung unverändert.
 - [x] Medienprüfung nach Migration: 2 von 2 Fotos bytegenau bestätigt, keine fehlenden oder abweichenden Referenzen.
 - [x] Vollständigkeitsprüfungen: 89 von 89 Tagebucheinträge vorhanden; XP-Wert 37 in beiden Spielständen identisch; keine zusätzlichen Schreibvorgänge bei diesen Prüfungen.
-- [ ] Separaten Live-Konflikt-/Rollback-Test und Timeout-Test mit eigens kontrollierten Testdaten ausführen.
+- [x] Separaten Live-Konflikt-/Rollback-Test bestanden: `MVA_REVISION_CONFLICT` wurde erkannt; beide Gruppen blieben unverändert und die erste Änderung wurde vollständig zurückgerollt.
+- [x] Live-Timeout-Test bestanden: simulierter Antwortabbruch nach Commit wurde durch entschlüsselten Read-back erkannt; beide Gruppen wurden korrekt als gespeichert bestätigt.
 - [ ] Normale App-Schreibvorgänge bleiben bis zur gesonderten Freigabe auf dem bisherigen Speicher.
