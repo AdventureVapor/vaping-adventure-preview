@@ -18,7 +18,7 @@ pre{white-space:pre-wrap;background:#080d0a;padding:16px;border-radius:10px;min-
 <p>Getestet werden Verschlüsselung, Lesen/Schreiben, parallele Änderungen, mehrdeutige Netzwerkfehler und die Bindung an Nutzerkennung.</p>
 <button id="run">Tests starten</button>
 <pre id="out">Bereit. Bitte „Tests starten“ wählen.</pre>
-<script src="../cloud-data.js"></script><script src="../cloud-migration-codec.js"></script><script src="../cloud-media.js"></script><script src="../cloud-migration.js"></script><script src="../cloud-media-migration.js"></script>
+<script src="../cloud-data.js"></script><script src="../cloud-migration-codec.js"></script><script src="../cloud-sync-preflight.js"></script><script src="../cloud-media.js"></script><script src="../cloud-migration.js"></script><script src="../cloud-media-migration.js"></script>
 <script>
 "use strict";
 const out=document.getElementById("out"),button=document.getElementById("run");
@@ -226,6 +226,30 @@ async function run(){
   assert(invalidAudit.invalidMediaCount===1,"Ungültige Data-URL wurde nicht gemeldet");
   log("Ungültige Medienangaben werden gemeldet statt stillschweigend ignoriert");
 
+  assert(!!window.MVACloudSyncPreflight?.create,"Read-only Cloud-Sync-Vorprüfung fehlt");
+  const preflightRecords=Object.fromEntries(Object.entries(split).map(([type,data])=>[type,{type,revision:3,data,exists:true}]));
+  let preflightReads=0,preflightWrites=0;
+  const preflight=window.MVACloudSyncPreflight.create({access:{
+   readAll:async()=>{preflightReads++;return JSON.parse(JSON.stringify(preflightRecords))},
+   writeBatch:async()=>{preflightWrites++;throw Error("Darf in der Vorprüfung nicht aufgerufen werden")}
+  }});
+  const preflightAudit=await preflight.inspect(original);
+  assert(preflightAudit.safeToPrepare&&preflightAudit.readOnly&&preflightAudit.writesPerformed===false,"Übereinstimmender Legacy-Bestand wurde nicht sicher erkannt");
+  const targetSnapshot=JSON.parse(JSON.stringify(original));
+  targetSnapshot.entries[0].notes="Nur vorbereitete Änderung";
+  targetSnapshot.settings.theme="new-theme";
+  const prepared=await preflight.prepare(original,targetSnapshot);
+  assert(prepared.readOnly&&prepared.writesPerformed===false&&prepared.changes.length===2,"Vorbereitung hat nicht exakt zwei geänderte Gruppen vorgemerkt");
+  assert(prepared.changes.some(x=>x.type==="entries"&&x.expectedRevision===3)&&prepared.changes.some(x=>x.type==="settings"&&x.expectedRevision===3),"Erwartete Gruppenrevisionen fehlen");
+  assert(preflightReads===2&&preflightWrites===0,"Vorprüfung hat unerwartete Schreibzugriffe ausgeführt");
+  const mismatchRecords=JSON.parse(JSON.stringify(preflightRecords));
+  mismatchRecords.devices.data[0].name="Abweichendes Gerät";
+  const blocked=window.MVACloudSyncPreflight.create({access:{readAll:async()=>mismatchRecords,writeBatch:async()=>{preflightWrites++}}});
+  let baselineBlocked=false;
+  try{await blocked.prepare(original,targetSnapshot)}catch(error){baselineBlocked=error.code==="MVA_GROUP_BASELINE_MISMATCH"}
+  assert(baselineBlocked&&preflightWrites===0,"Abweichender Gruppenbestand wurde nicht vor jedem Schreibversuch blockiert");
+  log("Neue Cloud-Sync-Vorprüfung: exakter Legacy-Abgleich, geänderte Gruppen mit Revisionen vorbereitet; Abweichungen stoppen sicher – kein Schreibzugriff");
+ 
   out.textContent+="\nERGEBNIS: Alle simulierten Tests bestanden. Kein Supabase-Test.";
  }catch(e){
   out.textContent+="\nFEHLER: "+(e.stack||e.message||e);
