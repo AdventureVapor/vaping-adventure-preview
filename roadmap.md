@@ -1270,10 +1270,25 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Sicherungen sind an die übergebene Supabase-Auth-Benutzer-ID gebunden; Abruf unter einer anderen Benutzer-ID wird verweigert.
 - [x] SHA-256-Prüfsumme und erneuter Read-back nach erfolgreichem IndexedDB-Commit; Callback bestätigt erst danach mit `true`.
 - [x] Separate Browser-Testseite mit ausschließlich synthetischen Daten ergänzt.
-- [ ] Browser-Testseite in Preview ausführen; alle Tests müssen erfolgreich sein.
+- [x] Browser-Testseite in Preview ausgeführt; alle sechs IndexedDB-Recovery-Simulationen bestanden (Nutzerprüfung, 28.11.2026).
 - [ ] Fehler-/Quota-/Transaktionsabbruch unter realen Browserbedingungen weiter prüfen; bei jedem Fehler muss der Cloud-Schreibkoordinator sicher stoppen.
 - [ ] Recovery-Kopie später in der App-Oberfläche auffindbar und wiederherstellbar machen, bevor die reguläre App-Integration erwogen wird.
-- [ ] Erst nach Praxistest und separater Freigabe den Recovery-Callback an den echten angemeldeten Benutzer und den Cloud-Schreibkoordinator anbinden.
+- [x] Isolierten Auth-Adapter ergänzt: Benutzer-ID wird bei jedem Recovery-Aufruf über `supabase.auth.getUser()` ermittelt; keine frei übergebene Benutzer-ID.
+- [ ] Auth-Adapter-Simulationen im Preview-Browser ausführen.
+- [ ] Erst nach separater Freigabe den Auth-Adapter mit dem Cloud-Schreibkoordinator verbinden; noch keine App-Integration.
 - [ ] Normale App-Speichervorgänge bleiben bis zur ausdrücklichen Freigabe unverändert auf dem Legacy-Speicherweg.
 
 **Hinweis:** IndexedDB ist persistenter lokaler Browser-Speicher, aber keine Garantie gegen Browserdatenlöschung, Geräteverlust oder Defekt. Die Sicherung bleibt auf diesem Browserprofil und wird nicht automatisch in die Cloud oder auf andere Geräte übertragen.
+
+
+## Supabase-Auth-gebundene Recovery-Identität – isolierte Vorbereitung (Preview, 28.11.2026)
+
+- [x] Neues Modul `cloud-auth-bound-recovery.js` ergänzt; es bezieht die Benutzer-ID ausschließlich aus `supabase.auth.getUser()`.
+- [x] Auth wird bei jedem Speichervorgang erneut geprüft; fehlender Benutzer oder Auth-Fehler stoppt vor dem Recovery-Schreiben.
+- [x] Keine Benutzer-ID kann als Callback-Argument vorgegeben oder eingeschleust werden.
+- [x] Eigenständige Simulationstestseite mit synthetischen Auth-Antworten ergänzt: `tests/cloud-auth-bound-recovery-test.html`.
+- [ ] Auth-Recovery-Simulationen im Preview-Browser ausführen und vollständige Ausgabe prüfen.
+- [ ] Erst nach gesonderter Freigabe den Adapter mit Recovery-Store und Cloud-Schreibkoordinator verbinden.
+- [ ] Vor jeder App-Integration echte Supabase-Auth-Sitzung, Kontowechsel, abgelaufene Sitzung und Offline-/Auth-Fehler separat prüfen.
+
+**Sicherheitsgrenze:** Der Adapter ist isoliert und noch nicht in `app.js` oder den regulären Speicherweg eingebunden. Er führt keine Supabase-Datenbankzugriffe aus und verändert keine vorhandenen Spielstände. Production bleibt unverändert.
