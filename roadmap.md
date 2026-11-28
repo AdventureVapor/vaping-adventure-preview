@@ -26,9 +26,14 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 - [x] Bereits vorhandene, bytegenau bestätigte Medienreferenzen können ohne erneuten Upload in eine unveränderte Migrationskopie übernommen werden.
 - [x] Migrationsprüfung stoppt bei abweichenden/nicht abrufbaren Medien oder einer gemischten, noch nicht gezielt unterstützten Referenzlage.
 - [x] Fehlende Datengruppen werden über einen neuen atomaren Batch-RPC als eine Datenbanktransaktion geschrieben; ein Teilpaket kann nicht unbemerkt stehen bleiben.
-- [ ] Neue SQL-Funktion `mva_write_data_batch` im Supabase-Projekt einrichten; bis dahin bleibt die Migrationsfunktion beim fehlenden RPC sicher stehen.
-- [ ] Isolierte Batch-, Konflikt-, Timeout- und Medien-Wiederverwendungstests ausführen.
-- [ ] Erst danach Live-Migrationsprobe mit aktuellem JSON-Backup; Legacy-Speicher bleibt unverändert und aktiv.
+- [x] Neue SQL-Funktion `mva_write_data_batch` im Supabase-Projekt eingerichtet; Berechtigungen geprüft: `authenticated` darf ausführen, `anon` nicht; Funktion läuft als Security Invoker.
+- [ ] Isolierte Batch-, Konflikt- und Timeout-Fehlertests mit kontrollierten Testdaten noch separat ausführen.
+- [x] Live-Migrationsprobe im angemeldeten Preview-Testkonto mit aktuellem JSON-Backup erfolgreich: alle sieben Datengruppen geschrieben, erneut gelesen und entschlüsselt; vollständige Übereinstimmung mit dem bisherigen Cloud-Spielstand bestätigt.
+- [x] Legacy-Sicherung blieb bei der Live-Migrationsprobe unverändert.
+- [x] Beide im Testkonto eingebetteten Fotos nach der Migration bytegenau bestätigt; keine fehlenden, abweichenden oder nicht abrufbaren Referenzen.
+- [x] Tagebuchprüfung: 89 von 89 Einträgen bereits vorhanden; es wurde nichts ergänzt.
+- [x] XP-Prüfung: beide Spielstände enthielten bereits 37 XP; es wurde nichts geändert.
+- [ ] Normale App-Schreibvorgänge und Synchronisierung über die neue Gruppenstruktur weiterhin separat testen; bis dahin bleibt der bisherige Speicherweg aktiv.
 
 **Grenze:** Diese Änderung verbindet die regulären App-Speichervorgänge noch nicht mit den getrennten Gruppen. Sie verbessert zunächst ausschließlich die Sicherheit der ausdrücklichen Migration. Kein Live-Datenbankzugriff und keine Änderung an Nutzerdaten durch diese Codeänderung.
 
@@ -1226,6 +1231,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Vorhandene Tabelle, sieben erlaubte Datengruppen, Primärschlüssel und RLS-Policies im Supabase-Projekt ausschließlich lesend geprüft.
 - [x] Bestehende Funktion `mva_write_data(text,jsonb,bigint)` eingesehen; sie bleibt unverändert.
 - [x] Batch-SQL-Vorlage gehärtet: fehlende JSON-Pflichtfelder `v` und `algorithm` werden ausdrücklich zurückgewiesen.
-- [ ] Korrigierte Batch-Funktion im Supabase-Projekt einrichten.
-- [ ] RPC mit kontrollierten Testdaten live prüfen; erst danach eine echte Migration erwägen.
+- [x] Korrigierte Batch-Funktion im Supabase-Projekt eingerichtet; Verifikation bestätigt `security_definer=false`, Ausführung für `authenticated=true`, für `anon=false`.
+- [x] Live-Migrationsprobe im Preview-Testkonto erfolgreich: JSON-Backup erstellt; alle sieben Datengruppen migriert und nach erneutem Lesen/Entschlüsseln vollständig bestätigt; Legacy-Sicherung unverändert.
+- [x] Medienprüfung nach Migration: 2 von 2 Fotos bytegenau bestätigt, keine fehlenden oder abweichenden Referenzen.
+- [x] Vollständigkeitsprüfungen: 89 von 89 Tagebucheinträge vorhanden; XP-Wert 37 in beiden Spielständen identisch; keine zusätzlichen Schreibvorgänge bei diesen Prüfungen.
+- [ ] Separaten Live-Konflikt-/Rollback-Test und Timeout-Test mit eigens kontrollierten Testdaten ausführen.
 - [ ] Normale App-Schreibvorgänge bleiben bis zur gesonderten Freigabe auf dem bisherigen Speicher.
