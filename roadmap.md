@@ -1242,3 +1242,21 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Separaten Live-Konflikt-/Rollback-Test bestanden: `MVA_REVISION_CONFLICT` wurde erkannt; beide Gruppen blieben unverändert und die erste Änderung wurde vollständig zurückgerollt.
 - [x] Live-Timeout-Test bestanden: simulierter Antwortabbruch nach Commit wurde durch entschlüsselten Read-back erkannt; beide Gruppen wurden korrekt als gespeichert bestätigt.
 - [ ] Normale App-Schreibvorgänge bleiben bis zur gesonderten Freigabe auf dem bisherigen Speicher.
+
+
+## Kontrollierte Cloud-Schreibkoordination – Vorbereitung (Preview, 28.11.2026)
+
+- [x] Isoliertes Modul `cloud-save-coordinator.js` ergänzt; noch nicht mit `app.js` verbunden.
+- [x] Vor jedem Gruppenschreibvorgang vollständigen Abgleich gegen den zuvor bestätigten Legacy-Spielstand verlangen.
+- [x] Vor dem Cloud-Schreiben eine lokal dauerhaft gespeicherte und zurückgelesene Notfallkopie über einen verpflichtenden Callback verlangen.
+- [x] Änderungen ausschließlich über den atomaren Batch-Schreibweg mit erwarteten Revisionen übergeben.
+- [x] Nach erfolgreichem Schreiben alle sieben Gruppen erneut lesen und entschlüsselt mit dem Ziel-Spielstand vergleichen.
+- [x] Bei Baseline-Abweichung, fehlender Notfallkopie, Versionskonflikt oder Read-back-Abweichung sicher stoppen.
+- [x] Kein automatischer Rückschreib-Fallback auf den Legacy-Speicher; keine automatische Löschung oder Reparatur.
+- [x] Eigenständige Simulationstestseite ergänzt: `tests/cloud-save-coordinator-test.html`.
+- [ ] Neue Koordinator-Simulationen im Preview-Browser ausführen und vollständige Ausgabe prüfen.
+- [ ] Erst danach den Recovery-Callback konkret an die vorhandene IndexedDB-Notfallkopie anbinden und separat testen.
+- [ ] Erst nach separaten Tests von Login, Offline-/Timeout-Fällen, mehreren Geräten und Wiederherstellung eine spätere App-Integration planen.
+- [ ] Normale App-Speichervorgänge bleiben bis zur ausdrücklichen Freigabe auf dem bisherigen Legacy-Speicherweg.
+
+**Sicherheitsgrenze:** Dieses Modul führt selbst keine Datenbank- oder Netzwerkoperationen aus. Es ist nicht in `app.js` eingebunden. Production und bestehende Nutzerdaten werden nicht verändert.
