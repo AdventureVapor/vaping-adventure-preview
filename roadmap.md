@@ -35,7 +35,8 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 - [x] Tagebuchprüfung: 89 von 89 Einträgen bereits vorhanden; es wurde nichts ergänzt.
 - [x] XP-Prüfung: beide Spielstände enthielten bereits 37 XP; es wurde nichts geändert.
 - [x] Read-only-Vorprüfung für die spätere reguläre Gruppensynchronisierung ergänzt (`cloud-sync-preflight.js`): vergleicht zuerst alle sieben Gruppen mit dem Legacy-Bestand und bereitet ausschließlich geänderte Gruppen samt erwarteter Revision vor; bei fehlenden oder abweichenden Gruppen wird sicher gestoppt.
-- [ ] Neue Vorprüfung im isolierten Browser-Test ausführen und anschließend erst die kontrollierte Schreib-/Rückfallkoordination entwickeln.
+- [x] Neue Vorprüfung im isolierten Browser-Test ausgeführt: alle 22 simulierten Tests bestanden; der neue Test bestätigt exakten Legacy-Abgleich, Vorbereitung geänderter Gruppen mit erwarteten Revisionen und sicheren Stopp bei Abweichungen – ohne Schreibzugriff.
+- [ ] Als nächsten Schritt die kontrollierte Schreib-/Rückfallkoordination entwickeln; normale App-Speichervorgänge bleiben bis dahin auf dem bisherigen Speicherweg.
 - [ ] Normale App-Schreibvorgänge und Synchronisierung über die neue Gruppenstruktur weiterhin separat testen; bis dahin bleibt der bisherige Speicherweg aktiv.
 
 **Grenze:** Diese Änderung verbindet die regulären App-Speichervorgänge noch nicht mit den getrennten Gruppen. Sie verbessert zunächst ausschließlich die Sicherheit der ausdrücklichen Migration. Kein Live-Datenbankzugriff und keine Änderung an Nutzerdaten durch diese Codeänderung.
