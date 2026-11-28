@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Vaping Adventure – IndexedDB-Recovery-Test</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 18px;background:#101713;color:#edf4ee}
+h1{font-size:1.5rem}.note{padding:14px;border:1px solid #54705c;border-radius:10px;background:#1b2920;line-height:1.5}
+button{padding:11px 18px;border:0;border-radius:8px;background:#8bd49a;color:#102016;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}pre{white-space:pre-wrap;background:#080d0a;padding:16px;border-radius:10px;min-height:180px}
+</style></head><body>
+<h1>Lokale Notfallkopie – IndexedDB-Test</h1>
+<p class="note"><b>Isolierter Browser-Test:</b> Es werden ausschließlich künstliche Testdaten in einer eigens benannten IndexedDB-Testdatenbank gespeichert. Keine Anmeldung, keine Supabase-Verbindung und keine echten Tagebuchdaten. Die Testdatenbank wird nach dem Test wieder geschlossen und gelöscht. Das Modul ist noch nicht mit app.js verbunden.</p>
+<button id="run">Tests starten</button><pre id="out">Bereit.</pre>
+<script src="../cloud-recovery-store.js"></script>
+<script>
+"use strict";
+const out=document.getElementById("out"),button=document.getElementById("run");
+function assert(ok,message){if(!ok)throw Error(message)}
+function requestResult(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||Error("IndexedDB-Testoperation fehlgeschlagen"))})}
+function txDone(tx){return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error||Error("Testtransaktion abgebrochen"));tx.onerror=()=>reject(tx.error||Error("Testtransaktion fehlgeschlagen"))})}
+async function run(){
+ button.disabled=true;out.textContent="Tests laufen …\n";
+ const log=s=>out.textContent+="✓ "+s+"\n";
+ const dbName="mva-recovery-test-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+ let store;
+ try{
+  assert(!!window.MVACloudRecoveryStore,"Recovery-Modul fehlt");
+  store=window.MVACloudRecoveryStore.create({databaseName:dbName});
+  const legacy={entries:[{id:"synthetic-1",notes:"Künstlicher Alttext"}],devices:[{name:"Testgerät"}],settings:{theme:"dark"}};
+  const target={entries:[{id:"synthetic-1",notes:"Künstlicher Zieltext"}],devices:[{name:"Testgerät"}],settings:{theme:"light"}};
+  const callback=store.createSaveCallback("user-test-A");
+  const confirmed=await callback({legacySnapshot:legacy,targetSnapshot:target,baselineAudit:{complete:true},expectedRevisions:[{type:"entries",expectedRevision:1}]});
+  assert(confirmed===true,"Callback bestätigte nicht erst nach erfolgreicher Speicherung");
+  const listA=await store.listForUser("user-test-A");
+  assert(listA.length===1,"Recovery-Kopie wurde nicht dauerhaft angelegt");
+  const restored=await store.getById({id:listA[0].id,userId:"user-test-A"});
+  assert(restored.payload.legacySnapshot.entries[0].notes==="Künstlicher Alttext"&&restored.payload.targetSnapshot.settings.theme==="light","Vollständiger Snapshot stimmt nach Read-back nicht");
+  log("IndexedDB-Transaktion abgeschlossen; vollständige Legacy- und Zielkopie per Read-back und SHA-256 bestätigt");
+  let isolated=false;try{await store.getById({id:listA[0].id,userId:"user-test-B"})}catch(e){isolated=/anderen Benutzerkonto/.test(e.message)}
+  assert(isolated&&(await store.listForUser("user-test-B")).length===0,"Benutzertrennung wurde nicht erzwungen");
+  log("Recovery-Kopien sind an die Auth-Benutzer-ID gebunden und für andere Konten nicht lesbar");
+  let invalidStopped=false;try{await store.save({userId:"user-test-A",legacySnapshot:null,targetSnapshot:target})}catch(e){invalidStopped=true}
+  assert(invalidStopped&&(await store.listForUser("user-test-A")).length===1,"Ungültiger neuer Stand veränderte vorhandene Recovery-Kopien");
+  log("Ungültige neue Sicherung stoppt vor dem Schreiben; vorhandene Kopie bleibt erhalten");
+  const db=await requestResult(indexedDB.open(dbName,1));
+  const tx=db.transaction("recoveryCopies","readwrite"),done=txDone(tx),objectStore=tx.objectStore("recoveryCopies"),get=objectStore.get(listA[0].id);
+  get.onsuccess=()=>{const raw=get.result;raw.payload=raw.payload.replace("Künstlicher Alttext","Manipulierter Text");objectStore.put(raw)};
+  await done;db.close();
+  let tamperStopped=false;try{await store.getById({id:listA[0].id,userId:"user-test-A"})}catch(e){tamperStopped=/SHA-256/.test(e.message)}
+  assert(tamperStopped,"Manipulierte Recovery-Kopie wurde nicht erkannt");
+  log("Nachträgliche Veränderung der gespeicherten Kopie wird durch SHA-256-Prüfung erkannt");
+  const second=await store.save({userId:"user-test-A",legacySnapshot:legacy,targetSnapshot:target});
+  assert(second.verified&&(await store.listForUser("user-test-A")).length===2,"Neue Sicherung hat die vorherige überschrieben");
+  log("Jede Sicherung erhält eine eigene ID; ältere Recovery-Kopien werden nicht überschrieben");
+  let unavailable=false;
+  try{const noIdb=window.MVACloudRecoveryStore.create({indexedDB:{open(){throw Error("simulierter IndexedDB-Ausfall")}}});await noIdb.save({userId:"u",legacySnapshot:legacy,targetSnapshot:target})}catch(e){unavailable=true}
+  assert(unavailable,"Fehlender/ausgefallener IndexedDB-Zugriff wurde nicht als Fehler behandelt");
+  log("Nicht verfügbarer IndexedDB-Speicher führt zu einem Fehler statt einer falschen Backup-Bestätigung");
+  out.textContent+="\nERGEBNIS: Alle IndexedDB-Recovery-Simulationen bestanden. Keine Supabase- oder App-Integration.";
+ }catch(error){out.textContent+="\nFEHLER: "+(error.stack||error.message);console.error(error)}
+ finally{
+  if(store)await store.close();
+  await new Promise(resolve=>{const req=indexedDB.deleteDatabase(dbName);req.onsuccess=req.onerror=req.onblocked=()=>resolve()});
+  button.disabled=false;
+ }
+}
+button.addEventListener("click",run);
+</script></body></html>
