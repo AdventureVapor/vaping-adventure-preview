@@ -1320,5 +1320,6 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Pro-&-Kontra-Reflexionsbereich oberhalb der bestehenden Vierfeldertafel in Preview ergänzt.
 - [x] Körperliche Auswirkungen als Checkbox-Liste sowie Textfelder für negative/positive Lebensbereiche, persönlichen Nutzen, drei wichtigste Reduktionsgründe und Notizen ergänzt.
 - [x] Neue Antworten werden getrennt von der bestehenden Vierfeldertafel in `controlledVaping.step2Reflection` gespeichert.
+- [x] Reflexionsbereich optisch überarbeitet: körperliche Auswirkungen in vier Spalten (Tablet drei, Mobil zwei), weitere Textfelder in übersichtlichen Karten und deutlich vergrößerte Eingabeflächen; Platzhaltertexte „Eingabefeld/Eingabebereich“ entfernt.
 - [ ] Browserprüfung in Preview durchführen; Eingaben speichern, Seite verlassen und erneut öffnen, um die Wiederherstellung zu prüfen.
 - [ ] Englische und französische Übersetzungen für den neuen Reflexionsbereich ergänzen.
