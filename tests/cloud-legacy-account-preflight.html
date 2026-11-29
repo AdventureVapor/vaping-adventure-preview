@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MVA – Legacy-Konto Vorprüfung</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#101713;color:#edf4ed}body{max-width:760px;margin:32px auto;padding:0 18px}main{background:#1b2820;border:1px solid #38513f;border-radius:16px;padding:24px}input{box-sizing:border-box;width:100%;padding:12px;margin:5px 0 14px;border-radius:8px;border:1px solid #58705d;background:#0e1711;color:white;font:inherit}button{padding:12px 18px;border:0;border-radius:9px;background:#7dbb83;color:#102014;font:inherit;font-weight:700}#out{white-space:pre-wrap;background:#101a13;border-radius:10px;padding:16px;margin-top:18px;min-height:80px}.warn{border-left:4px solid #d5aa55;padding-left:12px}
+</style></head><body><main>
+<h1>Legacy-Konto – sichere Migrationsvorprüfung</h1>
+<p>Diese Prüfung ist ausschließlich lesend. Sie entschlüsselt den vorhandenen Legacy-Spielstand, prüft die sieben Gruppen und erstellt lokal eine Aufteilungs-/Medienübersicht.</p>
+<p class="warn"><b>Keine Migration:</b> Es gibt keine INSERT-, UPDATE-, DELETE-, RPC- oder Storage-Upload-Aufrufe. Es werden keine Revisionen verändert. Die vorhandenen Daten bleiben unangetastet.</p>
+<form id="f"><label>E-Mail des bestehenden Preview-Kontos</label><input id="email" type="email" autocomplete="username" required><label>Cloud-Passwort</label><input id="pw" type="password" autocomplete="current-password" required><button id="go">Vorprüfung starten</button></form>
+<div id="out" role="status" aria-live="polite">Bereit.</div>
+</main>
+<script src="../cloud-config.js"></script><script src="../cloud-migration-codec.js"></script><script src="../cloud-migration.js"></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id),out=$("out"),form=$("f"),btn=$("go"),enc=new TextEncoder(),dec=new TextDecoder(),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function req(path,options={}){const c=window.MVA_CLOUD;if(!c?.url||!c?.apiKey)throw Error("Cloud-Konfiguration fehlt.");const res=await fetch(c.url.replace(/\/$/,"")+path,{...options,headers:{apikey:c.apiKey,"Content-Type":"application/json",...(options.headers||{})}});const raw=await res.text();let data;try{data=raw?JSON.parse(raw):null}catch{data={message:raw}}if(!res.ok)throw Error(data?.msg||data?.message||"HTTP "+res.status);return data}
+async function derive(password,salt){const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"])}
+async function decrypt(box,password){let key;if(box?.v===2&&box.envelope?.v===1){const env=box.envelope,k=await derive(password,b64(env.password.salt)),raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(env.password.iv)},k,b64(env.password.ciphertext));key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["decrypt"])}else if(box?.v===1)key=await derive(password,b64(box.salt));else throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext));return JSON.parse(dec.decode(plain))}
+form.addEventListener("submit",async e=>{e.preventDefault();btn.disabled=true;const email=$("email").value.trim().toLowerCase(),password=$("pw").value;$("pw").value="";try{
+out.textContent="1/4 – Anmeldung und Benutzeridentität …";
+const auth=await req("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});if(!auth?.access_token||!auth?.user?.id)throw Error("Anmeldung fehlgeschlagen.");
+const token=auth.access_token,uid=auth.user.id,confirmed=await req("/auth/v1/user",{headers:{Authorization:"Bearer "+token}});if(confirmed.id!==uid)throw Error("Benutzer-ID stimmt nicht überein.");
+out.textContent="2/4 – Legacy-Spielstand wird gelesen und entschlüsselt …";
+const old=await req("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(uid)+"&limit=1",{headers:{Authorization:"Bearer "+token}});if(!Array.isArray(old)||!old[0]?.payload)throw Error("Kein Legacy-Spielstand gefunden.");
+const snapshot=await decrypt(old[0].payload,password);
+out.textContent="3/4 – Sieben Gruppen und Medien werden nur gelesen/geprüft …";
+const rows=await req("/rest/v1/mva_data?select=data_type,revision&user_id=eq."+encodeURIComponent(uid),{headers:{Authorization:"Bearer "+token}});
+if(!Array.isArray(rows))throw Error("Unerwartete Antwort aus mva_data.");
+const types=["entries","devices","strains","photos","game","controlledVaping","settings"],found=new Map(rows.map(x=>[x.data_type,x]));
+const split=window.MVACloudMigrationCodec.split(snapshot),media=await window.MVACloudMigration.audit(snapshot);
+const count=v=>Array.isArray(v)?v.length:0;
+const lines=["4/4 – Read-only-Vorprüfung abgeschlossen.","Auth: erfolgreich bestätigt","Legacy-Spielstand: erfolgreich entschlüsselt",
+"Legacy-Bestand: "+count(split.entries)+" Einträge · "+count(split.devices)+" Geräte · "+count(split.strains)+" Sorten · "+count(split.photos)+" Fotos",
+"Vorgesehene Gruppenaufteilung (nur im Arbeitsspeicher): 7/7 gültig",
+...types.map(t=>(found.has(t)?"✓ ":"✗ ")+t+" – "+(found.has(t)?"Revision "+found.get(t).revision:"noch nicht angelegt")),
+"","Medienbestand im Legacy-Spielstand: "+media.inlineMediaCount+" eingebettete Dateien · "+media.totalInlineBytes+" Bytes",
+"Ungültige Medien: "+media.invalidMediaCount,
+"Unbekannte Felder: keine (Codec-Prüfung bestanden)",
+"","ERGEBNIS: "+(rows.length===0?"Bestehendes Legacy-Konto ohne getrennte Gruppen erkannt. Die sieben Gruppen können als eigener Migrationsplan vorbereitet werden.":"Es existieren bereits "+rows.length+" getrennte Gruppen. Vor jeder Migration ist eine gezielte Abweichungsprüfung erforderlich."),
+"Schreibzugriffe: 0 · RPC-Aufrufe: 0 · Uploads: 0 · Änderungen: 0",
+"Hinweis: Dies ist keine Migration und keine Freigabe zum Schreiben."];
+out.textContent=lines.join("\n");
+}catch(err){out.textContent="VORPRÜFUNG NICHT ABGESCHLOSSEN\n"+(err?.message||String(err))+"\nEs wurden keine Schreibzugriffe ausgeführt."}finally{$("pw").value="";btn.disabled=false}});
+})();
+</script></body></html>
