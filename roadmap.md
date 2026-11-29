@@ -1367,3 +1367,15 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Keine Anbindung an `app.js` oder Aktivierung des regulären Speicherwegs ohne erfolgreiche isolierte Schreibprüfung und ausdrückliche Freigabe.
 
 **Einordnung:** Dieser Lauf belegt echte Authentifizierung und entschlüsselten Live-Lesezugriff auf alle sieben Gruppen. Die Fotomedien selbst wurden in diesem Lauf nicht erneut bytegenau geladen; deren Bytegleichheit wurde bereits in der vorherigen separaten Nur-Leseprüfung bestätigt.
+
+
+## Erstmigration eines bestehenden Legacy-Kontos – Planung (29.11.2026)
+- [x] Read-only-Vorprüfung des Legacy-Testkontos abgeschlossen: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto (29.107 Bytes), 0/7 Datengruppen, 7/7 lokal gültig, keine unbekannten Felder oder ungültigen Medien.
+- [x] Sicherheitsentscheidung dokumentiert: Für 0/7-Gruppen-Konten ist `MVACloudSyncPreflight.prepare()` ungeeignet, da es bereits vorhandene, exakt passende Gruppen verlangt.
+- [x] Separaten Ablauf mit erneuter Auth-/Baseline-/0-von-7-Prüfung, lokaler Recovery vor Storage-Schreibzugriffen, verifiziertem Medienupload, zweiter finaler Recovery-Kopie, atomarem 7-Gruppen-Batch (Revision 0) und vollständigem Read-back spezifiziert.
+- [x] Fehlerregeln dokumentiert: kein automatisches Überschreiben, keine Teilmigration, keine Legacy-Rückschreibung und keine automatische Löschung hochgeladener Medien.
+- [ ] Isolierten Migrationssimulator mit synthetischen Auth-, Storage- und Datenbankantworten implementieren und testen.
+- [ ] Nach bestandenen Simulationen separat um Freigabe für einen echten Live-Test mit dem bestehenden Legacy-Testkonto bitten.
+- [ ] Keine App-Integration und keine Production-Änderung ohne weitere ausdrückliche Freigabe.
+
+**Sicherheitsgrenze:** Diese Planungsänderung führt keinerlei Authentifizierung, Storage-Upload, RPC oder Datenbank-Schreibzugriff aus. Das Legacy-Testkonto und das Hauptkonto bleiben unverändert.
