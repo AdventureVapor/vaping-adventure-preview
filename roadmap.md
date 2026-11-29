@@ -1379,3 +1379,10 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Keine App-Integration und keine Production-Änderung ohne weitere ausdrückliche Freigabe.
 
 **Sicherheitsgrenze:** Diese Planungsänderung führt keinerlei Authentifizierung, Storage-Upload, RPC oder Datenbank-Schreibzugriff aus. Das Legacy-Testkonto und das Hauptkonto bleiben unverändert.
+
+
+## Kontrolliert Vapen – Schritt 4: Konsumziele festlegen
+- [x] Schritt 4 mit Einführung zur Festlegung wöchentlicher Konsumziele ergänzt.
+- [x] Abschnitt „Kategorien auswählen“ ergänzt.
+- [x] Abschnitt „Konsumtagebuch führen“ mit Hinweis auf die tägliche Dokumentation ergänzt.
+- [x] Deutsche, englische und französische Textvarianten ergänzt.
