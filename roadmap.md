@@ -1254,7 +1254,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Bei Baseline-Abweichung, fehlender Notfallkopie, Versionskonflikt oder Read-back-Abweichung sicher stoppen.
 - [x] Kein automatischer Rückschreib-Fallback auf den Legacy-Speicher; keine automatische Löschung oder Reparatur.
 - [x] Eigenständige Simulationstestseite ergänzt: `tests/cloud-save-coordinator-test.html`.
-- [ ] Neue Koordinator-Simulationen im Preview-Browser ausführen und vollständige Ausgabe prüfen.
+- [x] Neue Koordinator-Simulationen im Preview-Browser ausgeführt; alle sechs Tests bestanden (Nutzerprüfung, 28.11.2026).
 - [ ] Erst danach den Recovery-Callback konkret an die vorhandene IndexedDB-Notfallkopie anbinden und separat testen.
 - [ ] Erst nach separaten Tests von Login, Offline-/Timeout-Fällen, mehreren Geräten und Wiederherstellung eine spätere App-Integration planen.
 - [ ] Normale App-Speichervorgänge bleiben bis zur ausdrücklichen Freigabe auf dem bisherigen Legacy-Speicherweg.
@@ -1287,8 +1287,23 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Auth wird bei jedem Speichervorgang erneut geprüft; fehlender Benutzer oder Auth-Fehler stoppt vor dem Recovery-Schreiben.
 - [x] Keine Benutzer-ID kann als Callback-Argument vorgegeben oder eingeschleust werden.
 - [x] Eigenständige Simulationstestseite mit synthetischen Auth-Antworten ergänzt: `tests/cloud-auth-bound-recovery-test.html`.
-- [ ] Auth-Recovery-Simulationen im Preview-Browser ausführen und vollständige Ausgabe prüfen.
+- [x] Auth-Recovery-Simulationen im Preview-Browser ausgeführt; alle fünf Tests bestanden (Nutzerprüfung, 29.11.2026).
 - [ ] Erst nach gesonderter Freigabe den Adapter mit Recovery-Store und Cloud-Schreibkoordinator verbinden.
 - [ ] Vor jeder App-Integration echte Supabase-Auth-Sitzung, Kontowechsel, abgelaufene Sitzung und Offline-/Auth-Fehler separat prüfen.
 
 **Sicherheitsgrenze:** Der Adapter ist isoliert und noch nicht in `app.js` oder den regulären Speicherweg eingebunden. Er führt keine Supabase-Datenbankzugriffe aus und verändert keine vorhandenen Spielstände. Production bleibt unverändert.
+
+
+## Zusammengesetzte Cloud-Recovery-Schreibkette – isolierte Preview-Simulation (29.11.2026)
+
+- [x] Neues Modul `cloud-save-pipeline.js` verbindet Auth-gebundene Recovery-Identität, IndexedDB-Recovery-Store und Cloud-Schreibkoordinator.
+- [x] Die Benutzer-ID wird bei jedem veränderten Speichervorgang erneut ausschließlich über `supabase.auth.getUser()` ermittelt; der Aufrufer kann keine Benutzer-ID vorgeben.
+- [x] Ablauf: Legacy-Baseline prüfen → authentifizierte Recovery-Kopie dauerhaft in IndexedDB speichern und intern zurücklesen/verifizieren → erst danach atomaren Cloud-Schreibweg aufrufen → anschließend alle sieben Gruppen zurücklesen und vergleichen.
+- [x] Unveränderte Spielstände erzeugen weder Recovery-Kopie noch Cloud-Schreibzugriff.
+- [x] Isolierte Simulationstestseite `tests/cloud-save-pipeline-test.html` mit echtem IndexedDB-Recovery-Store und ausschließlich synthetischer Auth-/Cloud-Simulation ergänzt.
+- [ ] In Preview ausführen und vollständige Testausgabe prüfen; erwartet werden Baseline-Stopp, fehlender Benutzer/Auth-Fehler, IndexedDB-Ausfall, atomarer Versionskonflikt, Read-back-Abweichung und Kontowechsel.
+- [ ] Erst nach erfolgreicher Simulation und separater Freigabe echte Supabase-Auth-Sitzung und reale Cloud-Zugriffsschicht in einem gesonderten Schritt prüfen.
+- [ ] Keine Integration in `app.js`; normale App-Speichervorgänge bleiben unverändert auf dem Legacy-Speicherweg.
+- [ ] Keine Produktionsänderung und keine Veränderung/Löschung vorhandener Nutzer-, Tagebuch- oder Mediendaten.
+
+**Sicherheitsgrenze:** Diese Pipeline ist nur eine isolierte Zusammensetzung. Ihre Testseite verwendet simulierte Auth- und Cloud-Antworten; sie ist kein echter Supabase-Live-Test und aktiviert keine reguläre Synchronisierung. Die lokalen Testdaten liegen in einer eigens benannten IndexedDB-Datenbank, die der Test nach Abschluss löscht.

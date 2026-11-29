@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Vaping Adventure – integrierte Cloud-Sicherheitskette</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:32px auto;padding:0 18px;background:#101713;color:#edf4ee}
+h1{font-size:1.5rem}.note{padding:14px;border:1px solid #54705c;border-radius:10px;background:#1b2920}
+button{padding:11px 18px;border:0;border-radius:8px;background:#8bd49a;color:#102016;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}pre{white-space:pre-wrap;background:#080d0a;padding:16px;border-radius:8px;min-height:200px}
+</style></head><body>
+<h1>Integrierte Cloud-Sicherheitskette – Simulation</h1>
+<p class="note"><b>Nur Testdaten:</b> Verbindet den Auth-Adapter, den echten IndexedDB-Recovery-Store und den Cloud-Koordinator. Supabase-Auth und Cloud-Zugriffe werden vollständig simuliert. Die IndexedDB-Testdatenbank hat einen eigenen Testnamen und wird nach dem Test gelöscht. Keine echten Tagebuchdaten, keine echte Supabase-Verbindung, keine App-Integration.</p>
+<button id="run">Tests starten</button><pre id="out">Bereit.</pre>
+<script src="../cloud-migration-codec.js"></script>
+<script src="../cloud-sync-preflight.js"></script>
+<script src="../cloud-save-coordinator.js"></script>
+<script src="../cloud-recovery-store.js"></script>
+<script src="../cloud-auth-bound-recovery.js"></script>
+<script src="../cloud-save-pipeline.js"></script>
+<script>
+"use strict";
+const out=document.getElementById("out"),button=document.getElementById("run");
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+const clone=value=>JSON.parse(JSON.stringify(value));
+const codec=window.MVACloudMigrationCodec;
+const base={entries:[{id:"synthetic-entry-1",notes:"Alt"}],devices:[{name:"Testgerät"}],strains:[],photos:[],game:{xp:7,coins:2,quests:[],courses:{}},controlledVaping:{startDate:"2026-01-01"},settings:{theme:"dark"}};
+function recordsFor(snapshot){
+ const groups=codec.split(snapshot);
+ return Object.fromEntries(codec.types.map(type=>[type,{type,revision:1,data:clone(groups[type]),exists:true}]));
+}
+function makeAccess(snapshot,{conflict=false,badReadback=false,beforeWrite=null}={}){
+ let records=recordsFor(snapshot),writes=0,readbacks=0;
+ return {access:{
+  async readAll(){readbacks++;const copy=clone(records);if(badReadback&&writes>0)copy.devices.data[0].name="Manipulierter Read-back";return copy},
+  async writeBatch(changes){
+   writes++;if(beforeWrite)await beforeWrite();
+   if(conflict){const error=Error("MVA_REVISION_CONFLICT");error.code="MVA_REVISION_CONFLICT";throw error}
+   for(const change of changes){const row=records[change.type];if(!row||row.revision!==change.expectedRevision){const error=Error("MVA_REVISION_CONFLICT");error.code="MVA_REVISION_CONFLICT";throw error}}
+   for(const change of changes)records[change.type]={type:change.type,revision:change.expectedRevision+1,data:clone(change.value),exists:true};
+   return changes.map(change=>({type:change.type,revision:change.expectedRevision+1}));
+  }
+ },get writes(){return writes},get records(){return records},get readbacks(){return readbacks}};
+}
+async function run(){
+ button.disabled=true;out.textContent="Tests laufen …\n";
+ const log=s=>out.textContent+="✓ "+s+"\n";
+ const dbName="mva-pipeline-test-"+Date.now()+"-"+Math.random().toString(16).slice(2);
+ let store;
+ try{
+  assert(!!window.MVACloudSavePipeline,"Pipeline-Modul fehlt");
+  store=window.MVACloudRecoveryStore.create({databaseName:dbName});
+  let currentUser="synthetic-user-A",authCalls=0;
+  const supabaseClient={auth:{getUser:async()=>{authCalls++;return {data:{user:currentUser?{id:currentUser}:null},error:null}}}};
+  const target=clone(base);target.entries[0].notes="Neuer Zieltext";target.settings.theme="light";
+  const successful=makeAccess(base,{beforeWrite:async()=>{
+   const copies=await store.listForUser("synthetic-user-A");
+   assert(copies.length===1,"Cloud-Schreiben begann vor dauerhaft bestätigter Recovery-Kopie");
+   const restored=await store.getById({id:copies[0].id,userId:"synthetic-user-A"});
+   assert(restored.payload.targetSnapshot.entries[0].notes==="Neuer Zieltext","Recovery-Zielstand fehlt oder ist unvollständig");
+  }});
+  const preflight=window.MVACloudSyncPreflight.create({access:successful.access,codec});
+  const pipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight,access:successful.access,codec});
+  const saved=await pipeline.save({legacySnapshot:base,targetSnapshot:target});
+  assert(saved.status==="saved"&&saved.verified&&successful.writes===1,"Änderung wurde nicht vollständig bestätigt");
+  assert(codec.types.every(type=>JSON.stringify(successful.records[type].data)===JSON.stringify(codec.split(target)[type])),"Sieben Gruppen stimmen nach Read-back nicht");
+  log("Geänderter Stand: Auth geprüft, vollständige IndexedDB-Notfallkopie committed und zurückgelesen, danach atomarer Cloud-Schreibsimulator und Read-back aller sieben Gruppen");
+  const unchanged=makeAccess(base);const unchangedPipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:unchanged.access,codec}),access:unchanged.access,codec});
+  const same=await unchangedPipeline.save({legacySnapshot:base,targetSnapshot:base});
+  assert(same.status==="unchanged"&&unchanged.writes===0&&(await store.listForUser("synthetic-user-A")).length===1,"Unveränderter Stand erzeugte unnötige Recovery-/Cloud-Schreibvorgänge");
+  log("Unveränderter Spielstand: keine zusätzliche Recovery-Kopie und kein Cloud-Schreibzugriff");
+  const noUserAccess=makeAccess(base);currentUser=null;
+  const noUserPipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:noUserAccess.access,codec}),access:noUserAccess.access,codec});
+  let stopped=false;try{await noUserPipeline.save({legacySnapshot:base,targetSnapshot:target})}catch(e){stopped=true}
+  assert(stopped&&noUserAccess.writes===0&&(await store.listForUser("synthetic-user-A")).length===1,"Fehlender Benutzer wurde nicht vor allen Schreibzugriffen gestoppt");
+  log("Abgemeldeter Benutzer: Stopp vor Recovery- und Cloud-Schreiben");
+  currentUser="synthetic-user-A";
+  const authErrorClient={auth:{getUser:async()=>({data:{user:null},error:{message:"simulierter Auth-Fehler"}})}};
+  const authErrorAccess=makeAccess(base);
+  const authErrorPipeline=window.MVACloudSavePipeline.create({supabaseClient:authErrorClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:authErrorAccess.access,codec}),access:authErrorAccess.access,codec});
+  stopped=false;try{await authErrorPipeline.save({legacySnapshot:base,targetSnapshot:target})}catch(e){stopped=true}
+  assert(stopped&&authErrorAccess.writes===0,"Auth-Fehler wurde nicht sicher gestoppt");
+  log("Supabase-Auth-Fehler: Stopp vor Recovery- und Cloud-Schreiben");
+  const failingStore={save:async()=>{throw Error("simulierter IndexedDB-Ausfall")}};
+  const storageAccess=makeAccess(base);
+  const storagePipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:failingStore,preflight:window.MVACloudSyncPreflight.create({access:storageAccess.access,codec}),access:storageAccess.access,codec});
+  stopped=false;try{await storagePipeline.save({legacySnapshot:base,targetSnapshot:target})}catch(e){stopped=/IndexedDB-Ausfall/.test(e.message)}
+  assert(stopped&&storageAccess.writes===0,"IndexedDB-Fehler wurde nicht vor Cloud-Schreiben gestoppt");
+  log("IndexedDB-Ausfall: Cloud-Schreiben bleibt gesperrt");
+  const conflictAccess=makeAccess(base,{conflict:true});
+  const conflictPipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:conflictAccess.access,codec}),access:conflictAccess.access,codec});
+  stopped=false;try{await conflictPipeline.save({legacySnapshot:base,targetSnapshot:target})}catch(e){stopped=e.code==="MVA_REVISION_CONFLICT"}
+  assert(stopped&&conflictAccess.writes===1&&(await store.listForUser("synthetic-user-A")).length===2,"Versionskonflikt oder Recovery-Erhalt fehlerhaft");
+  log("Versionskonflikt: lokale Recovery-Kopie bleibt erhalten; kein Legacy-Rückschreiben");
+  const mismatchAccess=makeAccess(base,{badReadback:true});
+  const mismatchPipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:mismatchAccess.access,codec}),access:mismatchAccess.access,codec});
+  stopped=false;try{await mismatchPipeline.save({legacySnapshot:base,targetSnapshot:target})}catch(e){stopped=e.code==="MVA_POST_WRITE_READBACK_MISMATCH"}
+  assert(stopped&&mismatchAccess.writes===1&&(await store.listForUser("synthetic-user-A")).length===3,"Read-back-Abweichung oder Recovery-Erhalt fehlerhaft");
+  log("Read-back-Abweichung: Sicherheitsstopp; vorherige lokale Recovery-Kopie bleibt erhalten");
+  currentUser="synthetic-user-B";
+  const accountAccess=makeAccess(base);
+  const accountPipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:accountAccess.access,codec}),access:accountAccess.access,codec});
+  await accountPipeline.save({legacySnapshot:base,targetSnapshot:target});
+  assert((await store.listForUser("synthetic-user-B")).length===1&&(await store.listForUser("synthetic-user-A")).length===3,"Kontowechsel wurde nicht sauber getrennt");
+  log("Kontowechsel: Auth-ID wird beim Speichern erneut ermittelt; Recovery-Kopien bleiben je Konto getrennt");
+  const mismatchBase=clone(base);mismatchBase.entries[0].notes="fremde Cloud-Änderung";
+  const baselineAccess=makeAccess(base);const baselinePipeline=window.MVACloudSavePipeline.create({supabaseClient,recoveryStore:store,preflight:window.MVACloudSyncPreflight.create({access:baselineAccess.access,codec}),access:baselineAccess.access,codec});
+  stopped=false;try{await baselinePipeline.save({legacySnapshot:mismatchBase,targetSnapshot:target})}catch(e){stopped=e.code==="MVA_GROUP_BASELINE_MISMATCH"}
+  assert(stopped&&baselineAccess.writes===0&&(await store.listForUser("synthetic-user-B")).length===1,"Baseline-Abweichung wurde nicht vor Recovery/Cloud gestoppt");
+  log("Abweichende Legacy-Baseline: Stopp vor Recovery- und Cloud-Schreiben");
+  assert(authCalls>=5,"Auth wurde nicht bei jedem veränderten Speichervorgang erneut abgefragt");
+  out.textContent+="\nERGEBNIS: Alle Pipeline-Simulationen bestanden. Kein echter Supabase-Login, keine echten Cloud-Schreibzugriffe und keine App-Integration.";
+ }catch(error){out.textContent+="\nFEHLER: "+(error.stack||error.message);console.error(error)}
+ finally{
+  if(store)await store.close();
+  await new Promise(resolve=>{const req=indexedDB.deleteDatabase(dbName);req.onsuccess=req.onerror=req.onblocked=()=>resolve()});
+  button.disabled=false;
+ }
+}
+button.addEventListener("click",run);
+</script></body></html>
