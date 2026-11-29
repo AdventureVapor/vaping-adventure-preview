@@ -1237,7 +1237,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 ### Medienreferenzprüfung – Korrektur der Array-Pfadzuordnung
 - [x] Fehler behoben: Array-Indizes wie `devices[0]` wurden fälschlich als Datengruppenname interpretiert; Gruppennamen werden jetzt vor dem Array-Index erkannt.
 - [x] Legacy-Feldname `Fotos` wird korrekt der getrennten Gruppe `photos` zugeordnet.
-- [ ] Erneuter Nur-Lese-Liveabgleich im Preview-Konto; Ergebnis muss alle sieben Medien einzeln bewerten.
+- [x] Zwei vorhandene Fotos im Preview-Testkonto erneut geprüft: beide per authentifiziertem GET abgerufen, AES-GCM-entschlüsselt, Dateigröße und SHA-256 geprüft; beide bytegenau identisch zum Legacy-Original (29.11.2026, Nutzerprüfung; 0 Schreibzugriffe/Uploads/RPCs).
+- [x] Gesamte Nur-Leseprüfung so erweitert, dass Fotos anhand entschlüsselter Bytes statt anhand unterschiedlicher Speicherrepräsentationen verglichen werden (PR #145).
+- [ ] Gesamte Nur-Leseprüfung aller sieben Datengruppen im Preview-Konto erneut ausführen und Ergebnis dokumentieren.
 
 ### Atomare Cloud-Migration – SQL-Vorlage vor Live-Einrichtung geprüft (28.11.2026)
 - [x] Vorhandene Tabelle, sieben erlaubte Datengruppen, Primärschlüssel und RLS-Policies im Supabase-Projekt ausschließlich lesend geprüft.
