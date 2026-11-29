@@ -122,7 +122,7 @@ form.addEventListener("submit",async event=>{
    "Legacy-Spielstand: entschlüsselt",
    "Legacy-Bestand: "+c.entries+" Einträge · "+c.devices+" Geräte · "+c.strains+" Sorten · "+c.photos+" Fotos",
    "Datengruppen: "+audit.existingCount+"/7 vorhanden; "+audit.matchingCount+"/7 stimmen exakt überein",
-   ...TYPES.map(type=>{const r=records[type];return (r.exists?"✓ ":"✗ ")+type+" – "+(r.exists?"Revision "+r.revision:"fehlt")+(r.exists&&!audit.status.find(x=>x.type===type)?.matches?" – ABWEICHUNG":"")}),
+   ...TYPES.map(type=>{const r=records[type];return (r.exists?"✓ ":"✗ ")+type+" – "+(r.exists?"Revision "+r.revision:"fehlt")+(r.exists&&audit.mismatched.includes(type)?" – ABWEICHUNG":"")}),
    "Fehlend: "+(audit.missing.join(", ")||"keine"),
    "Abweichend: "+(audit.mismatched.join(", ")||"keine"),
    "",
