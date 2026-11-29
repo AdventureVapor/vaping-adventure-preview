@@ -136,7 +136,7 @@ async function run(){
   }finally{await env.cleanup()}
  }
  try{
-  await test("Erfolgsfall: zwei Recovery-Kopien, verschlüsseltes Foto bytegeprüft, sieben Gruppen atomar angelegt und vollständig mit Revision 1 zurückgelesen",{},async({env,result,stats})=>{
+  await test("Erfolgsfall: zwei Recovery-Kopien, verschlüsseltes Foto bytegeprüft, sieben Gruppen atomar angelegt und vollständig mit Revision 1 zurückgelesen",{},async({env,result,error,stats})=>{
    assert(result?.status==="migrated"&&result.verified,"Migration nicht erfolgreich bestätigt: "+(error?.stack||"kein Ergebnis zurückgegeben"));
    assert(result.groups===7&&result.revisions.every(x=>x.revision===1),"Nicht alle sieben Gruppen Revision 1");
    assert(result.media.total===1&&result.media.verified===1,"Foto nicht bytegenau bestätigt");
