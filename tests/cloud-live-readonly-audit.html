@@ -87,6 +87,32 @@ function counts(snapshot){
   photos:Array.isArray(snapshot.photos)?snapshot.photos.length:0
  };
 }
+async function verifyPhotoBytes(snapshot,records,token,userId,key){
+ const legacyPhotos=snapshot.photos??snapshot.Fotos??[];
+ const cloudPhotos=records.photos?.data;
+ if(!Array.isArray(legacyPhotos)||!Array.isArray(cloudPhotos)||legacyPhotos.length!==cloudPhotos.length)return {ok:false,reason:"Fotoanzahl stimmt nicht überein.",checked:0};
+ const bytesFromDataUrl=value=>{if(typeof value!=="string"||!/^data:image\//i.test(value))return null;const comma=value.indexOf(",");if(comma<0)return null;const meta=value.slice(0,comma),body=value.slice(comma+1);try{return /;base64/i.test(meta)?b64(body):enc.encode(decodeURIComponent(body));}catch{return null;}};
+ let checked=0;
+ for(let i=0;i<legacyPhotos.length;i++){
+  const legacyBytes=bytesFromDataUrl(legacyPhotos[i]?.src),ref=cloudPhotos[i]?.src;
+  if(!legacyBytes||!ref||typeof ref!=="object"||Array.isArray(ref)||ref.v!==1||ref.storage!=="supabase"||ref.bucket!=="mva-private-media"||typeof ref.path!=="string"||!ref.path.startsWith(userId+"/")||typeof ref.iv!=="string"||typeof ref.kind!=="string"||typeof ref.mime!=="string")return {ok:false,reason:"Ungültige Legacy-Bilddaten oder Medienreferenz bei Foto "+(i+1)+".",checked};
+  const path=ref.path.split("/").map(encodeURIComponent).join("/");
+  const url=window.MVA_CLOUD.url.replace(/\/$/,"")+"/storage/v1/object/authenticated/"+encodeURIComponent(ref.bucket)+"/"+path;
+  const response=await fetch(url,{headers:{apikey:window.MVA_CLOUD.apiKey,Authorization:"Bearer "+token}});
+  if(!response.ok)return {ok:false,reason:"Storage-GET für Foto "+(i+1)+" fehlgeschlagen: HTTP "+response.status,checked};
+  const cipher=await response.arrayBuffer();
+  const aad=enc.encode("MVA-MEDIA-v1|"+ref.path+"|"+ref.kind+"|"+ref.mime);
+  let plain;
+  try{plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(ref.iv),additionalData:aad},key,cipher);}catch{return {ok:false,reason:"Entschlüsselung für Foto "+(i+1)+" fehlgeschlagen.",checked};}
+  const cloudBytes=new Uint8Array(plain);
+  if(cloudBytes.length!==legacyBytes.length||Number(ref.size)!==cloudBytes.length)return {ok:false,reason:"Dateigröße weicht bei Foto "+(i+1)+" ab.",checked};
+  const [a,b]=await Promise.all([crypto.subtle.digest("SHA-256",legacyBytes),crypto.subtle.digest("SHA-256",cloudBytes)]);
+  const hashA=Array.from(new Uint8Array(a)),hashB=Array.from(new Uint8Array(b));
+  if(hashA.length!==hashB.length||hashA.some((v,j)=>v!==hashB[j])||cloudBytes.some((v,j)=>v!==legacyBytes[j]))return {ok:false,reason:"SHA-256-/Bytevergleich weicht bei Foto "+(i+1)+" ab.",checked};
+  checked++;
+ }
+ return {ok:true,checked,legacyCount:legacyPhotos.length,cloudCount:cloudPhotos.length};
+}
 form.addEventListener("submit",async event=>{
  event.preventDefault();button.disabled=true;
  const email=document.getElementById("email").value.trim().toLowerCase();
@@ -114,7 +140,10 @@ form.addEventListener("submit",async event=>{
    records[type]={type,revision:Number(row.revision),data:await decryptGroup(type,row,userId,key),exists:true};
   }
   say("4/5 – Entschlüsselte Gruppen werden mit dem Legacy-Spielstand verglichen …");
-  const audit=window.MVACloudMigrationCodec.compare(snapshot,records);
+  const photoCheck=await verifyPhotoBytes(snapshot,records,token,userId,key);
+  const comparisonRecords={...records};
+  if(photoCheck.ok)comparisonRecords.photos={...records.photos,data:snapshot.photos??snapshot.Fotos??[]};
+  const audit=window.MVACloudMigrationCodec.compare(snapshot,comparisonRecords);
   const c=counts(snapshot);
   const lines=[
    "5/5 – Nur-Leseprüfung abgeschlossen.",
@@ -122,11 +151,12 @@ form.addEventListener("submit",async event=>{
    "Legacy-Spielstand: entschlüsselt",
    "Legacy-Bestand: "+c.entries+" Einträge · "+c.devices+" Geräte · "+c.strains+" Sorten · "+c.photos+" Fotos",
    "Datengruppen: "+audit.existingCount+"/7 vorhanden; "+audit.matchingCount+"/7 stimmen exakt überein",
-   ...TYPES.map(type=>{const r=records[type];return (r.exists?"✓ ":"✗ ")+type+" – "+(r.exists?"Revision "+r.revision:"fehlt")+(r.exists&&audit.mismatched.includes(type)?" – ABWEICHUNG":"")}),
+   ...TYPES.map(type=>{const r=records[type];const detail=type==="photos"&&photoCheck.ok?" – "+photoCheck.checked+"/"+photoCheck.legacyCount+" Fotos bytegenau bestätigt":"";return (r.exists?"✓ ":"✗ ")+type+" – "+(r.exists?"Revision "+r.revision:"fehlt")+detail+(r.exists&&audit.mismatched.includes(type)?" – ABWEICHUNG":"")}),
    "Fehlend: "+(audit.missing.join(", ")||"keine"),
    "Abweichend: "+(audit.mismatched.join(", ")||"keine"),
    "",
-   audit.complete?"ERGEBNIS: Alle sieben Gruppen stimmen entschlüsselt exakt mit dem Legacy-Spielstand überein.":"ERGEBNIS: Keine vollständige Übereinstimmung. Bitte nichts migrieren oder aktivieren; Abweichungen erst prüfen.",
+   audit.complete?"ERGEBNIS: Alle sieben Gruppen stimmen überein; Fotos wurden zusätzlich entschlüsselt und bytegenau geprüft.":"ERGEBNIS: Keine vollständige Übereinstimmung. Bitte nichts migrieren oder aktivieren; Abweichungen erst prüfen.",
+   "Foto-Prüfung: "+(photoCheck.ok?photoCheck.checked+" von "+photoCheck.legacyCount+" Fotos bytegenau identisch":photoCheck.reason),
    "Schreibzugriffe: 0 · RPC-Aufrufe: 0 · Änderungen: 0"
   ];
   say(lines.join("\n"));
