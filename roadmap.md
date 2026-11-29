@@ -1301,7 +1301,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Ablauf: Legacy-Baseline prüfen → authentifizierte Recovery-Kopie dauerhaft in IndexedDB speichern und intern zurücklesen/verifizieren → erst danach atomaren Cloud-Schreibweg aufrufen → anschließend alle sieben Gruppen zurücklesen und vergleichen.
 - [x] Unveränderte Spielstände erzeugen weder Recovery-Kopie noch Cloud-Schreibzugriff.
 - [x] Isolierte Simulationstestseite `tests/cloud-save-pipeline-test.html` mit echtem IndexedDB-Recovery-Store und ausschließlich synthetischer Auth-/Cloud-Simulation ergänzt.
-- [ ] In Preview ausführen und vollständige Testausgabe prüfen; erwartet werden Baseline-Stopp, fehlender Benutzer/Auth-Fehler, IndexedDB-Ausfall, atomarer Versionskonflikt, Read-back-Abweichung und Kontowechsel.
+- [x] In Preview ausgeführt; alle neun Pipeline-Simulationen bestanden (Nutzerprüfung, 29.11.2026): Recovery vor Cloud-Schreiben, unveränderter Stand ohne Schreibzugriff, fehlender Benutzer/Auth-Fehler, IndexedDB-Ausfall, Versionskonflikt, Read-back-Abweichung, Kontotrennung und Baseline-Sicherheitsstopp.
 - [ ] Erst nach erfolgreicher Simulation und separater Freigabe echte Supabase-Auth-Sitzung und reale Cloud-Zugriffsschicht in einem gesonderten Schritt prüfen.
 - [ ] Keine Integration in `app.js`; normale App-Speichervorgänge bleiben unverändert auf dem Legacy-Speicherweg.
 - [ ] Keine Produktionsänderung und keine Veränderung/Löschung vorhandener Nutzer-, Tagebuch- oder Mediendaten.
