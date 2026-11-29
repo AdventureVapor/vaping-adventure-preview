@@ -1315,3 +1315,10 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Keine Produktionsänderung und keine Veränderung/Löschung vorhandener Nutzer-, Tagebuch- oder Mediendaten.
 
 **Sicherheitsgrenze:** Diese Pipeline ist nur eine isolierte Zusammensetzung. Ihre Testseite verwendet simulierte Auth- und Cloud-Antworten; sie ist kein echter Supabase-Live-Test und aktiviert keine reguläre Synchronisierung. Die lokalen Testdaten liegen in einer eigens benannten IndexedDB-Datenbank, die der Test nach Abschluss löscht.
+
+## Kontrolliert Vapen – Schritt 2 (29.11.2026)
+- [x] Pro-&-Kontra-Reflexionsbereich oberhalb der bestehenden Vierfeldertafel in Preview ergänzt.
+- [x] Körperliche Auswirkungen als Checkbox-Liste sowie Textfelder für negative/positive Lebensbereiche, persönlichen Nutzen, drei wichtigste Reduktionsgründe und Notizen ergänzt.
+- [x] Neue Antworten werden getrennt von der bestehenden Vierfeldertafel in `controlledVaping.step2Reflection` gespeichert.
+- [ ] Browserprüfung in Preview durchführen; Eingaben speichern, Seite verlassen und erneut öffnen, um die Wiederherstellung zu prüfen.
+- [ ] Englische und französische Übersetzungen für den neuen Reflexionsbereich ergänzen.
