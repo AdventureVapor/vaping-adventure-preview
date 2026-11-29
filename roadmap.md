@@ -20,6 +20,7 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 **Wichtig:** „Umgesetzt“ bedeutet nicht automatisch „produktionsreif“. Alle Änderungen bleiben in Preview, bis die jeweilige QA abgeschlossen und die Produktionsübernahme ausdrücklich freigegeben wurde.
 
 ## Cloud-Speicherung – atomare Migrationsvorbereitung (28.11.2026)
+- [x] Isolierte Live-Prüfseite vorbereitet: echte Supabase-Anmeldung, Legacy-SELECT, sieben `mva_data`-SELECTs und entschlüsselter Vergleich; keine Schreib-/RPC-Aufrufe. Live-Ausführung im Preview-Testkonto steht noch aus.
 
 - [x] Nachweis erbracht: sieben vorhandene Medienreferenzen wurden vom Nutzer bytegenau bestätigt (2 PDF-Anleitungen, 1 Gerätebild, 4 Galerie-Fotos); keine Referenz fehlt oder weicht ab.
 - [x] Legacy-Feldalias `Fotos` wird bei der Aufteilung sicher auf `photos` abgebildet; falls beide Felder vorhanden und unterschiedlich sind, stoppt die Migration.
