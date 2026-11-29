@@ -927,3 +927,31 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
 .home-vaping-table .home-vaping-today{background:var(--accent-bg,var(--blue));box-shadow:inset 1px 0 0 var(--accent,var(--green)),inset -1px 0 0 var(--accent,var(--green));font-weight:800}
 .home-vaping-table thead .home-vaping-today{background:var(--accent,var(--green));color:var(--on-accent,#fff)}
 .home-vaping-today-label{display:block;margin-top:3px;font-size:10px;font-weight:800;letter-spacing:.03em}
+
+
+/* Kontrolliert Vapen – Schritt 2: übersichtliche Reflexionsfelder */
+.cv-step2-reflection{max-width:1180px}
+.cv-step2-reflection>h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin-bottom:22px}
+.cv-reflection-block{margin:22px 0 28px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface,rgba(128,128,128,.035))}
+.cv-reflection-block>h3{margin:0 0 10px;font-size:1.15rem}
+.cv-reflection-block>.muted{margin:0 0 16px;line-height:1.55}
+.cv-reflection-checklist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cv-reflection-checklist label{display:flex;align-items:center;gap:10px;min-width:0;min-height:54px;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:.94rem;line-height:1.35;cursor:pointer}
+.cv-reflection-checklist label:has(input:checked){border-color:var(--green);background:var(--accent-bg,rgba(80,130,70,.12))}
+.cv-reflection-checklist input{flex:0 0 19px;width:19px;height:19px;accent-color:var(--green)}
+.cv-reflection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cv-reflection-item{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.cv-reflection-item h3{margin:0 0 7px;font-size:1.02rem}
+.cv-reflection-item>.muted{margin:0 0 12px;font-size:.9rem;line-height:1.5}
+.cv-reflection-field{display:flex;flex-direction:column;gap:7px;min-width:0;margin:8px 0 0}
+.cv-reflection-field>span{font-size:.9rem;font-weight:700;color:var(--muted)}
+.cv-reflection-field textarea.field{display:block;width:100%;min-width:0;min-height:132px;padding:12px 13px;resize:vertical;line-height:1.5;font:inherit}
+.cv-reflection-reasons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cv-reflection-reason{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.cv-reflection-reason h3{margin:0 0 10px;font-size:1.02rem}
+.cv-reflection-reason .cv-reflection-field textarea.field{min-height:108px}
+.cv-reflection-notes{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.cv-reflection-notes h3{margin:0 0 8px}
+.cv-reflection-notes .cv-reflection-field textarea.field{min-height:180px}
+@media(max-width:900px){.cv-reflection-checklist{grid-template-columns:repeat(3,minmax(0,1fr))}.cv-reflection-reasons{grid-template-columns:1fr}}
+@media(max-width:650px){.cv-reflection-block{padding:14px}.cv-reflection-checklist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cv-reflection-checklist label{padding:10px;min-height:50px;font-size:.88rem}.cv-reflection-grid{grid-template-columns:1fr}.cv-reflection-item,.cv-reflection-reason{padding:13px}.cv-reflection-field textarea.field{min-height:120px}}
