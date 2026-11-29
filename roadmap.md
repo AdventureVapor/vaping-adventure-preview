@@ -19,6 +19,13 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 
 **Wichtig:** „Umgesetzt“ bedeutet nicht automatisch „produktionsreif“. Alle Änderungen bleiben in Preview, bis die jeweilige QA abgeschlossen und die Produktionsübernahme ausdrücklich freigegeben wurde.
 
+## Fotos-Datengruppe – gezielte Nur-Lese-Diagnose (29.11.2026)
+- [x] Separate Preview-Prüfseite ergänzt: Legacy-Feld `photos` wird entschlüsselt und direkt mit der entschlüsselten Cloud-Datengruppe verglichen.
+- [x] Unterschiede werden datensparsam ausschließlich als Feldpfade, Datentypen und Größen ausgegeben; Bilddaten, URLs, Dateinamen und Inhalte bleiben verborgen.
+- [x] Ausschließlich Authentifizierung und SELECT-Abfragen; keine Schreib-, RPC-, Upload-, Lösch-, Migrations- oder Reparaturaktionen.
+- [ ] Diagnose mit dem Preview-Testkonto ausführen und die gemeldeten Feldpfade auswerten.
+- [ ] Erst nach Ursachenklärung und erneuter erfolgreicher Nur-Lese-Prüfung weitere Schritte erwägen. Normale App-Speicherung und Production bleiben unverändert.
+
 ## Cloud-Speicherung – atomare Migrationsvorbereitung (28.11.2026)
 - [x] Isolierte Live-Prüfseite vorbereitet: echte Supabase-Anmeldung, Legacy-SELECT, sieben `mva_data`-SELECTs und entschlüsselter Vergleich; keine Schreib-/RPC-Aufrufe. Live-Ausführung im Preview-Testkonto steht noch aus.
 
