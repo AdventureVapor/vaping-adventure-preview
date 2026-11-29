@@ -1001,6 +1001,30 @@ function controlledVapingStep(v,n){
  const t=(titles[lang]||titles.de)[n-1];
  const nav=lang==='en'?{back:'← Programme overview',prev:'← Previous',next:'Next →'}:lang==='fr'?{back:'← Aperçu du programme',prev:'← Précédent',next:'Suivant →'}:{back:'← Programmübersicht',prev:'← Zurück',next:'Weiter →'};
  const fourLang=lang==='en'?{left:'Continue consuming as before',right:'Change consumption',adv:'Advantage',dis:'Disadvantage',save:'Save answers',saved:'Your answers have been saved.',hint:'You can edit your answers at any time and save them again.'}:lang==='fr'?{left:'Continuer comme avant',right:'Changer sa consommation',adv:'Avantage',dis:'Inconvénient',save:'Enregistrer les réponses',saved:'Vos réponses ont été enregistrées.',hint:'Vous pouvez modifier vos réponses à tout moment et les enregistrer à nouveau.'}:{left:'Weiter konsumieren wie bisher',right:'Konsum ändern',adv:'Vorteil',dis:'Nachteil',save:'Antworten speichern',saved:'Deine Antworten wurden gespeichert.',hint:'Du kannst deine Antworten jederzeit ändern und erneut speichern.'};
+
+ const reflectionSaved=db.controlledVaping?.step2Reflection||{};
+ const reflectionText=(key)=>esc(reflectionSaved[key]||'');
+ const reflectionArea=(key,label,rows=3)=>'<label class="cv-reflection-field"><span>'+label+'</span><textarea class="field" rows="'+rows+'" maxlength="10000" data-cv2-reflection="'+key+'" placeholder="Hier deine Antwort eintragen …">'+reflectionText(key)+'</textarea></label>';
+ const reflectionChecks=['Zittern, unruhige Hände','Schwindel','Konzentrationsschwierigkeiten','Beschleunigter Herzschlag','Kopfschmerzen','Magenbeschwerden','Erkrankungen','Unfälle','Notfälle','Nächtliche Unruhe','Schwitzen','Übelkeit, Erbrechen','Energielosigkeit','Entgiftungsbehandlung wegen Vapens'];
+ const reflectionSection=n===2?'<section class="card cv-step-card cv-step2-reflection"><h2>Pro &amp; Kontra Veränderung abwägen</h2><h3>Negative Seiten des Vapens</h3><p class="muted">Kreuzen Sie bitte in der folgenden Auflistung die körperlichen Auswirkungen Ihres Vapens an.</p><div class="cv-reflection-checklist">'+reflectionChecks.map((item,index)=>'<label><input type="checkbox" data-cv2-symptom="'+index+'" '+((reflectionSaved.symptoms||[]).includes(item)?'checked':'')+'> <span>'+item+'</span></label>').join('')+'</div>'+
+ '<h3>Psychische Beeinträchtigungen</h3><p class="muted">z. B. Niedergeschlagenheit, Ängste, Selbstzweifel</p>'+reflectionArea('negativePsych','Eingabefeld')+
+ '<h3>Beruflicher Bereich</h3><p class="muted">z. B. Probleme, die gewohnte Arbeitsleistung zu erbringen; Beschwerden von Vorgesetzten oder Kollegen; fehlende Energie, sich bei Arbeitslosigkeit um eine Arbeit zu kümmern</p>'+reflectionArea('negativeWork','Eingabefeld')+
+ '<h3>Zwischenmenschliche Beziehungen</h3><p class="muted">z. B. Streit in der Familie oder mit Freunden wegen des Vapens</p>'+reflectionArea('negativeRelationships','Eingabefeld')+
+ '<h3>Freizeitaktivitäten</h3><p class="muted">z. B. sich zu nichts aufraffen zu können, Vernachlässigung von Hobbys</p>'+reflectionArea('negativeLeisure','Eingabefeld')+
+ '<h3>Finanzieller Bereich</h3><p class="muted">z. B. hohe Geldausgaben für Vapes, Liquids, Kräuter, Zigaretten etc.</p>'+reflectionArea('negativeFinancial','Eingabefeld')+
+ '<h3>Gesetzlicher Bereich</h3><p class="muted">z. B. durch Vapen in einer Nichtraucherzone</p>'+reflectionArea('negativeLegal','Eingabefeld')+
+ '<hr><h3>Positive Seiten des Vapings</h3><p class="muted">Tragen Sie bitte ein, in welchen Bereichen sich das Vaping in den letzten 12 Monaten positiv bei Ihnen ausgewirkt hat.</p>'+
+ '<h3>Körperlicher Bereich</h3><p class="muted">z. B. „Abstellen“ von Entzugserscheinungen, besseres Ertragen von Schmerzen, neue Energie tanken</p>'+reflectionArea('positivePhysical','Eingabebereich')+
+ '<h3>Psychischer Bereich</h3><p class="muted">z. B. Reduzierung unangenehmer Stimmungen wie Ärger, Wut, Niedergeschlagenheit, Trauer, Ängste, Selbstzweifel, Einsamkeitsgefühle, Aggressionen oder Gefühle von Leere</p>'+reflectionArea('positivePsych','Eingabebereich')+
+ '<h3>Bereich Arbeit / Arbeitslosigkeit</h3><p class="muted">z. B. beruflichen Stress oder Arbeitslosigkeit besser ertragen; mit Konflikten am Arbeitsplatz besser zurechtkommen</p>'+reflectionArea('positiveWork','Eingabebereich')+
+ '<h3>Zwischenmenschliche Beziehungen</h3><p class="muted">z. B. besser „aus sich herausgehen“ können; bei einer Einladung zum Mitkommen zum Vapen nicht „Nein“ sagen müssen; Zusammensein mit anderen Vapern genießen; Kontakt zu Szene-Freunden erhalten</p>'+reflectionArea('positiveRelationships','Eingabebereich')+
+ '<h3>Freizeit</h3><p class="muted">z. B. unangenehme Gefühle von Langeweile nicht aufkommen lassen oder „abstellen“</p>'+reflectionArea('positiveLeisure','Eingabebereich')+
+ '<hr><h3>Mein persönlicher Nutzen</h3><p class="muted">Nach all den vorigen Überlegungen: Welches sind die drei wichtigsten Gründe, das Vapen zu reduzieren oder einzustellen? Beschreiben Sie die Gründe so genau wie möglich.</p>'+
+ reflectionArea('mainReason1','Hauptgrund')+reflectionArea('mainReason1Detail','Nähere Erläuterung')+
+ reflectionArea('mainReason2','Zweitwichtigster Grund')+reflectionArea('mainReason2Detail','Nähere Erläuterung')+
+ reflectionArea('mainReason3','Drittwichtigster Grund')+reflectionArea('mainReason3Detail','Nähere Erläuterung')+
+ '<h3>Notizen, Fragen, Ideen, …</h3>'+reflectionArea('notes','',6)+
+ '<div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" id="cv2-reflection-save">Zusätzliche Antworten speichern</button></div></section>':'';
  const saved=db.controlledVaping?.step2FourField||{};
  const fields=[['continueAdv',fourLang.left,fourLang.adv],['changeAdv',fourLang.right,fourLang.adv],['continueDis',fourLang.left,fourLang.dis],['changeDis',fourLang.right,fourLang.dis]];
  const table=n===2?'<section class="card cv-step-card"><h2>'+(lang==='en'?'Pros and cons of change':lang==='fr'?'Avantages et inconvénients du changement':'Pro / Kontra Veränderung')+'</h2><p class="muted">'+fourLang.hint+'</p><div class="cv-four-grid">'+fields.map(([key,col,row])=>'<label class="cv-four-cell"><span class="cv-four-col">'+col+'</span><strong>'+row+'</strong><textarea class="field" rows="5" maxlength="5000" data-cv-four="'+key+'" placeholder="'+(lang==='en'?'Write your thoughts here…':lang==='fr'?'Écrivez vos réflexions ici…':'Hier deine Gedanken eintragen …')+'">'+esc(saved[key]||'')+'</textarea></label>').join('')+'</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" id="cv-four-save">'+fourLang.save+'</button></div></section>' : '';
@@ -1056,8 +1080,20 @@ function controlledVapingStep(v,n){
    }).join(''):'<p class="muted">'+(lang==='en'?'No categories are currently active.':lang==='fr'?'Aucune catégorie n’est actuellement active.':'Aktuell ist keine Konsumkategorie aktiviert.')+'</p>')+
    '<div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn primary" id="cv3-save">'+copy.save+'</button></div></section>';
  }
- v.innerHTML=header('KONTROLLIERT VAPEN','Schritt '+n+': '+t,'12-Schritte-Programm','')+table+balance+
+ v.innerHTML=header('KONTROLLIERT VAPEN','Schritt '+n+': '+t,'12-Schritte-Programm','')+reflectionSection+table+balance+
  '<div class="row mobile-stack" style="max-width:900px;margin:24px auto;justify-content:space-between;gap:10px"><button class="btn soft" data-page="controlledVaping">'+nav.back+'</button><div class="row" style="gap:8px">'+(n>1?'<button class="btn" data-page="cvStep'+(n-1)+'">'+nav.prev+'</button>':'')+(n<12?'<button class="btn primary" data-page="cvStep'+(n+1)+'">'+nav.next+'</button>':'')+'</div></div>';
+
+ if(n===2){
+  v.querySelector('#cv2-reflection-save')?.addEventListener('click',()=>{
+   db.controlledVaping ||= {};
+   const current=db.controlledVaping.step2Reflection||{};
+   current.symptoms=Array.from(v.querySelectorAll('[data-cv2-symptom]:checked')).map(box=>reflectionChecks[Number(box.dataset.cv2Symptom)]).filter(Boolean);
+   v.querySelectorAll('[data-cv2-reflection]').forEach(field=>{current[field.dataset.cv2Reflection]=field.value.trim()});
+   db.controlledVaping.step2Reflection=current;
+   put();
+   toast('Deine Antworten zu Pro & Kontra wurden gespeichert.');
+  });
+ }
  if(n===2){
   v.querySelector('#cv-four-save')?.addEventListener('click',()=>{
    db.controlledVaping ||= {};
