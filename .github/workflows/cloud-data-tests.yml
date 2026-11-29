@@ -66,5 +66,21 @@ jobs:
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Run isolated legacy first-migration simulations
+        run: |
+          node - <<'NODE'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage();
+            await page.goto('http://127.0.0.1:8080/tests/cloud-legacy-first-migration-test.html');
+            await page.click('#run');
+            await page.waitForFunction(()=>/ERGEBNIS:|FEHLER nach/.test(document.querySelector('#out').textContent),{timeout:30000});
+            const result=await page.locator('#out').textContent();
+            console.log('Legacy-Erstmigration: '+result);
+            if(!result.includes('13/13 Simulationen bestanden'))throw Error('Legacy-Erstmigrations-Simulation fehlgeschlagen');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
       - name: Run settings and category preference browser tests
         run: node tests/settings-ui.test.js
