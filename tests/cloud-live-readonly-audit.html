@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My Vaping Adventure – Cloud-Leseprüfung</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101713;color:#edf4ed}
+body{max-width:760px;margin:32px auto;padding:0 18px}
+main{background:#1b2820;border:1px solid #38513f;border-radius:16px;padding:24px}
+h1{font-size:1.55rem;margin-top:0}p{color:#c6d4c8}
+label{display:block;margin:14px 0 6px}input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #58705d;background:#0e1711;color:white;font:inherit}
+button{margin-top:18px;padding:12px 18px;border:0;border-radius:9px;background:#7dbb83;color:#102014;font-weight:700;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#status{white-space:pre-wrap;background:#101a13;border-radius:10px;padding:16px;margin-top:18px;min-height:80px}
+.warn{border-left:4px solid #d5aa55;padding-left:12px}
+small{color:#b4c6b7}
+</style>
+</head>
+<body>
+<main>
+<h1>Read-only-Prüfung der Cloud-Datengruppen</h1>
+<p>Diese separate Preview-Prüfung meldet sich mit deinem bestehenden Testkonto an, liest den Legacy-Spielstand und alle sieben verschlüsselten Datengruppen und vergleicht sie nach dem Entschlüsseln.</p>
+<p class="warn"><strong>Wichtig:</strong> Es werden ausschließlich Authentifizierung und Datenbank-SELECTs ausgeführt. Keine INSERT-, UPDATE-, DELETE- oder RPC-Aufrufe, keine Migration, keine Revisionserhöhung und keine Änderung an Tagebuch, Geräten, Fotos oder PDFs. Passwort und Sitzung werden nicht gespeichert.</p>
+<form id="audit-form">
+<label for="email">E-Mail-Adresse deines Preview-Testkontos</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Cloud-Passwort</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button id="run" type="submit">Nur-Leseprüfung starten</button>
+</form>
+<div id="status" role="status" aria-live="polite">Bereit. Bitte mit dem Preview-Testkonto anmelden.</div>
+<p><small>Die Prüfung zeigt nur Gruppenstatus, Eintragszahlen und Revisionen – keine Tagebuchinhalte oder Schlüssel.</small></p>
+</main>
+<script src="../cloud-config.js"></script>
+<script src="../cloud-migration-codec.js"></script>
+<script>
+(()=>{
+"use strict";
+const form=document.getElementById("audit-form"),button=document.getElementById("run"),status=document.getElementById("status");
+const TYPES=["entries","devices","strains","photos","game","controlledVaping","settings"];
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const say=s=>status.textContent=s;
+async function request(path,options={}){
+ const c=window.MVA_CLOUD;
+ if(!c||!/^https:\/\//.test(c.url||"")||!c.apiKey)throw Error("Cloud-Konfiguration fehlt.");
+ const response=await fetch(c.url.replace(/\/$/,"")+path,{...options,headers:{apikey:c.apiKey,"Content-Type":"application/json",...(options.headers||{})}});
+ const raw=await response.text();let data=null;
+ if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,300)}}}
+ if(!response.ok)throw Error(data?.msg||data?.message||data?.error_description||("HTTP "+response.status));
+ return data;
+}
+async function derive(password,salt){
+ const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function unwrap(key,box){
+ return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext)));
+}
+async function decryptLegacy(box,password){
+ let key;
+ if(box?.v===2&&box.envelope?.v===1){
+  const env=box.envelope,passwordKey=await derive(password,b64(env.password.salt));
+  const raw=await unwrap(passwordKey,env.password);
+  key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);
+ }else if(box?.v===1){
+  key=await derive(password,b64(box.salt));
+ }else throw Error("Legacy-Spielstand besitzt ein unbekanntes Verschlüsselungsformat.");
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext));
+ return {snapshot:JSON.parse(dec.decode(plain)),key};
+}
+async function decryptGroup(type,row,userId,key){
+ const rev=Number(row.revision);
+ if(!Number.isSafeInteger(rev)||rev<1)throw Error("Ungültige Revision bei "+type);
+ const payload=row.payload;
+ if(!payload||payload.v!==1||payload.algorithm!=="A256GCM"||Number(payload.revision)!==rev)throw Error("Ungültiges verschlüsseltes Format bei "+type);
+ const aad=enc.encode("MVA-DATA-v1|"+userId+"|"+type+"|"+rev);
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(payload.iv),additionalData:aad},key,b64(payload.ciphertext));
+ return JSON.parse(dec.decode(plain));
+}
+function counts(snapshot){
+ return {
+  entries:Array.isArray(snapshot.entries)?snapshot.entries.length:0,
+  devices:Array.isArray(snapshot.devices)?snapshot.devices.length:0,
+  strains:Array.isArray(snapshot.strains)?snapshot.strains.length:0,
+  photos:Array.isArray(snapshot.photos)?snapshot.photos.length:0
+ };
+}
+form.addEventListener("submit",async event=>{
+ event.preventDefault();button.disabled=true;
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ document.getElementById("password").value="";
+ try{
+  say("1/5 – Anmeldung wird geprüft …");
+  const auth=await request("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+  if(!auth?.access_token||!auth?.user?.id)throw Error("Supabase hat keine gültige Sitzung zurückgegeben.");
+  const token=auth.access_token,userId=auth.user.id;
+  const authUser=await request("/auth/v1/user",{headers:{Authorization:"Bearer "+token}});
+  if(authUser?.id!==userId)throw Error("Die bestätigte Auth-Benutzer-ID stimmt nicht überein.");
+  say("2/5 – Legacy-Spielstand wird ausschließlich gelesen …");
+  const legacyRows=await request("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(userId)+"&limit=1",{headers:{Authorization:"Bearer "+token}});
+  if(!Array.isArray(legacyRows)||!legacyRows[0]?.payload)throw Error("Für dieses Konto wurde kein Legacy-Spielstand gefunden. Es wurde nichts geschrieben.");
+  const {snapshot,key}=await decryptLegacy(legacyRows[0].payload,password);
+  say("3/5 – Sieben verschlüsselte Datengruppen werden gelesen …");
+  const rows=await request("/rest/v1/mva_data?select=data_type,payload,revision&user_id=eq."+encodeURIComponent(userId),{headers:{Authorization:"Bearer "+token}});
+  if(!Array.isArray(rows))throw Error("Unerwartete Antwort beim Lesen von mva_data.");
+  const byType=new Map(rows.map(row=>[row.data_type,row]));
+  const records={};
+  for(const type of TYPES){
+   const row=byType.get(type);
+   if(!row){records[type]={type,revision:0,data:null,exists:false};continue}
+   records[type]={type,revision:Number(row.revision),data:await decryptGroup(type,row,userId,key),exists:true};
+  }
+  say("4/5 – Entschlüsselte Gruppen werden mit dem Legacy-Spielstand verglichen …");
+  const audit=window.MVACloudMigrationCodec.compare(snapshot,records);
+  const c=counts(snapshot);
+  const lines=[
+   "5/5 – Nur-Leseprüfung abgeschlossen.",
+   "Auth: erfolgreich bestätigt",
+   "Legacy-Spielstand: entschlüsselt",
+   "Legacy-Bestand: "+c.entries+" Einträge · "+c.devices+" Geräte · "+c.strains+" Sorten · "+c.photos+" Fotos",
+   "Datengruppen: "+audit.existingCount+"/7 vorhanden; "+audit.matchingCount+"/7 stimmen exakt überein",
+   ...TYPES.map(type=>{const r=records[type];return (r.exists?"✓ ":"✗ ")+type+" – "+(r.exists?"Revision "+r.revision:"fehlt")+(r.exists&&!audit.status.find(x=>x.type===type)?.matches?" – ABWEICHUNG":"")}),
+   "Fehlend: "+(audit.missing.join(", ")||"keine"),
+   "Abweichend: "+(audit.mismatched.join(", ")||"keine"),
+   "",
+   audit.complete?"ERGEBNIS: Alle sieben Gruppen stimmen entschlüsselt exakt mit dem Legacy-Spielstand überein.":"ERGEBNIS: Keine vollständige Übereinstimmung. Bitte nichts migrieren oder aktivieren; Abweichungen erst prüfen.",
+   "Schreibzugriffe: 0 · RPC-Aufrufe: 0 · Änderungen: 0"
+  ];
+  say(lines.join("\n"));
+ }catch(error){
+  say("PRÜFUNG NICHT ABGESCHLOSSEN\n"+(error?.message||String(error))+"\n\nEs wurden keine Schreibzugriffe ausgeführt. Bei Verbindungsfehlern bitte später erneut versuchen.");
+ }finally{
+  document.getElementById("password").value="";
+  button.disabled=false;
+ }
+});
+})();
+</script>
+</body></html>
