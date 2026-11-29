@@ -128,9 +128,9 @@ async function run(){
  button.disabled=true;out.textContent="Simulationen laufen …\n";
  let passed=0;
  const log=message=>{passed++;out.textContent+="✓ "+message+"\n"};
- async function test(name,options,check){
+ async function test(name,options,check,prepare){
   const env=await makeEnv(options);
-  try{let result=null,error=null;try{result=await env.runner.migrate()}catch(e){error=e}
+  try{if(prepare)await prepare(env);let result=null,error=null;try{result=await env.runner.migrate()}catch(e){error=e}
    await check({env,result,error,stats:env.stats});
    log(name);
   }finally{await env.cleanup()}
@@ -149,13 +149,9 @@ async function run(){
   await test("Kontowechsel während der Vorbereitung: kein Datenbank-Schreibzugriff", {switchUserAt:4},async({env,error,stats})=>{
    assert(/Kontowechsel/.test(error?.message||"")&&stats.dbWrites===0&&stats.groupCount===0,"Kontowechsel nicht vor DB-Schreiben gestoppt");
   });
-  await test("Bereits vorhandene Datengruppe: 1/7 führt vor Recovery und Medienupload zum Stopp", {},async({env,error,stats})=>{
-   await env.seedOneGroup();
-   // Vorhandene Gruppe wird vor dem Start der Migration angelegt; danach Zustand neu prüfen.
-   assert(stats.groupCount===1,"Testgruppe fehlt");
-   let stopped=false;try{await env.runner.migrate()}catch(e){stopped=/bereits vorhanden/.test(e.message)}
-   assert(stopped&&stats.uploadCalls===0&&stats.groupCount===1,"Vorhandene Gruppe wurde nicht sicher behandelt");
-  });
+  await test("Bereits vorhandene Datengruppe: 1/7 führt vor Recovery und Medienupload zum Stopp", {},async({error,stats})=>{
+   assert(/bereits vorhanden/.test(error?.message||"")&&stats.uploadCalls===0&&stats.groupCount===1&&stats.dbWrites===1,"Vorhandene Gruppe wurde nicht sicher behandelt");
+  },async env=>{await env.seedOneGroup()});
   await test("Veränderte Legacy-Baseline: Stopp nach Vorbereitung, aber vor jedem Gruppen-Schreibzugriff", {changeLegacyAt:2},async({env,error,stats})=>{
    assert(/Legacy-Spielstand hat sich/.test(error?.message||"")&&stats.dbWrites===0&&stats.groupCount===0,"Legacy-Abweichung nicht gestoppt");
   });
