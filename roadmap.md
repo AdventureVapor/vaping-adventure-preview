@@ -1338,3 +1338,22 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Erst nach erfolgreicher Auth-, Lese- und isolierter Schreibprüfung sowie ausdrücklicher Freigabe über eine mögliche Anbindung an `app.js` entscheiden.
 
 **Sicherheitsgrenze:** Diese Adapter-/Prüfseitenänderung ändert weder `app.js` noch den normalen Speicherweg. Sie führt keine Cloud-Schreibzugriffe aus. Produktion bleibt unverändert.
+
+
+## Ergebnis: echte Supabase-Authentifizierung und Read-only-Cloudzugriff (29.11.2026)
+- [x] Echte Supabase-Passwortanmeldung erfolgreich bestätigt; Auth-Benutzer-ID serverseitig verifiziert.
+- [x] Legacy-Spielstand erfolgreich gelesen und entschlüsselt: 89 Einträge, 21 Geräte, 1 Sorte, 2 Fotos.
+- [x] Read-only-Adapter mit echter Sitzung ausgeführt; alle sieben Datengruppen erfolgreich gelesen und entschlüsselt:
+  - entries Revision 2
+  - devices Revision 2
+  - strains Revision 1
+  - photos Revision 1 (2 Medienreferenzen)
+  - game Revision 1
+  - controlledVaping Revision 1
+  - settings Revision 1
+- [x] Keine fehlenden oder ungültigen Gruppen; keine Abweichungen bei den sechs Nicht-Mediengruppen. Fotostruktur und Anzahl stimmen überein.
+- [x] Lauf bestätigte: 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Uploads, 0 Änderungen.
+- [ ] Als nächste separate Phase einen echten Schreib-/Read-back-Test ausschließlich mit einem eigens dafür vorgesehenen isolierten Testkonto oder Testdatensatz vorbereiten. Das bestehende Testkonto mit 89 Einträgen und seinen Medien bleibt unangetastet.
+- [ ] Keine Anbindung an `app.js` oder Aktivierung des regulären Speicherwegs ohne erfolgreiche isolierte Schreibprüfung und ausdrückliche Freigabe.
+
+**Einordnung:** Dieser Lauf belegt echte Authentifizierung und entschlüsselten Live-Lesezugriff auf alle sieben Gruppen. Die Fotomedien selbst wurden in diesem Lauf nicht erneut bytegenau geladen; deren Bytegleichheit wurde bereits in der vorherigen separaten Nur-Leseprüfung bestätigt.
