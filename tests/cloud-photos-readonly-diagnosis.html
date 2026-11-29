@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My Vaping Adventure – Foto-Diagnose</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101713;color:#edf4ed}
+body{max-width:820px;margin:32px auto;padding:0 18px}
+main{background:#1b2820;border:1px solid #38513f;border-radius:16px;padding:24px}
+h1{font-size:1.5rem;margin-top:0}p{color:#c6d4c8}
+label{display:block;margin:14px 0 6px}input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #58705d;background:#0e1711;color:white;font:inherit}
+button{margin-top:18px;padding:12px 18px;border:0;border-radius:9px;background:#7dbb83;color:#102014;font-weight:700;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#status{white-space:pre-wrap;overflow-wrap:anywhere;background:#101a13;border-radius:10px;padding:16px;margin-top:18px;min-height:100px}
+.warn{border-left:4px solid #d5aa55;padding-left:12px}
+small{color:#b4c6b7}
+</style>
+</head>
+<body><main>
+<h1>Nur-Lese-Diagnose der Fotodatengruppe</h1>
+<p>Diese Seite vergleicht ausschließlich das Feld <code>photos</code> aus dem entschlüsselten Legacy-Spielstand mit der entschlüsselten Cloud-Datengruppe <code>photos</code>. Sie zeigt Feldpfade, Datentypen und Größen – keine Bilddaten, URLs, Dateinamen oder Inhalte.</p>
+<p class="warn"><strong>Sicherheitsgrenze:</strong> Nur Authentifizierung und SELECT-Abfragen. Keine INSERT-, UPDATE-, DELETE- oder RPC-Aufrufe, keine Uploads, keine Migration und keine Reparatur. Es werden keine Daten im Browser gespeichert.</p>
+<form id="f">
+<label for="email">E-Mail-Adresse des Preview-Testkontos</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Cloud-Passwort</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="run" type="submit">Foto-Abweichung nur lesend untersuchen</button>
+</form>
+<div id="status" role="status" aria-live="polite">Bereit.</div>
+<p><small>Hinweis: Unterschiede werden auf maximal 100 Pfade begrenzt. Werte wie Bilddaten, Notizen und URLs werden niemals ausgegeben.</small></p>
+</main>
+<script src="../cloud-config.js"></script>
+<script src="../cloud-migration-codec.js"></script>
+<script>
+(()=>{
+"use strict";
+const form=document.getElementById("f"),button=document.getElementById("run"),out=document.getElementById("status");
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const say=s=>out.textContent=s;
+async function request(path,options={}){
+ const c=window.MVA_CLOUD;
+ if(!c||!/^https:\/\//.test(c.url||"")||!c.apiKey)throw Error("Cloud-Konfiguration fehlt.");
+ const response=await fetch(c.url.replace(/\/$/,"")+path,{...options,headers:{apikey:c.apiKey,"Content-Type":"application/json",...(options.headers||{})}});
+ const raw=await response.text();let data=null;
+ if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,200)}}}
+ if(!response.ok)throw Error(data?.msg||data?.message||data?.error_description||("HTTP "+response.status));
+ return data;
+}
+async function derive(password,salt){
+ const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function unwrap(key,box){return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext)));}
+async function decryptLegacy(box,password){
+ let key;
+ if(box?.v===2&&box.envelope?.v===1){const env=box.envelope,passwordKey=await derive(password,b64(env.password.salt));const raw=await unwrap(passwordKey,env.password);key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"]);}
+ else if(box?.v===1)key=await derive(password,b64(box.salt));
+ else throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext));
+ return {snapshot:JSON.parse(dec.decode(plain)),key};
+}
+async function decryptGroup(row,userId,key){
+ const rev=Number(row.revision),p=row.payload;
+ if(!Number.isSafeInteger(rev)||rev<1||!p||p.v!==1||p.algorithm!=="A256GCM"||Number(p.revision)!==rev)throw Error("Ungültiges Format oder Revision der photos-Datengruppe.");
+ const aad=enc.encode("MVA-DATA-v1|"+userId+"|photos|"+rev);
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(p.iv),additionalData:aad},key,b64(p.ciphertext));
+ return {data:JSON.parse(dec.decode(plain)),revision:rev};
+}
+function kind(v){
+ if(v===null)return "null";
+ if(Array.isArray(v))return "Array("+v.length+")";
+ if(typeof v==="string"){
+  if(/^data:image\//i.test(v))return "Bild-Data-URL, "+v.length+" Zeichen";
+  if(/^data:application\/pdf/i.test(v))return "PDF-Data-URL, "+v.length+" Zeichen";
+  if(/^https?:\/\//i.test(v))return "HTTP(S)-URL, "+v.length+" Zeichen";
+  return "Text, "+v.length+" Zeichen";
+ }
+ if(typeof v==="object")return "Objekt("+Object.keys(v).length+" Schlüssel)";
+ return typeof v;
+}
+function canonical(v){
+ if(Array.isArray(v))return v.map(canonical);
+ if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).sort())o[k]=canonical(v[k]);return o;}
+ return v;
+}
+function inspect(a,b){
+ const diffs=[];
+ function walk(x,y,path){
+  if(diffs.length>=100)return;
+  if(Object.is(x,y))return;
+  if(Array.isArray(x)||Array.isArray(y)){
+   if(!Array.isArray(x)||!Array.isArray(y)){diffs.push(path+": "+kind(x)+" ↔ "+kind(y));return;}
+   if(x.length!==y.length)diffs.push(path+".length: "+x.length+" ↔ "+y.length);
+   const n=Math.min(x.length,y.length);
+   for(let i=0;i<n&&diffs.length<100;i++)walk(x[i],y[i],path+"["+i+"]");
+   return;
+  }
+  const xo=x!==null&&typeof x==="object",yo=y!==null&&typeof y==="object";
+  if(xo||yo){
+   if(!xo||!yo){diffs.push(path+": "+kind(x)+" ↔ "+kind(y));return;}
+   const keys=[...new Set([...Object.keys(x),...Object.keys(y)])].sort();
+   for(const k of keys){
+    if(diffs.length>=100)break;
+    const hasX=Object.prototype.hasOwnProperty.call(x,k),hasY=Object.prototype.hasOwnProperty.call(y,k);
+    if(!hasX)diffs.push(path+"."+k+": fehlt im Legacy-Objekt; Cloud="+kind(y[k]));
+    else if(!hasY)diffs.push(path+"."+k+": fehlt in Cloud; Legacy="+kind(x[k]));
+    else walk(x[k],y[k],path+"."+k);
+   }
+   return;
+  }
+  diffs.push(path+": "+kind(x)+" ↔ "+kind(y));
+ }
+ walk(a,b,"photos");
+ return diffs;
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();button.disabled=true;
+ const email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value;
+ document.getElementById("password").value="";
+ try{
+  say("1/4 – Anmeldung wird bestätigt …");
+  const auth=await request("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+  if(!auth?.access_token||!auth?.user?.id)throw Error("Keine gültige Auth-Sitzung erhalten.");
+  const token=auth.access_token,userId=auth.user.id;
+  const confirmed=await request("/auth/v1/user",{headers:{Authorization:"Bearer "+token}});
+  if(confirmed?.id!==userId)throw Error("Auth-Benutzer-ID stimmt nicht überein.");
+  say("2/4 – Legacy-Spielstand und photos-Datengruppe werden gelesen …");
+  const legacyRows=await request("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(userId)+"&limit=1",{headers:{Authorization:"Bearer "+token}});
+  if(!Array.isArray(legacyRows)||!legacyRows[0]?.payload)throw Error("Kein Legacy-Spielstand gefunden.");
+  const {snapshot,key}=await decryptLegacy(legacyRows[0].payload,password);
+  const legacyPhotos=window.MVACloudMigrationCodec.split(snapshot).photos;
+  const rows=await request("/rest/v1/mva_data?select=data_type,payload,revision&user_id=eq."+encodeURIComponent(userId)+"&data_type=eq.photos&limit=1",{headers:{Authorization:"Bearer "+token}});
+  if(!Array.isArray(rows)||!rows[0])throw Error("Die Cloud-Datengruppe photos fehlt.");
+  const separate=await decryptGroup(rows[0],userId,key);
+  say("3/4 – Struktur und Werte werden datensparsam verglichen …");
+  const diffs=inspect(legacyPhotos,separate.data);
+  const same=JSON.stringify(canonical(legacyPhotos))===JSON.stringify(canonical(separate.data));
+  const summary=[
+   "4/4 – Foto-Diagnose abgeschlossen.",
+   "Auth: erfolgreich bestätigt",
+   "Legacy-Fotos: "+kind(legacyPhotos),
+   "Cloud-Fotos: "+kind(separate.data)+" · Revision "+separate.revision,
+   "Legacy-Fotoanzahl: "+(Array.isArray(legacyPhotos)?legacyPhotos.length:"kein Array"),
+   "Cloud-Fotoanzahl: "+(Array.isArray(separate.data)?separate.data.length:"kein Array"),
+   "Exakter Vergleich: "+(same?"ÜBEREINSTIMMUNG":"ABWEICHUNG"),
+   "",
+   "Unterschiede (nur Feldpfade und Metadaten):",
+   ...(diffs.length?diffs.map((d,i)=>(i+1)+". "+d):["Keine strukturellen Unterschiede gefunden."]),
+   ...(diffs.length>=100?["Hinweis: Ausgabe bei 100 Unterschieden begrenzt."]:[]),
+   "",
+   "Schreibzugriffe: 0 · RPC-Aufrufe: 0 · Uploads: 0 · Änderungen: 0"
+  ];
+  say(summary.join("\n"));
+ }catch(err){
+  say("DIAGNOSE NICHT ABGESCHLOSSEN\n"+(err?.message||String(err))+"\n\nEs wurden keine Schreibzugriffe ausgeführt.");
+ }finally{
+  document.getElementById("password").value="";button.disabled=false;
+ }
+});
+})();
+</script></body></html>
