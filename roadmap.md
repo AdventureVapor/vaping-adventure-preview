@@ -1239,7 +1239,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Legacy-Feldname `Fotos` wird korrekt der getrennten Gruppe `photos` zugeordnet.
 - [x] Zwei vorhandene Fotos im Preview-Testkonto erneut geprüft: beide per authentifiziertem GET abgerufen, AES-GCM-entschlüsselt, Dateigröße und SHA-256 geprüft; beide bytegenau identisch zum Legacy-Original (29.11.2026, Nutzerprüfung; 0 Schreibzugriffe/Uploads/RPCs).
 - [x] Gesamte Nur-Leseprüfung so erweitert, dass Fotos anhand entschlüsselter Bytes statt anhand unterschiedlicher Speicherrepräsentationen verglichen werden (PR #145).
-- [ ] Gesamte Nur-Leseprüfung aller sieben Datengruppen im Preview-Konto erneut ausführen und Ergebnis dokumentieren.
+- [x] Gesamte Nur-Lese-Liveprüfung im Preview-Testkonto bestanden: 7/7 Datengruppen vorhanden und exakt passend; 89 Einträge, 21 Geräte, 1 Sorte, 2 Fotos; Fotos zusätzlich 2/2 bytegenau bestätigt; keine fehlenden/abweichenden Gruppen (29.11.2026, Nutzerprüfung).
+- [x] Prüfung blieb vollständig lesend: 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Änderungen.
+- [ ] Als Nächstes echte Supabase-Auth-/Cloud-Zugriffsschicht weiterhin isoliert gegen das bestehende Testkonto prüfen; reguläre App-Speichervorgänge erst nach gesonderter Freigabe umstellen.
 
 ### Atomare Cloud-Migration – SQL-Vorlage vor Live-Einrichtung geprüft (28.11.2026)
 - [x] Vorhandene Tabelle, sieben erlaubte Datengruppen, Primärschlüssel und RLS-Policies im Supabase-Projekt ausschließlich lesend geprüft.
