@@ -1327,3 +1327,14 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Reflexionsbereich optisch überarbeitet: körperliche Auswirkungen in vier Spalten (Tablet drei, Mobil zwei), weitere Textfelder in übersichtlichen Karten und deutlich vergrößerte Eingabeflächen; Platzhaltertexte „Eingabefeld/Eingabebereich“ entfernt.
 - [ ] Browserprüfung in Preview durchführen; Eingaben speichern, Seite verlassen und erneut öffnen, um die Wiederherstellung zu prüfen.
 - [ ] Englische und französische Übersetzungen für den neuen Reflexionsbereich ergänzen.
+
+
+## Cloud-Speicherung – echte Authentifizierung und Read-only-Zugriffsadapter (29.11.2026)
+- [x] Isolierten Adapter `cloud-readonly-access.js` ergänzt: bindet den bestätigten Auth-Benutzer und den entschlüsselten AES-Schlüssel an den vorhandenen `MVAEncryptedData`-Lesepfad.
+- [x] Adapter stellt ausschließlich `read` und `readAll` bereit; Request-Guard erlaubt ausschließlich GET auf `mva_data`. Schreibmethoden, RPC, Upload und Löschung sind technisch gesperrt.
+- [x] Separate Preview-Prüfseite ergänzt: echte Supabase-Passwortanmeldung, serverseitige Identitätsbestätigung, Legacy-SELECT/Entschlüsselung und anschließender Read-back/Entschlüsselung aller sieben Datengruppen.
+- [ ] Neue Prüfseite mit dem Preview-Testkonto ausführen und Ergebnis hier dokumentieren.
+- [ ] Bei erfolgreichem Lauf anschließend separat die echte Schreibschnittstelle in einem isolierten Testkonto bzw. einer eigens dafür vorgesehenen Teststruktur prüfen. Das bestehende Konto mit 89 Einträgen und Medien bleibt unangetastet.
+- [ ] Erst nach erfolgreicher Auth-, Lese- und isolierter Schreibprüfung sowie ausdrücklicher Freigabe über eine mögliche Anbindung an `app.js` entscheiden.
+
+**Sicherheitsgrenze:** Diese Adapter-/Prüfseitenänderung ändert weder `app.js` noch den normalen Speicherweg. Sie führt keine Cloud-Schreibzugriffe aus. Produktion bleibt unverändert.

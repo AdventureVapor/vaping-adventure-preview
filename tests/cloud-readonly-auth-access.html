@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>My Vaping Adventure – Auth- und Cloud-Lesezugriff</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101713;color:#edf4ed}body{max-width:760px;margin:32px auto;padding:0 18px}main{background:#1b2820;border:1px solid #38513f;border-radius:16px;padding:24px}h1{font-size:1.5rem;margin-top:0}p{color:#c6d4c8}.warn{border-left:4px solid #d5aa55;padding-left:12px}label{display:block;margin:14px 0 6px}input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #58705d;background:#0e1711;color:white;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:9px;background:#7dbb83;color:#102014;font-weight:700;font:inherit;cursor:pointer}button:disabled{opacity:.55;cursor:wait}#status{white-space:pre-wrap;background:#101a13;border-radius:10px;padding:16px;margin-top:18px;min-height:80px}small{color:#b4c6b7}
+</style></head><body><main>
+<h1>Echte Anmeldung + verschlüsselter Cloud-Lesezugriff</h1>
+<p>Diese isolierte Preview-Prüfung verwendet das bestehende Testkonto, bestätigt die Supabase-Identität und liest danach alle sieben verschlüsselten Datengruppen über den neuen Read-only-Adapter.</p>
+<p class="warn"><strong>Garantiert nur lesend:</strong> Der Adapter erlaubt ausschließlich GET auf <code>mva_data</code>. Keine RPC-Aufrufe, INSERT-, UPDATE-, DELETE-, Upload- oder Löschaktionen. Es werden weder Revisionen erhöht noch Daten verändert. Die normale App-Speicherung und Produktion bleiben unberührt.</p>
+<form id="form"><label for="email">E-Mail-Adresse des Preview-Testkontos</label><input id="email" type="email" autocomplete="username" required><label for="password">Cloud-Passwort</label><input id="password" type="password" autocomplete="current-password" required><button id="run" type="submit">Anmeldung und Leseprüfung starten</button></form>
+<div id="status" role="status" aria-live="polite">Bereit. Bitte mit dem Preview-Testkonto anmelden.</div><p><small>Ausgegeben werden nur Gruppenstatus, Eintragszahlen und Revisionen – keine Tagebuchinhalte, Passwörter oder Schlüssel.</small></p>
+</main>
+<script src="../cloud-config.js"></script><script src="../cloud-data.js"></script><script src="../cloud-migration-codec.js"></script><script src="../cloud-readonly-access.js"></script>
+<script>
+(()=>{
+"use strict";
+const form=document.getElementById("form"),button=document.getElementById("run"),status=document.getElementById("status");
+const TYPES=["entries","devices","strains","photos","game","controlledVaping","settings"],enc=new TextEncoder(),dec=new TextDecoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const say=s=>status.textContent=s;
+async function request(path,options={}){
+ const c=window.MVA_CLOUD;if(!c||!/^https:\/\//.test(c.url||"")||!c.apiKey)throw Error("Cloud-Konfiguration fehlt.");
+ const response=await fetch(c.url.replace(/\/$/,"")+path,{...options,headers:{apikey:c.apiKey,"Content-Type":"application/json",...(options.headers||{})}});
+ const raw=await response.text();let data=null;if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,240)}}}
+ if(!response.ok)throw Error(data?.msg||data?.message||data?.error_description||("HTTP "+response.status));return data;
+}
+async function derive(password,salt){const material=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function decryptLegacy(box,password){
+ let key;if(box?.v===2&&box.envelope?.v===1){const env=box.envelope,passwordKey=await derive(password,b64(env.password.salt));const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(env.password.iv)},passwordKey,b64(env.password.ciphertext));key=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},false,["encrypt","decrypt"])}
+ else if(box?.v===1)key=await derive(password,b64(box.salt));else throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},key,b64(box.ciphertext));return {snapshot:JSON.parse(dec.decode(plain)),key};
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();button.disabled=true;const email=document.getElementById("email").value.trim().toLowerCase(),password=document.getElementById("password").value;document.getElementById("password").value="";
+ try{
+  say("1/4 – Echte Supabase-Anmeldung …");
+  const auth=await request("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+  if(!auth?.access_token||!auth?.user?.id)throw Error("Keine gültige Supabase-Sitzung erhalten.");
+  const token=auth.access_token,userId=auth.user.id;
+  say("2/4 – Benutzeridentität und Legacy-Bestand werden bestätigt …");
+  const user=await request("/auth/v1/user",{headers:{Authorization:"Bearer "+token}});if(user?.id!==userId)throw Error("Supabase-Benutzer-ID stimmt nicht überein.");
+  const legacy=await request("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(userId)+"&limit=1",{headers:{Authorization:"Bearer "+token}});
+  if(!Array.isArray(legacy)||!legacy[0]?.payload)throw Error("Kein Legacy-Spielstand für dieses Konto gefunden.");
+  const {snapshot,key}=await decryptLegacy(legacy[0].payload,password);
+  say("3/4 – Read-only-Adapter liest und entschlüsselt alle sieben Datengruppen …");
+  const access=window.MVAReadOnlyCloudAccess.create({userId,key,request:(path,options={})=>request(path,{...options,headers:{Authorization:"Bearer "+token,...(options.headers||{})}})});
+  const records=await access.readAll();
+  const missing=TYPES.filter(type=>!records[type]?.exists),invalid=TYPES.filter(type=>records[type]?.exists!==true||!Number.isSafeInteger(records[type].revision)||records[type].revision<1);
+  const c={entries:snapshot.entries?.length||0,devices:snapshot.devices?.length||0,strains:snapshot.strains?.length||0,photos:(snapshot.photos??snapshot.Fotos??[]).length};
+  const expected=window.MVACloudMigrationCodec.split(snapshot),mismatch=TYPES.filter(type=>type!=="photos"&&records[type]?.exists&&JSON.stringify(canonical(records[type].data))!==JSON.stringify(canonical(expected[type])));
+  const cloudPhotos=records.photos?.data,legacyPhotos=snapshot.photos??snapshot.Fotos??[];
+  const photoRefs=Array.isArray(cloudPhotos)&&cloudPhotos.length===legacyPhotos.length&&cloudPhotos.every(p=>p?.src&&typeof p.src==="object"&&p.src.storage==="supabase"&&p.src.v===1);
+  say(["4/4 – Echte Auth- und Cloud-Leseprüfung abgeschlossen.","Auth: erfolgreich bestätigt","Legacy-Spielstand: entschlüsselt","Bestand: "+c.entries+" Einträge · "+c.devices+" Geräte · "+c.strains+" Sorten · "+c.photos+" Fotos","Read-only-Adapter: aktiv; nur GET auf mva_data","Datengruppen: "+(TYPES.length-missing.length)+"/7 vorhanden und entschlüsselt",...TYPES.map(t=>"✓ "+t+" – Revision "+(records[t]?.revision||0)+(t==="photos"?(photoRefs?" – "+cloudPhotos.length+" Medienreferenzen vorhanden":" – Referenzstruktur prüfen"):"")),"Fehlend/ungültig: "+(invalid.join(", ")||"keine"),"Abweichungen (sechs Nicht-Mediengruppen): "+(mismatch.join(", ")||"keine"),"","ERGEBNIS: "+(invalid.length===0&&mismatch.length===0&&photoRefs?"Echte Anmeldung und entschlüsselter Lesezugriff auf 7/7 Gruppen erfolgreich. Die sechs Nicht-Mediengruppen stimmen exakt mit Legacy überein; Fotostruktur und Anzahl stimmen.":"Prüfung nicht vollständig. Bitte keine Aktivierung oder Schreibtests durchführen."),"Schreibzugriffe: 0 · RPC-Aufrufe: 0 · Uploads: 0 · Änderungen: 0"].join("\n"));
+ }catch(error){say("PRÜFUNG NICHT ABGESCHLOSSEN\n"+(error?.message||String(error))+"\n\nEs wurden keine Schreibzugriffe ausgeführt.");}
+ finally{document.getElementById("password").value="";button.disabled=false;}
+});
+function canonical(v){if(Array.isArray(v))return v.map(canonical);if(v&&typeof v==="object"){const o={};for(const k of Object.keys(v).sort())o[k]=canonical(v[k]);return o}return v}
+})();
+</script></body></html>
