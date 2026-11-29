@@ -91,13 +91,13 @@ async function verifyPhotoBytes(snapshot,records,token,userId,key){
  const legacyPhotos=snapshot.photos??snapshot.Fotos??[];
  const cloudPhotos=records.photos?.data;
  if(!Array.isArray(legacyPhotos)||!Array.isArray(cloudPhotos)||legacyPhotos.length!==cloudPhotos.length)return {ok:false,reason:"Fotoanzahl stimmt nicht überein.",checked:0};
- const bytesFromDataUrl=value=>{if(typeof value!=="string"||!/^data:image\\//i.test(value))return null;const comma=value.indexOf(",");if(comma<0)return null;const meta=value.slice(0,comma),body=value.slice(comma+1);try{return /;base64/i.test(meta)?b64(body):enc.encode(decodeURIComponent(body));}catch{return null;}};
+ const bytesFromDataUrl=value=>{if(typeof value!=="string"||!/^data:image\//i.test(value))return null;const comma=value.indexOf(",");if(comma<0)return null;const meta=value.slice(0,comma),body=value.slice(comma+1);try{return /;base64/i.test(meta)?b64(body):enc.encode(decodeURIComponent(body));}catch{return null;}};
  let checked=0;
  for(let i=0;i<legacyPhotos.length;i++){
   const legacyBytes=bytesFromDataUrl(legacyPhotos[i]?.src),ref=cloudPhotos[i]?.src;
   if(!legacyBytes||!ref||typeof ref!=="object"||Array.isArray(ref)||ref.v!==1||ref.storage!=="supabase"||ref.bucket!=="mva-private-media"||typeof ref.path!=="string"||!ref.path.startsWith(userId+"/")||typeof ref.iv!=="string"||typeof ref.kind!=="string"||typeof ref.mime!=="string")return {ok:false,reason:"Ungültige Legacy-Bilddaten oder Medienreferenz bei Foto "+(i+1)+".",checked};
   const path=ref.path.split("/").map(encodeURIComponent).join("/");
-  const url=window.MVA_CLOUD.url.replace(/\\/$/,"")+"/storage/v1/object/authenticated/"+encodeURIComponent(ref.bucket)+"/"+path;
+  const url=window.MVA_CLOUD.url.replace(/\/$/,"")+"/storage/v1/object/authenticated/"+encodeURIComponent(ref.bucket)+"/"+path;
   const response=await fetch(url,{headers:{apikey:window.MVA_CLOUD.apiKey,Authorization:"Bearer "+token}});
   if(!response.ok)return {ok:false,reason:"Storage-GET für Foto "+(i+1)+" fehlgeschlagen: HTTP "+response.status,checked};
   const cipher=await response.arrayBuffer();
