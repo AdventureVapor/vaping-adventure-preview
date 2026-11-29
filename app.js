@@ -1085,6 +1085,28 @@ function controlledVapingStep(v,n){
    }).join(''):'<p class="muted">'+(lang==='en'?'No categories are currently active.':lang==='fr'?'Aucune catégorie n’est actuellement active.':'Aktuell ist keine Konsumkategorie aktiviert.')+'</p>')+
    '<div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn primary" id="cv3-save">'+copy.save+'</button></div></section>';
  }
+ if(n===4){
+  const copy=lang==='en'?{
+   intro:'An important stage on the way to controlled vaping now begins: setting your consumption goals.',
+   detail:'It has proved useful to set your goals for the next seven days first. After this week, review your experience and set new goals for the following week. Continue week by week until you have reached the point you want to be at.',
+   categories:'Select categories',
+   diaryTitle:'Keep a vaping diary',
+   diary:'Since starting with My Vaping Adventure, you have known the principle of keeping a vaping diary and documenting your consumption. It remains important to record your consumption in the vaping diary every day so that you can see whether and how well you are achieving your goals.'
+  }:lang==='fr'?{
+   intro:'Voici maintenant une étape décisive vers un vapotage maîtrisé : définir vos objectifs de consommation.',
+   detail:'Il est recommandé de commencer par fixer vos objectifs pour les sept prochains jours. Après cette semaine, faites le bilan de votre expérience et définissez de nouveaux objectifs pour la semaine suivante. Continuez ainsi de semaine en semaine, jusqu’à atteindre ce que vous souhaitez.',
+   categories:'Choisir les catégories',
+   diaryTitle:'Tenir un journal de vapotage',
+   diary:'Depuis vos débuts avec My Vaping Adventure, vous connaissez le principe du journal de vapotage et du suivi de votre consommation. Il reste important de consigner chaque jour votre consommation dans le journal afin de voir si, et dans quelle mesure, vous atteignez vos objectifs.'
+  }:{
+   intro:'Nun kommt eine entscheidende Etappe auf dem Weg zum selbstkontrollierten Vapen: die Festlegung Ihrer Konsumziele.',
+   detail:'Bewährt hat sich, die Konsumziele zunächst einmal für die kommenden 7 Tage festzulegen. Nach dieser Woche können Sie Ihre Erfahrungen auswerten und Ihre Ziele für die darauf folgende Woche wieder neu festlegen. So geht es Woche für Woche weiter – bis Sie dort angelangt sind, wo Sie sein wollen.',
+   categories:'Kategorien auswählen',
+   diaryTitle:'Konsumtagebuch führen',
+   diary:'Seit Ihrem Beginn mit My Vaping Adventure kennen Sie das Prinzip, ein Vaping-Tagebuch zu führen und Ihren Konsum zu dokumentieren. Es ist auch weiterhin wichtig, täglich Ihren Konsum im Vaping-Tagebuch festzuhalten, damit Sie sehen können, ob und wie gut Sie Ihre Ziele erreichen.'
+  };
+  balance='<section class="card cv-step-card cv-step4-goals"><p class="cv-step4-lead">'+copy.intro+'</p><p>'+copy.detail+'</p><section class="cv-step4-section"><h2>'+copy.categories+'</h2></section><section class="cv-step4-section"><h2>'+copy.diaryTitle+'</h2><p>'+copy.diary+'</p></section></section>';
+ }
  v.innerHTML=header('KONTROLLIERT VAPEN','Schritt '+n+': '+t,'12-Schritte-Programm','')+reflectionSection+table+balance+
  '<div class="row mobile-stack" style="max-width:900px;margin:24px auto;justify-content:space-between;gap:10px"><button class="btn soft" data-page="controlledVaping">'+nav.back+'</button><div class="row" style="gap:8px">'+(n>1?'<button class="btn" data-page="cvStep'+(n-1)+'">'+nav.prev+'</button>':'')+(n<12?'<button class="btn primary" data-page="cvStep'+(n+1)+'">'+nav.next+'</button>':'')+'</div></div>';
 
