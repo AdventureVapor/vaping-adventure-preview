@@ -1,5 +1,15 @@
 # Vaping Adventure – Roadmap
 
+## Bestehendes Legacy-Konto – Read-only-Migrationsvorprüfung (29.11.2026)
+- [x] Separate Prüfseite `tests/cloud-legacy-account-preflight.html` ergänzt.
+- [x] Prüft echte Supabase-Anmeldung, bestätigt die Benutzer-ID, liest und entschlüsselt ausschließlich den Legacy-Spielstand.
+- [x] Prüft die sieben Datengruppen nur lesend und erstellt die vorgesehene Aufteilung ausschließlich im Arbeitsspeicher.
+- [x] Zählt Legacy-Einträge, Geräte, Sorten, Fotos sowie eingebettete Medien und stoppt bei unbekannten Feldern oder ungültigen Daten.
+- [ ] Mit dem bestehenden Legacy-Testkonto ausführen und Ergebnis prüfen.
+- [ ] Erst nach bestätigter Vorprüfung einen separaten, explizit freizugebenden Migrationsschritt planen. Kein automatischer Schreibzugriff.
+
+**Sicherheitsgrenze:** Keine INSERT-/UPDATE-/DELETE-/RPC-/Storage-Upload-Aufrufe; keine Änderung an Revisionen, Legacy-Daten, App-Speicherweg oder Production.
+
 **Arbeitsstand:** Preview – Entwicklung 1.4.1/1.4.2 und technische Stabilisierung  
 **Aktive Entwicklungsumgebung:** Preview  
 **Produktivversion:** bleibt bis zur abgeschlossenen Qualitätssicherung unverändert.
