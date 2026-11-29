@@ -1004,27 +1004,32 @@ function controlledVapingStep(v,n){
 
  const reflectionSaved=db.controlledVaping?.step2Reflection||{};
  const reflectionText=(key)=>esc(reflectionSaved[key]||'');
- const reflectionArea=(key,label,rows=3)=>'<label class="cv-reflection-field"><span>'+label+'</span><textarea class="field" rows="'+rows+'" maxlength="10000" data-cv2-reflection="'+key+'" placeholder="Hier deine Antwort eintragen …">'+reflectionText(key)+'</textarea></label>';
+ const reflectionArea=(key,label,rows=4)=>'<label class="cv-reflection-field">'+(label?'<span>'+label+'</span>':'')+'<textarea class="field" rows="'+rows+'" maxlength="10000" data-cv2-reflection="'+key+'" placeholder="Hier deine Antwort eintragen …">'+reflectionText(key)+'</textarea></label>';
+ const reflectionCard=(title,description,key)=>'<article class="cv-reflection-item"><h3>'+title+'</h3><p class="muted">'+description+'</p>'+reflectionArea(key,'',4)+'</article>';
+ const reflectionReasonCard=(number,title,key,detailKey)=>'<article class="cv-reflection-reason"><h3>'+number+'. '+title+'</h3>'+reflectionArea(key,'Grund',3)+reflectionArea(detailKey,'Nähere Erläuterung',4)+'</article>';
  const reflectionChecks=['Zittern, unruhige Hände','Schwindel','Konzentrationsschwierigkeiten','Beschleunigter Herzschlag','Kopfschmerzen','Magenbeschwerden','Erkrankungen','Unfälle','Notfälle','Nächtliche Unruhe','Schwitzen','Übelkeit, Erbrechen','Energielosigkeit','Entgiftungsbehandlung wegen Vapens'];
- const reflectionSection=n===2?'<section class="card cv-step-card cv-step2-reflection"><h2>Pro &amp; Kontra Veränderung abwägen</h2><h3>Negative Seiten des Vapens</h3><p class="muted">Kreuzen Sie bitte in der folgenden Auflistung die körperlichen Auswirkungen Ihres Vapens an.</p><div class="cv-reflection-checklist">'+reflectionChecks.map((item,index)=>'<label><input type="checkbox" data-cv2-symptom="'+index+'" '+((reflectionSaved.symptoms||[]).includes(item)?'checked':'')+'> <span>'+item+'</span></label>').join('')+'</div>'+
- '<h3>Psychische Beeinträchtigungen</h3><p class="muted">z. B. Niedergeschlagenheit, Ängste, Selbstzweifel</p>'+reflectionArea('negativePsych','Eingabefeld')+
- '<h3>Beruflicher Bereich</h3><p class="muted">z. B. Probleme, die gewohnte Arbeitsleistung zu erbringen; Beschwerden von Vorgesetzten oder Kollegen; fehlende Energie, sich bei Arbeitslosigkeit um eine Arbeit zu kümmern</p>'+reflectionArea('negativeWork','Eingabefeld')+
- '<h3>Zwischenmenschliche Beziehungen</h3><p class="muted">z. B. Streit in der Familie oder mit Freunden wegen des Vapens</p>'+reflectionArea('negativeRelationships','Eingabefeld')+
- '<h3>Freizeitaktivitäten</h3><p class="muted">z. B. sich zu nichts aufraffen zu können, Vernachlässigung von Hobbys</p>'+reflectionArea('negativeLeisure','Eingabefeld')+
- '<h3>Finanzieller Bereich</h3><p class="muted">z. B. hohe Geldausgaben für Vapes, Liquids, Kräuter, Zigaretten etc.</p>'+reflectionArea('negativeFinancial','Eingabefeld')+
- '<h3>Gesetzlicher Bereich</h3><p class="muted">z. B. durch Vapen in einer Nichtraucherzone</p>'+reflectionArea('negativeLegal','Eingabefeld')+
- '<hr><h3>Positive Seiten des Vapings</h3><p class="muted">Tragen Sie bitte ein, in welchen Bereichen sich das Vaping in den letzten 12 Monaten positiv bei Ihnen ausgewirkt hat.</p>'+
- '<h3>Körperlicher Bereich</h3><p class="muted">z. B. „Abstellen“ von Entzugserscheinungen, besseres Ertragen von Schmerzen, neue Energie tanken</p>'+reflectionArea('positivePhysical','Eingabebereich')+
- '<h3>Psychischer Bereich</h3><p class="muted">z. B. Reduzierung unangenehmer Stimmungen wie Ärger, Wut, Niedergeschlagenheit, Trauer, Ängste, Selbstzweifel, Einsamkeitsgefühle, Aggressionen oder Gefühle von Leere</p>'+reflectionArea('positivePsych','Eingabebereich')+
- '<h3>Bereich Arbeit / Arbeitslosigkeit</h3><p class="muted">z. B. beruflichen Stress oder Arbeitslosigkeit besser ertragen; mit Konflikten am Arbeitsplatz besser zurechtkommen</p>'+reflectionArea('positiveWork','Eingabebereich')+
- '<h3>Zwischenmenschliche Beziehungen</h3><p class="muted">z. B. besser „aus sich herausgehen“ können; bei einer Einladung zum Mitkommen zum Vapen nicht „Nein“ sagen müssen; Zusammensein mit anderen Vapern genießen; Kontakt zu Szene-Freunden erhalten</p>'+reflectionArea('positiveRelationships','Eingabebereich')+
- '<h3>Freizeit</h3><p class="muted">z. B. unangenehme Gefühle von Langeweile nicht aufkommen lassen oder „abstellen“</p>'+reflectionArea('positiveLeisure','Eingabebereich')+
- '<hr><h3>Mein persönlicher Nutzen</h3><p class="muted">Nach all den vorigen Überlegungen: Welches sind die drei wichtigsten Gründe, das Vapen zu reduzieren oder einzustellen? Beschreiben Sie die Gründe so genau wie möglich.</p>'+
- reflectionArea('mainReason1','Hauptgrund')+reflectionArea('mainReason1Detail','Nähere Erläuterung')+
- reflectionArea('mainReason2','Zweitwichtigster Grund')+reflectionArea('mainReason2Detail','Nähere Erläuterung')+
- reflectionArea('mainReason3','Drittwichtigster Grund')+reflectionArea('mainReason3Detail','Nähere Erläuterung')+
- '<h3>Notizen, Fragen, Ideen, …</h3>'+reflectionArea('notes','',6)+
- '<div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" id="cv2-reflection-save">Zusätzliche Antworten speichern</button></div></section>':'';
+ const reflectionSection=n===2?'<section class="card cv-step-card cv-step2-reflection"><h2>Pro &amp; Kontra Veränderung abwägen</h2><section class="cv-reflection-block"><h3>Negative Seiten des Vapens</h3><p class="muted">Kreuzen Sie bitte die körperlichen Auswirkungen an, die Sie bei sich beobachten.</p><div class="cv-reflection-checklist">'+reflectionChecks.map((item,index)=>'<label><input type="checkbox" data-cv2-symptom="'+index+'" '+((reflectionSaved.symptoms||[]).includes(item)?'checked':'')+'> <span>'+item+'</span></label>').join('')+'</div></section>'+
+ '<section class="cv-reflection-block"><h3>Weitere negative Auswirkungen</h3><div class="cv-reflection-grid">'+
+ reflectionCard('Psychische Beeinträchtigungen','z. B. Niedergeschlagenheit, Ängste oder Selbstzweifel.','negativePsych')+
+ reflectionCard('Beruflicher Bereich','z. B. Probleme bei der Arbeit, geringere Leistungsfähigkeit oder fehlende Energie bei der Arbeitssuche.','negativeWork')+
+ reflectionCard('Zwischenmenschliche Beziehungen','z. B. Streit in der Familie oder mit Freunden wegen des Vapens.','negativeRelationships')+
+ reflectionCard('Freizeitaktivitäten','z. B. Vernachlässigung von Hobbys oder fehlende Motivation.','negativeLeisure')+
+ reflectionCard('Finanzieller Bereich','z. B. hohe Ausgaben für Vapes, Liquids, Kräuter oder Zigaretten.','negativeFinancial')+
+ reflectionCard('Gesetzlicher Bereich','z. B. Probleme durch Vapen in einer Nichtraucherzone.','negativeLegal')+
+ '</div></section>'+
+ '<section class="cv-reflection-block"><h3>Positive Seiten des Vapings</h3><p class="muted">In welchen Bereichen hat sich das Vaping in den letzten 12 Monaten positiv ausgewirkt?</p><div class="cv-reflection-grid">'+
+ reflectionCard('Körperlicher Bereich','z. B. Entzugserscheinungen lindern, Schmerzen besser ertragen oder neue Energie tanken.','positivePhysical')+
+ reflectionCard('Psychischer Bereich','z. B. Ärger, Wut, Niedergeschlagenheit, Ängste oder Einsamkeitsgefühle reduzieren.','positivePsych')+
+ reflectionCard('Bereich Arbeit / Arbeitslosigkeit','z. B. beruflichen Stress oder Arbeitslosigkeit besser ertragen.','positiveWork')+
+ reflectionCard('Zwischenmenschliche Beziehungen','z. B. leichter auf andere zugehen oder Kontakte in der Szene pflegen.','positiveRelationships')+
+ reflectionCard('Freizeit','z. B. Langeweile oder unangenehme Gefühle besser aushalten.','positiveLeisure')+
+ '</div></section>'+
+ '<section class="cv-reflection-block"><h3>Mein persönlicher Nutzen</h3><p class="muted">Welches sind deine drei wichtigsten Gründe, das Vapen zu reduzieren oder einzustellen? Beschreibe sie so genau wie möglich.</p><div class="cv-reflection-reasons">'+
+ reflectionReasonCard(1,'Wichtigster Grund','mainReason1','mainReason1Detail')+
+ reflectionReasonCard(2,'Zweitwichtigster Grund','mainReason2','mainReason2Detail')+
+ reflectionReasonCard(3,'Drittwichtigster Grund','mainReason3','mainReason3Detail')+
+ '</div><div class="cv-reflection-notes"><h3>Notizen, Fragen, Ideen …</h3>'+reflectionArea('notes','',7)+'</div></section>'+
+ '<div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn primary" id="cv2-reflection-save">Zusätzliche Antworten speichern</button></div></section>':'';
  const saved=db.controlledVaping?.step2FourField||{};
  const fields=[['continueAdv',fourLang.left,fourLang.adv],['changeAdv',fourLang.right,fourLang.adv],['continueDis',fourLang.left,fourLang.dis],['changeDis',fourLang.right,fourLang.dis]];
  const table=n===2?'<section class="card cv-step-card"><h2>'+(lang==='en'?'Pros and cons of change':lang==='fr'?'Avantages et inconvénients du changement':'Pro / Kontra Veränderung')+'</h2><p class="muted">'+fourLang.hint+'</p><div class="cv-four-grid">'+fields.map(([key,col,row])=>'<label class="cv-four-cell"><span class="cv-four-col">'+col+'</span><strong>'+row+'</strong><textarea class="field" rows="5" maxlength="5000" data-cv-four="'+key+'" placeholder="'+(lang==='en'?'Write your thoughts here…':lang==='fr'?'Écrivez vos réflexions ici…':'Hier deine Gedanken eintragen …')+'">'+esc(saved[key]||'')+'</textarea></label>').join('')+'</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" id="cv-four-save">'+fourLang.save+'</button></div></section>' : '';
