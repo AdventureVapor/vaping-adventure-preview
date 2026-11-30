@@ -51,7 +51,7 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function derive(pass,salt){const material=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"])}
 async function decryptBox(box,cryptoKey){
- if(!box||box.v!==1)throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
+ if(!box||(box.v!==1&&!(box.v===2&&box.envelope?.v===1)))throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv)},cryptoKey,b64(box.ciphertext));
  return JSON.parse(dec.decode(plain));
 }
