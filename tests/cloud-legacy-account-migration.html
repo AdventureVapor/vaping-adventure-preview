@@ -129,7 +129,7 @@ form.addEventListener("submit",async event=>{
   if(box.v===2&&box.envelope?.v===1){
    const env=box.envelope,wrapping=await derive(password,b64(env.password.salt));
    const rawKey=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(env.password.iv)},wrapping,b64(env.password.ciphertext));
-   key=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["decrypt"]);
+   key=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["encrypt","decrypt"]);
   }else if(box.v===1){key=await derive(password,b64(box.salt))}
   else throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
   out.textContent="3/5 – Legacy-Spielstand wird entschlüsselt und mit dem geprüften Kontobestand verglichen …";
