@@ -78,8 +78,12 @@ Das Konto ist damit ein gültig erkanntes Legacy-only-Konto. Die Prüfung ist au
 - [x] Read-only-Live-Vorprüfung des älteren Legacy-Kontos bestanden.
 - [x] Isolierter Simulator mit synthetischen Adaptern: 13/13 Szenarien bestanden.
 - [x] Simulator bestätigt Recovery-Reihenfolge, Kontowechsel-/Baseline-Sperren, 0/7-Voraussetzung, Medien-Byteprüfung, atomaren Batch und Read-back-Sicherheitsstopps.
-- [ ] Runbook im Preview-PR prüfen und mergen.
-- [ ] Separate ausdrückliche Nutzerfreigabe für echte Schreibzugriffe auf genau dieses ältere Preview-Testkonto einholen.
-- [ ] Erst nach dieser Freigabe den echten Ablauf starten und jede Phase protokollieren.
+- [x] Runbook über Preview-PR #154 geprüft und in `main` gemergt.
+- [x] Ausdrückliche Nutzerfreigabe für echte Schreibzugriffe auf genau dieses ältere Preview-Testkonto am 30.11.2026 eingeholt.
+- [x] Dedizierte zweistufige Ausführungsseite ergänzt: `tests/cloud-legacy-account-migration.html` (Preview-PR #155); prüft vor Freigabe den exakten Bestand und 0/7-Gruppenstatus.
+- [x] Lokale Recovery-Pakete werden in der Ausführungsseite zusätzlich AES-GCM-verschlüsselt; die AES-Schlüsselverwendung unterstützt Verschlüsselung und Entschlüsselung.
+- [x] CI für PR #155 erfolgreich: SQL/RLS-/CAS-Tests, Browser-Simulationen (13/13), Live-Seiten-Smoke-Test ohne Zugangsdaten/Cloud-Schreibzugriffe und Einstellungsregression bestanden.
+- [ ] Echte Migration vom Nutzer im Preview-Browser starten und jede Phase dokumentieren.
+- [ ] Nach erfolgreicher Ausführung vollständigen Read-back aller sieben Gruppen und Byteprüfung des Fotos dokumentieren.
 
-**Aktueller Sicherheitsstatus:** Es wurde kein echter Medienupload, RPC-Aufruf oder Datenbank-Schreibzugriff im älteren Konto ausgeführt. Das Runbook ist nur eine technische Ablaufbeschreibung. Eine Freigabe für die Live-Migration liegt nicht vor.
+**Aktueller Sicherheitsstatus:** Die Ausführungsseite ist in Preview `main` integriert. Bis zum tatsächlichen Start durch den Nutzer wurden im älteren Konto weiterhin keine Medien hochgeladen, keine RPC-Aufrufe ausgeführt und keine Datengruppen geschrieben. Haupttestkonto, Legacy-Spielstand und Production bleiben unangetastet.
