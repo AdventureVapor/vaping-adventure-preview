@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Vaping Adventure – Legacy-Erstmigration (Simulation)</title>
+<style>
+:root{color-scheme:dark}body{font:16px/1.55 system-ui,sans-serif;max-width:980px;margin:28px auto;padding:0 18px;background:#101713;color:#edf4ee}
+h1{font-size:1.55rem}.notice{padding:16px;border:1px solid #65836b;border-radius:12px;background:#1a2a20;margin:16px 0}
+.notice strong{color:#a7e5b0}.warning{border-color:#a88b4d;background:#302819}
+button{padding:12px 20px;border:0;border-radius:9px;background:#8bd49a;color:#102016;font-weight:750;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d0a;border:1px solid #2d4032;padding:16px;border-radius:10px;min-height:180px}
+.small{font-size:.92rem;color:#c4d2c6}
+</style></head><body>
+<h1>Legacy-Erstmigration – vollständige Sicherheitssimulation</h1>
+<div class="notice"><strong>Ausschließlich synthetische Testdaten.</strong><br>
+Diese Seite verwendet simulierte Auth-, Supabase-Datenbank- und Storage-Adapter sowie eine eigens benannte IndexedDB-Testdatenbank. Es werden keine echten Konten angemeldet, keine echten Supabase-Endpunkte angesprochen und keine echten Daten hochgeladen oder verändert. Die Testdatenbank wird nach jedem Fall geschlossen und gelöscht. Keine Verbindung zu <code>app.js</code>.</div>
+<div class="notice warning"><strong>Wichtig:</strong> Dies ist kein Live-Migrationswerkzeug. Es enthält keine Eingabe für echte Zugangsdaten und kann dein Legacy-Testkonto nicht verändern.</div>
+<p class="small">Geprüft werden der 0/7-Sicherheitsstopp, zwei verifizierte Recovery-Kopien, AES-GCM-Medienupload mit Byteprüfung, erneute Auth-/Legacy-/Gruppenprüfung, atomare sieben Gruppen und vollständiger Read-back einschließlich Timeout- und Fehlerfällen.</p>
+<button id="run">Simulationen starten</button>
+<pre id="out">Bereit. Es wird nichts ausgeführt, bis du auf „Simulationen starten“ klickst.</pre>
+<script src="../cloud-migration-codec.js"></script>
+<script src="../cloud-migration.js"></script>
+<script src="../cloud-media-migration.js"></script>
+<script src="../cloud-data.js"></script>
+<script src="../cloud-media.js"></script>
+<script src="../cloud-recovery-store.js"></script>
+<script src="../cloud-legacy-first-migration.js"></script>
+<script>
+"use strict";
+const out=document.getElementById("out"),button=document.getElementById("run");
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+const clone=value=>JSON.parse(JSON.stringify(value));
+const codec=window.MVACloudMigrationCodec;
+const enc=new TextEncoder();
+const photoBytes=Uint8Array.from([255,216,255,0,17,42,99,128,200,7,3,255]);
+const photoDataUrl="data:image/jpeg;base64,"+btoa(String.fromCharCode(...photoBytes));
+const baseSnapshot=()=>({
+ entries:[{id:"synthetic-entry-001",date:"2026-11-01",notes:"Nur künstlicher Testeintrag"}],
+ devices:[{id:"synthetic-device-001",name:"Test-Vaporizer"}],
+ strains:[{id:"synthetic-strain-001",name:"Test-Sorte"}],
+ photos:[{id:"synthetic-photo-001",src:photoDataUrl,name:"synthetisches-foto.jpg"}],
+ game:{xp:17,coins:3,quests:[],courses:{}},
+ controlledVaping:{step2Reflection:{notes:"synthetisch"}},
+ settings:{theme:"green",language:"de"}
+});
+async function makeEnv(options={}){
+ const userA="synthetic-user-legacy-A",rows=new Map(),objects=new Map();
+ const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ let currentUser=userA,authCalls=0,legacyCalls=0,uploadCalls=0,deleteCalls=0,dbWrites=0,storeSaves=0;
+ let legacyState=baseSnapshot();
+ if(options.invalidMedia)legacyState.photos[0].src="data:image/jpeg;base64,%%%";
+ const dbRequest=async(path,requestOptions={})=>{
+  if(path.startsWith("/rest/v1/mva_data?")){
+   const url=new URL(path,"https://synthetic.invalid"),type=url.searchParams.get("data_type");
+   const row=rows.get(String(type||"").replace(/^eq\./,""));return row?[clone(row)]:[];
+  }
+  if(path==="/rest/v1/rpc/mva_write_data_batch"){
+   const body=JSON.parse(requestOptions.body),groups=body.p_groups||[];
+   if(options.rpcMode==="conflict")throw Error("MVA_REVISION_CONFLICT");
+   if(options.rpcMode==="timeout-before")throw Error("simulierter Timeout vor Commit");
+   for(const g of groups){const existing=rows.get(g.p_data_type),revision=existing?Number(existing.revision):0;if(revision!==g.p_expected_revision)throw Error("MVA_REVISION_CONFLICT");}
+   // Atomarer Commit: alle Revisionen werden erst nach erfolgreicher Gesamtprüfung übernommen.
+   for(const g of groups)rows.set(g.p_data_type,{data_type:g.p_data_type,payload:clone(g.p_payload),revision:g.p_expected_revision+1});
+   dbWrites++;
+   if(options.rpcMode==="timeout-after")throw Error("simulierter Timeout nach Commit");
+   return groups.map(g=>({data_type:g.p_data_type,revision:g.p_expected_revision+1}));
+  }
+  throw Error("Nicht erlaubter synthetischer Datenbankpfad: "+path);
+ };
+ const data=window.MVAEncryptedData.create({request:dbRequest,userId:userA,key});
+ const access={
+  async readAll(){
+   const records=await data.readAll();
+   if(options.badReadback&&dbWrites>0)records.devices={...records.devices,data:{...records.devices.data,name:"Manipulierter Read-back"}};
+   return records;
+  },
+  async writeBatch(changes){
+   if(options.rpcMode==="timeout-after-adapter"){
+    await data.writeBatch(changes);throw Error("simulierter Antwortverlust nach bestätigtem Commit");
+   }
+   if(options.rpcMode==="timeout-before-adapter")throw Error("simulierter Antwortverlust vor Commit");
+   return data.writeBatch(changes);
+  }
+ };
+ const mediaRequest=async(path,requestOptions={})=>{
+  const method=requestOptions.method||"GET";
+  if(method==="POST"){
+   uploadCalls++;
+   if(options.uploadFail)throw Error("simulierter Storage-Uploadfehler");
+   objects.set(path,new Uint8Array(requestOptions.body).slice().buffer);
+   return new Response(null,{status:200});
+  }
+  if(method==="GET"){
+   const stored=objects.get(path);if(!stored) return new Response("missing",{status:404});
+   if(options.corruptMediaReadback)return new Response(new Uint8Array([1,2,3,4]));
+   return new Response(stored.slice(0));
+  }
+  if(method==="DELETE"){deleteCalls++;objects.delete(path);return new Response(null,{status:200});}
+  throw Error("Nicht erlaubte Storage-Methode: "+method);
+ };
+ const media=window.MVAEncryptedMedia.create({
+  url:"https://synthetic.invalid",apiKey:"synthetic-public-key",userId:userA,key,
+  request:mediaRequest
+ });
+ const dbName="mva-legacy-first-test-"+crypto.randomUUID();
+ const realStore=window.MVACloudRecoveryStore.create({databaseName:dbName});
+ const recoveryStore={
+  async save(info){storeSaves++;if(options.failRecoveryAt===storeSaves)throw Error("simulierter Recovery-Speicherfehler "+storeSaves);return realStore.save(info)},
+  getById:args=>realStore.getById(args)
+ };
+ const authClient={auth:{getUser:async()=>{
+  authCalls++;
+  if(options.switchUserAt===authCalls)currentUser="synthetic-user-legacy-B";
+  return {data:{user:currentUser?{id:currentUser}:null},error:null};
+ }}};
+ const readLegacySnapshot=async()=>{
+  legacyCalls++;
+  if(options.changeLegacyAt===legacyCalls){legacyState=clone(legacyState);legacyState.entries[0].notes="unerwartete Änderung während der Vorbereitung";}
+  return clone(legacyState);
+ };
+ const runner=window.MVACloudLegacyFirstMigration.create({authClient,readLegacySnapshot,access,media,recoveryStore});
+ return {
+  runner,rows,objects,realStore,dbName,
+  get stats(){return {authCalls,legacyCalls,uploadCalls,deleteCalls,dbWrites,storeSaves,groupCount:rows.size,objectCount:objects.size}},
+  async seedOneGroup(){await data.writeBatch([{type:"entries",value:[],expectedRevision:0}])},
+  async cleanup(){await realStore.close();await new Promise(resolve=>{const req=indexedDB.deleteDatabase(dbName);req.onsuccess=req.onerror=req.onblocked=()=>resolve()})}
+ };
+}
+async function run(){
+ button.disabled=true;out.textContent="Simulationen laufen …\n";
+ let passed=0;
+ const log=message=>{passed++;out.textContent+="✓ "+message+"\n"};
+ async function test(name,options,check,prepare){
+  const env=await makeEnv(options);
+  try{if(prepare)await prepare(env);let result=null,error=null;try{result=await env.runner.migrate()}catch(e){error=e}
+   await check({env,result,error,stats:env.stats});
+   log(name);
+  }finally{await env.cleanup()}
+ }
+ try{
+  await test("Erfolgsfall: zwei Recovery-Kopien, verschlüsseltes Foto bytegeprüft, sieben Gruppen atomar angelegt und vollständig mit Revision 1 zurückgelesen",{},async({env,result,error,stats})=>{
+   assert(result?.status==="migrated"&&result.verified,"Migration nicht erfolgreich bestätigt: "+(error?.stack||"kein Ergebnis zurückgegeben"));
+   assert(result.groups===7&&result.revisions.every(x=>x.revision===1),"Nicht alle sieben Gruppen Revision 1");
+   assert(result.media.total===1&&result.media.verified===1,"Foto nicht bytegenau bestätigt");
+   assert(stats.storeSaves===2&&stats.groupCount===7&&stats.objectCount===1,"Recovery-/Cloud-/Medienbestand unerwartet");
+   assert(result.legacyUnchanged,"Legacy-Erhalt nicht bestätigt");
+  });
+  await test("Erste Recovery-Kopie schlägt fehl: keinerlei Medienupload und keinerlei Datengruppen-Schreibzugriff", {failRecoveryAt:1},async({env,error,stats})=>{
+   assert(!!error&&stats.uploadCalls===0&&stats.dbWrites===0&&stats.groupCount===0,"Sicherheitsstopp vor Upload/DB fehlt");
+  });
+  await test("Kontowechsel während der Vorbereitung: kein Datenbank-Schreibzugriff", {switchUserAt:4},async({env,error,stats})=>{
+   assert(/Kontowechsel/.test(error?.message||"")&&stats.dbWrites===0&&stats.groupCount===0,"Kontowechsel nicht vor DB-Schreiben gestoppt");
+  });
+  await test("Bereits vorhandene Datengruppe: 1/7 führt vor Recovery und Medienupload zum Stopp", {},async({error,stats})=>{
+   assert(/bereits vorhanden/.test(error?.message||"")&&stats.uploadCalls===0&&stats.groupCount===1&&stats.dbWrites===1,"Vorhandene Gruppe wurde nicht sicher behandelt");
+  },async env=>{await env.seedOneGroup()});
+  await test("Veränderte Legacy-Baseline: Stopp nach Vorbereitung, aber vor jedem Gruppen-Schreibzugriff", {changeLegacyAt:2},async({env,error,stats})=>{
+   assert(/Legacy-Spielstand hat sich/.test(error?.message||"")&&stats.dbWrites===0&&stats.groupCount===0,"Legacy-Abweichung nicht gestoppt");
+  });
+  await test("Ungültige Data-URL: Stopp vor Recovery, Upload und Datenbankzugriff", {invalidMedia:true},async({env,error,stats})=>{
+   assert(!!error&&stats.storeSaves===0&&stats.uploadCalls===0&&stats.dbWrites===0,"Ungültiges Medium nicht früh gestoppt");
+  });
+  await test("Storage-Uploadfehler: keine Datengruppen geschrieben; Legacy bleibt unangetastet", {uploadFail:true},async({env,error,stats})=>{
+   assert(!!error&&stats.storeSaves===1&&stats.dbWrites===0&&stats.groupCount===0,"Uploadfehler nicht sicher gestoppt");
+  });
+  await test("Fehler beim Medien-Download/Byte-Read-back: keine Datengruppen geschrieben", {corruptMediaReadback:true},async({env,error,stats})=>{
+   assert(!!error&&stats.dbWrites===0&&stats.groupCount===0&&stats.deleteCalls>=1,"Fehlerhafte Medienprüfung nicht gestoppt");
+  });
+  await test("Zweite/finale Recovery-Kopie schlägt fehl: kein Datenbank-Schreibzugriff; Upload bleibt als nicht automatisch gelöschtes Objekt erhalten", {failRecoveryAt:2},async({env,error,stats})=>{
+   assert(!!error&&stats.storeSaves===2&&stats.dbWrites===0&&stats.groupCount===0&&stats.objectCount===1,"Finale Recovery-Sperre oder Objekt-Erhalt fehlerhaft");
+  });
+  await test("Atomarer Revisionskonflikt: keine Teilübernahme und kein automatischer Wiederholungsversuch", {rpcMode:"conflict"},async({env,error,stats})=>{
+   assert(!!error&&stats.dbWrites===0&&stats.groupCount===0,"Konflikt wurde nicht als Stopp behandelt");
+  });
+  await test("Antwortverlust nach Commit: nur vollständiger Read-back bestätigt alle sieben Gruppen", {rpcMode:"timeout-after-adapter"},async({env,result,stats})=>{
+   assert(result?.verified&&result.groups===7&&result.writeResponseLost===true&&stats.groupCount===7,"Timeout-Read-back nicht sicher bestätigt");
+  });
+  await test("Timeout vor Commit: fehlender vollständiger Read-back verhindert Erfolg und Wiederholung", {rpcMode:"timeout-before-adapter"},async({env,error,stats})=>{
+   assert(!!error&&stats.groupCount===0&&stats.dbWrites===0,"Timeout ohne Commit wurde fälschlich bestätigt");
+  });
+  await test("Manipulierter Read-back einer Gruppe: Sicherheitsstopp trotz erfolgreichem atomarem Schreibsimulator", {badReadback:true},async({env,error,stats})=>{
+   assert(!!error&&/Abweichende Gruppen/.test(error.message)&&stats.groupCount===7,"Abweichender Read-back nicht erkannt");
+  });
+  out.textContent+="\nERGEBNIS: "+passed+"/13 Simulationen bestanden. Ausschließlich synthetische Adapter und Testdaten; keine echte Supabase-Verbindung, keine echten Uploads, keine Änderungen an Legacy-Konten oder app.js.";
+ }catch(error){out.textContent+="\nFEHLER nach "+passed+" bestandenen Fällen: "+(error.stack||error.message);console.error(error)}
+ finally{button.disabled=false}
+}
+button.addEventListener("click",run);
+</script></body></html>

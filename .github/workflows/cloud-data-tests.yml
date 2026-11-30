@@ -4,6 +4,8 @@ on:
     branches:
       - fix/cloud-storage-migration-phase1
       - feature/intelligent-cloud-sync
+      - test/legacy-first-migration-simulator
+  workflow_dispatch:
   pull_request:
     branches:
       - main
@@ -63,6 +65,22 @@ jobs:
             const cvResult=await cvPage.locator('#out').textContent();
             console.log('Kontrolliertes Vapen: '+cvResult);
             if(!cvResult.includes('ERGEBNIS: Alle 14 Zeitfenster-Tests bestanden'))throw Error('Zeitfenster-Regressionstest fehlgeschlagen');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
+      - name: Run isolated legacy first-migration simulations
+        run: |
+          node - <<'NODE'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage();
+            await page.goto('http://127.0.0.1:8080/tests/cloud-legacy-first-migration-test.html');
+            await page.click('#run');
+            await page.waitForFunction(()=>/ERGEBNIS:|FEHLER nach/.test(document.querySelector('#out').textContent),{timeout:30000});
+            const result=await page.locator('#out').textContent();
+            console.log('Legacy-Erstmigration: '+result);
+            if(!result.includes('13/13 Simulationen bestanden'))throw Error('Legacy-Erstmigrations-Simulation fehlgeschlagen');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE

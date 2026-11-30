@@ -1381,6 +1381,21 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 **Sicherheitsgrenze:** Diese Planungsänderung führt keinerlei Authentifizierung, Storage-Upload, RPC oder Datenbank-Schreibzugriff aus. Das Legacy-Testkonto und das Hauptkonto bleiben unverändert.
 
 
+## Isolierter Legacy-Erstmigrations-Simulator (29.11.2026)
+- [x] Eigenständigen Koordinator `cloud-legacy-first-migration.js` erstellt; nicht mit `app.js` verbunden und ohne eigene Netzwerkzugriffe.
+- [x] Ablauf verlangt bestätigte Auth-ID, gültigen Legacy-Snapshot, 0/7 fehlende Datengruppen mit Revision 0 und gültige Medieninventur.
+- [x] Vollständige lokale Recovery-Kopie vor Medienupload sowie zweite Recovery-Kopie mit finalen Medienreferenzen; beide müssen per Read-back bestätigt werden.
+- [x] Medien werden über den bestehenden AES-GCM-Upload mit Download-/Hashprüfung vorbereitet; danach werden die ursprünglichen Bytes gegen die verschlüsselten Cloud-Referenzen geprüft.
+- [x] Unmittelbar vor dem Datenbank-Schreibvorgang werden Auth-ID, Legacy-Baseline und 0/7-Gruppenstatus erneut geprüft.
+- [x] Einziger Datenbank-Schreibvorgang ist ein atomarer Batch über exakt sieben Gruppen mit erwarteter Revision 0; Erfolg erfordert Read-back aller sieben Gruppen mit Revision 1.
+- [x] Timeout nach Commit wird ausschließlich durch vollständigen Read-back bestätigt; keine automatische Wiederholung, keine Legacy-Rückschreibung und keine automatische Bereinigung bereits bestätigter Medien.
+- [x] Eigenständige Simulationsseite mit synthetischen Auth-, Datenbank- und Storage-Adaptern angelegt: `tests/cloud-legacy-first-migration-test.html`.
+- [ ] Simulationen im Browser ausführen und Ergebnis prüfen. Die Seite verwendet nur synthetische Daten und eine temporäre IndexedDB-Testdatenbank.
+- [ ] Erst nach bestandenem Simulationstest separat über einen echten Live-Migrationstest des alten Legacy-Testkontos entscheiden.
+
+**Sicherheitsgrenze:** Die Implementierung ist ein isolierter Prototyp. Noch kein echter Supabase-Login, kein Storage-Upload, kein RPC und kein Schreiben in `mva_data`. `app.js`, normaler Speicherweg, das Hauptkonto und Production bleiben unverändert.
+
+
 ## Kontrolliert Vapen – Schritt 4: Konsumziele festlegen
 - [x] Schritt 4 mit Einführung zur Festlegung wöchentlicher Konsumziele ergänzt.
 - [x] Abschnitt „Kategorien auswählen“ ergänzt.
