@@ -35,8 +35,8 @@ small{color:#c0cec1}
 <small>Die Zugangsdaten werden nur in diesem Browser für die Sitzung verwendet und nicht ausgegeben oder gespeichert. Die Migration legt zwei mit AES-GCM verschlüsselte lokale Recovery-Kopien im IndexedDB-Speicher dieses Browsers an.</small>
 </main>
 <script src="../cloud-config.js"></script>
-<script src="../cloud-migration-codec.js"></script>
-<script src="../cloud-migration.js"></script>
+<script src="../cloud-migration-codec.js?v=legacy-preflight-diagnostic-1"></script>
+<script src="../cloud-migration.js?v=legacy-preflight-diagnostic-1"></script>
 <script src="../cloud-media-migration.js"></script>
 <script src="../cloud-media.js"></script>
 <script src="../cloud-data.js"></script>
@@ -75,7 +75,7 @@ function assertExpectedBaseline(snapshot){
  const audit=window.MVACloudMigration.audit(snapshot);
  const actual={entries:count(split.entries),devices:count(split.devices),strains:count(split.strains),photos:count(split.photos),mediaBytes:audit.totalInlineBytes,mediaCount:audit.inlineMediaCount};
  const expected={entries:9,devices:22,strains:2,photos:1,mediaBytes:29107,mediaCount:1};
- if(audit.invalidMediaCount!==0)throw Error("Ungültige eingebettete Medien gefunden. Sicherheitsstopp.");
+ if(audit.invalidMediaCount!==0){const details=(audit.media||[]).filter(item=>item.kind==="invalid").map(item=>item.path+": "+(item.error||"unbekannter Data-URL-Fehler"));throw Error("Ungültige eingebettete Medien gefunden. Sicherheitsstopp.\nAnmeldung und Entschlüsselung waren erfolgreich; betroffen: "+(details.join(" | ")||"keine Pfadangabe")+"\nEs wurden keine Cloud-Schreibzugriffe ausgeführt.");}
  if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error("Das angemeldete Konto entspricht nicht dem geprüften älteren Testkonto. Erwartet: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto mit 29.107 Bytes. Tatsächlich: "+JSON.stringify(actual)+". Es wurden keine Schreibzugriffe ausgeführt.");
  return {split,audit};
 }
