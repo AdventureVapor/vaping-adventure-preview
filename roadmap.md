@@ -1,14 +1,19 @@
 # Vaping Adventure – Roadmap
 
-## Bestehendes Legacy-Konto – Read-only-Migrationsvorprüfung (29.11.2026)
-- [x] Separate Prüfseite `tests/cloud-legacy-account-preflight.html` ergänzt.
-- [x] Prüft echte Supabase-Anmeldung, bestätigt die Benutzer-ID, liest und entschlüsselt ausschließlich den Legacy-Spielstand.
-- [x] Prüft die sieben Datengruppen nur lesend und erstellt die vorgesehene Aufteilung ausschließlich im Arbeitsspeicher.
-- [x] Zählt Legacy-Einträge, Geräte, Sorten, Fotos sowie eingebettete Medien und stoppt bei unbekannten Feldern oder ungültigen Daten.
-- [ ] Mit dem bestehenden Legacy-Testkonto ausführen und Ergebnis prüfen.
-- [ ] Erst nach bestätigter Vorprüfung einen separaten, explizit freizugebenden Migrationsschritt planen. Kein automatischer Schreibzugriff.
+## Bestehendes Legacy-Konto – Read-only-Vorprüfung und sichere Erstmigration (30.11.2026)
+- [x] Separate Prüfseite `tests/cloud-legacy-account-preflight.html` ergänzt und mit dem älteren Preview-Testkonto ausgeführt.
+- [x] Echte Supabase-Anmeldung und Benutzeridentität bestätigt; Legacy-Spielstand erfolgreich entschlüsselt.
+- [x] Bestand bestätigt: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto (29.107 Bytes); keine unbekannten Felder oder ungültigen Medien.
+- [x] Alle sieben Datengruppen nur lesend geprüft: 0/7 vorhanden; Aufteilung 7/7 gültig.
+- [x] Isolierter Erstmigrations-Simulator mit synthetischen Adaptern: 13/13 Szenarien bestanden.
+- [x] Runbook erstellt und über PR #154 in Preview-`main` gemergt.
+- [x] Ausdrückliche Nutzerfreigabe für echte Schreibzugriffe auf genau dieses ältere Preview-Testkonto am 30.11.2026 eingeholt.
+- [x] Zweistufige Live-Ausführungsseite `tests/cloud-legacy-account-migration.html` ergänzt und über PR #155 in Preview-`main` gemergt.
+- [x] Live-Seiten-Smoke-Test ohne Zugangsdaten und ohne Cloud-Schreibzugriffe sowie die vollständige CI-Prüfung bestanden.
+- [ ] Nutzer führt die echte Migration nach erneuter Read-only-Vorprüfung im Preview-Browser aus.
+- [ ] Vollständigen Read-back aller sieben Gruppen (Revision 1) und Byteprüfung des Fotos dokumentieren.
 
-**Sicherheitsgrenze:** Keine INSERT-/UPDATE-/DELETE-/RPC-/Storage-Upload-Aufrufe; keine Änderung an Revisionen, Legacy-Daten, App-Speicherweg oder Production.
+**Sicherheitsgrenze:** Die Vorbereitung, CI und Smoke-Tests haben keine Supabase-Daten des älteren Kontos verändert. Die echte Migration ist noch nicht gestartet. Haupttestkonto, Legacy-Sicherung, normaler App-Speicherweg und Production bleiben unangetastet.
 
 **Arbeitsstand:** Preview – Entwicklung 1.4.1/1.4.2 und technische Stabilisierung  
 **Aktive Entwicklungsumgebung:** Preview  
