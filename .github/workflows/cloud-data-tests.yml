@@ -84,5 +84,26 @@ jobs:
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
+      - name: Smoke-test guarded live migration page (no credentials or writes)
+        run: |
+          node - <<'NODE'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const page=await browser.newPage();
+            const errors=[];
+            page.on('pageerror',error=>errors.push(error.message));
+            await page.goto('http://127.0.0.1:8080/tests/cloud-legacy-account-migration.html');
+            await page.waitForSelector('#preflight');
+            if(!(await page.locator('#run').isHidden()))throw Error('Live migration button must remain hidden before read-only preflight');
+            const ready=await page.locator('#out').textContent();
+            if(!ready.includes('Noch keine Anmeldung'))throw Error('Initial no-write state is not visible');
+            const modules=await page.evaluate(()=>Boolean(window.MVACloudLegacyFirstMigration?.create&&window.MVAEncryptedData?.create&&window.MVAEncryptedMedia?.create&&window.MVACloudRecoveryStore?.create));
+            if(!modules)throw Error('Required migration modules did not load');
+            if(errors.length)throw Error(errors.join('; '));
+            console.log('Guarded migration page loaded; live migration remains locked; no credentials or writes used.');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          NODE
       - name: Run settings and category preference browser tests
         run: node tests/settings-ui.test.js
