@@ -32,7 +32,7 @@ small{color:#c0cec1}
 </form>
 <button id="run" class="hidden" type="button">Jetzt sicher migrieren</button>
 <div id="out" role="status" aria-live="polite">Bereit. Noch keine Anmeldung und keine Cloud-Schreibzugriffe.</div>
-<small>Die Zugangsdaten werden nur in diesem Browser für die Sitzung verwendet und nicht ausgegeben oder gespeichert. Die Migration legt zwei lokale Recovery-Kopien im IndexedDB-Speicher dieses Browsers an.</small>
+<small>Die Zugangsdaten werden nur in diesem Browser für die Sitzung verwendet und nicht ausgegeben oder gespeichert. Die Migration legt zwei mit AES-GCM verschlüsselte lokale Recovery-Kopien im IndexedDB-Speicher dieses Browsers an.</small>
 </main>
 <script src="../cloud-config.js"></script>
 <script src="../cloud-migration-codec.js"></script>
@@ -79,6 +79,33 @@ function assertExpectedBaseline(snapshot){
  if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error("Das angemeldete Konto entspricht nicht dem geprüften älteren Testkonto. Erwartet: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto mit 29.107 Bytes. Tatsächlich: "+JSON.stringify(actual)+". Es wurden keine Schreibzugriffe ausgeführt.");
  return {split,audit};
 }
+function toB64(bytes){let raw="";for(const value of new Uint8Array(bytes))raw+=String.fromCharCode(value);return btoa(raw)}
+async function encryptRecoveryPart(value,label){
+ const iv=crypto.getRandomValues(new Uint8Array(12)),aad=enc.encode("MVA-RECOVERY-v1|"+userId+"|"+label);
+ const plain=enc.encode(JSON.stringify(value));
+ const cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:aad},key,plain);
+ return {v:1,iv:toB64(iv),ciphertext:toB64(cipher)};
+}
+async function decryptRecoveryPart(box,label){
+ if(!box||box.v!==1||typeof box.iv!=="string"||typeof box.ciphertext!=="string")throw Error("Verschlüsselte Recovery-Kopie besitzt ein ungültiges Format.");
+ const aad=enc.encode("MVA-RECOVERY-v1|"+userId+"|"+label);
+ const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(box.iv),additionalData:aad},key,b64(box.ciphertext));
+ return JSON.parse(dec.decode(plain));
+}
+function createEncryptedRecoveryStore(rawStore){
+ return Object.freeze({
+  save:async info=>{
+   const legacySnapshot=await encryptRecoveryPart(info.legacySnapshot,"legacySnapshot");
+   const targetSnapshot=await encryptRecoveryPart(info.targetSnapshot,"targetSnapshot");
+   return rawStore.save({...info,legacySnapshot,targetSnapshot});
+  },
+  getById:async ({id,userId:requestedUserId})=>{
+   if(requestedUserId!==userId)throw Error("Recovery-Konto stimmt nicht mit der aktuellen Auth-Identität überein.");
+   const stored=await rawStore.getById({id,userId:requestedUserId});
+   return {metadata:stored.metadata,payload:{...stored.payload,legacySnapshot:await decryptRecoveryPart(stored.payload.legacySnapshot,"legacySnapshot"),targetSnapshot:await decryptRecoveryPart(stored.payload.targetSnapshot,"targetSnapshot")}};
+  }
+ });
+}
 function clearSecrets(){
  $("pw").value="";password=null;token=null;key=null;request=null;authClient=null;access=null;media=null;runner=null;initialSnapshot=null;
 }
@@ -118,7 +145,7 @@ form.addEventListener("submit",async event=>{
   if(existing.length||malformed.length)throw Error("Sicherheitsstopp: Das Konto besitzt nicht exakt 0/7 getrennte Gruppen. Vorhanden/abweichend: "+(existing.concat(malformed).join(", ")||"unbekannt")+". Es wird nichts verändert.");
   out.textContent="5/5 – Read-only-Vorprüfung erfolgreich.\n\nBenutzerkonto bestätigt.\nBestand: 9 Einträge · 22 Geräte · 2 Sorten · 1 Foto (29.107 Bytes).\nDatengruppen: 0/7 vorhanden.\nUngültige Medien: 0.\nCodec: 7/7 gültig.\n\nNoch keine Recovery-Kopie, kein Upload, kein RPC und kein Datenbank-Schreibzugriff.\n\nWenn dies das richtige ältere Testkonto ist, kannst du jetzt den separaten Migrationsstart auslösen.";
   media=window.MVAEncryptedMedia.create({url:window.MVA_CLOUD.url,apiKey:window.MVA_CLOUD.apiKey,token,userId,key,bucket:"mva-private-media"});
-  recoveryStore=window.MVACloudRecoveryStore.create();
+  recoveryStore=createEncryptedRecoveryStore(window.MVACloudRecoveryStore.create());
   runner=window.MVACloudLegacyFirstMigration.create({authClient,readLegacySnapshot,access,media,mediaMigration:window.MVACloudMediaMigration,recoveryStore,codec:window.MVACloudMigrationCodec,migrationAudit:window.MVACloudMigration});
   runButton.classList.remove("hidden");
  }catch(error){
