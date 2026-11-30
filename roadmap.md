@@ -1401,3 +1401,14 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Abschnitt „Kategorien auswählen“ ergänzt.
 - [x] Abschnitt „Konsumtagebuch führen“ mit Hinweis auf die tägliche Dokumentation ergänzt.
 - [x] Deutsche, englische und französische Textvarianten ergänzt.
+
+
+## Älteres Legacy-Testkonto – Read-only-Vorprüfung und Runbook (30.11.2026)
+- [x] Echte Read-only-Vorprüfung bestanden: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto (29.107 Bytes), 0/7 Gruppen, 7/7 Gruppenaufteilung gültig.
+- [x] Keine unbekannten Felder oder ungültigen Medien; 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Uploads, 0 Änderungen.
+- [x] Isolierter Erstmigrations-Simulator mit synthetischen Adaptern: 13/13 Szenarien bestanden.
+- [x] Separates Runbook mit Auth-/Baseline-/0-von-7-Prüfungen, zwei Recovery-Kopien, verschlüsseltem Foto-Upload mit Byteprüfung, atomarem 7-Gruppen-Batch und vollständigem Read-back vorbereitet: `docs/legacy-account-first-migration-runbook.md`.
+- [ ] Runbook-PR prüfen und mergen.
+- [ ] Vor jedem echten Medienupload oder Datenbank-Schreibzugriff ausdrückliche Freigabe für genau dieses ältere Preview-Testkonto einholen.
+
+**Sicherheitsgrenze:** Runbook und Roadmap ändern keine Supabase-Daten. Keine Live-Migration, kein Upload, kein RPC, keine Änderung an `app.js`, Haupttestkonto oder Production.
