@@ -4,6 +4,8 @@ on:
     branches:
       - fix/cloud-storage-migration-phase1
       - feature/intelligent-cloud-sync
+      - test/legacy-first-migration-simulator
+  workflow_dispatch:
   pull_request:
     branches:
       - main
