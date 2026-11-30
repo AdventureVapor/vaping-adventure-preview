@@ -37,7 +37,6 @@ small{color:#c0cec1}
 <script src="../cloud-config.js"></script>
 <script src="../cloud-migration-codec.js"></script>
 <script src="../cloud-migration.js"></script>
-<script src="../cloud-migration-codec.js"></script>
 <script src="../cloud-media-migration.js"></script>
 <script src="../cloud-media.js"></script>
 <script src="../cloud-data.js"></script>
@@ -111,7 +110,7 @@ form.addEventListener("submit",async event=>{
   const baseline=assertExpectedBaseline(initialSnapshot);
   out.textContent="4/5 – Alle sieben Datengruppen werden ausschließlich lesend geprüft …";
   request=requestJson;
-  authClient={auth:{getUser:async()=>({data:{user:{id:userId}},error:null})}};
+  authClient={auth:{getUser:async()=>{try{const currentUser=await requestJson("/auth/v1/user");return {data:{user:currentUser},error:null}}catch(error){return {data:{user:null},error}}}}};
   access=window.MVAEncryptedData.create({request,userId,key});
   const records=await access.readAll();
   const existing=window.MVACloudMigrationCodec.types.filter(type=>records[type]?.exists===true);
