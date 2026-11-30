@@ -1394,3 +1394,10 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Erst nach bestandenem Simulationstest separat über einen echten Live-Migrationstest des alten Legacy-Testkontos entscheiden.
 
 **Sicherheitsgrenze:** Die Implementierung ist ein isolierter Prototyp. Noch kein echter Supabase-Login, kein Storage-Upload, kein RPC und kein Schreiben in `mva_data`. `app.js`, normaler Speicherweg, das Hauptkonto und Production bleiben unverändert.
+
+
+## Kontrolliert Vapen – Schritt 4: Konsumziele festlegen
+- [x] Schritt 4 mit Einführung zur Festlegung wöchentlicher Konsumziele ergänzt.
+- [x] Abschnitt „Kategorien auswählen“ ergänzt.
+- [x] Abschnitt „Konsumtagebuch führen“ mit Hinweis auf die tägliche Dokumentation ergänzt.
+- [x] Deutsche, englische und französische Textvarianten ergänzt.
