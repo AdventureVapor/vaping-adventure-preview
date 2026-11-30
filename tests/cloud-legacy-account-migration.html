@@ -46,7 +46,7 @@ small{color:#c0cec1}
 (()=>{"use strict";
 const $=id=>document.getElementById(id),out=$("out"),form=$("login"),preflightButton=$("preflight"),runButton=$("run");
 const base=window.MVA_CLOUD?.url?.replace(/\/$/,"");
-let token=null,userId=null,key=null,password=null,request=null,authClient=null,access=null,media=null,recoveryStore=null,runner=null,initialSnapshot=null;
+let token=null,userId=null,key=null,password=null,request=null,authClient=null,access=null,media=null,recoveryStore=null,runner=null,initialSnapshot=null,authConfirmed=false,legacyDecrypted=false;
 const enc=new TextEncoder(),dec=new TextDecoder();
 function b64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
 async function derive(pass,salt){const material=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"])}
@@ -75,7 +75,7 @@ function assertExpectedBaseline(snapshot){
  const audit=window.MVACloudMigration.audit(snapshot);
  const actual={entries:count(split.entries),devices:count(split.devices),strains:count(split.strains),photos:count(split.photos),mediaBytes:audit.totalInlineBytes,mediaCount:audit.inlineMediaCount};
  const expected={entries:9,devices:22,strains:2,photos:1,mediaBytes:29107,mediaCount:1};
- if(audit.invalidMediaCount!==0)throw Error("Ungültige eingebettete Medien gefunden. Sicherheitsstopp.");
+ if(audit.invalidMediaCount!==0){const details=audit.media.filter(item=>item.kind==="invalid").map(item=>"Pfad: "+item.path+" | Fehler: "+(item.error||"Data-URL konnte nicht gelesen werden.")).join("\n");throw Error("Ungültige eingebettete Medien gefunden. Sicherheitsstopp.\n"+details+"\nAuth: erfolgreich. Legacy-Entschlüsselung: erfolgreich. Medienprüfung: "+audit.invalidMediaCount+" ungültig.");}
  if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error("Das angemeldete Konto entspricht nicht dem geprüften älteren Testkonto. Erwartet: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto mit 29.107 Bytes. Tatsächlich: "+JSON.stringify(actual)+". Es wurden keine Schreibzugriffe ausgeführt.");
  return {split,audit};
 }
@@ -122,6 +122,7 @@ form.addEventListener("submit",async event=>{
   const confirmed=await fetch(base+"/auth/v1/user",{headers:{apikey:window.MVA_CLOUD.apiKey,Authorization:"Bearer "+token}});
   const confirmedUser=await confirmed.json();
   if(!confirmed.ok||confirmedUser?.id!==userId)throw Error("Die angemeldete Benutzeridentität konnte nicht bestätigt werden.");
+  authConfirmed=true;
   out.textContent="2/5 – Verschlüsselungsschlüssel wird lokal aus dem eingegebenen Passwort abgeleitet …";
   const oldRows=await requestJson("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(userId)+"&limit=1");
   const box=oldRows?.[0]?.payload;
@@ -134,6 +135,7 @@ form.addEventListener("submit",async event=>{
   else throw Error("Unbekanntes Legacy-Verschlüsselungsformat.");
   out.textContent="3/5 – Legacy-Spielstand wird entschlüsselt und mit dem geprüften Kontobestand verglichen …";
   initialSnapshot=await decryptBox(box,key);
+  legacyDecrypted=true;
   const baseline=assertExpectedBaseline(initialSnapshot);
   out.textContent="4/5 – Alle sieben Datengruppen werden ausschließlich lesend geprüft …";
   request=requestJson;
@@ -149,7 +151,7 @@ form.addEventListener("submit",async event=>{
   runner=window.MVACloudLegacyFirstMigration.create({authClient,readLegacySnapshot,access,media,mediaMigration:window.MVACloudMediaMigration,recoveryStore,codec:window.MVACloudMigrationCodec,migrationAudit:window.MVACloudMigration});
   runButton.classList.remove("hidden");
  }catch(error){
-  out.textContent="VORPRÜFUNG GESTOPPT\n"+(error?.message||String(error))+"\n\nEs wurden keine Cloud-Schreibzugriffe ausgeführt.";
+  out.textContent="VORPRÜFUNG GESTOPPT\n"+(error?.message||String(error))+"\n\nDiagnose:\nAuthentifizierung: "+(authConfirmed?"erfolgreich bestätigt":"nicht bestätigt")+".\nLegacy-Entschlüsselung: "+(legacyDecrypted?"erfolgreich":"nicht abgeschlossen")+".\n\nEs wurden keine Cloud-Schreibzugriffe ausgeführt.";
   clearSecrets();
  }finally{preflightButton.disabled=false}
 });
