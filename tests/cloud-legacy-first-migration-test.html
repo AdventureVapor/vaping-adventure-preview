@@ -50,7 +50,7 @@ async function makeEnv(options={}){
  const dbRequest=async(path,requestOptions={})=>{
   if(path.startsWith("/rest/v1/mva_data?")){
    const url=new URL(path,"https://synthetic.invalid"),type=url.searchParams.get("data_type");
-   const row=rows.get(type);return row?[clone(row)]:[];
+   const row=rows.get(String(type||"").replace(/^eq\\./,""));return row?[clone(row)]:[];
   }
   if(path==="/rest/v1/rpc/mva_write_data_batch"){
    const body=JSON.parse(requestOptions.body),groups=body.p_groups||[];
