@@ -109,5 +109,35 @@ async function reuseVerifiedReferences(snapshot,groups,download){
  for(const key of Object.keys(snapshot))await walk(snapshot[key],"db."+key);
  return Object.freeze({snapshot:result,stats:{reusedCount:items.length,totalBytes:items.reduce((sum,item)=>sum+item.size,0)},items});
 }
-window.MVACloudMediaMigration=Object.freeze({migrate,verifyExistingReferences,reuseVerifiedReferences});
+// Read-only comparison: normalize only verified inline-to-reference pairs in a private copy.
+async function compareGroups(snapshot,records,download){
+ const codec=window.MVACloudMigrationCodec;
+ const expected=codec.split(snapshot);
+ const normalized=JSON.parse(JSON.stringify(expected));
+ const items=[];
+ async function walk(source,target,parent,key,path){
+  if(typeof source==="string"&&source.startsWith("data:")){
+   try{
+    const parsed=parseDataUrl(source);
+    if(!target||target.storage!=="supabase"||target.v!==1)throw Error("missing");
+    const blob=await download(target);
+    if(!(blob instanceof Blob)||blob.type.toLowerCase()!==parsed.mime)throw Error("type");
+    const actual=new Uint8Array(await blob.arrayBuffer());
+    if(actual.length!==parsed.bytes.length||!actual.every((b,i)=>b===parsed.bytes[i]))throw Error("different");
+    parent[key]=JSON.parse(JSON.stringify(target));
+    items.push({path,status:"verified"});
+   }catch(error){items.push({path,status:"failed"});}
+   return;
+  }
+  if(!source||typeof source!=="object")return;
+  for(const k of Object.keys(source))await walk(source[k],target&&Object.prototype.hasOwnProperty.call(target,k)?target[k]:undefined,parent[key],k,path.concat(k));
+ }
+ for(const type of codec.types)await walk(expected[type],records[type]?.exists===true?records[type].data:undefined,normalized,type,[type]);
+ const report=codec.compare(normalized,records);
+ // Even identical inline values cannot conceal a failed media check.
+ const failed=new Set(items.filter(i=>i.status!=="verified").map(i=>i.path[0]));
+ const mismatched=[...new Set([...report.mismatched,...codec.types.filter(t=>failed.has(t)&&!report.missing.includes(t))])];
+ return {...report,mismatched,matchingCount:report.existingCount-mismatched.length,complete:report.missing.length===0&&mismatched.length===0,media:items};
+}
+window.MVACloudMediaMigration=Object.freeze({migrate,verifyExistingReferences,reuseVerifiedReferences,compareGroups});
 })();
