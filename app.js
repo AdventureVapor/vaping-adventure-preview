@@ -1208,7 +1208,7 @@ function controlledVaping(v){
  table+='<tr class="cv-day-total"><td colspan="2"><strong>'+t.overall+'</strong></td>'+cells(dayTotals,true)+'<td class="cv-num cv-total">'+weekTotal+'</td></tr>';
  const dayHeaders=days.map(d=>'<th'+todayStyle(d)+'>'+fmt(localDate(d))+'</th>').join('');
  const goalStats=card('Gesamt Sessions pro Woche',goalValue('week'),'')+card('Max Konsumeinheiten pro Tag',goalValue('maxDay'),'')+card('Konsumfreie Tage',goalValue('freeDays'),'')+card(t.perDay,(weekTotal/7).toFixed(1),t.avg);
- const stats=card('Gesamt Sessions pro Woche',weekTotal,'')+card('Max Konsumeinheiten pro Tag',Math.max(...dayTotals),'')+card('Konsumfreie Tage',days.filter((d,i)=>d<=now()&&dayTotals[i]===0).length,t.of)+card(t.missing,missing,'');
+ const stats=card('Gesamt Sessions pro Woche',weekTotal,'')+card('Konsumeinheiten heute',days.includes(now())?dayTotals[days.indexOf(now())]:'–','')+card('Konsumfreie Tage',days.filter((d,i)=>d<=now()&&dayTotals[i]===0).length,t.of)+card(t.missing,missing,'');
  const progress=started?'<div class="cv-progress"><div class="row"><b>'+t.duration+': '+elapsed+'/30 '+t.days+'</b><span class="pill">'+(remaining?t.left+' '+remaining+' '+t.days:t.reached)+'</span></div><div class="progress"><i style="width:'+Math.min(100,elapsed/30*100)+'%"></i></div></div>':'<p class="tagline">'+t.notStarted+'</p>';
  v.innerHTML=header(t.eyebrow,t.title,t.sub,'')+
  '<section class="card cv-purpose" style="max-width:780px;margin:22px auto;text-align:center;padding:24px 28px;font-size:16px;font-weight:600;line-height:1.65">'+t.purpose+'</section>'+
