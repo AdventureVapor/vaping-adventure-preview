@@ -72,7 +72,7 @@ async function readLegacySnapshot(){
 function count(value){return Array.isArray(value)?value.length:0}
 function assertExpectedBaseline(snapshot){
  const split=window.MVACloudMigrationCodec.split(snapshot);
- const audit=window.MVACloudMigration.audit(snapshot);
+ const audit=await window.MVACloudMigration.audit(snapshot);
  const actual={entries:count(split.entries),devices:count(split.devices),strains:count(split.strains),photos:count(split.photos),mediaBytes:audit.totalInlineBytes,mediaCount:audit.inlineMediaCount};
  const expected={entries:9,devices:22,strains:2,photos:1,mediaBytes:29107,mediaCount:1};
  if(audit.invalidMediaCount!==0){const details=(audit.media||[]).filter(item=>item.kind==="invalid").map(item=>item.path+": "+(item.error||"unbekannter Data-URL-Fehler"));throw Error("Ungültige eingebettete Medien gefunden. Sicherheitsstopp.\nAnmeldung und Entschlüsselung waren erfolgreich; betroffen: "+(details.join(" | ")||"keine Pfadangabe")+"\nEs wurden keine Cloud-Schreibzugriffe ausgeführt.");}
