@@ -1176,18 +1176,28 @@ function controlledVaping(v){
  monday.setDate(chosen.getDate()-(chosen.getDay()+6)%7);
  const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return iso(d)});
  const entries=db.entries.filter(e=>days.includes(e.date));
+ const nextMonday=new Date(monday);nextMonday.setDate(monday.getDate()+7);
+ const nextSunday=new Date(nextMonday);nextSunday.setDate(nextMonday.getDate()+6);
+ const nextKey=iso(nextMonday);
+ const dateDE=value=>localDate(value).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+ const weekLabel=(start,end)=>'Woche vom: '+dateDE(start)+' bis: '+dateDE(end);
+ const goals=db.controlledVaping?.weeklyGoals||{};
+ const target=goals[days[0]]||{},nextTarget=goals[nextKey]||{};
+ const goalValue=k=>Number.isSafeInteger(target[k])?target[k]:'–';
+ const todayStyle=d=>d===now()?' style="background:var(--accent);color:var(--bg,#111);font-weight:700"':'';
+
  const categories=[['vaporizer',lang==='en'?'Vaporizer':lang==='fr'?'Vaporisateur':'Vaporizer'],['ecig',lang==='en'?'E-cigarette':lang==='fr'?'Cigarette électronique':'E-Zigarette'],['heater',lang==='en'?'Tobacco heater':lang==='fr'?'Tabac chauffé':'Tabakheater'],['cigarette',lang==='en'?'Cigarette':lang==='fr'?'Cigarette':'Zigarette'],['joint','Joint'],['bong','Bong']].filter(([key])=>isCategoryEnabled(key));
  const bucket=e=>window.MVAControlledVapingUtils.timeBucket(e.time);
  const count=(cat,slot,day)=>entries.filter(e=>(!cat||e.category===cat)&&(!day||e.date===day)&&(slot===-2||bucket(e)===slot)).length;
  const categoryTotals=Object.fromEntries(categories.map(([key])=>[key,days.map(d=>count(key,-2,d))]));
  const dayTotals=days.map(d=>count(null,-2,d)),weekTotal=dayTotals.reduce((x,y)=>x+y,0),freeDays=dayTotals.filter(x=>x===0).length,missing=entries.filter(e=>bucket(e)<0).length;
  const startDate=db.controlledVaping?.startDate||'',started=!!startDate,elapsed=started?Math.max(0,Math.floor((localDate(now())-localDate(startDate))/86400000)+1):0,remaining=Math.max(0,30-elapsed);
- const cells=(values,showZero=false)=>values.map(n=>'<td class="cv-num">'+(n===0&&!showZero?'–':n)+'</td>').join('');
+ const cells=(values,showZero=false)=>values.map((n,i)=>'<td class="cv-num"'+todayStyle(days[i])+'>'+(n===0&&!showZero?'–':n)+'</td>').join('');
  let table='';
  categories.forEach(([key,label])=>{
   for(let slot=0;slot<4;slot++){
    table+='<tr><td>'+(slot===0?'<strong>'+label+'</strong>':'')+'</td><td>'+t.slot[slot]+'</td>';
-   days.forEach(d=>{const n=count(key,slot,d);table+='<td class="cv-num">'+(n||'–')+'</td>'});
+   days.forEach(d=>{const n=count(key,slot,d);table+='<td class="cv-num"'+todayStyle(d)+'>'+(n||'–')+'</td>'});
    const total=count(key,slot,null);table+='<td class="cv-num cv-total">'+(total||'–')+'</td></tr>';
   }
   const totals=categoryTotals[key],sum=totals.reduce((a,b)=>a+b,0);
@@ -1196,16 +1206,17 @@ function controlledVaping(v){
  table+='<tr class="cv-summary-heading"><td colspan="10"><strong>'+t.perDay+' · '+(lang==='en'?'By category':lang==='fr'?'Par catégorie':'nach Kategorie')+'</strong></td></tr>';
  categories.forEach(([key,label])=>{const totals=categoryTotals[key],sum=totals.reduce((a,b)=>a+b,0);table+='<tr class="cv-summary-row"><td colspan="2">'+label+' '+t.perDay+'</td>'+cells(totals)+'<td class="cv-num cv-total">'+(sum||'–')+'</td></tr>'});
  table+='<tr class="cv-day-total"><td colspan="2"><strong>'+t.overall+'</strong></td>'+cells(dayTotals,true)+'<td class="cv-num cv-total">'+weekTotal+'</td></tr>';
- const dayHeaders=days.map(d=>'<th>'+fmt(localDate(d))+'</th>').join('');
- const stats=card(t.sessions,weekTotal,t.total)+card(t.free,freeDays,t.of)+card(t.missing,missing,'')+card(t.perDay,(weekTotal/7).toFixed(1),t.avg);
+ const dayHeaders=days.map(d=>'<th'+todayStyle(d)+'>'+fmt(localDate(d))+'</th>').join('');
+ const goalStats=card('Gesamt Sessions pro Woche',goalValue('week'),'')+card('Max Konsumeinheiten pro Tag',goalValue('maxDay'),'')+card('Konsumfreie Tage',goalValue('freeDays'),'')+card(t.perDay,(weekTotal/7).toFixed(1),t.avg);
+ const stats=card('Gesamt Sessions pro Woche',weekTotal,'')+card('Konsumeinheiten heute',days.includes(now())?dayTotals[days.indexOf(now())]:'–','')+card('Konsumfreie Tage',days.filter((d,i)=>d<=now()&&dayTotals[i]===0).length,t.of)+card(t.missing,missing,'');
  const progress=started?'<div class="cv-progress"><div class="row"><b>'+t.duration+': '+elapsed+'/30 '+t.days+'</b><span class="pill">'+(remaining?t.left+' '+remaining+' '+t.days:t.reached)+'</span></div><div class="progress"><i style="width:'+Math.min(100,elapsed/30*100)+'%"></i></div></div>':'<p class="tagline">'+t.notStarted+'</p>';
  v.innerHTML=header(t.eyebrow,t.title,t.sub,'')+
  '<section class="card cv-purpose" style="max-width:780px;margin:22px auto;text-align:center;padding:24px 28px;font-size:16px;font-weight:600;line-height:1.65">'+t.purpose+'</section>'+
  '<section class="cv-what" style="max-width:980px;margin:0 auto 28px"><h2 style="text-align:center;margin:0 0 10px">'+t.whatTitle+'</h2><p style="text-align:center;max-width:780px;margin:0 auto 20px;line-height:1.65">'+t.whatIntro+'</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px"><article class="card" style="padding:20px"><div style="font-size:25px;margin-bottom:8px">☀️</div><h3 style="margin:0 0 8px">'+t.dailyTitle+'</h3><p style="margin:0;line-height:1.55">'+t.dailyText+'</p></article><article class="card" style="padding:20px"><div style="font-size:25px;margin-bottom:8px">📅</div><h3 style="margin:0 0 8px">'+t.weeklyTitle+'</h3><p style="margin:0;line-height:1.55">'+t.weeklyText+'</p></article><article class="card" style="padding:20px"><div style="font-size:25px;margin-bottom:8px">🌿</div><h3 style="margin:0 0 8px">'+t.freeTitle+'</h3><p style="margin:0;line-height:1.55">'+t.freeText+'</p></article></div><div class="card" style="max-width:780px;margin:14px auto 0;padding:18px 22px;line-height:1.6"><strong>'+t.moreTitle+'</strong><p style="margin:6px 0 0">'+t.moreText+'</p></div></section>'+
  '<section class="cv-roadmap" style="max-width:980px;margin:0 auto 30px"><h2 style="text-align:center;margin:0 0 18px">'+t.overviewTitle+'</h2><div class="card" style="text-align:center;padding:16px 20px;margin-bottom:18px"><strong>📓 '+t.foundation+'</strong></div><h3 style="text-align:center;margin:0 0 14px">'+t.program+'</h3><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">'+roadmapSteps+'</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px"><div class="card" style="padding:18px"><strong>🔄 '+t.afterEnd+'</strong><p style="margin:7px 0 0;line-height:1.5">'+t.afterText+'</p></div><div class="card" style="padding:18px"><strong>🤝 '+t.asNeeded+'</strong><p style="margin:7px 0 0;line-height:1.5">'+t.support+'</p></div></div></section>'+
  '<section class="cv-intro card"><span class="pill">PHASE 1</span><p>'+t.intro+'</p><div class="cv-start-row"><label class="formrow"><span>'+t.start+'</span><input class="field" id="cv-start" type="date" value="'+esc(startDate||now())+'"></label><button class="btn primary" id="cv-save-start">'+t.save+'</button></div>'+progress+'</section>'+
- '<div class="row cv-week-row"><div><h3>'+t.category+' · '+t.week+'</h3><p class="subheading">'+t.note+'</p></div><div class="cv-week-picker"><button class="cv-week-arrow" id="cv-week-prev" type="button" aria-label="'+t.prevWeek+'" title="'+t.prevWeek+'">‹</button><label class="formrow"><span>'+t.week+'</span><input class="field" id="cv-week" type="date" value="'+esc(weekInput)+'"></label><button class="cv-week-arrow" id="cv-week-next" type="button" aria-label="'+t.nextWeek+'" title="'+t.nextWeek+'">›</button></div></div>'+
- '<div class="grid stats cv-stats">'+stats+'</div><div class="card cv-table-card"><div class="cv-table-wrap"><table class="cv-table"><thead><tr><th>'+t.category+'</th><th>'+t.time+'</th>'+dayHeaders+'<th>'+t.total+'</th></tr></thead><tbody>'+table+'</tbody></table></div></div>'+
+ '<div class="row cv-week-row"><div><h3>'+t.category+' · '+t.week+'</h3><p class="subheading">'+t.note+'</p></div><div class="cv-week-picker"><button class="cv-week-arrow" id="cv-week-prev" type="button" aria-label="'+t.prevWeek+'" title="'+t.prevWeek+'">‹</button><label class="formrow"><span>'+weekLabel(days[0],days[6])+'</span><input class="field" id="cv-week" type="date" value="'+esc(weekInput)+'"></label><button class="cv-week-arrow" id="cv-week-next" type="button" aria-label="'+t.nextWeek+'" title="'+t.nextWeek+'">›</button></div></div>'+
+ '<h3>Ziel</h3><div class="grid stats cv-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+goalStats+'</div><h3>Ist</h3><div class="grid stats cv-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+stats+'</div><div class="card cv-table-card"><div class="cv-table-wrap"><table class="cv-table"><thead><tr><th>'+t.category+'</th><th>'+t.time+'</th>'+dayHeaders+'<th>'+t.total+'</th></tr></thead><tbody>'+table+'</tbody></table></div></div>'+
  '<p class="tagline cv-note">'+t.note+'</p>'+(entries.length?'':'<div class="card empty">'+t.noEntries+'<div style="margin-top:12px"><button class="btn soft" data-page="diary">Zum Tagebuch</button></div></div>');
 
  // Phase 2 bleibt parallel zur Bestandsaufnahme sichtbar und ist sofort bearbeitbar.
@@ -1225,8 +1236,21 @@ function controlledVaping(v){
   const rating=p2.ratings[weekKey]?.[key]||'';
   return '<div class="card" data-p2-row="'+key+'" style="margin:10px 0;'+(cfg.enabled?'':'display:none')+'"><div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-p2-enabled="'+key+'" '+(cfg.enabled?'checked':'')+'><strong>'+label+'</strong></label><span class="pill">'+total+' Sessions</span></div><p class="subheading">Erfasste Kategorie: '+mappings[key]+' · '+(namesUsed.length?namesUsed.length+' benannte Sessions':'Noch keine benannten Sessions')+(missingNames?' · '+missingNames+' ohne Angabe':'')+'</p><div class="formgrid"><label class="formrow"><span>Max. Sessions pro Tag</span><input class="field" type="number" min="0" data-p2-day="'+key+'" value="'+Number(cfg.maxPerDay||0)+'"></label><label class="formrow"><span>Max. Sessions pro Woche</span><input class="field" type="number" min="0" data-p2-week="'+key+'" value="'+Number(cfg.maxPerWeek||0)+'"></label><label class="formrow"><span>Ziel: konsumfreie Tage / Woche</span><input class="field" type="number" min="0" max="7" data-p2-free="'+key+'" value="'+Number(cfg.freeDays||0)+'"></label><label class="formrow"><span>Zufriedenheit (1 sehr zufrieden – 7 sehr unzufrieden)</span><select class="field" data-p2-rating="'+key+'"><option value="">Noch nicht bewertet</option>'+Array.from({length:7},(_,i)=>'<option value="'+(i+1)+'" '+(String(rating)===String(i+1)?'selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label></div><p class="tagline">Diese Woche: '+(cfg.maxPerWeek?total+' / '+cfg.maxPerWeek+' Sessions':'Wochenlimit noch nicht gesetzt')+' · '+(cfg.maxPerDay?perDay.filter(n=>n<=cfg.maxPerDay).length+'/7 Tage im Tageslimit':'Tageslimit noch nicht gesetzt')+' · '+free+'/7 konsumfreie Tage (Ziel '+cfg.freeDays+')</p></div>';
  }).join('');
- const phase2Html='<section class="card cv-intro" style="margin-top:18px"><span class="pill">PHASE 2 · AKTIV</span><h2>Zielsetzung & kontrollierter Konsum</h2><p>Lege pro Kategorie realistische Session-Grenzen und konsumfreie Tage fest. Eine Session entspricht einem Tagebucheintrag. Der Gesamtkonsum wird als Anzahl der Sessions gezählt – nicht in Gramm oder Millilitern. Beide Phasen bleiben geöffnet.</p><div class="grid stats"><div class="stat"><small>Sessions diese Woche</small><b>'+p2WeekTotal+'</b></div><div class="stat"><small>Konsumfreie Tage</small><b>'+p2FreeDays+'/7</b></div><div class="stat"><small>Kategorien</small><b>'+categories.length+'</b></div></div>'+p2Rows+'<button class="btn primary" id="cv-p2-save" type="button">Ziele & Bewertungen speichern</button></section>';
+ const goalFields=[['week','Gesamt Sessions pro Woche'],['maxDay','Max Konsumeinheiten pro Tag'],['freeDays','Konsumfreie Tage']];
+ const goalForm='<div class="formgrid">'+goalFields.map(([key,label])=>'<label class="formrow"><span>'+label+'</span><input class="field" type="number" min="0" step="1" '+(key==='freeDays'?'max="7" ':'')+'data-cv-week-goal="'+key+'" value="'+(Number.isSafeInteger(nextTarget[key])?nextTarget[key]:'')+'"></label>').join('')+'</div><button class="btn primary" id="cv-week-goal-save" type="button">Wochenziele speichern</button>';
+ const phase2Html='<section class="card cv-intro" style="margin-top:18px"><span class="pill">PHASE 2 · AKTIV</span><h2>Zielsetzung für kommende Woche</h2><p><strong>'+weekLabel(nextKey,iso(nextSunday))+'</strong></p>'+goalForm+'<h3>Kategoriebezogene Ziele & Bewertungen</h3><p>Lege pro Kategorie realistische Session-Grenzen und konsumfreie Tage fest. Eine Session entspricht einem Tagebucheintrag. Der Gesamtkonsum wird als Anzahl der Sessions gezählt – nicht in Gramm oder Millilitern. Beide Phasen bleiben geöffnet.</p><div class="grid stats"><div class="stat"><small>Sessions diese Woche</small><b>'+p2WeekTotal+'</b></div><div class="stat"><small>Konsumfreie Tage</small><b>'+p2FreeDays+'/7</b></div><div class="stat"><small>Kategorien</small><b>'+categories.length+'</b></div></div>'+p2Rows+'<button class="btn primary" id="cv-p2-save" type="button">Ziele & Bewertungen speichern</button></section>';
  v.insertAdjacentHTML('beforeend',phase2Html);
+ $('#cv-week-goal-save').onclick=()=>{
+  const values={};
+  for(const [key] of goalFields){
+   const input=$('[data-cv-week-goal="'+key+'"]');
+   if(input.value==='')continue;
+   if(!input.checkValidity()||!Number.isSafeInteger(Number(input.value)))return toast('Bitte gültige ganze Zahlen eingeben.');
+   values[key]=Number(input.value);
+  }
+  cv.weeklyGoals={...(cv.weeklyGoals||{}),[nextKey]:values};
+  put();controlledVaping(v);toast('Wochenziele gespeichert.');
+ };
  $('#cv-p2-save').addEventListener('click',()=>{
   for(const [key] of categories){
    const cfg=p2.categories[key]||(p2.categories[key]={});
