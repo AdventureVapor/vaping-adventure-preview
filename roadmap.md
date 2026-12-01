@@ -1,5 +1,12 @@
 # Vaping Adventure – Roadmap
 
+## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
+- [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
+- [x] Korrektur in isoliertem Preview-Branch: Audit-Ergebnis wird vor der Auswertung vollständig abgewartet; die bestehende Medien-Sicherheitsprüfung bleibt unverändert streng.
+- [ ] CI und Pages-Deploy der Korrektur abwarten.
+- [ ] Danach ausschließlich die Read-only-Vorprüfung des älteren Testkontos wiederholen; Migration erst bei vollständig bestätigtem Bestand, 0/7 Gruppen und 0 ungültigen Medien starten.
+- [x] Keine Supabase-Schreibzugriffe, keine Änderungen am Legacy-Spielstand, Haupttestkonto oder Production.
+
 ## Bestehendes Legacy-Konto – Read-only-Vorprüfung und sichere Erstmigration (30.11.2026)
 - [x] Separate Prüfseite `tests/cloud-legacy-account-preflight.html` ergänzt und mit dem älteren Preview-Testkonto ausgeführt.
 - [x] Echte Supabase-Anmeldung und Benutzeridentität bestätigt; Legacy-Spielstand erfolgreich entschlüsselt.
