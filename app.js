@@ -1643,15 +1643,18 @@ async function runCloudGroupsAudit(){
   auditStage='Getrennte Datengruppen lesen';
   const records=await createCloudDataAccess().readAll();
   auditStage='Datengruppen vergleichen';
-  const report=window.MVACloudMigrationCodec.compare(legacySnapshot,records);
+  const session=cloudSession,key=cloudKey;
+  const media=createCloudMediaResolver().media;
+  const report=await window.MVACloudMediaMigration.compareGroups(legacySnapshot,records,ref=>media.download(ref));
+  if(session!==cloudSession||key!==cloudKey)throw Error('Cloud-Konto während der Prüfung gewechselt.');
   if(!report||!Array.isArray(report.mismatched)||!Array.isArray(report.missing))throw Error('Das Prüfmodul hat keine vollständige Vergleichsliste geliefert.');
   if(report.existingCount===0){
    result.textContent='Noch keine getrennten Datengruppen gefunden. Der bisherige Cloud-Spielstand bleibt unverändert; es wurde nichts migriert.';
   }else if(report.complete){
-   result.textContent='Alle sieben Datengruppen stimmen vollständig mit dem bisherigen Cloud-Spielstand überein. Nur-Lese-Prüfung erfolgreich – keine Daten wurden geschrieben.';
+   result.textContent='Alle sieben Datengruppen stimmen vollständig mit dem bisherigen Cloud-Spielstand überein. Medien bytegenau bestätigt: '+report.media.length+'. Nur-Lese-Prüfung erfolgreich – keine Daten wurden geschrieben.';
   }else{
    auditStage='Medienbestand und Datengruppen auswerten';
-   const expected=window.MVACloudMigrationCodec.split(legacySnapshot),lines=[];
+   const expected=window.MVACloudMigrationCodec.split(legacySnapshot),lines=['Datengruppen: '+report.matchingCount+'/7 bestätigt. Medien: '+report.media.filter(i=>i.status==='verified').length+'/'+report.media.length+' bestätigt.'];
    const separateSnapshot=window.MVACloudMigrationCodec.join(records);
    const legacyMedia=cloudMediaAudit(legacySnapshot),separateMedia=cloudMediaAudit(separateSnapshot);
    const mediaSummary=obj=>Object.entries(obj.counts).filter(([,n])=>n).map(([k,n])=>n+" "+k).join(", ")||"keine eingebetteten Medienwerte";
