@@ -1015,14 +1015,24 @@ body[data-theme] .sidebar .nav[data-nav-art] {
   height: auto;
   padding: 8px 10px;
   gap: 5px;
-  border: 1px solid #576d75;
-  background-color: #111f2d;
-  background-image: linear-gradient(90deg, #0b1420 0%, #0b1420ed 41%, #0b142050 78%, transparent), var(--nav-art-image, url("Bilder/personal-nav.webp"));
-  background-position: center, var(--art-x, 0%) var(--art-y, 0%);
-  background-repeat: no-repeat;
-  background-size: 100% 100%, 200% 400%;
-  color: #fff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--lime);
+  color: var(--ink);
   font-weight: 700;
+}
+.sidebar .nav[data-nav-art]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nav-art-image, url("Bilder/personal-nav.webp")) var(--art-x, 0%) var(--art-y, 0%) / 200% 400% no-repeat;
+  clip-path: inset(5% 1.5% 5% 0);
+  -webkit-mask-image: linear-gradient(90deg, transparent 66%, #000 79%);
+  mask-image: linear-gradient(90deg, transparent 66%, #000 79%);
 }
 .sidebar .nav[data-nav-section="adventure"] {
   --nav-art-image: url("Bilder/adventure-nav.webp");
@@ -1038,17 +1048,21 @@ body[data-theme] .sidebar .nav[data-nav-art] {
 .sidebar .nav[data-nav-art="6"],
 .sidebar .nav[data-nav-art="7"] { --art-y: 100%; }
 body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
-  border-color: #c4f845;
-  box-shadow: inset 0 0 0 1px #c4f845;
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 .sidebar .nav[data-nav-art]:focus-visible {
-  outline: 2px solid #c4f845;
+  outline: 2px solid var(--green);
   outline-offset: -4px;
 }
 .sidebar .nav[data-nav-art] .sidebar-nav-title {
   width: auto;
-  max-width: 72%;
+  max-width: 64%;
   text-align: left;
   font-size: inherit;
-  text-shadow: 0 1px 3px #000;
+  overflow-wrap: anywhere;
+}
+.sidebar .nav[data-nav-art] em {
+  background: var(--paper);
+  color: var(--ink);
 }
