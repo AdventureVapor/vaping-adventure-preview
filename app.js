@@ -1188,24 +1188,28 @@ function controlledVaping(v){
 
  const categories=[['vaporizer',lang==='en'?'Vaporizer':lang==='fr'?'Vaporisateur':'Vaporizer'],['ecig',lang==='en'?'E-cigarette':lang==='fr'?'Cigarette électronique':'E-Zigarette'],['heater',lang==='en'?'Tobacco heater':lang==='fr'?'Tabac chauffé':'Tabakheater'],['cigarette',lang==='en'?'Cigarette':lang==='fr'?'Cigarette':'Zigarette'],['joint','Joint'],['bong','Bong']].filter(([key])=>isCategoryEnabled(key));
  const bucket=e=>window.MVAControlledVapingUtils.timeBucket(e.time);
- const count=(cat,slot,day)=>entries.filter(e=>(!cat||e.category===cat)&&(!day||e.date===day)&&(slot===-2||bucket(e)===slot)).length;
+ const matching=(cat,slot,day)=>entries.filter(e=>(!cat||e.category===cat)&&(!day||e.date===day)&&(slot===-2||bucket(e)===slot));
+ const count=(cat,slot,day)=>matching(cat,slot,day).length;
  const categoryTotals=Object.fromEntries(categories.map(([key])=>[key,days.map(d=>count(key,-2,d))]));
  const dayTotals=days.map(d=>count(null,-2,d)),weekTotal=dayTotals.reduce((x,y)=>x+y,0),freeDays=dayTotals.filter(x=>x===0).length,missing=entries.filter(e=>bucket(e)<0).length;
  const startDate=db.controlledVaping?.startDate||'',started=!!startDate,elapsed=started?Math.max(0,Math.floor((localDate(now())-localDate(startDate))/86400000)+1):0,remaining=Math.max(0,30-elapsed);
- const cells=(values,showZero=false)=>values.map((n,i)=>'<td class="cv-num"'+todayStyle(days[i])+'>'+(n===0&&!showZero?'–':n)+'</td>').join('');
+ const selections=[];
+ const cell=(cat,slot,day,showZero=false)=>{
+ const n=count(cat,slot,day),idx=selections.push({cat,slot,day})-1;
+ const scope=[cat?names[cat]:t.overall,day?dateDE(day):weekLabel(days[0],days[6]),slot===-2?t.total:t.slot[slot]].join(' · ');
+ return '<td class="cv-num'+(day?'':' cv-total')+'"'+(day?todayStyle(day):'')+'><button type="button" data-cv-detail="'+idx+'" aria-label="'+esc(scope+' · '+n)+'" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;width:100%;padding:6px 2px;text-decoration:underline">'+(n||(showZero?'0':'–'))+'</button></td>';
+ };
+ const cells=(cat,showZero=false)=>days.map(d=>cell(cat,-2,d,showZero)).join('');
  let table='';
  categories.forEach(([key,label])=>{
-  for(let slot=0;slot<4;slot++){
-   table+='<tr><td>'+(slot===0?'<strong>'+label+'</strong>':'')+'</td><td>'+t.slot[slot]+'</td>';
-   days.forEach(d=>{const n=count(key,slot,d);table+='<td class="cv-num"'+todayStyle(d)+'>'+(n||'–')+'</td>'});
-   const total=count(key,slot,null);table+='<td class="cv-num cv-total">'+(total||'–')+'</td></tr>';
-  }
-  const totals=categoryTotals[key],sum=totals.reduce((a,b)=>a+b,0);
-  table+='<tr class="cv-category-total"><td colspan="2"><strong>'+label+' '+t.perDay+'</strong></td>'+cells(totals)+'<td class="cv-num cv-total">'+(sum||'–')+'</td></tr><tr class="cv-spacer"><td colspan="10"></td></tr>';
+ for(let slot=0;slot<4;slot++){
+ table+='<tr><td>'+(slot===0?'<strong>'+label+'</strong>':'')+'</td><td>'+t.slot[slot]+'</td>'+days.map(d=>cell(key,slot,d)).join('')+cell(key,slot,null)+'</tr>';
+ }
+ table+='<tr class="cv-category-total"><td colspan="2"><strong>'+label+' '+t.perDay+'</strong></td>'+cells(key)+cell(key,-2,null)+'</tr><tr class="cv-spacer"><td colspan="10"></td></tr>';
  });
  table+='<tr class="cv-summary-heading"><td colspan="10"><strong>'+t.perDay+' · '+(lang==='en'?'By category':lang==='fr'?'Par catégorie':'nach Kategorie')+'</strong></td></tr>';
- categories.forEach(([key,label])=>{const totals=categoryTotals[key],sum=totals.reduce((a,b)=>a+b,0);table+='<tr class="cv-summary-row"><td colspan="2">'+label+' '+t.perDay+'</td>'+cells(totals)+'<td class="cv-num cv-total">'+(sum||'–')+'</td></tr>'});
- table+='<tr class="cv-day-total"><td colspan="2"><strong>'+t.overall+'</strong></td>'+cells(dayTotals,true)+'<td class="cv-num cv-total">'+weekTotal+'</td></tr>';
+ categories.forEach(([key,label])=>{table+='<tr class="cv-summary-row"><td colspan="2">'+label+' '+t.perDay+'</td>'+cells(key)+cell(key,-2,null)+'</tr>'});
+ table+='<tr class="cv-day-total"><td colspan="2"><strong>'+t.overall+'</strong></td>'+cells(null,true)+cell(null,-2,null,true)+'</tr>';
  const dayHeaders=days.map(d=>'<th'+todayStyle(d)+'>'+fmt(localDate(d))+(d===now()?'<br>Heute':'')+'</th>').join('');
  const goalStats=card('Gesamt Sessions pro Woche',goalValue('week'),'')+card('Max Konsumeinheiten pro Tag',goalValue('maxDay'),'')+card('Konsumfreie Tage',goalValue('freeDays'),'')+card(t.perDay,(weekTotal/7).toFixed(1),t.avg);
  const stats=card('Gesamt Sessions pro Woche',weekTotal,'')+card('Konsumeinheiten heute',days.includes(now())?dayTotals[days.indexOf(now())]:'–','')+card('Konsumfreie Tage',days.filter((d,i)=>d<=now()&&dayTotals[i]===0).length,t.of)+card(t.missing,missing,'');
@@ -1219,6 +1223,18 @@ function controlledVaping(v){
  '<h3>Ziel</h3><div class="grid stats cv-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+goalStats+'</div><h3>Ist</h3><div class="grid stats cv-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))">'+stats+'</div><div class="card cv-table-card"><div class="cv-table-wrap"><table class="cv-table"><thead><tr><th>'+t.category+'</th><th>'+t.time+'</th>'+dayHeaders+'<th>'+t.total+'</th></tr></thead><tbody>'+table+'</tbody></table></div></div>'+
  '<p class="tagline cv-note">'+t.note+'</p>'+(entries.length?'':'<div class="card empty">'+t.noEntries+'<div style="margin-top:12px"><button class="btn soft" data-page="diary">Zum Tagebuch</button></div></div>');
 
+ v.querySelectorAll('[data-cv-detail]').forEach(button=>button.onclick=()=>{
+ const {cat,slot,day}=selections[Number(button.dataset.cvDetail)];
+ const items=matching(cat,slot,day).slice().sort((a,b)=>(String(b.date)+' '+String(b.time)).localeCompare(String(a.date)+' '+String(a.time)));
+ const root=$('#modal-root'),title=lang==='en'?'Diary entries':lang==='fr'?'Entrées du journal':'Tagebucheinträge';
+ const scope=[cat?names[cat]:t.overall,day?dateDE(day):weekLabel(days[0],days[6]),slot===-2?t.total:t.slot[slot]].join(' · ');
+ root.innerHTML='<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'" style="max-height:85vh;overflow:auto"><div class="row"><h2>'+title+'</h2><button class="btn small" type="button" data-cv-close>'+localeText('dialog.close')+'</button></div><p class="tagline">'+esc(scope)+'</p><p><strong>'+items.length+' · '+title+'</strong></p><div class="list">'+(items.length?items.map((x,i)=>'<article class="card"><div class="row"><div><b>'+esc(x.device||x.brand||names[x.category]||x.category||'')+'</b><p class="tagline">'+esc([x.date,x.time,names[x.category]||x.category].filter(Boolean).join(' · '))+'</p></div><button class="btn small" type="button" data-cv-edit="'+i+'">'+localeText('action.edit')+'</button></div><p class="tagline">'+esc([x.strain,x.puffs&&x.puffs+' ×',x.duration&&x.duration+' min',x.location,x.temp&&x.temp+' °C',x.wattage&&x.wattage+' W',x.nicotine&&x.nicotine+' mg/ml'].filter(Boolean).join(' · '))+'</p>'+(x.notes?'<p>'+esc(x.notes)+'</p>':'')+'</article>').join(''):'<p>'+esc(t.noEntries)+'</p>')+'</div><div class="modal-foot"><button class="btn" type="button" data-cv-close>'+localeText('dialog.close')+'</button></div></section></div>';
+ const close=()=>{root.innerHTML='';button.focus()};
+ root.querySelectorAll('[data-cv-close]').forEach(b=>b.onclick=close);
+ root.querySelector('.modal-backdrop').onclick=e=>{if(e.target===e.currentTarget)close()};
+ root.querySelectorAll('[data-cv-edit]').forEach(b=>b.onclick=()=>{const item=db.entries.find(x=>x.id===items[Number(b.dataset.cvEdit)].id);if(item)entryForm(item)});
+ root.querySelector('[data-cv-close]').focus();
+ });
  // Phase 2 bleibt parallel zur Bestandsaufnahme sichtbar und ist sofort bearbeitbar.
  const cv=db.controlledVaping||(db.controlledVaping={});
  const p2=cv.phase2||(cv.phase2={categories:Object.fromEntries(['vaporizer','ecig','heater','cigarette','joint','bong'].map(k=>[k,{enabled:true,maxPerDay:0,maxPerWeek:0,freeDays:0}])),ratings:{}});
