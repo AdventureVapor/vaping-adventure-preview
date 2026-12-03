@@ -11,7 +11,7 @@
 - [x] Live-Test im Preview-Testkonto bestanden (Nutzerbestätigung). Ein neuer Tagebucheintrag war nach Ab- und Wiederanmeldung weiterhin vorhanden. Änderungen am selben Eintrag wurden nach Neuanmeldung in beiden Richtungen bestätigt (Handy → PC und PC → Handy).
 - [x] Live-Test für gleichzeitiges Bearbeiten im älteren Preview-Testkonto bestanden (Nutzerbestätigung). Der PC speicherte zuerst. Beim anschließenden Speichern des veralteten Stands meldete das Handy einen Versionskonflikt. Nach Neuanmeldung am Handy war die gespeicherte PC-Änderung weiterhin vorhanden.
 - [x] Aktueller Nur-Lese-Abgleich des Haupt-Testkontos abgeschlossen: 89 Einträge, 21 Geräte, 1 Sorte und 2 Fotos. Alle 7/7 Datengruppen stimmen mit dem bisherigen Spielstand überein; 2/2 Fotos bytegenau bestätigt. 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Änderungen.
-- [ ] Haupt-Testkonto für den neuen Preview-Speicher freigeben und normales Laden, Speichern, Neuanmeldung und Medienzugriff prüfen.
+- [x] Haupt-Testkonto für den neuen Preview-Speicher freigeschaltet und live geprüft: reguläre Anmeldung lud alle sieben Gruppen mit 89 Tagebucheinträgen. Beide vorhandenen Cloud-Fotos wurden in der Galerie erfolgreich entschlüsselt und angezeigt. Ein markierter technischer Testeintrag wurde gespeichert und nach erneutem Laden der Seite und Neuanmeldung im Tagebuch bestätigt (90 Einträge).
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
