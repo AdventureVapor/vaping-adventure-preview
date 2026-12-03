@@ -364,7 +364,7 @@ async function cloudWrite(){
     cloudSavedRevision=revision;
     setCloudStatus("Cloud-Testmodus: gespeichert ("+outcome.changed.length+" Gruppen)");
    }
-  })().catch(error=>{setCloudStatus("Cloud-Testmodus gesperrt – nichts überschrieben");throw error}).finally(()=>{cloudWritePromise=null});
+  })().catch(error=>{cloudGroupRuntime=null;setCloudStatus("Cloud-Testmodus gesperrt – nichts überschrieben");throw error}).finally(()=>{cloudWritePromise=null});
   return cloudWritePromise;
  }
  if(isGroupTestOptIn())throw Error("Testmodus ohne bestätigten Runtime-Adapter nicht schreibbereit. Kein Legacy-Fallback.");
