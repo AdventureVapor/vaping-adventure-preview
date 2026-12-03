@@ -12,6 +12,9 @@
 - [x] Live-Test für gleichzeitiges Bearbeiten im älteren Preview-Testkonto bestanden (Nutzerbestätigung). Der PC speicherte zuerst. Beim anschließenden Speichern des veralteten Stands meldete das Handy einen Versionskonflikt. Nach Neuanmeldung am Handy war die gespeicherte PC-Änderung weiterhin vorhanden.
 - [x] Aktueller Nur-Lese-Abgleich des Haupt-Testkontos abgeschlossen: 89 Einträge, 21 Geräte, 1 Sorte und 2 Fotos. Alle 7/7 Datengruppen stimmen mit dem bisherigen Spielstand überein; 2/2 Fotos bytegenau bestätigt. 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Änderungen.
 - [x] Haupt-Testkonto für den neuen Preview-Speicher freigeschaltet und live geprüft: reguläre Anmeldung lud alle sieben Gruppen mit 89 Tagebucheinträgen. Beide vorhandenen Cloud-Fotos wurden in der Galerie erfolgreich entschlüsselt und angezeigt. Ein markierter technischer Testeintrag wurde gespeichert und nach erneutem Laden der Seite und Neuanmeldung im Tagebuch bestätigt (90 Einträge).
+- [x] Server-Schreibsperre für den bisherigen Spielstand als opt-in SQL-Migration vorbereitet. Ein getrenntes Konto-Kennzeichen steuert die Sperre. Isolierter SQL-Test prüft alte Schreibzugriffe, Lesbarkeit, unveränderte Rechte und den neuen Speicherweg.
+- [ ] Passwortwechsel und Passwort-Wiederherstellung mit aktiver Sperre sowie die Rückkehr zum bisherigen Speicherweg mit neueren Einträgen und Medien absichern und testen.
+- [ ] Schreibsperre erst nach abgeschlossener Prüfung gezielt aktivieren. Preview und Hauptseite nutzen dasselbe Supabase-Projekt.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
