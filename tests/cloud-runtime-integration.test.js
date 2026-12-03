@@ -31,7 +31,7 @@ const { chromium } = require("playwright");
    let authPassword = password;
    let passwordUpdateMode = "normal";
    const initial = MVACloudMigrationCodec.split({entries:[{id:"old"}]});
-   await createCloudEnvelope(password);
+   const recoveryCode = await createCloudEnvelope(password);
    const payload = await encryptCloud(initial);
 
    window.fetch = async (input, options) => {
@@ -41,9 +41,11 @@ const { chromium } = require("playwright");
      if (JSON.parse(options.body).password !== authPassword) return json({message:"Invalid credentials"},400);
      return json({user,access_token:"test-token",refresh_token:"test-refresh"});
     }
+    if (url.pathname === "/auth/v1/user" && !options.method) return json(user);
     if (url.pathname === "/auth/v1/user" && options.method === "PUT") {
      const change = JSON.parse(options.body);
-     if (change.current_password !== authPassword || passwordUpdateMode === "reject") return json({message:"Password update rejected"},400);
+     const recoverySession = options.headers?.Authorization === "Bearer recovery-token";
+     if ((!recoverySession && change.current_password !== authPassword) || passwordUpdateMode === "reject") return json({message:"Password update rejected"},400);
      authPassword = change.password;
      user.user_metadata = {...user.user_metadata,...change.data};
      if (passwordUpdateMode === "lost-response") throw Error("Connection lost after commit");
@@ -129,11 +131,29 @@ const { chromium } = require("playwright");
    await login(finalPassword);
    const reloaded = db.entries.some(e => e.id === "new") && !!cloudRuntime;
    const earlierRecoveryReadable = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
+   history.replaceState(null,"",location.pathname+"#type=recovery&access_token=recovery-token");
+   handlePasswordRecovery();
+   const recoveryFormVisible=!!document.querySelector("#password-recovery-form")&&!!document.querySelector("#password-recovery-code");
+   const submitRecovery=async code=>{
+    document.querySelector("#password-recovery-code").value=code;
+    document.querySelector("#password-recovery-new").value="recovered-mock-password";
+    document.querySelector("#password-recovery-confirm").value="recovered-mock-password";
+    document.querySelector("#password-recovery-form").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    const button=document.querySelector("#password-recovery-submit");
+    for(let i=0;i<200&&button?.disabled;i++)await new Promise(resolve=>setTimeout(resolve,25));
+   };
+   await submitRecovery("0".repeat(48));
+   const recoveryFormPersistsOnError=!!document.querySelector("#password-recovery-form")&&document.querySelector("#password-recovery-feedback")?.textContent===localeText("recovery.codeRejected");
+   await submitRecovery(recoveryCode);
+   const recoveryCompleted=authPassword==="recovered-mock-password"&&!document.querySelector("#password-recovery-form")&&legacyWrites===0;
+   await switchLocal();
+   await login("recovered-mock-password");
+   const recoveryLoginPreservesGroups=storageMode==="cloud"&&!!cloudRuntime&&db.entries.some(e=>e.id==="new");
    await createCloudDataAccess().writeBatch([{type:"entries",value:[{id:"other-device"}],expectedRevision:rows.entries.revision}]);
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes};
+   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups};
 
   });
   assert.equal(result.partialBlocked,true);
@@ -148,6 +168,10 @@ const { chromium } = require("playwright");
   assert.equal(result.earlierRecoveryReadable,true);
   assert.equal(result.reloaded,true);
   assert.equal(result.conflictBlocked,true);
+  assert.equal(result.recoveryFormVisible,true);
+  assert.equal(result.recoveryFormPersistsOnError,true);
+  assert.equal(result.recoveryCompleted,true);
+  assert.equal(result.recoveryLoginPreservesGroups,true);
   assert.equal(result.legacyWrites,0);
   assert.deepEqual(result.writes,[["entries"],["entries"]]);
   console.log("Preview-Integration bestanden.");

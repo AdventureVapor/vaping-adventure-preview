@@ -596,7 +596,87 @@ async function changeCloudPassword(){
  }catch(error){console.error(error);toast(error.message||'Passwort konnte nicht geändert werden.')}
  finally{if(button){button.disabled=false;button.textContent='Passwort ändern'}}
 }
-async function handlePasswordRecovery(){let hash=new URLSearchParams(location.hash.slice(1));if(hash.get('type')!=='recovery'||!hash.get('access_token'))return;let token=hash.get('access_token');history.replaceState(null,'',location.pathname+location.search);let recovery=prompt('Bitte gib deinen Vaping-Adventure-Wiederherstellungscode ein.');if(!recovery)return toast('Wiederherstellung abgebrochen.');let newPass=prompt('Bitte lege dein neues Passwort fest (mindestens 8 Zeichen).');if(!newPass||newPass.length<8)return toast('Passwort muss mindestens 8 Zeichen haben.');try{let c=cloudConfig(),headers={apikey:c.apiKey,'Content-Type':'application/json',Authorization:'Bearer '+token};let ur=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{headers});let ud=await ur.json();if(!ur.ok||!ud.id)throw Error('Konto konnte nicht bestätigt werden.');if(isPreviewRuntimeAccount(ud))return toast('Passwort-Wiederherstellung ist für dieses Preview-Testkonto pausiert.');let rr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?select=payload&limit=1',{headers});let rows=await rr.json();let box=rows?.[0]?.payload;if(!box||box.v!==2)throw Error('Für dieses Konto ist kein kompatibler Wiederherstellungsschlüssel vorhanden.');let env=box.envelope,rs=unb64(env.recovery.salt),rk=await deriveCloudKey(recovery,rs),raw=await aesUnwrap(rk,env.recovery),dek=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);let ps=crypto.getRandomValues(new Uint8Array(16)),pk=await deriveCloudKey(newPass,ps),pw=await aesWrap(pk,raw);env.password={salt:b64(ps),...pw};let up=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{method:'PUT',headers,body:JSON.stringify({password:newPass})});if(!up.ok)throw Error('Neues Passwort konnte nicht gespeichert werden.');box.envelope=env;let wr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ud.id,payload:box,updated_at:new Date().toISOString()})});if(!wr.ok)throw Error('Verschlüsselungsschlüssel konnte nicht aktualisiert werden. Bitte den Support kontaktieren.');toast('Passwort geändert. Bitte melde dich jetzt mit dem neuen Passwort an.')}catch(e){console.error(e);toast(e.message||'Wiederherstellung fehlgeschlagen. Prüfe den Code.')}}
+async function recoveryRequestJson(path,token,options={}){
+ const config=cloudConfig();
+ if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');
+ const base=config.url.replace(/\/$/,'');
+ const response=await timedCloudFetch(base+path,{...options,headers:{apikey:config.apiKey,'Content-Type':'application/json',Authorization:`Bearer ${token}`,...(options.headers||{})}});
+ const body=await response.text();
+ let data=null;
+ if(body){try{data=JSON.parse(body)}catch{data={message:body.slice(0,500)}}}
+ if(!response.ok)throw Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${response.status})`);
+ return data;
+}
+async function completePasswordRecovery({token,recoveryCode,newPassword}){
+ const normalizedCode=String(recoveryCode||'').replace(/[\s-]/g,'').toLowerCase();
+ if(!/^[a-f0-9]{48}$/.test(normalizedCode))throw Error(localeText('recovery.invalidCode'));
+ if(String(newPassword||'').length<8)throw Error(localeText('recovery.passwordShort'));
+ const user=await recoveryRequestJson('/auth/v1/user',token);
+ if(!user?.id||!user?.email)throw Error(localeText('recovery.userFailed'));
+ const rows=await recoveryRequestJson(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,token);
+ const box=rows?.[0]?.payload;
+ if(box?.v!==2||box.envelope?.v!==1||!box.envelope.recovery||!box.iv||!box.ciphertext)throw Error(localeText('recovery.payloadFailed'));
+ const envelope=box.envelope;
+ const recoveryKey=await deriveCloudKey(normalizedCode,unb64(envelope.recovery.salt));
+ let rawKey;
+ try{rawKey=await aesUnwrap(recoveryKey,envelope.recovery)}catch{throw Error(localeText('recovery.codeRejected'))}
+ const dataKey=await crypto.subtle.importKey('raw',rawKey,{name:'AES-GCM'},false,['decrypt']);
+ try{await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},dataKey,unb64(box.ciphertext))}catch{throw Error(localeText('recovery.payloadFailed'))}
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const newKek=await deriveCloudKey(newPassword,salt);
+ const passwordWrap={salt:b64(salt),...await aesWrap(newKek,rawKey)};
+ if(isPreviewRuntimeAccount(user)){
+  let updateError;
+  try{
+   await recoveryRequestJson('/auth/v1/user',token,{method:'PUT',body:JSON.stringify({password:newPassword,data:{[previewPasswordWrapField]:passwordWrap}})});
+  }catch(error){updateError=error}
+  let confirmed;
+  try{confirmed=await cloudAuth(user.email,newPassword)}
+  catch{throw updateError||Error(localeText('recovery.updateUnconfirmed'))}
+  if(confirmed.userId!==user.id||!confirmed.previewRuntime||!cloudSnapshotsEqual(confirmed.previewPasswordWrap,passwordWrap))throw Error(localeText('recovery.wrapUnconfirmed'));
+  return true;
+ }
+ const updatedBox={...box,envelope:{...envelope,password:passwordWrap}};
+ await recoveryRequestJson('/auth/v1/user',token,{method:'PUT',body:JSON.stringify({password:newPassword})});
+ const confirmed=await cloudAuth(user.email,newPassword);
+ if(confirmed.userId!==user.id)throw Error(localeText('recovery.updateUnconfirmed'));
+ await recoveryRequestJson('/rest/v1/mva_saves?on_conflict=user_id',confirmed.token,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:user.id,payload:updatedBox,updated_at:new Date().toISOString()})});
+ const verifiedRows=await recoveryRequestJson(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,confirmed.token);
+ if(!cloudSnapshotsEqual(verifiedRows?.[0]?.payload,updatedBox))throw Error(localeText('recovery.wrapUnconfirmed'));
+ return true;
+}
+function showPasswordRecoveryForm(token){
+ const t=localeText,root=$('#modal-root');
+ root.innerHTML=`<div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="password-recovery-title"><h2 id="password-recovery-title">${esc(t('recovery.title'))}</h2><p class="subheading" style="margin-bottom:14px">${esc(t('recovery.description'))}</p><p class="tagline" style="margin-bottom:16px">${esc(t('recovery.keepOpen'))}</p><form id="password-recovery-form" novalidate><div class="formrow" style="margin:12px 0"><label for="password-recovery-code">${esc(t('recovery.code'))}</label><input class="field" id="password-recovery-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" required><small class="muted">${esc(t('recovery.codeHint'))}</small></div><div class="formrow" style="margin:12px 0"><label for="password-recovery-new">${esc(t('recovery.newPassword'))}</label><input class="field" id="password-recovery-new" type="password" autocomplete="new-password" minlength="8" required></div><div class="formrow" style="margin:12px 0"><label for="password-recovery-confirm">${esc(t('recovery.repeatPassword'))}</label><input class="field" id="password-recovery-confirm" type="password" autocomplete="new-password" minlength="8" required></div><div id="password-recovery-feedback" role="status" aria-live="polite" class="tagline" style="display:none;margin:12px 0;padding:10px;border-radius:10px;white-space:pre-wrap"></div><button class="btn primary" id="password-recovery-submit" type="submit">${esc(t('recovery.submit'))}</button></form></section></div>`;
+ const form=$('#password-recovery-form'),button=$('#password-recovery-submit'),feedback=$('#password-recovery-feedback');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(button.disabled)return;
+  const code=$('#password-recovery-code').value,newPassword=$('#password-recovery-new').value,confirmPassword=$('#password-recovery-confirm').value;
+  if(newPassword!==confirmPassword){feedback.style.display='block';feedback.dataset.error='true';feedback.textContent=t('recovery.passwordMismatch');return}
+  button.disabled=true;button.textContent=t('recovery.working');button.setAttribute('aria-busy','true');
+  feedback.style.display='block';feedback.dataset.error='false';feedback.textContent=t('recovery.working');
+  try{
+   await completePasswordRecovery({token,recoveryCode:code,newPassword});
+   for(const id of ['password-recovery-code','password-recovery-new','password-recovery-confirm'])$('#'+id).value='';
+   root.innerHTML='';
+   toast(t('recovery.success'),true);
+  }catch(error){
+   console.error('Passwort-Wiederherstellung fehlgeschlagen:',error);
+   feedback.dataset.error='true';feedback.textContent=error?.message||t('recovery.updateUnconfirmed');
+  }finally{
+   if(button.isConnected){button.disabled=false;button.textContent=t('recovery.submit');button.removeAttribute('aria-busy')}
+  }
+ });
+ $('#password-recovery-code').focus();
+}
+function handlePasswordRecovery(){
+ const hash=new URLSearchParams(location.hash.slice(1));
+ if(hash.get('type')!=='recovery'||!hash.get('access_token'))return;
+ const token=hash.get('access_token');
+ history.replaceState(null,'',location.pathname+location.search);
+ showPasswordRecoveryForm(token);
+}
 
 function emptyDb(){return {entries:[],devices:defaults.map(x=>({...x})),strains:[],photos:[],game:{xp:0,coins:0,quests:[],courses:{}}}}
 async function flushCloudSave(){
