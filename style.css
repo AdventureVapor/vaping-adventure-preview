@@ -1008,3 +1008,44 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
  body .hero .btn{background:#fff!important;color:#234638!important}
  body .hero::after{display:none!important}
 }
+
+/* Illustrated tiles in the "Dein Bereich" sidebar. */
+body[data-theme] .sidebar .nav[data-nav-art] {
+  min-height: 56px;
+  height: auto;
+  padding: 8px 10px;
+  gap: 5px;
+  border: 1px solid #576d75;
+  background-color: #111f2d;
+  background-image: linear-gradient(90deg, #0b1420 0%, #0b1420ed 41%, #0b142050 78%, transparent), url("Bilder/personal-nav.webp");
+  background-position: center, var(--art-x, 0%) var(--art-y, 0%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%, 200% 400%;
+  color: #fff;
+  font-weight: 700;
+}
+.sidebar .nav[data-nav-art="1"],
+.sidebar .nav[data-nav-art="3"],
+.sidebar .nav[data-nav-art="5"],
+.sidebar .nav[data-nav-art="7"] { --art-x: 100%; }
+.sidebar .nav[data-nav-art="2"],
+.sidebar .nav[data-nav-art="3"] { --art-y: 33.3333%; }
+.sidebar .nav[data-nav-art="4"],
+.sidebar .nav[data-nav-art="5"] { --art-y: 66.6667%; }
+.sidebar .nav[data-nav-art="6"],
+.sidebar .nav[data-nav-art="7"] { --art-y: 100%; }
+body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
+  border-color: #c4f845;
+  box-shadow: inset 0 0 0 1px #c4f845;
+}
+.sidebar .nav[data-nav-art]:focus-visible {
+  outline: 2px solid #c4f845;
+  outline-offset: -4px;
+}
+.sidebar .nav[data-nav-art] .personal-nav-title {
+  width: auto;
+  max-width: 72%;
+  text-align: left;
+  font-size: inherit;
+  text-shadow: 0 1px 3px #000;
+}
