@@ -341,6 +341,7 @@ function cloudSnapshotsEqual(a,b){
 }
 async function cloudWrite(){
  if(!cloudSession||!cloudKey)return;
+ if(cloudGroupTestMode&&!cloudGroupRuntime)throw Error("Gesperrter Testgruppen-Adapter darf nicht auf Legacy zurückfallen.");
  if(isGroupTestOptIn()&&!cloudGroupTestMode)throw Error("Testmodus ohne bestätigten Runtime-Adapter nicht schreibbereit.");
  if(cloudGroupTestMode){
   if(!cloudGroupRuntime)throw Error("Testgruppen-Adapter fehlt.");
@@ -369,7 +370,7 @@ async function cloudWrite(){
     cloudSavedRevision=revision;
     setCloudStatus("Cloud-Testmodus: gespeichert ("+outcome.changed.length+" Gruppen)");
    }
-  })().catch(error=>{cloudGroupRuntime=null;setCloudStatus("Cloud-Testmodus gesperrt – nichts überschrieben");throw error}).finally(()=>{cloudWritePromise=null});
+  })().catch(error=>{cloudGroupRuntime=null;setCloudStatus("Cloud-Testmodus gesperrt – bitte neu anmelden");throw error}).finally(()=>{cloudWritePromise=null});
   return cloudWritePromise;
  }
  if(isGroupTestOptIn())throw Error("Testmodus ohne bestätigten Runtime-Adapter nicht schreibbereit. Kein Legacy-Fallback.");
