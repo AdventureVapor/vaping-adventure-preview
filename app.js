@@ -207,40 +207,70 @@ async function verifyCloudSession(expectedUser){
  if(response?.id!==expectedUser||cloudSession?.userId!==expectedUser)throw Error("Cloud-Sitzung gehört nicht mehr zum Testkonto.");
 }
 async function optIntoGroupTestRuntime(){
- if(!cloudSession||!cloudKey||storageMode!=="cloud")throw Error("Anmeldung und Verschlüsselungsschlüssel fehlen.");
+ if(!cloudSession||!cloudKey||storageMode!=="cloud"||!isGroupTestOptIn())throw Error("Explizite Testfreigabe, Anmeldung oder Schlüssel fehlt.");
  const owner=cloudSession.userId;
  await verifyCloudSession(owner);
- if(!window.MVACloudRecoveryStore?.create||!window.MVACloudMigrationCodec?.split||!window.MVAEncryptedData?.create)throw Error("Cloud-Gruppen- oder Recovery-Modul fehlt.");
- const codec=window.MVACloudMigrationCodec,access=createCloudDataAccess(),records=await access.readAll();
+ const codec=window.MVACloudMigrationCodec;
+ if(!codec?.split||!window.MVAEncryptedData?.create||!window.MVACloudRecoveryStore?.create||!window.MVACloudMediaMigration?.verifyExistingReferences)
+  throw Error("Gruppen-, Medien- oder Recovery-Modul fehlt.");
+ const access=createCloudDataAccess(),records=await access.readAll();
  if(codec.types.some(type=>records[type]?.exists!==true||records[type]?.revision<1))
-  throw Error("Erst alle sieben Gruppen vollständig migrieren und prüfen. Legacy bleibt erhalten.");
- const groupSnapshot=codec.join(records),payload=await cloudRead();
+  throw Error("Testmodus gesperrt: Erst alle sieben Gruppen vollständig migrieren. Legacy bleibt erhalten.");
+ const groupSnapshot=codec.join(records);
+ const payload=await cloudRead();
  if(!payload)throw Error("Legacy-Spielstand fehlt. Keine automatische Migration.");
  const legacy=await decryptCloud(payload);
  const mediaAccess=createCloudMediaResolver().media;
- const media=await window.MVACloudMediaMigration.verifyExistingReferences(legacy,records,ref=>mediaAccess.download(ref));
- if(media.total!==media.verified||media.missing||media.different||media.unavailable)
-  throw Error("Medienreferenzen nicht vollständig bytegleich: Testmodus gesperrt.");
- const normalized=await window.MVACloudMediaMigration.reuseVerifiedReferences(legacy,records,ref=>mediaAccess.download(ref));
- const audit=codec.compare(normalized.snapshot,records);
- // The comparison is mandatory on first activation. Future logins can use the
- // revisions maintained by the grouped runtime, without overwriting legacy.
- const activatedKey="mva_group_test_verified_"+owner;
- const verifiedEarlier=localStorage.getItem(activatedKey)==="yes";
- if(!audit.complete&&!verifiedEarlier)throw Error("Legacy und sieben Datengruppen sind nicht identisch. Nur-Lese-Abgleich prüfen.");
+ const verifiedMarker="mva_group_test_verified_"+owner;
+ const previouslyVerified=localStorage.getItem(verifiedMarker)==="yes";
+ if(!previouslyVerified){
+  const media=await window.MVACloudMediaMigration.verifyExistingReferences(legacy,records,ref=>mediaAccess.download(ref));
+  if(media.total!==media.verified||media.missing||media.different||media.unavailable)
+   throw Error("Medienreferenzen nicht vollständig bytegleich: Testmodus gesperrt.");
+  const normalized=await window.MVACloudMediaMigration.reuseVerifiedReferences(legacy,records,ref=>mediaAccess.download(ref));
+  if(!codec.compare(normalized.snapshot,records).complete)
+   throw Error("Legacy und sieben Datengruppen sind nicht identisch. Bitte Nur-Lese-Abgleich prüfen.");
+ }else{
+  // After first write, the grouped save may legitimately differ from the frozen legacy.
+  // Verify ALL current media references without insisting deleted legacy photos still exist.
+  const refs=[],seen=new WeakSet();
+  function collect(value){
+   if(!value||typeof value!=="object"||seen.has(value))return;
+   seen.add(value);
+   if(isCloudMediaReference(value)){refs.push(value);return}
+   for(const child of Object.values(value))collect(child);
+  }
+  collect(groupSnapshot);
+  for(const ref of refs)await mediaAccess.download(ref);
+ }
  if(!cloudSnapshotsEqual(db,legacy)&&!cloudSnapshotsEqual(db,groupSnapshot))
   throw Error("Angezeigter Spielstand weicht vom bestätigten Cloud-Bestand ab.");
+ if(cloudWritePromise)throw Error("Eine vorherige Cloud-Speicherung ist noch aktiv.");
  const recoveryStore=window.MVACloudRecoveryStore.create();
- // Before enabling a new engine, wait for the already scheduled legacy save.
- if(cloudWritePromise)await cloudWritePromise;
+ let lastConfirmed=groupSnapshot;
  const runtime=await access.openRuntime({
-  assertSession:()=>{if(cloudSession?.userId!==owner||!cloudKey||storageMode!=="cloud")throw Error("Kontowechsel erkannt.");},
+  assertSession:()=>{
+   if(!isGroupTestOptIn()||cloudSession?.userId!==owner||!cloudKey||storageMode!=="cloud")
+    throw Error("Cloud-Kontowechsel oder deaktivierter Testmodus erkannt.");
+  },
   saveRecovery:async snapshot=>{
    await verifyCloudSession(owner);
-   const saved=await recoveryStore.save({userId:owner,legacySnapshot:groupSnapshot,targetSnapshot:snapshot,baselineAudit:audit});
-   if(!saved.verified)throw Error("Recovery-Kopie nicht bestätigt.");
-   await recoveryStore.getById({id:saved.id,userId:owner});
-   await verifyCloudSession(owner);
+   // The existing RecoveryStore stores values verbatim. Encrypt both snapshots
+   // before placing them there: no readable diary data at rest in IndexedDB.
+   const before=await encryptCloud(lastConfirmed),target=await encryptCloud(snapshot);
+   for(let copy=1;copy<=2;copy++){
+    const saved=await recoveryStore.save({
+     userId:owner,legacySnapshot:{encrypted:before},targetSnapshot:{encrypted:target},
+     baselineAudit:{kind:"group-runtime",copy,phase:"before-write"},
+     expectedRevisions:codec.types.map(type=>({type,revision:records[type].revision}))
+    });
+    if(!saved?.verified||!saved.id)throw Error("Verschlüsselte Recovery-Kopie nicht bestätigt.");
+    const checked=await recoveryStore.getById({id:saved.id,userId:owner});
+    if(!cloudSnapshotsEqual(await decryptCloud(checked.payload.legacySnapshot.encrypted),lastConfirmed)||
+       !cloudSnapshotsEqual(await decryptCloud(checked.payload.targetSnapshot.encrypted),snapshot))
+     throw Error("Recovery-Kopie konnte nicht bytegleich entschlüsselt werden.");
+    await verifyCloudSession(owner);
+   }
   },
   prepareSnapshot:async snapshot=>{
    await verifyCloudSession(owner);
@@ -251,8 +281,16 @@ async function optIntoGroupTestRuntime(){
  });
  await verifyCloudSession(owner);
  if(!cloudSnapshotsEqual(runtime.initial,groupSnapshot))throw Error("Gruppen-Baseline hat sich geändert.");
- cloudGroupRuntime=runtime;cloudGroupTestMode=true;
- localStorage.setItem("mva_group_test_verified_"+owner,"yes");
+ cloudGroupRuntime=Object.freeze({
+  initial:runtime.initial,
+  save:async snapshot=>{
+   const result=await runtime.save(snapshot);
+   lastConfirmed=result.snapshot;
+   return result;
+  }
+ });
+ cloudGroupTestMode=true;
+ localStorage.setItem(verifiedMarker,"yes");
  return groupSnapshot;
 }
 function createCloudDataAccess(){
