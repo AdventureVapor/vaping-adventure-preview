@@ -474,7 +474,7 @@ async function cloudLogin(signup){
    cloudSaveRevision=cloudSavedRevision=0;
    $('#modal-root').innerHTML='';
    if($('#cloud-pass'))$('#cloud-pass').value='';
-   render();showLoginAnimation();toast('Preview-Cloud geladen · 7 Datengruppen');
+   render();showLoginAnimation();toast('Preview-Cloud geladen · 7 Datengruppen',true);
    return;
   }
   if(box){

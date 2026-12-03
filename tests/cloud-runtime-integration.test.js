@@ -79,6 +79,11 @@ const { chromium } = require("playwright");
    user.app_metadata.mva_preview_runtime = true;
    await login();
    const loaded = db.entries[0]?.id === "old" && !!cloudRuntime;
+   const confirmation = document.querySelector(".toast-persistent");
+   const dismiss = confirmation?.querySelector("button");
+   dismiss?.click();
+   const confirmationClosable = confirmation?.textContent.startsWith("Preview-Cloud geladen · 7")
+    && dismiss?.textContent === "Schließen" && !confirmation.isConnected;
    db.entries.push({id:"new"});
    await cloudWrite();
    const store = MVACloudRecoveryStore.create();
@@ -93,12 +98,13 @@ const { chromium } = require("playwright");
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {partialBlocked,unmarkedUsesLegacy,loaded,recovered,reloaded,conflictBlocked,legacyWrites,writes};
+   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,reloaded,conflictBlocked,legacyWrites,writes};
 
   });
   assert.equal(result.partialBlocked,true);
   assert.equal(result.unmarkedUsesLegacy,true);
   assert.equal(result.loaded,true);
+  assert.equal(result.confirmationClosable,true);
   assert.equal(result.recovered,true);
   assert.equal(result.reloaded,true);
   assert.equal(result.conflictBlocked,true);
