@@ -493,6 +493,7 @@ async function cloudLogin(signup){
   if(box){
    let cloudData=await decryptCloud(box);
    if(isGroupTestOptIn()){
+    // The test switch is fail-closed. Never run against arbitrary production accounts.
     storageMode="cloud";db=cloudData;
     try{
      const groupData=await optIntoGroupTestRuntime();
