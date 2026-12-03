@@ -1,20 +1,22 @@
 const { chromium } = require('playwright');
 
 (async () => {
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.MVA_CHROMIUM || undefined });
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
   await page.addInitScript(() => {
     if (!localStorage.getItem('__mva_settings_test_seeded')) {
+      const today = new Date();
+      const date = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
       localStorage.setItem('mva_alpha12', JSON.stringify({
-        entries: [{
-          id: 'historic-bong-entry',
-          date: '2026-11-23',
+        entries: ['bong', 'cigarette', 'joint'].map(category => ({
+          id: 'historic-' + category + '-entry',
+          date,
           time: '18:00',
-          category: 'bong',
-          device: 'Historic Bong',
+          category,
+          device: category === 'bong' ? 'Historic Bong' : '',
           strain: 'Historic mixture',
           puffs: '',
           duration: '',
@@ -22,7 +24,7 @@ const { chromium } = require('playwright');
           location: '',
           taste: '',
           notes: 'Historical record must remain.'
-        }],
+        })),
         devices: [{ name: 'Historic Bong', category: 'bong' }],
         strains: [{ id: 'historic-material', name: 'Historic mixture', category: 'bong' }],
         photos: [],
@@ -85,6 +87,16 @@ const { chromium } = require('playwright');
     if (await page.locator('#settings-animation').isChecked()) {
       throw new Error('Animation preference did not survive reload.');
     }
+
+    await page.locator('button.nav[data-page="home"]').click();
+    const weeklyRows = await page.locator('.home-vaping-category-total strong').allTextContents();
+    const expectedRows = ['Vaporizer', 'E-cigarette', 'Tobacco heater', 'Cigarette', 'Joint']
+      .map(category => category + ' sessions per day');
+    if (JSON.stringify(weeklyRows) !== JSON.stringify(expectedRows)) {
+      throw new Error('Overview categories do not match Settings: ' + weeklyRows.join(', '));
+    }
+    const weeklyTotal = await page.locator('.home-vaping-grand-total .home-vaping-total').innerText();
+    if (weeklyTotal !== '2') throw new Error('Expected overview total 2, got ' + weeklyTotal);
 
     await page.locator('button.nav[data-page="diary"]').click();
     if (!(await page.locator('#view').innerText()).includes('Historic Bong')) {
