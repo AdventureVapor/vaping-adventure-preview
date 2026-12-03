@@ -1,0 +1,40 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Cloud Runtime Tests</title><h1>Cloud Runtime – isolierte Tests</h1><pre id="out">Tests laufen …</pre><script src="../cloud-data.js"></script><script src="../cloud-migration-codec.js"></script><script>
+(async()=>{
+const out=document.getElementById("out"), types=MVAEncryptedData.types;
+const check=(v,m)=>{if(!v)throw Error(m)};
+const reject=async fn=>{let failed=false;try{await fn()}catch(e){failed=true}check(failed,"Sicherheitsstopp fehlt")};
+async function fixture(){
+ const rows={}, writes=[];let mode="",active=true,recovery=0;
+ const key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+ const access=MVAEncryptedData.create({userId:"simulation",key,request:async(path,opt={})=>{
+ if(!active)throw Error("Kontowechsel");
+ if(path.includes("/rpc/")){
+ const batch=JSON.parse(opt.body).p_groups;
+ if(mode==="offline")throw Error("offline");
+ for(const g of batch)if((rows[g.p_data_type]?.revision||0)!==g.p_expected_revision)throw Error("MVA_REVISION_CONFLICT");
+ writes.push(batch.map(g=>g.p_data_type));
+ for(const g of batch)rows[g.p_data_type]={data_type:g.p_data_type,revision:g.p_expected_revision+1,payload:g.p_payload};
+ if(mode==="timeout")throw Error("timeout after commit");
+ if(mode==="corrupt")rows[batch[0].p_data_type].payload={};
+ return batch.map(g=>({data_type:g.p_data_type,revision:g.p_expected_revision+1}));
+ }
+ const type=new URL(path,"https://simulation.invalid").searchParams.get("data_type").slice(3);
+ return rows[type]?[structuredClone(rows[type])]:[];
+ }});
+ const initial=MVACloudMigrationCodec.split({});
+ await access.writeBatch(types.map(type=>({type,value:initial[type],expectedRevision:0})));
+ writes.length=0;
+ const open=()=>access.openRuntime({assertSession:()=>check(active,"Kontowechsel"),saveRecovery:async()=>{if(mode==="recovery")throw Error("Recovery fehlgeschlagen");recovery++;if(mode==="switch")active=false}});
+ return {access,open,writes,setMode:m=>mode=m,recovery:()=>recovery};
+}
+const tests=[
+ ["Nur geänderte Gruppe, danach unverändert",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});const result=await r.save(r.initial);check(result.changed.join()==="entries","falsche Gruppen");await r.save(result.snapshot);check(f.writes.length===1&&f.recovery()>0,"unnötiger Schreibzugriff")}],
+ ["Zwei Geräte: veraltete Baseline stoppt",async()=>{const f=await fixture(),a=await f.open(),b=await f.open();a.initial.entries.push({id:"1"});await a.save(a.initial);b.initial.entries.push({id:"2"});await reject(()=>b.save(b.initial));check(f.writes.length===1,"überschrieben")}],
+ ...["offline","recovery","switch"].map(mode=>["Sicherheitsstopp: "+mode,async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode(mode);await reject(()=>r.save(r.initial));check(f.writes.length===0,"unerlaubter Schreibzugriff");await reject(()=>r.save(r.initial))}]),
+ ["Antwortverlust nach Commit",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode("timeout");const result=await r.save(r.initial);check(result.changed.length===1&&f.writes.length===1,"Commit nicht bestätigt")}],
+ ["Beschädigter Read-back sperrt Adapter",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode("corrupt");await reject(()=>r.save(r.initial));await reject(()=>r.save(r.initial));check(f.writes.length===1,"erneuter Schreibzugriff")}]
+];
+let passed=0;for(const [name,fn] of tests){try{await fn();passed++;out.textContent+="\n✓ "+name}catch(e){out.textContent+="\n✗ "+name+": "+e.message}}
+out.textContent+="\n"+passed+"/"+tests.length+" bestanden. Keine echte Cloud-Verbindung.";
+})().catch(e=>document.getElementById("out").textContent+= "\nFEHLER: "+e.message);
+</script></html>
