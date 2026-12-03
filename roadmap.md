@@ -1,5 +1,14 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Speicherung – Abschlussprüfung (03.12.2026)
+- [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert.
+- [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
+- [x] Vollständiger Nur-Lese-Inhaltsvergleich inklusive bytegenauer Medienreferenz durch Nutzer bestätigt: 7/7 identisch, 1/1 Medien, keine Schreibzugriffe (Commit 5f6e02e).
+- [x] Regulären Speicherpfad im Code geprüft: cloudWrite und cloudRead verwenden weiterhin mva_saves (Legacy-Gesamtspeicher).
+- [ ] Getrennten regulären Speicherbetrieb isoliert vorbereiten: explizite Aktivierung, revisionsgebundene Baseline, atomare Änderungen, Read-back, Recovery und Kontowechsel-Schutz; kein stiller Legacy-Fallback.
+- [ ] Automatisierte Fehler- und Konflikttests, anschließend realer Preview-Test mit Testkonto (Anlegen, Bearbeiten, Neuanmeldung, zweites Gerät).
+- [ ] Freigabe und Übernahme in Alpha 1.4.1 erst nach bestandenen Abschlusstests; Production unverändert.
+
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
 - [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
 - [x] Korrektur in isoliertem Preview-Branch: Audit-Ergebnis wird vor der Auswertung vollständig abgewartet; die bestehende Medien-Sicherheitsprüfung bleibt unverändert streng.
