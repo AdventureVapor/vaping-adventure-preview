@@ -1,5 +1,14 @@
 # Vaping Adventure – Roadmap
 
+## Preview – regulärer Cloud-Gruppenadapter (03.12.2026)
+- [x] Feature-Branch: reguläre Cloud-Lese- und Speicherroutine für explizit ausgewählte Testkonten mit vollständig migrierten 7/7 Gruppen verbunden. Keine automatische Erstmigration.
+- [x] Unveränderten Legacy-Cloud-Spielstand getrennt aufbewahren. Vor Erstaktivierung: sieben Gruppen, Nutzer-ID, Inhalt und bytegenaue Medienreferenzen abgleichen.
+- [x] Atomarer Revisionsschreibvorgang über mva_write_data_batch, vollständiger entschlüsselter Read-back und bei Fehlern Sperre statt Legacy-Fallback.
+- [x] Lokale Recovery-Store-Kopie mit SHA-256 und Read-back vor jedem Gruppen-Schreibvorgang. Bereits vorhandene Medienreferenzen bleiben erhalten; neue Medien werden verschlüsselt und geprüft.
+- [ ] Branch-Änderung anhand automatisierter Integrations- und Fehlertests prüfen; danach Review und Preview-Merge.
+- [ ] Echter Test mit eigens ausgewähltem Testkonto: Neuer Eintrag, Änderung, Medien, Anmeldung, Gerätewechsel, Konflikt- und Offline-Fälle.
+- [ ] Produktionsrepository weiterhin unangetastet lassen.
+
 ## Cloud-Speicherung – Abschlussprüfung (03.12.2026)
 - [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert.
 - [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
