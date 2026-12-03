@@ -13,7 +13,8 @@
 - [x] Aktueller Nur-Lese-Abgleich des Haupt-Testkontos abgeschlossen: 89 Einträge, 21 Geräte, 1 Sorte und 2 Fotos. Alle 7/7 Datengruppen stimmen mit dem bisherigen Spielstand überein; 2/2 Fotos bytegenau bestätigt. 0 Schreibzugriffe, 0 RPC-Aufrufe, 0 Änderungen.
 - [x] Haupt-Testkonto für den neuen Preview-Speicher freigeschaltet und live geprüft: reguläre Anmeldung lud alle sieben Gruppen mit 89 Tagebucheinträgen. Beide vorhandenen Cloud-Fotos wurden in der Galerie erfolgreich entschlüsselt und angezeigt. Ein markierter technischer Testeintrag wurde gespeichert und nach erneutem Laden der Seite und Neuanmeldung im Tagebuch bestätigt (90 Einträge).
 - [x] Passwortwechsel mit bekanntem Passwort für Preview-Testkonten mit Schlüsselumschlag umgesetzt. Vorhandener Datenschlüssel bleibt erhalten. Supabase Auth erhält neues Passwort und neu verschlüsselten Schlüssel gemeinsam. Browser-Simulation prüft einen abgewiesenen Versuch, den regulären Wechsel, Antwortverlust nach dem Speichern, Neuanmeldung mit neuem Passwort und Zugriff auf die frühere Recovery-Kopie.
-- [ ] Passwortwechsel mit einem bestehenden Preview-Testkonto live prüfen, einschließlich Einträgen und Fotos nach Neuanmeldung. Die Transferprüfung für ältere App-Versionen und den getrennten Ablauf „Passwort vergessen“ vor breiter Freigabe abschließen.
+- [x] Direkten Passwortwechsel mit bekanntem Passwort im Preview-Haupttestkonto live geprüft. Nutzerbestätigung: Anmeldung mit dem neuen Passwort in einer getrennten Sitzung erfolgreich; Cloud-Spielstand weiterhin vorhanden mit 90 Einträgen, 21 Geräten, 1 Sorte und 2 Fotos.
+- [ ] Kompatibilität des Passwortwechsels mit älteren App-Versionen und den getrennten Ablauf „Passwort vergessen“ vor breiter Freigabe prüfen.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
