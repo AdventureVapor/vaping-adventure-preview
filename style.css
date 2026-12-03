@@ -955,3 +955,41 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
 .cv-reflection-notes .cv-reflection-field textarea.field{min-height:180px}
 @media(max-width:900px){.cv-reflection-checklist{grid-template-columns:repeat(3,minmax(0,1fr))}.cv-reflection-reasons{grid-template-columns:1fr}}
 @media(max-width:650px){.cv-reflection-block{padding:14px}.cv-reflection-checklist{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cv-reflection-checklist label{padding:10px;min-height:50px;font-size:.88rem}.cv-reflection-grid{grid-template-columns:1fr}.cv-reflection-item,.cv-reflection-reason{padding:13px}.cv-reflection-field textarea.field{min-height:120px}}
+
+/* Tablet layout: touch-first, separate from existing phone and desktop layouts. */
+@media (min-width:651px) and (max-width:1366px) and (hover:none) and (pointer:coarse){
+ body>.shell{grid-template-columns:190px minmax(0,1fr)!important;min-height:calc(100dvh - 88px)}
+ .sidebar{padding:20px 10px}
+ .nav{min-height:44px;height:auto;padding:10px 8px;gap:8px}
+ .main{padding:24px 22px 48px;min-width:0;margin:0 auto}
+ .topbar{height:auto;min-height:88px;padding:8px 18px;gap:12px}
+ .brand{min-height:70px;gap:10px;min-width:0}
+ .mark{width:70px;height:70px;flex-basis:70px}
+ .brand b{font-size:18px}
+ .topright{gap:9px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+ .local{max-width:130px}
+ .grid,.card,.row,.hero,.item,.formgrid{min-width:0}
+ .stats,.cards3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards2,.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .split{grid-template-columns:minmax(0,1fr)}
+ .row,.item-actions,.modal-foot{flex-wrap:wrap}
+ .btn,.toolbar .field{min-height:44px}
+ input.field,select.field,textarea.field{font-size:16px}
+ .home-vaping-table-wrap,.cv-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ .home-vaping-heading{align-items:flex-start;flex-wrap:wrap}
+ .cv-reflection-checklist{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cv-reflection-reasons{grid-template-columns:minmax(0,1fr)}
+ .modal{max-height:85dvh}
+}
+@media (min-width:651px) and (max-width:950px) and (hover:none) and (pointer:coarse){
+ body>.shell{grid-template-columns:165px minmax(0,1fr)!important}
+ .main{padding:20px 16px 40px}
+ .topright .local{display:none}
+ .hero{grid-template-columns:minmax(0,1fr);padding:20px}
+ .hero-stat{border-left:0;border-top:1px solid #ffffff35;padding:12px 0 0}
+ .cv-reflection-grid{grid-template-columns:minmax(0,1fr)}
+ .home-vaping-stats{padding:14px}
+ .home-vaping-date-nav{max-width:100%}
+ .home-vaping-date-nav label{min-width:0;flex:1}
+ .home-vaping-date-nav input{min-width:0;width:100%}
+}
