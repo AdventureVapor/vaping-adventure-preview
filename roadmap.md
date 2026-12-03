@@ -313,7 +313,9 @@ Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.
 - [ ] PC-/iPhone-Synchronisierung, zwei getrennte Benutzerkonten und Wiederherstellung nach Medienmigration vollständig testen
 
 ### Kommunikations- und Sichtbarkeitsstrategie – 1.4.2 (Konzept, noch keine Konten angelegt)
-- [ ] Positionierung von My Vaping Adventure als privates, datenschutzorientiertes Tagebuch-/Dokumentationsprojekt klar definieren; keine Aufforderung zum Konsum und keine Verkaufsvermittlung
+- [x] Produktpositionierung festgelegt: My Vaping Adventure ist ein persönliches Konsumtagebuch mit Geräteverwaltung, Statistiken und eigenen Zielen für Erwachsene, die bestehenden Konsum dokumentieren und ihre Gewohnheiten auswerten möchten.
+- [x] Entwurf für den Startbereich erstellt: „Dein persönliches Konsumtagebuch“. Begleittext: „Halte deinen Konsum fest, behalte deine Gewohnheiten im Blick und setze dir eigene Ziele.“ Hauptaktion: „Tagebuch öffnen“. Der Entwurf ist als Arbeitsstand für die Prüfung dokumentiert.
+- [x] Sichtprüfung des Preview-Codes für die Außendarstellung: Das aktuelle Logo enthält eine Konsumszene und ein Cannabisblatt. Die Navigationsmotive zeigen unter anderem ein Gerät und Cannabisblätter. Der Footer verlinkt auf den Deutschen Hanfverband. Diese Elemente sowie geplante Screenshots, Texte und externe Links zur Prüfung vorlegen.
 - [ ] Vor öffentlicher Bewerbung rechtlich prüfen lassen, ob und in welcher Form die App-Kommunikation wegen des Themenfelds E-Zigaretten/Tabak unter das Werbeverbot des TabakerzG (§§ 19–21) und wegen der Cannabis-Funktionen unter das Werbeverbot des KCanG (§ 6) fallen könnte
 - [ ] Plattformregeln von Instagram/Facebook prüfen: Werbeanzeigen für Tabak-/Nikotinprodukte und Vaping-Geräte sind untersagt; Inhalte, die deren Nutzung fördern, können von Empfehlungen ausgeschlossen werden
 - [ ] Organische Social-Media-Strategie nur nach Rechts- und Plattformprüfung festlegen; keine bezahlten Anzeigen, Produktwerbung, Rabatt-/Affiliate-Angebote, Konsumdarstellungen oder bezahlten Markenkooperationen ohne ausdrückliche rechtliche Freigabe
