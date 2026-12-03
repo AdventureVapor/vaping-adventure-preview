@@ -129,7 +129,54 @@
         throw error;
       }
     }
-    return Object.freeze({types:TYPES,read,readAll,write,sync,writeBatch});
+    // Isolated runtime adapter: baseline is captured at load, never refreshed
+    // silently before a write. No legacy fallback and no implicit activation.
+    async function openRuntime({assertSession=()=>{},prepareSnapshot=async value=>value,saveRecovery}={}){
+      if(typeof saveRecovery!=="function")throw Error("Recovery callback required.");
+      const codec=window.MVACloudMigrationCodec;
+      if(!codec)throw Error("Migration codec missing.");
+      assertSession();
+      let baseline=await readAll(),busy=false,blocked=false;
+      assertSession();
+      function validate(records){
+        for(const type of TYPES)if(!records[type]?.exists||!Number.isSafeInteger(records[type].revision)||records[type].revision<1)throw Error("Unvollständige Cloud-Gruppen: "+type);
+        return codec.join(records);
+      }
+      const initial=validate(baseline);
+      async function save(snapshot){
+        if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneutes Laden erforderlich.");
+        busy=true;
+        try{
+          assertSession();
+          const desired=JSON.parse(JSON.stringify(snapshot));
+          codec.split(desired);
+          const current=await readAll();
+          assertSession();
+          validate(current);
+          for(const type of TYPES)if(current[type].revision!==baseline[type].revision||!sameData(current[type].data,baseline[type].data))throw Error("Versionskonflikt: "+type);
+          await saveRecovery(desired);
+          assertSession();
+          const prepared=await prepareSnapshot(desired);
+          assertSession();
+          const groups=codec.split(prepared);
+          const changes=TYPES.filter(type=>!sameData(groups[type],baseline[type].data)).map(type=>({type,value:groups[type],expectedRevision:baseline[type].revision}));
+          if(!changes.length)return {changed:[],snapshot:codec.join(baseline)};
+          await writeBatch(changes);
+          assertSession();
+          const confirmed=await readAll();
+          assertSession();
+          validate(confirmed);
+          for(const type of TYPES){
+            const changed=changes.some(change=>change.type===type);
+            if(confirmed[type].revision!==baseline[type].revision+(changed?1:0)||!sameData(confirmed[type].data,groups[type]))throw Error("Read-back nicht eindeutig: "+type);
+          }
+          baseline=confirmed;
+          return {changed:changes.map(change=>change.type),snapshot:codec.join(baseline)};
+        }catch(error){blocked=true;throw error}finally{busy=false}
+      }
+      return Object.freeze({initial,save});
+    }
+    return Object.freeze({types:TYPES,read,readAll,write,sync,writeBatch,openRuntime});
   }
   window.MVAEncryptedData={create:make,types:TYPES};
 })();
