@@ -1009,7 +1009,7 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
  body .hero::after{display:none!important}
 }
 
-/* Illustrated tiles in the "Dein Bereich" sidebar. */
+/* Illustrated sidebar tiles share the same two-column sprite layout. */
 body[data-theme] .sidebar .nav[data-nav-art] {
   min-height: 56px;
   height: auto;
@@ -1017,12 +1017,15 @@ body[data-theme] .sidebar .nav[data-nav-art] {
   gap: 5px;
   border: 1px solid #576d75;
   background-color: #111f2d;
-  background-image: linear-gradient(90deg, #0b1420 0%, #0b1420ed 41%, #0b142050 78%, transparent), url("Bilder/personal-nav.webp");
+  background-image: linear-gradient(90deg, #0b1420 0%, #0b1420ed 41%, #0b142050 78%, transparent), var(--nav-art-image, url("Bilder/personal-nav.webp"));
   background-position: center, var(--art-x, 0%) var(--art-y, 0%);
   background-repeat: no-repeat;
   background-size: 100% 100%, 200% 400%;
   color: #fff;
   font-weight: 700;
+}
+.sidebar .nav[data-nav-section="adventure"] {
+  --nav-art-image: url("Bilder/adventure-nav.webp");
 }
 .sidebar .nav[data-nav-art="1"],
 .sidebar .nav[data-nav-art="3"],
@@ -1042,7 +1045,7 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
   outline: 2px solid #c4f845;
   outline-offset: -4px;
 }
-.sidebar .nav[data-nav-art] .personal-nav-title {
+.sidebar .nav[data-nav-art] .sidebar-nav-title {
   width: auto;
   max-width: 72%;
   text-align: left;
