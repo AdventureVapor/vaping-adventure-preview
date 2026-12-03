@@ -37,7 +37,7 @@ jobs:
       - name: Run PostgreSQL RPC, CAS and RLS tests
         env:
           PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/mva-write-data.test.sql
+        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/mva-write-data.test.sql -f tests/sql/mva-legacy-write-guard.test.sql
       - name: Install Playwright
         run: npm install --no-save playwright
       - name: Install Chromium
