@@ -9,7 +9,7 @@
 - [x] 7/7 Adapter-Simulationen und Chromium-Integrationstest mit simuliertem Supabase bestanden. Geprüft wurden Kontofreigabe, fehlende Gruppe, Speichern, entschlüsselbare Recovery-Kopie, Neuanmeldung und Versionskonflikt.
 - [x] Älteres, bereits migriertes Testkonto serverseitig für den Preview-Speicher freigeschaltet. Die Anmeldung mit dem neuen Speicherweg wurde am PC und am Handy bestätigt.
 - [x] Live-Test im Preview-Testkonto bestanden (Nutzerbestätigung). Ein neuer Tagebucheintrag war nach Ab- und Wiederanmeldung weiterhin vorhanden. Änderungen am selben Eintrag wurden nach Neuanmeldung in beiden Richtungen bestätigt (Handy → PC und PC → Handy).
-- [ ] Live-Test für einen gleichzeitigen Versionskonflikt. Denselben Testeintrag auf beiden Geräten öffnen, auf einem Gerät speichern und anschließend prüfen, dass der veraltete Schreibversuch auf dem anderen Gerät die gespeicherte Änderung nicht überschreibt.
+- [x] Live-Test für gleichzeitiges Bearbeiten im älteren Preview-Testkonto bestanden (Nutzerbestätigung). Der PC speicherte zuerst. Beim anschließenden Speichern des veralteten Stands meldete das Handy einen Versionskonflikt. Nach Neuanmeldung am Handy war die gespeicherte PC-Änderung weiterhin vorhanden.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
