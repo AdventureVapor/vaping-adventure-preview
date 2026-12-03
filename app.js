@@ -227,6 +227,8 @@ async function optIntoGroupTestRuntime(){
  if(!cloudSnapshotsEqual(db,legacy)&&!cloudSnapshotsEqual(db,groupSnapshot))
   throw Error("Angezeigter Spielstand weicht vom bestätigten Cloud-Bestand ab.");
  const recoveryStore=window.MVACloudRecoveryStore.create();
+ // Before enabling a new engine, wait for the already scheduled legacy save.
+ if(cloudWritePromise)await cloudWritePromise;
  const runtime=await access.openRuntime({
   assertSession:()=>{if(cloudSession?.userId!==owner||!cloudKey||storageMode!=="cloud")throw Error("Kontowechsel erkannt.");},
   saveRecovery:async snapshot=>{
@@ -334,6 +336,7 @@ function cloudSnapshotsEqual(a,b){
 }
 async function cloudWrite(){
  if(!cloudSession||!cloudKey)return;
+ if(isGroupTestOptIn()&&!cloudGroupTestMode)throw Error("Testmodus ohne bestätigten Runtime-Adapter nicht schreibbereit.");
  if(cloudGroupTestMode){
   if(!cloudGroupRuntime)throw Error("Testgruppen-Adapter fehlt.");
   cloudSaveRevision++;
@@ -345,7 +348,19 @@ async function cloudWrite(){
     await verifyCloudSession(owner);
     const outcome=await cloudGroupRuntime.save(snapshot);
     await verifyCloudSession(owner);
-    db=outcome.snapshot;
+    // Do not replace db: edits may have happened while the encrypted request was in flight.
+    // The returned baseline (with resolved refs) is retained by the adapter.
+    if(cloudSaveRevision===revision)db=outcome.snapshot;
+    else {
+     const next=JSON.parse(JSON.stringify(db));
+     // Keep newly uploaded media references only for fields that have not changed again.
+     for(const [index,photo] of (next.photos||[]).entries()){
+      if(typeof photo?.src==='string'&&photo.src.startsWith('data:')&&
+         snapshot.photos?.[index]?.src===photo.src&&outcome.snapshot.photos?.[index])
+        photo.src=outcome.snapshot.photos[index].src;
+     }
+     db=next;
+    }
     cloudSavedRevision=revision;
     setCloudStatus("Cloud-Testmodus: gespeichert ("+outcome.changed.length+" Gruppen)");
    }
@@ -471,6 +486,8 @@ async function cloudLogin(signup){
    clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email};
   }else{clearCloudMediaAccess();cloudSession=await cloudAuth(email,password);}
   cloudPassword=password;
+  // A new login must not race with any pending save from the previous account.
+  if(cloudWritePromise)throw Error("Vor erneuter Anmeldung muss die letzte Cloud-Speicherung abgeschlossen werden.");
   resetGroupRuntime();
   let box=await cloudRead();
   if(box){
