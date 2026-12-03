@@ -19,7 +19,9 @@
 - [x] Neue Wiederherstellungscodes für angemeldete Preview-Testkonten umgesetzt: aktuelles Passwort bestätigen, Schlüssel mit dem vorhandenen Ciphertext validieren, neuen Recovery-Umschlag separat in Supabase-Auth-Kontometadaten speichern und zurücklesen; kein Schreibzugriff auf Tagebuch, Medien, Legacy-Spielstand oder sieben Datengruppen.
 - [x] Wiederherstellungsablauf liest bei Preview-Konten den erneuerten Umschlag aus den Kontometadaten und nutzt für noch nicht erneuerte Konten den bisherigen Umschlag.
 - [ ] Codeerneuerung und Wiederherstellung mit dem neuen Code in Chromium-CI simulieren; lokalen Chromium-Browser gibt es in dieser Arbeitsumgebung nicht.
-- [ ] Codeerneuerung mit einem Preview-Testkonto live prüfen und ältere App-Versionen/Rückweg absichern.
+- [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
+- [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
+- [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 
