@@ -5,6 +5,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 let localDb=get(KEY,{entries:get(OLD.entries,[]),devices:get(OLD.devices,[]),strains:[],photos:[],game:get(OLD.game,{xp:0,coins:0,quests:[],courses:{}})});
 let db=localDb, storageMode="local", cloudSession=null, cloudKey=null, cloudSalt=null, cloudEnvelope=null, cloudTimer=null, cloudWritePromise=null, cloudSaveRevision=0, cloudSavedRevision=0, cloudRecoveryWarningShown=false, cloudMediaAccess=null;
 let cloudRuntime=null;
+const previewPasswordWrapField="mva_preview_password_wrap";
 function isPreviewRuntimeAccount(user){
  return location.origin==='https://adventurevapor.github.io'
   && location.pathname.startsWith('/vaping-adventure-preview/')
@@ -156,7 +157,8 @@ async function aesUnwrap(key,box){return new Uint8Array(await crypto.subtle.decr
 async function encryptCloud(data){if(!cloudKey)throw Error('Verschlüsselungsschlüssel fehlt');let iv=crypto.getRandomValues(new Uint8Array(12)),bytes=new TextEncoder().encode(JSON.stringify(data)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},cloudKey,bytes);return cloudEnvelope?{v:2,envelope:cloudEnvelope,iv:b64(iv),ciphertext:b64(cipher)}:{v:1,salt:b64(cloudSalt),iv:b64(iv),ciphertext:b64(cipher)}}
 async function decryptCloud(box){
  if(box?.v===2&&box.envelope?.v===1){
-  const env=box.envelope;
+  const storedWrap=cloudSession?.previewRuntime&&cloudSession.previewPasswordWrap;
+  const env=storedWrap?{...box.envelope,password:storedWrap}:box.envelope;
   const cachedEnvelopeMatches=!!cloudKey&&!!cloudEnvelope&&cloudSnapshotsEqual(cloudEnvelope,env);
   if(!cachedEnvelopeMatches){
    const salt=unb64(env.password.salt);
@@ -291,7 +293,7 @@ async function createPortableBackupSnapshot(){
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
 }
-async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user)}}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField]}}
 async function cloudSignup(email,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
 async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
@@ -529,26 +531,67 @@ async function changeCloudEmail(){
   toast('Bestätigungslink wurde angefordert. Bitte prüfe dein E-Mail-Postfach und bestätige die neue Adresse.');
  }catch(error){toast(error.message||'E-Mail-Adresse konnte nicht geändert werden.')}
 }
+async function changePreviewCloudPassword(session,verified,current,next){
+ const box=await cloudRead(session);
+ const activeWrap=verified.previewPasswordWrap??box?.envelope?.password;
+ if(box?.v!==2||box.envelope?.v!==1||!activeWrap)throw Error('Für dieses Konto fehlt ein kompatibler Verschlüsselungsschlüssel.');
+ const key=await deriveCloudKey(current,unb64(activeWrap.salt));
+ const raw=await aesUnwrap(key,activeWrap);
+ const dataKey=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['decrypt']);
+ // Verify the unlocked data key against the original ciphertext before changing Auth.
+ await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},dataKey,unb64(box.ciphertext));
+ const salt=crypto.getRandomValues(new Uint8Array(16));
+ const nextKey=await deriveCloudKey(next,salt);
+ const wrap={salt:b64(salt),...await aesWrap(nextKey,raw)};
+ if(cloudSession!==session)throw Error('Cloud-Konto gewechselt.');
+ let updateError;
+ try{
+  // Supabase Auth updates password and user metadata in the same transaction.
+  await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+verified.token},body:JSON.stringify({
+   password:next,current_password:current,data:{[previewPasswordWrapField]:wrap}
+  })},false);
+ }catch(error){updateError=error}
+
+ // Reauthenticate even if the request timed out after the server committed it.
+ let confirmed;
+ try{confirmed=await cloudAuth(session.email,next)}
+ catch{throw updateError||Error('Das neue Passwort konnte noch nicht bestätigt werden. Bitte prüfe die Anmeldung in einem zweiten Tab.')}
+ if(confirmed.userId!==session.userId||!confirmed.previewRuntime||!cloudSnapshotsEqual(confirmed.previewPasswordWrap,wrap)){
+  throw Error('Die Cloud hat den neuen Verschlüsselungsschlüssel nicht bestätigt.');
+ }
+ if(cloudSession!==session)throw Error('Cloud-Konto gewechselt.');
+ Object.assign(session,confirmed);
+ cloudEnvelope={...box.envelope,password:wrap};
+}
 async function changeCloudPassword(){
  if(!cloudSession||storageMode!=='cloud')return toast('Bitte zuerst anmelden.');
- if(cloudSession.previewRuntime)return toast('Passwortwechsel ist für dieses Preview-Testkonto pausiert.');
  if(!cloudEnvelope?.password)return toast('Dieser ältere Cloud-Spielstand unterstützt den direkten Passwortwechsel noch nicht. Bitte nutze vorerst „Passwort vergessen“.');
  const current=$('#cloud-current-password')?.value||'',next=$('#cloud-new-password')?.value||'',confirmNext=$('#cloud-confirm-password')?.value||'';
  if(!current)return toast('Bitte dein bisheriges Passwort eingeben.');
  if(next.length<8)return toast('Das neue Passwort muss mindestens 8 Zeichen haben.');
  if(next!==confirmNext)return toast('Die neuen Passwörter stimmen nicht überein.');
  if(next===current)return toast('Bitte wähle ein anderes Passwort.');
- const button=$('#cloud-password-save');if(button){button.disabled=true;button.textContent='Wird geändert …'}
+ const button=$('#cloud-password-save');if(button?.disabled)return;
+ if(button){button.disabled=true;button.textContent='Wird geändert …'}
+ const session=cloudSession;
  try{
-  const verified=await cloudAuth(cloudSession.email,current);
-  if(verified.userId!==cloudSession.userId)throw Error('Die Kontoüberprüfung ist fehlgeschlagen.');
-  const oldSalt=unb64(cloudEnvelope.password.salt),oldKek=await deriveCloudKey(current,oldSalt),raw=await aesUnwrap(oldKek,cloudEnvelope.password);
-  const newSalt=crypto.getRandomValues(new Uint8Array(16)),newKek=await deriveCloudKey(next,newSalt),wrapped=await aesWrap(newKek,raw);
-  const updatedEnvelope={...cloudEnvelope,password:{salt:b64(newSalt),...wrapped}};
-  await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+cloudSession.token},body:JSON.stringify({password:next})});
-  cloudEnvelope=updatedEnvelope;
-  await cloudWrite();
-  $('#cloud-current-password').value='';$('#cloud-new-password').value='';$('#cloud-confirm-password').value='';
+  const verified=await cloudAuth(session.email,current);
+  if(cloudSession!==session||verified.userId!==session.userId)throw Error('Die Kontoüberprüfung ist fehlgeschlagen.');
+  if(session.previewRuntime){
+   if(!verified.previewRuntime)throw Error('Die Preview-Freigabe wurde geändert.');
+   await changePreviewCloudPassword(session,verified,current,next);
+  }else{
+   const oldSalt=unb64(cloudEnvelope.password.salt),oldKek=await deriveCloudKey(current,oldSalt),raw=await aesUnwrap(oldKek,cloudEnvelope.password);
+   const newSalt=crypto.getRandomValues(new Uint8Array(16)),newKek=await deriveCloudKey(next,newSalt),wrapped=await aesWrap(newKek,raw);
+   const updatedEnvelope={...cloudEnvelope,password:{salt:b64(newSalt),...wrapped}};
+   await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({password:next})});
+   cloudEnvelope=updatedEnvelope;
+   await cloudWrite();
+  }
+  for(const id of ['cloud-current-password','cloud-new-password','cloud-confirm-password']){
+   const field=document.getElementById(id);
+   if(field)field.value='';
+  }
   toast('Passwort geändert und Cloud-Verschlüsselung aktualisiert. Bitte künftig das neue Passwort verwenden.');
  }catch(error){console.error(error);toast(error.message||'Passwort konnte nicht geändert werden.')}
  finally{if(button){button.disabled=false;button.textContent='Passwort ändern'}}

@@ -28,6 +28,8 @@ const { chromium } = require("playwright");
    const writes = [];
    let legacyWrites = 0;
    let groupReads = 0;
+   let authPassword = password;
+   let passwordUpdateMode = "normal";
    const initial = MVACloudMigrationCodec.split({entries:[{id:"old"}]});
    await createCloudEnvelope(password);
    const payload = await encryptCloud(initial);
@@ -35,7 +37,18 @@ const { chromium } = require("playwright");
    window.fetch = async (input, options) => {
     const url = new URL(input);
     const json = (body,status=200) => Response.json(body,{status});
-    if (url.pathname === "/auth/v1/token") return json({user,access_token:"test-token",refresh_token:"test-refresh"});
+    if (url.pathname === "/auth/v1/token") {
+     if (JSON.parse(options.body).password !== authPassword) return json({message:"Invalid credentials"},400);
+     return json({user,access_token:"test-token",refresh_token:"test-refresh"});
+    }
+    if (url.pathname === "/auth/v1/user" && options.method === "PUT") {
+     const change = JSON.parse(options.body);
+     if (change.current_password !== authPassword || passwordUpdateMode === "reject") return json({message:"Password update rejected"},400);
+     authPassword = change.password;
+     user.user_metadata = {...user.user_metadata,...change.data};
+     if (passwordUpdateMode === "lost-response") throw Error("Connection lost after commit");
+     return json(user);
+    }
     if (url.pathname === "/rest/v1/mva_saves"){
      if (options.method === "POST") legacyWrites++;
      return json([{payload}]);
@@ -60,10 +73,10 @@ const { chromium } = require("playwright");
    cloudSession = cloudKey = cloudEnvelope = null;
    localStorage.setItem("mva_login_animation","false");
 
-   const login = async () => {
+   const login = async (credential=password) => {
     if (!document.querySelector("#cloud-email")) go("backup");
     document.querySelector("#cloud-email").value = user.email;
-    document.querySelector("#cloud-pass").value = password;
+    document.querySelector("#cloud-pass").value = credential;
     await cloudLogin(false);
    };
    const {settings:missingGroup} = rows;
@@ -91,14 +104,36 @@ const { chromium } = require("playwright");
    const recovery = await store.getById({id:copy.id,userId:user.id});
    await store.close();
    const recovered = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
+   const setPassword = async (current,next) => {
+    go("backup");
+    document.querySelector("#cloud-current-password").value = current;
+    document.querySelector("#cloud-new-password").value = next;
+    document.querySelector("#cloud-confirm-password").value = next;
+    await changeCloudPassword();
+   };
+   const secondPassword = "second-mock-password";
+   const finalPassword = "final-mock-password";
+   passwordUpdateMode = "reject";
+   await setPassword(password,secondPassword);
+   const rejectedPasswordPreserved = authPassword === password && !cloudSession.previewPasswordWrap;
+   passwordUpdateMode = "normal";
+   await setPassword(password,secondPassword);
+   const updated = authPassword === secondPassword && !!cloudSession.previewPasswordWrap;
+   passwordUpdateMode = "lost-response";
+   await setPassword(secondPassword,finalPassword);
+   const recoveredAfterTimeout = authPassword === finalPassword
+    && cloudSnapshotsEqual(cloudSession.previewPasswordWrap,user.user_metadata[previewPasswordWrapField]);
    await switchLocal();
-   await login();
-   const reloaded = db.entries.some(e => e.id === "new");
+   await login(password);
+   const oldPasswordRejected = storageMode === "local";
+   await login(finalPassword);
+   const reloaded = db.entries.some(e => e.id === "new") && !!cloudRuntime;
+   const earlierRecoveryReadable = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
    await createCloudDataAccess().writeBatch([{type:"entries",value:[{id:"other-device"}],expectedRevision:rows.entries.revision}]);
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,reloaded,conflictBlocked,legacyWrites,writes};
+   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes};
 
   });
   assert.equal(result.partialBlocked,true);
@@ -106,6 +141,11 @@ const { chromium } = require("playwright");
   assert.equal(result.loaded,true);
   assert.equal(result.confirmationClosable,true);
   assert.equal(result.recovered,true);
+  assert.equal(result.rejectedPasswordPreserved,true);
+  assert.equal(result.updated,true);
+  assert.equal(result.recoveredAfterTimeout,true);
+  assert.equal(result.oldPasswordRejected,true);
+  assert.equal(result.earlierRecoveryReadable,true);
   assert.equal(result.reloaded,true);
   assert.equal(result.conflictBlocked,true);
   assert.equal(result.legacyWrites,0);
