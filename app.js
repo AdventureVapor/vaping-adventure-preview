@@ -157,7 +157,7 @@ async function encryptCloud(data){if(!cloudKey)throw Error('Verschlüsselungssch
 async function decryptCloud(box){
  if(box?.v===2&&box.envelope?.v===1){
   const env=box.envelope;
-  const cachedEnvelopeMatches=!!cloudKey&&!!cloudEnvelope&&JSON.stringify(cloudEnvelope)===JSON.stringify(env);
+  const cachedEnvelopeMatches=!!cloudKey&&!!cloudEnvelope&&cloudSnapshotsEqual(cloudEnvelope,env);
   if(!cachedEnvelopeMatches){
    const salt=unb64(env.password.salt);
    const kek=await deriveCloudKey(cloudPassword,salt);
