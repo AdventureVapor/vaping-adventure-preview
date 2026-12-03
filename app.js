@@ -1671,12 +1671,32 @@ async function runCloudGroupsAudit(){
   auditStage='Getrennte Datengruppen lesen';
   const records=await createCloudDataAccess().readAll();
   auditStage='Datengruppen vergleichen';
+  const auditUser=cloudSession?.user?.id||cloudSession?.user_id||cloudSession?.username;
+  let verifiedMedia=0,mediaNote='';
+  const rawReport=window.MVACloudMigrationCodec.compare(legacySnapshot,records);
+  if(rawReport.existingCount>0){
+   auditStage='Medienreferenzen bytegenau prüfen';
+   const audit=await window.MVACloudMigration.audit(legacySnapshot);
+   if(audit.invalidMediaCount!==0)throw Error('Ungültige Medien im Altbestand.');
+   if(audit.inlineMediaCount>0){
+    const media=createCloudMediaResolver().media;
+    const check=await window.MVACloudMediaMigration.verifyExistingReferences(legacySnapshot,records,ref=>media.download(ref));
+    if(check.total===audit.inlineMediaCount&&check.verified===check.total&&!check.missing&&!check.different&&!check.unavailable){
+     const reused=await window.MVACloudMediaMigration.reuseVerifiedReferences(legacySnapshot,records,ref=>media.download(ref));
+     if(reused.stats.reusedCount!==check.total)throw Error('Medienabgleich unvollständig.');
+     legacySnapshot=reused.snapshot;
+     verifiedMedia=check.total;
+    }else mediaNote=' Medienprüfung nicht vollständig: '+check.verified+'/'+audit.inlineMediaCount+' bestätigt.';
+   }
+  }
+  if(storageMode!=='cloud'||!cloudSession||!cloudKey||auditUser!==(cloudSession?.user?.id||cloudSession?.user_id||cloudSession?.username))throw Error('Konto gewechselt.');
+  auditStage='Datengruppen vergleichen';
   const report=window.MVACloudMigrationCodec.compare(legacySnapshot,records);
   if(!report||!Array.isArray(report.mismatched)||!Array.isArray(report.missing))throw Error('Das Prüfmodul hat keine vollständige Vergleichsliste geliefert.');
   if(report.existingCount===0){
    result.textContent='Noch keine getrennten Datengruppen gefunden. Der bisherige Cloud-Spielstand bleibt unverändert; es wurde nichts migriert.';
   }else if(report.complete){
-   result.textContent='Alle sieben Datengruppen stimmen vollständig mit dem bisherigen Cloud-Spielstand überein. Nur-Lese-Prüfung erfolgreich – keine Daten wurden geschrieben.';
+   result.textContent='7/7 Datengruppen stimmen vollständig mit dem bisherigen Cloud-Spielstand überein. '+(verifiedMedia?verifiedMedia+' Mediendatei(en) bytegenau bestätigt. ':'')+'Nur-Lese-Prüfung erfolgreich – keine Daten wurden geschrieben.';
   }else{
    auditStage='Medienbestand und Datengruppen auswerten';
    const expected=window.MVACloudMigrationCodec.split(legacySnapshot),lines=[];
@@ -1692,7 +1712,7 @@ async function runCloudGroupsAudit(){
       const details=(d.onlyOldDetails||[]).map((item,index)=>'Nr. '+(index+1)+' ['+item.date+', '+item.time+', '+item.category+']: '+item.filledDetailFields+' ausgefüllte Detailfelder ('+item.presentFields.join(', ')+'); Gerät '+(item.hasDevice?'ja':'nein')+', Material '+(item.hasMaterial?'ja':'nein')+', Dauer/Züge '+(item.hasUsageMeasure?'ja':'nein')+', Notizen '+(item.hasNotes?'ja ('+item.notesLength+' Zeichen)':'nein')).join(' | ');
       lines.push('Einträge: Altbestand '+d.oldCount+', getrennte Gruppe '+d.newCount+'. ID-Abgleich: '+d.oldWithId+'/'+d.oldCount+' und '+d.newWithId+'/'+d.newCount+' mit ID; nur im Altbestand '+d.onlyOld+', nur in der getrennten Gruppe '+d.onlyNew+', gleiche ID aber andere Felder '+d.changed+'. Ohne ID: '+d.oldWithoutId+'/'+d.newWithoutId+'; doppelte IDs: '+d.oldDuplicates+'/'+d.newDuplicates+'.'+(details?' Details der fehlenden Alt-Einträge: '+details+'.':'')+(d.samplePaths?.length?' Beispiel abweichender Felder bei einer gleichen ID: '+d.samplePaths.join('; ')+'.':''));
     }else if(type==='devices'||type==='photos'){
-     lines.push(type+': Altbestand '+cloudGroupSize(legacy)+', getrennte Gruppe '+cloudGroupSize(current)+'.');
+     lines.push(type+': Altbestand '+cloudGroupSize(legacy)+', getrennte Gruppe '+cloudGroupSize(current)+'. Unterschiede: '+cloudGroupDifferencePaths(legacy,current).join('; ')+'.');
     }else if(type==='game'){
      const oldXp=legacy?.xp,newXp=current?.xp;
      const gameDetails=cloudGameDifferenceDetails(legacy,current);
@@ -1703,7 +1723,7 @@ async function runCloudGroupsAudit(){
     }
    }
    const missing=report.missing.length?'Fehlende Gruppen: '+report.missing.join(', ')+'. ':'';
-   result.textContent='Noch keine vollständige Übereinstimmung. '+missing+lines.join(' ')+' Der bisherige Cloud-Spielstand wurde nicht verändert. Diese Detailprüfung hat ausschließlich gelesen.';
+   result.textContent='Noch keine vollständige Übereinstimmung. '+missing+lines.join(' ')+mediaNote+' Der bisherige Cloud-Spielstand wurde nicht verändert. Diese Detailprüfung hat ausschließlich gelesen.';
   }
  }catch(error){
   console.error('Read-only-Abgleich der Cloud-Datengruppen fehlgeschlagen:',error);
