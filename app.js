@@ -226,7 +226,7 @@ async function optIntoGroupTestRuntime(){
  // The comparison is mandatory on first activation. Future logins can use the
  // revisions maintained by the grouped runtime, without overwriting legacy.
  const activatedKey="mva_group_test_verified_"+owner;
- const verifiedEarlier=sessionStorage.getItem(activatedKey)==="yes";
+ const verifiedEarlier=localStorage.getItem(activatedKey)==="yes";
  if(!audit.complete&&!verifiedEarlier)throw Error("Legacy und sieben Datengruppen sind nicht identisch. Nur-Lese-Abgleich prüfen.");
  if(!cloudSnapshotsEqual(db,legacy)&&!cloudSnapshotsEqual(db,groupSnapshot))
   throw Error("Angezeigter Spielstand weicht vom bestätigten Cloud-Bestand ab.");
@@ -252,7 +252,7 @@ async function optIntoGroupTestRuntime(){
  await verifyCloudSession(owner);
  if(!cloudSnapshotsEqual(runtime.initial,groupSnapshot))throw Error("Gruppen-Baseline hat sich geändert.");
  cloudGroupRuntime=runtime;cloudGroupTestMode=true;
- sessionStorage.setItem("mva_group_test_verified_"+owner,"yes");
+ localStorage.setItem("mva_group_test_verified_"+owner,"yes");
  return groupSnapshot;
 }
 function createCloudDataAccess(){
