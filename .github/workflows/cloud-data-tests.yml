@@ -107,3 +107,21 @@ jobs:
           NODE
       - name: Run settings and category preference browser tests
         run: node tests/settings-ui.test.js
+      - name: Run seven-group isolated runtime safety tests
+        run: |
+          node - <<'NODE'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            try{
+              const page=await browser.newPage();
+              await page.goto('http://127.0.0.1:8080/tests/cloud-runtime.html');
+              await page.waitForFunction(()=>/\d+\/7 bestanden/.test(document.querySelector('#out').textContent),{timeout:30000});
+              const output=await page.locator('#out').textContent();
+              console.log(output);
+              if(!output.includes('7/7 bestanden.'))throw Error('Isolierte Sicherheitsprüfungen fehlgeschlagen');
+            }finally{await browser.close()}
+          })().catch(error=>{console.error(error);process.exit(1)});
+          NODE
+      - name: Verify regular app cloud-group integration in a fully mocked browser
+        run: node tests/cloud-group-app-integration.test.js
