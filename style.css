@@ -999,3 +999,12 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
  .hero::after{display:none!important;content:none!important}
  .hero>div{position:relative;z-index:1;min-width:0}
 }
+
+/* Tablet welcome panel: explicit opaque background and readable foreground. */
+@media (min-width:651px) and (max-width:1366px){
+ body[data-theme] .hero,body .hero{background:#315b4a!important;color:#fff!important;isolation:isolate}
+ body .hero>div{background:transparent!important;color:#fff!important}
+ body .hero h2,body .hero p,body .hero .eyebrow,body .hero .hero-stat strong,body .hero .hero-stat small{color:#fff!important}
+ body .hero .btn{background:#fff!important;color:#234638!important}
+ body .hero::after{display:none!important}
+}
