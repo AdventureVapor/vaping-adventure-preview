@@ -1,5 +1,4 @@
 /* My Vaping Adventure – getrennte, clientseitig verschlüsselte Datengruppen.
- * Vorbereitungsmodul: wird noch NICHT von app.js aufgerufen.
  * Voraussetzung: SQL-RPC mva_write_data aus cloud-setup.md ist eingerichtet.
  */
 (function(){
@@ -149,12 +148,13 @@
         try{
           assertSession();
           const desired=JSON.parse(JSON.stringify(snapshot));
-          codec.split(desired);
+          const desiredGroups=codec.split(desired);
           const current=await readAll();
           assertSession();
           validate(current);
           for(const type of TYPES)if(current[type].revision!==baseline[type].revision||!sameData(current[type].data,baseline[type].data))throw Error("Versionskonflikt: "+type);
-          await saveRecovery(desired);
+          if(TYPES.every(type=>sameData(desiredGroups[type],baseline[type].data)))return {changed:[],snapshot:codec.join(baseline)};
+          await saveRecovery(desired,codec.join(baseline));
           assertSession();
           const prepared=await prepareSnapshot(desired);
           assertSession();

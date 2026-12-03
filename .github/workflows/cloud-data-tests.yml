@@ -107,3 +107,5 @@ jobs:
           NODE
       - name: Run settings and category preference browser tests
         run: node tests/settings-ui.test.js
+      - name: Run preview cloud runtime integration test
+        run: node tests/cloud-runtime-integration.test.js

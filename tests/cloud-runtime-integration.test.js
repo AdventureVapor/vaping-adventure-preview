@@ -1,0 +1,114 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+(async () => {
+ const browser = await chromium.launch({executablePath:process.env.MVA_CHROMIUM || undefined});
+ const origin = "https://adventurevapor.github.io/vaping-adventure-preview/";
+ try {
+  const page = await browser.newPage();
+  await page.route("**/*", async route => {
+   const url = route.request().url();
+   if (!url.startsWith(origin)) return route.abort();
+   const file = new URL(url).pathname.slice(new URL(origin).pathname.length) || "index.html";
+   try {
+    await route.fulfill({path:path.resolve(__dirname, "..", decodeURIComponent(file))});
+   } catch {
+    await route.abort();
+   }
+  });
+  await page.goto(origin);
+
+  const result = await page.evaluate(async () => {
+   const password = "local-mock-password";
+   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true}};
+   const rows = {};
+   const writes = [];
+   let legacyWrites = 0;
+   let groupReads = 0;
+   const initial = MVACloudMigrationCodec.split({entries:[{id:"old"}]});
+   await createCloudEnvelope(password);
+   const payload = await encryptCloud(initial);
+
+   window.fetch = async (input, options) => {
+    const url = new URL(input);
+    const json = (body,status=200) => Response.json(body,{status});
+    if (url.pathname === "/auth/v1/token") return json({user,access_token:"test-token",refresh_token:"test-refresh"});
+    if (url.pathname === "/rest/v1/mva_saves"){
+     if (options.method === "POST") legacyWrites++;
+     return json([{payload}]);
+    }
+    if (url.pathname === "/rest/v1/mva_data"){
+     groupReads++;
+     const type = url.searchParams.get("data_type").slice(3);
+     return json(rows[type] ? [rows[type]] : []);
+    }
+    if (url.pathname === "/rest/v1/rpc/mva_write_data_batch"){
+     const batch = JSON.parse(options.body).p_groups;
+     if (batch.some(g => (rows[g.p_data_type]?.revision || 0) !== g.p_expected_revision)) return json({message:"MVA_REVISION_CONFLICT"},400);
+     writes.push(batch.map(g => g.p_data_type));
+     return json(batch.map(g => rows[g.p_data_type] = {data_type:g.p_data_type,revision:g.p_expected_revision+1,payload:g.p_payload}));
+    }
+    throw Error("Unexpected request "+url.pathname);
+   };
+   cloudSession = {userId:user.id,token:"test-token"};
+   const access = createCloudDataAccess();
+   await access.writeBatch(MVAEncryptedData.types.map(type => ({type,value:initial[type],expectedRevision:0})));
+   writes.length = 0;
+   cloudSession = cloudKey = cloudEnvelope = null;
+   localStorage.setItem("mva_login_animation","false");
+
+   const login = async () => {
+    if (!document.querySelector("#cloud-email")) go("backup");
+    document.querySelector("#cloud-email").value = user.email;
+    document.querySelector("#cloud-pass").value = password;
+    await cloudLogin(false);
+   };
+   const {settings:missingGroup} = rows;
+   delete rows.settings;
+   await login();
+   const partialBlocked = storageMode === "local" && !cloudRuntime && !writes.length;
+   rows.settings = missingGroup;
+   user.app_metadata = {mva_preview_runtime:false};
+   user.user_metadata = {mva_preview_runtime:true};
+   groupReads = 0;
+   await login();
+   const unmarkedUsesLegacy = groupReads === 0 && !cloudRuntime && storageMode === "local";
+   user.app_metadata.mva_preview_runtime = true;
+   await login();
+   const loaded = db.entries[0]?.id === "old" && !!cloudRuntime;
+   db.entries.push({id:"new"});
+   await cloudWrite();
+   const store = MVACloudRecoveryStore.create();
+   const [copy] = await store.listForUser(user.id);
+   const recovery = await store.getById({id:copy.id,userId:user.id});
+   await store.close();
+   const recovered = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
+   await switchLocal();
+   await login();
+   const reloaded = db.entries.some(e => e.id === "new");
+   await createCloudDataAccess().writeBatch([{type:"entries",value:[{id:"other-device"}],expectedRevision:rows.entries.revision}]);
+   db.entries.push({id:"conflict"});
+   let conflictBlocked = false;
+   try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
+   return {partialBlocked,unmarkedUsesLegacy,loaded,recovered,reloaded,conflictBlocked,legacyWrites,writes};
+
+  });
+  assert.equal(result.partialBlocked,true);
+  assert.equal(result.unmarkedUsesLegacy,true);
+  assert.equal(result.loaded,true);
+  assert.equal(result.recovered,true);
+  assert.equal(result.reloaded,true);
+  assert.equal(result.conflictBlocked,true);
+  assert.equal(result.legacyWrites,0);
+  assert.deepEqual(result.writes,[["entries"],["entries"]]);
+  console.log("Preview-Integration bestanden.");
+ } finally {
+  await browser.close();
+ }
+})().catch(error => {
+ console.error(error);
+ process.exitCode = 1;
+});

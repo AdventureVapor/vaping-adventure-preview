@@ -4,10 +4,11 @@
 - [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert.
 - [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
 - [x] Vollständiger Nur-Lese-Inhaltsvergleich inklusive bytegenauer Medienreferenz durch Nutzer bestätigt: 7/7 identisch, 1/1 Medien, keine Schreibzugriffe (Commit 5f6e02e).
-- [x] Regulären Speicherpfad im Code geprüft: cloudWrite und cloudRead verwenden weiterhin mva_saves (Legacy-Gesamtspeicher).
-- [ ] Getrennten regulären Speicherbetrieb isoliert vorbereiten: explizite Aktivierung, revisionsgebundene Baseline, atomare Änderungen, Read-back, Recovery und Kontowechsel-Schutz; kein stiller Legacy-Fallback.
-- [ ] Automatisierte Fehler- und Konflikttests, anschließend realer Preview-Test mit Testkonto (Anlegen, Bearbeiten, Neuanmeldung, zweites Gerät).
-- [ ] Freigabe und Übernahme in Alpha 1.4.1 erst nach bestandenen Abschlusstests; Production unverändert.
+- [x] Reguläres Laden und Speichern in der Preview mit dem Adapter verbunden. Freigabe über serverseitige Supabase-Kontometadaten (`app_metadata.mva_preview_runtime: true`) für bereits migrierte, dedizierte Testkonten mit 7/7 gültigen Gruppen. Ohne Kennzeichnung bleibt der bisherige Pfad aktiv.
+- [x] Revisionsgebundenes Speichern mit atomarem Batch, vollständigem Read-back und Kontowechsel-Schutz. Vor geänderten Gruppen wird eine neue AES-GCM-verschlüsselte Kopie von Ausgangs- und Zielstand lokal gespeichert und per SHA-256 zurückgelesen. Der Adapter schreibt ausschließlich in die getrennten Gruppen. Bestehende Medienreferenzen bleiben erhalten. Neue Fotos und PDFs bleiben im Pilotbetrieb eingebettet.
+- [x] 7/7 Adapter-Simulationen und Chromium-Integrationstest mit simuliertem Supabase bestanden. Geprüft wurden Kontofreigabe, fehlende Gruppe, Speichern, entschlüsselbare Recovery-Kopie, Neuanmeldung und Versionskonflikt.
+- [ ] Das verifizierte dedizierte Testkonto serverseitig kennzeichnen und ausschließlich in der Preview verwenden. Live-Test mit Anlegen, Bearbeiten, Neuanmeldung und Konflikt auf einem zweiten Gerät durchführen.
+- [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
 - [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
