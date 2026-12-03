@@ -993,3 +993,9 @@ body>#modal-root:has(.manual-backdrop) .manual-backdrop{position:absolute;inset:
  .home-vaping-date-nav label{min-width:0;flex:1}
  .home-vaping-date-nav input{min-width:0;width:100%}
 }
+
+/* Tablet home: decorative star must never obscure the welcome text. */
+@media (min-width:651px) and (max-width:1366px){
+ .hero::after{display:none!important;content:none!important}
+ .hero>div{position:relative;z-index:1;min-width:0}
+}
