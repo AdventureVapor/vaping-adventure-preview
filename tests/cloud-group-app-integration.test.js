@@ -30,6 +30,12 @@ const {chromium}=require('playwright');
      const type=String(locationUrl.searchParams.get('data_type')||'').replace(/^eq\./,'');
      return response(rows.has(type)?[rows.get(type)]:[]);
     }
+    if(path==='/rest/v1/rpc/mva_write_data'&&method==='POST'){
+     const item=JSON.parse(options.body),type=item.p_data_type,expected=item.p_expected_revision;
+     if((rows.get(type)?.revision||0)!==expected)return response({message:'MVA_REVISION_CONFLICT'},400);
+     rows.set(type,{data_type:type,payload:item.p_payload,revision:expected+1});
+     return response(expected+1);
+    }
     if(path==='/rest/v1/rpc/mva_write_data_batch'&&method==='POST'){
      const input=JSON.parse(options.body),items=input.p_groups;
      if(!Array.isArray(items))return response({message:'Invalid batch'},400);
