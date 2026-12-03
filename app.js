@@ -4,6 +4,12 @@ const KEY="mva_alpha12", OLD={entries:"pvd_entries",devices:"pvd_devices",game:"
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let localDb=get(KEY,{entries:get(OLD.entries,[]),devices:get(OLD.devices,[]),strains:[],photos:[],game:get(OLD.game,{xp:0,coins:0,quests:[],courses:{}})});
 let db=localDb, storageMode="local", cloudSession=null, cloudKey=null, cloudSalt=null, cloudEnvelope=null, cloudTimer=null, cloudWritePromise=null, cloudSaveRevision=0, cloudSavedRevision=0, cloudRecoveryWarningShown=false, cloudMediaAccess=null;
+let cloudRuntime=null;
+function isPreviewRuntimeAccount(user){
+ return location.origin==='https://adventurevapor.github.io'
+  && location.pathname.startsWith('/vaping-adventure-preview/')
+  && user?.app_metadata?.mva_preview_runtime===true;
+}
 const cloudRecoveryKey=()=>`mva_cloud_recovery_${cloudSession?.userId||"unknown"}`;
 const cloudRecoveryDbName="mva_secure_recovery";
 function openCloudRecoveryDb(){
@@ -184,26 +190,47 @@ async function timedCloudFetch(url,options={},timeoutMs=20000){
  }finally{clearTimeout(timer)}
 }
 async function cloudFetch(path,options={},retry=true){
- let c=cloudConfig(),base=c.url.replace(/\/$/,'');
- let res=await timedCloudFetch(`${base}${path}`,{...options,headers:{apikey:c.apiKey,'Content-Type':'application/json',...(options.headers||{})}});
- if(res.status===401&&retry&&cloudSession?.refreshToken&&!path.startsWith('/auth/')){
-  let rr=await timedCloudFetch(`${base}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:cloudSession.refreshToken})});
-  let rd=await rr.json().catch(()=>({}));
-  if(rr.ok){cloudSession.token=rd.access_token;cloudSession.refreshToken=rd.refresh_token;let headers={...(options.headers||{}),Authorization:`Bearer ${cloudSession.token}`};return cloudFetch(path,{...options,headers},false)}
+ const {session:boundSession,...requestOptions}=options;
+ const session=boundSession||cloudSession;
+ const assertSession=()=>{
+  if(boundSession&&boundSession!==cloudSession)throw Error('Cloud-Konto gewechselt.');
+ };
+ assertSession();
+ const c=cloudConfig(),base=c.url.replace(/\/$/,'');
+ const token=session?.token;
+ const res=await timedCloudFetch(`${base}${path}`,{...requestOptions,headers:{apikey:c.apiKey,'Content-Type':'application/json',...(options.headers||{})}});
+ assertSession();
+ if(res.status===401&&retry&&session?.refreshToken&&!path.startsWith('/auth/')){
+  if(session.token===token){
+   session.refreshPromise??=(async()=>{
+    const response=await timedCloudFetch(`${base}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:session.refreshToken})});
+    const data=await response.json().catch(()=>({}));
+    if(response.ok&&data.access_token&&data.refresh_token){
+     session.token=data.access_token;
+     session.refreshToken=data.refresh_token;
+    }
+   })().finally(()=>{session.refreshPromise=null});
+   await session.refreshPromise;
+  }
+  assertSession();
+  if(session.token!==token)return cloudFetch(path,{...options,headers:{...options.headers,Authorization:`Bearer ${session.token}`}},false);
  }
  let body=await res.text(),data=null;
  if(body){try{data=JSON.parse(body)}catch{data={message:body.slice(0,500)}}}
  if(!res.ok)throw Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${res.status})`);
  return data;
 }
-// Erstellt einen isolierten Zugriff auf die vorbereiteten Datengruppen.
-// Absichtlich noch nicht mit put()/cloudWrite() verbunden: Legacy-Speicherung bleibt aktiv.
+// Bindet Datengruppen und Token-Erneuerung an die beim Öffnen aktive Sitzung.
 function createCloudDataAccess(){
- if(storageMode!=="cloud"||!cloudSession||!cloudKey)throw Error("Bitte zuerst mit einem Cloud-Konto anmelden.");
+ if(!cloudSession||!cloudKey)throw Error("Bitte zuerst mit einem Cloud-Konto anmelden.");
  if(!window.MVAEncryptedData?.create)throw Error("Das Modul für getrennte Cloud-Datengruppen wurde nicht geladen.");
+ const session=cloudSession;
  return window.MVAEncryptedData.create({
-  request:(path,options={})=>cloudFetch(path,{...options,headers:{...(options.headers||{}),Authorization:`Bearer ${cloudSession.token}`}}),
-  userId:cloudSession.userId,
+  request:(path,options={})=>{
+   if(cloudSession!==session)throw Error("Cloud-Konto gewechselt.");
+   return cloudFetch(path,{...options,session,headers:{...(options.headers||{}),Authorization:`Bearer ${session.token}`}});
+  },
+  userId:session.userId,
   key:cloudKey
  });
 }
@@ -264,10 +291,10 @@ async function createPortableBackupSnapshot(){
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
 }
-async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email}}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user)}}
 async function cloudSignup(email,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
-async function cloudRead(){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(cloudSession.userId)}&limit=1`,{headers:{Authorization:`Bearer ${cloudSession.token}`}});return rows?.[0]?.payload||null}
+async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
 // Kanonischer Vergleich des entschlüsselten Spielstands: Schlüsselreihenfolge
 // spielt keine Rolle. Medien-Data-URLs werden bytegenau mitverglichen.
 function canonicalCloudValue(value){
@@ -282,6 +309,31 @@ function canonicalCloudValue(value){
 function cloudSnapshotsEqual(a,b){
  return JSON.stringify(canonicalCloudValue(a))===JSON.stringify(canonicalCloudValue(b));
 }
+async function openPreviewCloudRuntime(legacyPayload){
+ const session=cloudSession,key=cloudKey;
+ const assertSession=()=>{
+  if(cloudSession!==session||cloudKey!==key)throw Error('Cloud-Konto gewechselt.');
+ };
+ const adapter=await createCloudDataAccess().openRuntime({
+  assertSession,
+  async saveRecovery(desired,previous){
+   if(!cloudSnapshotsEqual(await cloudRead(session),legacyPayload))throw Error('Der bisherige Cloud-Spielstand wurde in einer anderen App geändert.');
+   assertSession();
+   const [legacySnapshot,targetSnapshot]=await Promise.all([encryptCloud(previous),encryptCloud(desired)]);
+   assertSession();
+   const store=window.MVACloudRecoveryStore.create();
+   try{
+    await store.save({userId:session.userId,legacySnapshot,targetSnapshot});
+   }finally{await store.close()}
+  },
+  async prepareSnapshot(snapshot){
+   const audit=await window.MVACloudMigration.audit(snapshot);
+   if(audit.invalidMediaCount!==0)throw Error('Ungültige Medien im Cloud-Spielstand.');
+   return snapshot;
+  }
+ });
+ return adapter;
+}
 async function cloudWrite(){
  if(!cloudSession||!cloudKey)return;
  cloudSaveRevision++;
@@ -290,6 +342,14 @@ async function cloudWrite(){
   while(cloudSavedRevision<cloudSaveRevision){
    const revision=cloudSaveRevision;
    const snapshot=JSON.parse(JSON.stringify(db));
+   if(cloudSession.previewRuntime){
+    if(!cloudRuntime)throw Error('Preview-Speicher ist noch nicht bereit.');
+    setCloudStatus('Preview-Cloud: Datengruppen werden geprüft …');
+    await cloudRuntime.save(snapshot);
+    cloudSavedRevision=revision;
+    setCloudStatus('Preview-Cloud gespeichert');
+    continue;
+   }
    let lastError=null;
    for(let attempt=0;attempt<4;attempt++){
     try{
@@ -337,7 +397,7 @@ function scheduleCloudSave(){
  cloudTimer=setTimeout(()=>cloudWrite().catch(e=>{
   console.error(e);
   setCloudStatus('Cloud-Speicherung fehlgeschlagen');
-  toast('Cloud-Speicherung nach mehreren Versuchen fehlgeschlagen: '+(e.message||'Bitte Verbindung prüfen. Deine letzte verschlüsselte lokale Sicherung bleibt erhalten, sofern lokaler Speicher verfügbar ist.'));
+  toast('Cloud-Speicherung fehlgeschlagen: '+(e.message||'Bitte Verbindung prüfen. Deine letzte verschlüsselte lokale Sicherung bleibt erhalten, sofern lokaler Speicher verfügbar ist.'));
  }),700);
 }
 function setCloudStatus(text){let el=$('#storage-status');if(el)el.innerHTML=`<i></i> ${esc(text)}`;let feedback=$('#modal-save-feedback');if(feedback&&feedback.dataset.error!=='true'){feedback.style.display='block';feedback.textContent=text}}
@@ -388,20 +448,35 @@ async function showLoginAnimation(){
 
 function authEmail(){return $('#cloud-email')?.value.trim().toLowerCase()||''}
 function showRecoveryCode(code){const t=localeText;openModal(t('recovery.title'),`<p class="subheading">${t('recovery.description')}</p><div class="formrow" style="margin:16px 0"><label for="recovery-code-value">${t('recovery.label')}</label><input class="field" id="recovery-code-value" type="text" readonly value="${esc(code)}" style="font-family:monospace;font-size:15px;letter-spacing:.04em"></div><button class="btn soft" type="button" id="copy-recovery-code" style="width:100%">${t('recovery.copy')}</button><p class="tagline" id="recovery-copy-status" aria-live="polite">${t('recovery.once')}</p>`,t('dialog.save'),()=>{$('#modal-root').innerHTML='';showLoginAnimation()});let input=$('#recovery-code-value'),copy=$('#copy-recovery-code'),status=$('#recovery-copy-status');copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code)}else{input.focus();input.select();if(!document.execCommand('copy'))throw Error('copy failed')}status.textContent=t('recovery.copied');copy.textContent=t('recovery.copySuccess')}catch{input.focus();input.select();status.textContent=t('recovery.copyHint')}};input.addEventListener('click',()=>input.select())}
+let cloudLoginPending=false;
 async function cloudLogin(signup){
+ if(cloudLoginPending||storageMode==='cloud')return;
  let email=authEmail(),password=$('#cloud-pass')?.value;
  if(signup&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Für ein neues Konto bitte eine gültige E-Mail-Adresse eingeben.');
  if(!signup&&!email)return toast('Bitte deine E-Mail-Adresse oder deinen bisherigen Benutzernamen eingeben.');
  if(!password||password.length<8)return toast('Das Kennwort muss mindestens 8 Zeichen haben.');
+ cloudLoginPending=true;
  let button=$('#cloud-connect');if(button){button.disabled=true;button.textContent='Einen Moment …'}
  try{
   if(signup){
    let d=await cloudSignup(email,password);
    if(!d.session){toast('Registrierung gestartet. Bitte bestätige zuerst den Link in deiner E-Mail.');return}
-   clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email};
+   clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user)};
   }else{clearCloudMediaAccess();cloudSession=await cloudAuth(email,password);}
   cloudPassword=password;
   let box=await cloudRead();
+  if(cloudSession.previewRuntime){
+   if(!box)throw Error('Für dieses Preview-Testkonto fehlt der bisherige Verschlüsselungsschlüssel.');
+   await decryptCloud(box);
+   cloudRuntime=await openPreviewCloudRuntime(box);
+   storageMode='cloud';
+   db=cloudRuntime.initial;
+   cloudSaveRevision=cloudSavedRevision=0;
+   $('#modal-root').innerHTML='';
+   if($('#cloud-pass'))$('#cloud-pass').value='';
+   render();showLoginAnimation();toast('Preview-Cloud geladen · 7 Datengruppen');
+   return;
+  }
   if(box){
    let cloudData=await decryptCloud(box);
    openModal(localeText('cloud.choiceTitle'),`
@@ -435,8 +510,9 @@ async function cloudLogin(signup){
    if($('#cloud-pass'))$('#cloud-pass').value='';render();toast('Lokaler Spielstand sicher in die Cloud übertragen');
   }
  }catch(e){
-  console.error(e);clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';storageMode='local';db=localDb;setCloudStatus('Nur auf diesem Gerät');toast(e.message||'Cloud-Verbindung fehlgeschlagen');
+  console.error(e);cloudRuntime=null;clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';storageMode='local';db=localDb;setCloudStatus('Nur auf diesem Gerät');toast(e.message||'Cloud-Verbindung fehlgeschlagen');
  }finally{
+  cloudLoginPending=false;
   cloudPassword='';
   if(button){button.disabled=false;button.textContent='Anmelden'}
  }
@@ -455,6 +531,7 @@ async function changeCloudEmail(){
 }
 async function changeCloudPassword(){
  if(!cloudSession||storageMode!=='cloud')return toast('Bitte zuerst anmelden.');
+ if(cloudSession.previewRuntime)return toast('Passwortwechsel ist für dieses Preview-Testkonto pausiert.');
  if(!cloudEnvelope?.password)return toast('Dieser ältere Cloud-Spielstand unterstützt den direkten Passwortwechsel noch nicht. Bitte nutze vorerst „Passwort vergessen“.');
  const current=$('#cloud-current-password')?.value||'',next=$('#cloud-new-password')?.value||'',confirmNext=$('#cloud-confirm-password')?.value||'';
  if(!current)return toast('Bitte dein bisheriges Passwort eingeben.');
@@ -476,7 +553,7 @@ async function changeCloudPassword(){
  }catch(error){console.error(error);toast(error.message||'Passwort konnte nicht geändert werden.')}
  finally{if(button){button.disabled=false;button.textContent='Passwort ändern'}}
 }
-async function handlePasswordRecovery(){let hash=new URLSearchParams(location.hash.slice(1));if(hash.get('type')!=='recovery'||!hash.get('access_token'))return;let token=hash.get('access_token');history.replaceState(null,'',location.pathname+location.search);let recovery=prompt('Bitte gib deinen Vaping-Adventure-Wiederherstellungscode ein.');if(!recovery)return toast('Wiederherstellung abgebrochen.');let newPass=prompt('Bitte lege dein neues Passwort fest (mindestens 8 Zeichen).');if(!newPass||newPass.length<8)return toast('Passwort muss mindestens 8 Zeichen haben.');try{let c=cloudConfig(),headers={apikey:c.apiKey,'Content-Type':'application/json',Authorization:'Bearer '+token};let rr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?select=payload&limit=1',{headers});let rows=await rr.json();let box=rows?.[0]?.payload;if(!box||box.v!==2)throw Error('Für dieses Konto ist kein kompatibler Wiederherstellungsschlüssel vorhanden.');let env=box.envelope,rs=unb64(env.recovery.salt),rk=await deriveCloudKey(recovery,rs),raw=await aesUnwrap(rk,env.recovery),dek=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);let ps=crypto.getRandomValues(new Uint8Array(16)),pk=await deriveCloudKey(newPass,ps),pw=await aesWrap(pk,raw);env.password={salt:b64(ps),...pw};let up=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{method:'PUT',headers,body:JSON.stringify({password:newPass})});if(!up.ok)throw Error('Neues Passwort konnte nicht gespeichert werden.');box.envelope=env;let ur=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{headers});let ud=await ur.json();if(!ur.ok||!ud.id)throw Error('Konto konnte nicht bestätigt werden.');let wr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ud.id,payload:box,updated_at:new Date().toISOString()})});if(!wr.ok)throw Error('Verschlüsselungsschlüssel konnte nicht aktualisiert werden. Bitte den Support kontaktieren.');toast('Passwort geändert. Bitte melde dich jetzt mit dem neuen Passwort an.')}catch(e){console.error(e);toast(e.message||'Wiederherstellung fehlgeschlagen. Prüfe den Code.')}}
+async function handlePasswordRecovery(){let hash=new URLSearchParams(location.hash.slice(1));if(hash.get('type')!=='recovery'||!hash.get('access_token'))return;let token=hash.get('access_token');history.replaceState(null,'',location.pathname+location.search);let recovery=prompt('Bitte gib deinen Vaping-Adventure-Wiederherstellungscode ein.');if(!recovery)return toast('Wiederherstellung abgebrochen.');let newPass=prompt('Bitte lege dein neues Passwort fest (mindestens 8 Zeichen).');if(!newPass||newPass.length<8)return toast('Passwort muss mindestens 8 Zeichen haben.');try{let c=cloudConfig(),headers={apikey:c.apiKey,'Content-Type':'application/json',Authorization:'Bearer '+token};let ur=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{headers});let ud=await ur.json();if(!ur.ok||!ud.id)throw Error('Konto konnte nicht bestätigt werden.');if(isPreviewRuntimeAccount(ud))return toast('Passwort-Wiederherstellung ist für dieses Preview-Testkonto pausiert.');let rr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?select=payload&limit=1',{headers});let rows=await rr.json();let box=rows?.[0]?.payload;if(!box||box.v!==2)throw Error('Für dieses Konto ist kein kompatibler Wiederherstellungsschlüssel vorhanden.');let env=box.envelope,rs=unb64(env.recovery.salt),rk=await deriveCloudKey(recovery,rs),raw=await aesUnwrap(rk,env.recovery),dek=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);let ps=crypto.getRandomValues(new Uint8Array(16)),pk=await deriveCloudKey(newPass,ps),pw=await aesWrap(pk,raw);env.password={salt:b64(ps),...pw};let up=await fetch(c.url.replace(/\/$/,'')+'/auth/v1/user',{method:'PUT',headers,body:JSON.stringify({password:newPass})});if(!up.ok)throw Error('Neues Passwort konnte nicht gespeichert werden.');box.envelope=env;let wr=await fetch(c.url.replace(/\/$/,'')+'/rest/v1/mva_saves?on_conflict=user_id',{method:'POST',headers:{...headers,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:ud.id,payload:box,updated_at:new Date().toISOString()})});if(!wr.ok)throw Error('Verschlüsselungsschlüssel konnte nicht aktualisiert werden. Bitte den Support kontaktieren.');toast('Passwort geändert. Bitte melde dich jetzt mit dem neuen Passwort an.')}catch(e){console.error(e);toast(e.message||'Wiederherstellung fehlgeschlagen. Prüfe den Code.')}}
 
 function emptyDb(){return {entries:[],devices:defaults.map(x=>({...x})),strains:[],photos:[],game:{xp:0,coins:0,quests:[],courses:{}}}}
 async function flushCloudSave(){
@@ -491,7 +568,7 @@ async function flushCloudSave(){
  }catch(error){
   console.error('Cloud-Speicherung vor dem Abmelden fehlgeschlagen:',error);
   setCloudStatus('Cloud-Speicherung fehlgeschlagen');
-  toast('Abmeldung abgebrochen: Cloud-Speicherung fehlgeschlagen – '+(error?.message||'Unbekannter Fehler')+'. Deine Daten bleiben angemeldet; bitte erneut versuchen.');
+  toast('Abmeldung abgebrochen: '+(error?.message||'Unbekannter Fehler')+(cloudRuntime?'. Bitte sichere deine aktuellen Daten als JSON-Backup, bevor du die Seite neu lädst.':'. Bitte erneut versuchen.'));
   return false;
  }
 }
@@ -528,6 +605,7 @@ async function switchLocal(){
  localDb=localSnapshot;
  db=localDb;
  storageMode='local';
+ cloudRuntime=null;
  clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';
  setCloudStatus('Nur auf diesem Gerät');render();toast('Cloud-Spielstand lokal gesichert und aktiviert');
  return true;
@@ -1331,6 +1409,7 @@ async function runCloudMediaReferenceAudit(){
 let cloudMigrationBackupReady=false;
 let cloudMigrationBackupLegacySnapshot=null;
 async function prepareCloudGroupsMigrationBackup(){
+ if(cloudRuntime)return toast('Die Migration ist für dieses Testkonto abgeschlossen.');
  const result=$('#cloud-groups-migration-result'),button=$('#cloud-groups-backup');
  if(!result||!button)return;
  if(storageMode!=='cloud'||!cloudSession||!cloudKey){result.textContent='Bitte zuerst mit deinem Cloud-Konto anmelden.';return}
@@ -1357,6 +1436,7 @@ async function prepareCloudGroupsMigrationBackup(){
  }finally{button.disabled=false}
 }
 async function mergeMissingDiaryEntries(){
+ if(cloudRuntime)return toast('Die Migration ist für dieses Testkonto abgeschlossen.');
  const result=$('#cloud-groups-migration-result'),button=$('#cloud-groups-entries-merge');
  if(!result||!button)return;
  if(!cloudMigrationBackupReady||!cloudMigrationBackupLegacySnapshot){result.textContent='Bitte zuerst erneut ein vollständiges JSON-Backup erstellen und auf deinem Gerät sichern.';return}
@@ -1392,6 +1472,7 @@ async function mergeMissingDiaryEntries(){
  }finally{button.disabled=false}
 }
 async function mergeLegacyGameXpOnly(){
+ if(cloudRuntime)return toast('Die Migration ist für dieses Testkonto abgeschlossen.');
  const result=$('#cloud-groups-migration-result'),button=$('#cloud-groups-game-xp-merge');
  if(!result||!button)return;
  if(!cloudMigrationBackupReady||!cloudMigrationBackupLegacySnapshot){result.textContent='Bitte zuerst über „JSON-Backup erstellen“ ein neues vollständiges Backup erstellen und sichern.';return}
@@ -1427,6 +1508,7 @@ async function mergeLegacyGameXpOnly(){
  }finally{button.disabled=false}
 }
 async function runCloudGroupsMigration(){
+ if(cloudRuntime)return toast('Die Migration ist für dieses Testkonto abgeschlossen.');
  const result=$('#cloud-groups-migration-result'),button=$('#cloud-groups-migration-start');
  if(!result||!button)return;
  if(!cloudMigrationBackupReady||!cloudMigrationBackupLegacySnapshot){result.textContent='Bitte zuerst ein vollständiges JSON-Backup erstellen und sichern.';return}
@@ -1825,6 +1907,7 @@ function importJson(e){
      if(cloudSavedRevision<cloudSaveRevision)throw Error('Die Cloud hat die Wiederherstellung noch nicht bestätigt.');
     }catch(writeError){
      db=previous;
+     if(cloudRuntime)throw writeError;
      try{
       await cloudWrite();
       if(cloudSavedRevision<cloudSaveRevision)throw Error('Der vorherige Cloud-Spielstand wurde nicht bestätigt.');
