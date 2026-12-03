@@ -15,8 +15,20 @@
 - [x] Passwortwechsel mit bekanntem Passwort für Preview-Testkonten mit Schlüsselumschlag umgesetzt. Vorhandener Datenschlüssel bleibt erhalten. Supabase Auth erhält neues Passwort und neu verschlüsselten Schlüssel gemeinsam. Browser-Simulation prüft einen abgewiesenen Versuch, den regulären Wechsel, Antwortverlust nach dem Speichern, Neuanmeldung mit neuem Passwort und Zugriff auf die frühere Recovery-Kopie.
 - [x] Direkten Passwortwechsel mit bekanntem Passwort im Preview-Haupttestkonto live geprüft. Nutzerbestätigung: Anmeldung mit dem neuen Passwort in einer getrennten Sitzung erfolgreich; Cloud-Spielstand weiterhin vorhanden mit 90 Einträgen, 21 Geräten, 1 Sorte und 2 Fotos.
 - [x] Wiederherstellungsdialog als dauerhaft sichtbares Formular umgesetzt; für freigegebene Preview-Konten werden Passwort und Schlüsselumschlag gemeinsam aktualisiert, ohne den alten Spielstand zu schreiben. Synthetischer Browser-Test bestätigt: falscher Code lässt das Formular offen, gültiger Code ermöglicht die Neuanmeldung und lädt die Datengruppen.
-- [ ] Wiederherstellung mit einem Preview-Testkonto live prüfen und die Kompatibilität mit älteren App-Versionen vor breiter Freigabe klären.
+- [x] Passwort-Wiederherstellung mit einem Preview-Testkonto live geprüft; Nutzer bestätigt, dass die Anmeldung wieder funktioniert.
+- [x] Neue Wiederherstellungscodes für angemeldete Preview-Testkonten umgesetzt: aktuelles Passwort bestätigen, Schlüssel mit dem vorhandenen Ciphertext validieren, neuen Recovery-Umschlag separat in Supabase-Auth-Kontometadaten speichern und zurücklesen; kein Schreibzugriff auf Tagebuch, Medien, Legacy-Spielstand oder sieben Datengruppen.
+- [x] Wiederherstellungsablauf liest bei Preview-Konten den erneuerten Umschlag aus den Kontometadaten und nutzt für noch nicht erneuerte Konten den bisherigen Umschlag.
+- [ ] Codeerneuerung und Wiederherstellung mit dem neuen Code in Chromium-CI simulieren; lokalen Chromium-Browser gibt es in dieser Arbeitsumgebung nicht.
+- [ ] Codeerneuerung mit einem Preview-Testkonto live prüfen und ältere App-Versionen/Rückweg absichern.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
+
+
+## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
+- [ ] PR #168: Codeerneuerung im isolierten Preview-Zweig ausführen; erst nach erfolgreicher CI und Live-Prüfung in Preview übernehmen.
+- [ ] PR #165 (Schreibsperre für alte Cloud-Spielstände) mit Passwortwechsel, Recovery und Rückweg abstimmen; die Supabase-Migration ist derzeit noch nicht angewendet.
+- [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
+- [ ] Dokumentationskonto zunächst ausschließlich lesend prüfen: Identität, bisheriger Spielstand, alle sieben Gruppen und Medienabgleich. Vor einer Schreibfreigabe ein vollständiges Backup erstellen.
+- [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
 - [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
