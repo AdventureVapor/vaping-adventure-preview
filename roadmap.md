@@ -7,7 +7,9 @@
 - [x] Reguläres Laden und Speichern in der Preview mit dem Adapter verbunden. Freigabe über serverseitige Supabase-Kontometadaten (`app_metadata.mva_preview_runtime: true`) für bereits migrierte, dedizierte Testkonten mit 7/7 gültigen Gruppen. Ohne Kennzeichnung bleibt der bisherige Pfad aktiv.
 - [x] Revisionsgebundenes Speichern mit atomarem Batch, vollständigem Read-back und Kontowechsel-Schutz. Vor geänderten Gruppen wird eine neue AES-GCM-verschlüsselte Kopie von Ausgangs- und Zielstand lokal gespeichert und per SHA-256 zurückgelesen. Der Adapter schreibt ausschließlich in die getrennten Gruppen. Bestehende Medienreferenzen bleiben erhalten. Neue Fotos und PDFs bleiben im Pilotbetrieb eingebettet.
 - [x] 7/7 Adapter-Simulationen und Chromium-Integrationstest mit simuliertem Supabase bestanden. Geprüft wurden Kontofreigabe, fehlende Gruppe, Speichern, entschlüsselbare Recovery-Kopie, Neuanmeldung und Versionskonflikt.
-- [ ] Das verifizierte dedizierte Testkonto serverseitig kennzeichnen und ausschließlich in der Preview verwenden. Live-Test mit Anlegen, Bearbeiten, Neuanmeldung und Konflikt auf einem zweiten Gerät durchführen.
+- [x] Älteres, bereits migriertes Testkonto serverseitig für den Preview-Speicher freigeschaltet. Die Anmeldung mit dem neuen Speicherweg wurde am PC und am Handy bestätigt.
+- [x] Live-Test im Preview-Testkonto bestanden (Nutzerbestätigung). Ein neuer Tagebucheintrag war nach Ab- und Wiederanmeldung weiterhin vorhanden. Änderungen am selben Eintrag wurden nach Neuanmeldung in beiden Richtungen bestätigt (Handy → PC und PC → Handy).
+- [ ] Live-Test für einen gleichzeitigen Versionskonflikt. Denselben Testeintrag auf beiden Geräten öffnen, auf einem Gerät speichern und anschließend prüfen, dass der veraltete Schreibversuch auf dem anderen Gerät die gespeicherte Änderung nicht überschreibt.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
