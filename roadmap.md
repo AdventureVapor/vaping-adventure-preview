@@ -112,6 +112,9 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 
 ## Neue Education-Erweiterung – Cannabis-Teillegalisierung
 
+- [x] Eingebettete Tafeln zeigen nur die App-Navigation; der Footer der eigenständigen Ausstellung bleibt in den Originaldateien erhalten.
+- [x] Das DHV-Logo der App ist eingebettet und benötigt bei geladener App keine Internetverbindung. Keine Änderung an der Offline-Verfügbarkeit der Cloud oder noch nicht geladener Tafeln.
+
 **Ziel:** Die Ausstellung „Das Kleingedruckte der Cannabis-Teillegalisierung“ als eigenständigen 18-teiligen Kurs in My Vaping Education integrieren.
 
 - [x] Originalordner `websitecang` mit Startseite und 18 Originaltafeln in Preview bereitgestellt; Produktion bleibt unverändert
