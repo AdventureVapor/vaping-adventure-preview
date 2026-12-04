@@ -22,6 +22,9 @@
 - [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
 - [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
 - [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
+- [x] Server-Schreibsperre für den bisherigen Spielstand als opt-in SQL-Migration vorbereitet. Ein getrenntes Konto-Kennzeichen steuert die Sperre. Isolierter SQL-Test prüft alte Schreibzugriffe, Lesbarkeit, unveränderte Rechte und den neuen Speicherweg.
+- [ ] Passwortwechsel und Passwort-Wiederherstellung mit aktiver Sperre sowie die Rückkehr zum bisherigen Speicherweg mit neueren Einträgen und Medien absichern und testen.
+- [ ] Schreibsperre erst nach abgeschlossener Prüfung gezielt aktivieren. Preview und Hauptseite nutzen dasselbe Supabase-Projekt.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 
