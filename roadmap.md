@@ -103,6 +103,10 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 
 **Grenze:** Diese Änderung verbindet die regulären App-Speichervorgänge noch nicht mit den getrennten Gruppen. Sie verbessert zunächst ausschließlich die Sicherheit der ausdrücklichen Migration. Kein Live-Datenbankzugriff und keine Änderung an Nutzerdaten durch diese Codeänderung.
 
+## Education – Nikotin verstehen
+
+- [x] Deutsch: zwölf bebilderte Lerntafeln mit Fortschrittsanzeige, Navigation und anschließendem Wissenstest mit zehn Fragen. Kurs-ID und bisherige Ergebnisse bleiben erhalten.
+
 ## Neue Education-Erweiterung – Cannabis-Teillegalisierung
 
 **Ziel:** Die Ausstellung „Das Kleingedruckte der Cannabis-Teillegalisierung“ als eigenständigen 18-teiligen Kurs in My Vaping Education integrieren.

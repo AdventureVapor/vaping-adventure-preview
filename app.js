@@ -1166,6 +1166,7 @@ function courseQuestions(c){return c.questionsKey?c.questionsKey.map(q=>[localeT
 function learn(v){let done=Object.values(db.game.courses).filter(c=>c.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=db.game.courses[c.id],lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal()}
 function courseView(c){
  if(c.id==='cannabis-teillegalisierung'){renderCannabisCourse(c,0);return}
+ if(c.id==='nicotine-knowledge'&&courseLessons(c).length===12){renderNicotineCourse(c,0);$('#nicotine-heading')?.focus();return;}
  const old=db.game.courses[c.id],lessons=courseLessons(c),questions=courseQuestions(c);
  const lessonMarkup=c.richLessons
   ? c.richLessons.map((lesson,i)=>`<section class="edu-lesson"><div class="edu-lesson-head"><span class="edu-lesson-number">0${i+1}</span><h3>${esc(lesson.title)}</h3></div><div class="edu-lesson-content">${lesson.html}</div></section>`).join('')
@@ -1180,14 +1181,60 @@ function courseView(c){
  openModal(courseTitle(c),`<div class="course-intro">${c.richLessons?'<div class="edu-course-banner"><span class="pill">'+esc(c.bannerLabel||('GRUNDLAGEN · '+lessons.length+' LEKTIONEN'))+'</span><p>'+esc(c.bannerTitle||'My Vaping Education')+'</p><small>'+esc(c.bannerSubtitle||'Technik verstehen · Zusammenhänge erkennen · Sicherheit kennen')+'</small></div>':''}<span class="pill">${courseLevel(c)}</span><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):esc(c.description||localeText('learn.learnBasics'))}</p>${lessonMarkup}<div class="course-note">${esc(c.disclaimer||localeText('course.smoking.disclaimer'))}</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>${localeText('course.quizHeading')}</h3>${quizIntro}${quizMarkup}${sourceMarkup}</div>`,old?.passed?localeText('learn.viewResult'):localeText('course.submitQuiz'),()=>{
   let score=0;
   for(let i=0;i<questions.length;i++){let a=$('[name="cq'+i+'"]:checked');if(!a)return toast(localeText('course.answerAll'));if(+a.value===questions[i][2])score++}
-  const pct=Math.round(score/questions.length*100),passed=pct>=80,was=old?.passed;
-  if(passed&&!was){db.game.xp=(Number(db.game.xp)||0)+c.xp;db.game.coins=(Number(db.game.coins)||0)+c.coins}
-  const bestScore=Math.max(Number(old?.score)||0,pct);
-  db.game.courses[c.id]={passed:passed||was,score:bestScore,date:now(),...(old?.passed?{coins:old.coins}:passed?{coins:c.coins}:{})};
-  put();$('#modal-root').innerHTML='';render();toast(`${passed?localeText('course.passed'):localeText('course.notPassed')} · ${pct}%`)
+  $('#modal-root').innerHTML='';saveCourseScore(c,score,questions.length);
  });
 }
+function saveCourseScore(c,score,total){
+ const old=db.game.courses[c.id],pct=Math.round(score/total*100),passed=pct>=80,was=old?.passed;
+ if(passed&&!was){db.game.xp=(Number(db.game.xp)||0)+c.xp;db.game.coins=(Number(db.game.coins)||0)+c.coins}
+ const bestScore=Math.max(Number(old?.score)||0,pct);
+ db.game.courses[c.id]={passed:passed||was,score:bestScore,date:now(),...(old?.passed?{coins:old.coins}:passed?{coins:c.coins}:{})};
+ put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
+}
 
+const nicotineIllustrations=[
+ '<path d="M24 49c7-8 9-16 9-27m0 16c-11 0-17-7-19-15 9 0 15 3 19 10m0 2c11-2 17-11 17-21-9 3-16 10-17 21m-3 10c8 2 15 0 19-4"/>',
+ '<path d="M32 13v13m0 0-6 7m6-7 6 7m-12-9v21c0 6-14 8-15 1-1-8 5-23 11-25 2-1 4 0 4 3Zm12 0v21c0 6 14 8 15 1 1-8-5-23-11-25-2-1-4 0-4 3Z"/>',
+ '<path d="M32 18v28m0-26c-4-10-15-7-16 1-7 2-8 11-4 15-2 9 6 16 13 13 2 5 7 3 7-3m0-26c4-10 15-7 16 1 7 2 8 11 4 15 2 9-6 16-13 13-2 5-7 3-7-3M16 21c1 5 5 7 9 7m23-7c-1 5-5 7-9 7m-14 21c-4-4-4-8-1-12m15 12c4-4 4-8 1-12"/>',
+ '<path d="M32 51C17 42 10 34 10 24c0-11 14-13 22-4 8-9 22-7 22 4 0 10-7 18-22 27Z"/><path d="M15 32h10l4-7 5 14 4-7h11"/>',
+ '<circle cx="32" cy="32" r="20"/><path d="M22 30h1m18 0h1m-19 9c5 5 13 5 18 0M23 18l3 4m15-4-3 4"/>',
+ '<path d="M49 22a19 19 0 0 0-34 2m34-9v8h-8m-26 19a19 19 0 0 0 34-2m-34 9v-8h8"/>',
+ '<path d="M12 47h40M17 40l12-12 8 7 13-16m-10 0h10v10"/>',
+ '<path d="M32 11c6 5 13 8 19 8v12c0 10-6 18-19 24-13-6-19-14-19-24V19c6 0 13-3 19-8Zm-8 22 5 5 11-12"/>',
+ '<path d="M10 40h44v8H10zm33 0v8M17 33c-6-4 5-8 0-13m10 13c-6-4 5-9 0-15M12 54 52 13"/>',
+ '<path d="M28 15c2-3 6-3 8 0l17 30c2 4 0 7-4 7H15c-4 0-6-3-4-7l17-30Zm4 12v10m0 6v1"/>',
+ '<circle cx="32" cy="32" r="20"/><path d="M32 19v13l7 4m6-2 5 5 8-8"/>',
+ '<rect x="17" y="12" width="31" height="41" rx="4"/><path d="M14 22h7m-7 10h7m-7 10h7m5-18h14m-14 8h14m-14 8h9"/>'
+];
+function renderNicotineCourse(c,step){
+ const v=$('#view'),lessons=courseLessons(c),questions=courseQuestions(c);
+ const total=lessons.length,isQuiz=step===total;
+ const current=isQuiz?'Wissenstest':'Tafel '+(step+1)+' von '+total;
+ const nav='<div class="cang-course-toolbar"><button type="button" class="btn soft" id="nicotine-overview">← Zur Kursübersicht</button><span class="pill">'+current+'</span></div>';
+ const progress='<div class="cang-progress" aria-hidden="true"><span style="width:'+((isQuiz?1:(step+1)/total)*100)+'%"></span></div>';
+ let content;
+ if(isQuiz){
+  const items=questions.map(([question,answers],i)=>'<fieldset class="formrow course-question cang-question"><legend>'+(i+1)+'. '+esc(question)+'</legend>'+answers.map((answer,j)=>'<label><input type="radio" name="cq'+i+'" value="'+j+'" required> '+esc(answer)+'</label>').join('')+'</fieldset>').join('');
+  content='<section class="card cang-lesson-card">'+progress+'<h2>Wissenstest</h2><p class="subheading">10 Fragen · mindestens 8 richtige Antworten zum Bestehen.</p><form id="nicotine-quiz">'+items+'<div class="cang-course-actions"><button type="button" class="btn" id="nicotine-prev">← Zurück zu Tafel '+total+'</button><button type="submit" class="btn primary">Test auswerten</button></div></form></section>';
+ }else{
+  const [title,...body]=lessons[step].split(' – ');
+  const illustration='<svg class="nicotine-illustration" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">'+nicotineIllustrations[step]+'</svg>';
+  content='<section class="card cang-lesson-card">'+progress+'<div class="nicotine-panel">'+illustration+'<div><h2>'+esc(title)+'</h2><p>'+esc(body.join(' – '))+'</p></div></div></section><div class="cang-course-actions"><button type="button" class="btn" id="nicotine-prev" '+(step===0?'disabled':'')+'>← Vorherige Tafel</button><button type="button" class="btn primary" id="nicotine-next">'+(step===total-1?'Zum Wissenstest →':'Nächste Tafel →')+'</button></div>';
+ }
+ v.innerHTML=header('MY VAPING EDUCATION',courseTitle(c),c.description,'')+nav+content+'<p class="tagline">'+esc(c.disclaimer)+'</p><p class="tagline">Quelle: <a href="https://www.aok.de/pk/magazin/koerper-psyche/sucht/nikotin-und-seine-wirkung-auf-gehirn-und-koerper/" target="_blank" rel="noopener noreferrer">AOK: Nikotin und seine Wirkung auf Gehirn und Körper</a></p>';
+ const go=next=>{renderNicotineCourse(c,next);v.querySelector('#nicotine-heading')?.focus();};
+ const heading=v.querySelector('.cang-lesson-card h2');
+ heading.id='nicotine-heading';heading.tabIndex=-1;
+ $('#nicotine-overview').onclick=()=>{render();v.querySelector('[data-course="nicotine-knowledge"]')?.focus();};
+ $('#nicotine-prev').onclick=()=>{if(step>0)go(step-1);};
+ if(!isQuiz){$('#nicotine-next').onclick=()=>go(step+1);return;}
+ $('#nicotine-quiz').onsubmit=e=>{
+  e.preventDefault();
+  const answers=new FormData(e.currentTarget);
+  if(questions.some((_,i)=>!answers.has('cq'+i)))return toast(localeText('course.answerAll'));
+  saveCourseScore(c,questions.reduce((sum,q,i)=>sum+(Number(answers.get('cq'+i))===q[2]?1:0),0),questions.length);
+ };
+}
 
 const cannabisPanelCache={};
 async function renderCannabisCourse(c,step){
