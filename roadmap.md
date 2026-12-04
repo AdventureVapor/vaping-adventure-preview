@@ -29,8 +29,8 @@
 
 
 ## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
-- [ ] PR #168: Codeerneuerung im isolierten Preview-Zweig ausführen; erst nach erfolgreicher CI und Live-Prüfung in Preview übernehmen.
-- [ ] PR #165 (Schreibsperre für alte Cloud-Spielstände) mit Passwortwechsel, Recovery und Rückweg abstimmen; die Supabase-Migration ist derzeit noch nicht angewendet.
+- [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
+- [ ] PR #169 ersetzt PR #165. Vor Aktivierung Passwortwechsel, Wiederherstellung und sicheren Rückweg mit neueren Einträgen und Medien prüfen. Die Supabase-Migration wurde noch nicht angewendet.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
 - [ ] Dokumentationskonto zunächst ausschließlich lesend prüfen: Identität, bisheriger Spielstand, alle sieben Gruppen und Medienabgleich. Vor einer Schreibfreigabe ein vollständiges Backup erstellen.
 - [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
@@ -105,6 +105,10 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 - [ ] Normale App-Schreibvorgänge und Synchronisierung über die neue Gruppenstruktur weiterhin separat testen; bis dahin bleibt der bisherige Speicherweg aktiv.
 
 **Grenze:** Diese Änderung verbindet die regulären App-Speichervorgänge noch nicht mit den getrennten Gruppen. Sie verbessert zunächst ausschließlich die Sicherheit der ausdrücklichen Migration. Kein Live-Datenbankzugriff und keine Änderung an Nutzerdaten durch diese Codeänderung.
+
+## Education – Nikotin verstehen
+
+- [x] Deutsch: zwölf bebilderte Lerntafeln mit Fortschrittsanzeige, Navigation und anschließendem Wissenstest mit zehn Fragen. Kurs-ID und bisherige Ergebnisse bleiben erhalten.
 
 ## Neue Education-Erweiterung – Cannabis-Teillegalisierung
 
