@@ -655,3 +655,26 @@ Der JSON-Export erstellt vor dem Download eine Kopie des Spielstands. Erkannte S
 Beim Wechsel vom Cloud- in den lokalen Modus werden Cloud-Medien ebenfalls zunächst in vollständige Data-URLs materialisiert, bevor der lokale Spielstand gespeichert und die Cloud-Sitzung beendet wird.
 
 **Wichtige Einschränkung:** Das ist noch keine Bestandsmigration und kein Live-Test. Die aktuelle App legt neue Medien weiterhin inline ab; es wurden keine bestehenden Medien umgestellt. Vor einer echten Migration müssen insbesondere vollständige Export-/Import-Wiederherstellung, Fehlerfälle bei fehlenden Dateien, mehrere Geräte und das Speicher-/Versionskonzept getestet werden. Die lokale Anzeige von Inline-Medien bleibt unverändert.
+
+## Schreibsperre für den bisherigen Cloud-Spielstand
+
+Die SQL-Migration `supabase/migrations/202612030001_guard_mva_legacy_writes.sql`
+installiert einen Trigger auf `mva_saves`. Für Konten mit dem serverseitigen
+App-Metadatenfeld `mva_legacy_writes_blocked: true` weist er Schreibversuche
+mit `MVA_LEGACY_WRITE_BLOCKED` ab. Der bisherige Spielstand bleibt für das
+Laden des Verschlüsselungsschlüssels lesbar. Die vorhandenen RLS-Regeln und
+das Schreiben der getrennten Gruppen bleiben aktiv.
+
+Das Installieren des Triggers setzt keine Kontokennzeichen. Preview und
+Hauptseite verwenden dasselbe Supabase-Projekt. Vor dem Setzen des Kennzeichens
+müssen die betroffenen Nutzer den neuen Speicherweg erreichen können und
+Passwortwechsel sowie Passwort-Wiederherstellung mit der Sperre geprüft sein.
+Ältere App-Versionen können zunächst das Auth-Passwort ändern und erst danach
+versuchen, den dafür benötigten Schlüsselumschlag in `mva_saves` zu schreiben.
+Die Schreibsperre ist deshalb bis zur Klärung dieses Ablaufs nur als
+Datenbankänderung für die isolierte Prüfung vorgesehen.
+
+Für eine Rückkehr vor dem Umschalten den neuesten vollständigen Stand aus
+allen sieben Gruppen sichern und dessen Wiederherstellung im bisherigen
+Format prüfen. Das Entfernen des Kennzeichens allein übernimmt keine
+Änderungen aus den Gruppen.
