@@ -111,3 +111,5 @@ jobs:
         run: node tests/cloud-runtime-integration.test.js
       - name: Run nicotine course mobile browser test
         run: node tests/nicotine-course.test.js
+      - name: Run CanG panels and offline logo browser test
+        run: node tests/cang-panels-offline-logo.test.js
