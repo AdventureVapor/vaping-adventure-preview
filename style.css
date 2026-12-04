@@ -1066,3 +1066,7 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
   background: var(--paper);
   color: var(--ink);
 }
+
+.nicotine-panel{display:grid;grid-template-columns:clamp(72px,16vw,120px) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,30px)}
+.nicotine-illustration{width:100%;height:auto;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px}
+@media(max-width:420px){.nicotine-panel{grid-template-columns:1fr}.nicotine-illustration{width:78px}}

@@ -109,3 +109,5 @@ jobs:
         run: node tests/settings-ui.test.js
       - name: Run preview cloud runtime integration test
         run: node tests/cloud-runtime-integration.test.js
+      - name: Run nicotine course mobile browser test
+        run: node tests/nicotine-course.test.js
