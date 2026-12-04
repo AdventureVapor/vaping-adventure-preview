@@ -22,12 +22,15 @@
 - [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
 - [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
 - [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
+- [x] Server-Schreibsperre für den bisherigen Spielstand als opt-in SQL-Migration vorbereitet. Ein getrenntes Konto-Kennzeichen steuert die Sperre. Isolierter SQL-Test prüft alte Schreibzugriffe, Lesbarkeit, unveränderte Rechte und den neuen Speicherweg.
+- [ ] Passwortwechsel und Passwort-Wiederherstellung mit aktiver Sperre sowie die Rückkehr zum bisherigen Speicherweg mit neueren Einträgen und Medien absichern und testen.
+- [ ] Schreibsperre erst nach abgeschlossener Prüfung gezielt aktivieren. Preview und Hauptseite nutzen dasselbe Supabase-Projekt.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
 
 ## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
-- [ ] PR #168: Codeerneuerung im isolierten Preview-Zweig ausführen; erst nach erfolgreicher CI und Live-Prüfung in Preview übernehmen.
-- [ ] PR #165 (Schreibsperre für alte Cloud-Spielstände) mit Passwortwechsel, Recovery und Rückweg abstimmen; die Supabase-Migration ist derzeit noch nicht angewendet.
+- [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
+- [ ] PR #169 ersetzt PR #165. Vor Aktivierung Passwortwechsel, Wiederherstellung und sicheren Rückweg mit neueren Einträgen und Medien prüfen. Die Supabase-Migration wurde noch nicht angewendet.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
 - [ ] Dokumentationskonto zunächst ausschließlich lesend prüfen: Identität, bisheriger Spielstand, alle sieben Gruppen und Medienabgleich. Vor einer Schreibfreigabe ein vollständiges Backup erstellen.
 - [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
