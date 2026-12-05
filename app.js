@@ -12,6 +12,10 @@ function isPreviewRuntimeAccount(user){
   && location.pathname.startsWith('/vaping-adventure-preview/')
   && user?.app_metadata?.mva_preview_runtime===true;
 }
+function isLegacyCloudWriteBlocked(user){return user?.app_metadata?.mva_legacy_writes_blocked===true;}
+function requireCompatibleCloudStorage(blocked,previewRuntime){
+ if(blocked&&!previewRuntime)throw Error(localeText('recovery.previewGuardRequired'));
+}
 const cloudRecoveryKey=()=>`mva_cloud_recovery_${cloudSession?.userId||"unknown"}`;
 const cloudRecoveryDbName="mva_secure_recovery";
 function openCloudRecoveryDb(){
@@ -294,7 +298,7 @@ async function createPortableBackupSnapshot(){
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
 }
-async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
 async function cloudSignup(email,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
 async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
@@ -464,8 +468,9 @@ async function cloudLogin(signup){
   if(signup){
    let d=await cloudSignup(email,password);
    if(!d.session){toast('Registrierung gestartet. Bitte bestätige zuerst den Link in deiner E-Mail.');return}
-   clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user)};
+   clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user)};
   }else{clearCloudMediaAccess();cloudSession=await cloudAuth(email,password);}
+  requireCompatibleCloudStorage(cloudSession.legacyWritesBlocked,cloudSession.previewRuntime);
   cloudPassword=password;
   let box=await cloudRead();
   if(cloudSession.previewRuntime){
@@ -513,6 +518,7 @@ async function cloudLogin(signup){
    if($('#cloud-pass'))$('#cloud-pass').value='';render();toast('Lokaler Spielstand sicher in die Cloud übertragen');
   }
  }catch(e){
+  if($('[name="cloud-choice"]'))$('#modal-root').innerHTML='';
   console.error(e);cloudRuntime=null;clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';storageMode='local';db=localDb;setCloudStatus('Nur auf diesem Gerät');toast(e.message||'Cloud-Verbindung fehlgeschlagen');
  }finally{
   cloudLoginPending=false;
@@ -606,6 +612,7 @@ async function changeCloudPassword(){
  try{
   const verified=await cloudAuth(session.email,current);
   if(cloudSession!==session||verified.userId!==session.userId)throw Error('Die Kontoüberprüfung ist fehlgeschlagen.');
+  requireCompatibleCloudStorage(verified.legacyWritesBlocked,session.previewRuntime&&verified.previewRuntime);
   if(session.previewRuntime){
    if(!verified.previewRuntime)throw Error('Die Preview-Freigabe wurde geändert.');
    await changePreviewCloudPassword(session,verified,current,next);
@@ -642,11 +649,13 @@ async function completePasswordRecovery({token,recoveryCode,newPassword}){
  if(String(newPassword||'').length<8)throw Error(localeText('recovery.passwordShort'));
  const user=await recoveryRequestJson('/auth/v1/user',token);
  if(!user?.id||!user?.email)throw Error(localeText('recovery.userFailed'));
+ const previewRuntime=isPreviewRuntimeAccount(user);
+ requireCompatibleCloudStorage(isLegacyCloudWriteBlocked(user),previewRuntime);
  const rows=await recoveryRequestJson(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,token);
  const box=rows?.[0]?.payload;
  if(box?.v!==2||box.envelope?.v!==1||!box.envelope.recovery||!box.iv||!box.ciphertext)throw Error(localeText('recovery.payloadFailed'));
  const envelope=box.envelope;
- const recoveryWrap=isPreviewRuntimeAccount(user)?(user.user_metadata?.[previewRecoveryWrapField]||envelope.recovery):envelope.recovery;
+ const recoveryWrap=previewRuntime?(user.user_metadata?.[previewRecoveryWrapField]||envelope.recovery):envelope.recovery;
  if(!recoveryWrap?.salt)throw Error(localeText('recovery.payloadFailed'));
  const recoveryKey=await deriveCloudKey(normalizedCode,unb64(recoveryWrap.salt));
  let rawKey;
@@ -656,7 +665,7 @@ async function completePasswordRecovery({token,recoveryCode,newPassword}){
  const salt=crypto.getRandomValues(new Uint8Array(16));
  const newKek=await deriveCloudKey(newPassword,salt);
  const passwordWrap={salt:b64(salt),...await aesWrap(newKek,rawKey)};
- if(isPreviewRuntimeAccount(user)){
+ if(previewRuntime){
   let updateError;
   try{
    await recoveryRequestJson('/auth/v1/user',token,{method:'PUT',body:JSON.stringify({password:newPassword,data:{[previewPasswordWrapField]:passwordWrap}})});

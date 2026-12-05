@@ -27,7 +27,11 @@ const { chromium } = require("playwright");
    const rows = {};
    const writes = [];
    let legacyWrites = 0;
+   let legacyReads = 0;
+   let authUpdates = 0;
    let groupReads = 0;
+   let mediaUnavailable = false;
+   const mediaObjects = new Map();
    let authPassword = password;
    let passwordUpdateMode = "normal";
    const initial = MVACloudMigrationCodec.split({entries:[{id:"old"}]});
@@ -43,6 +47,7 @@ const { chromium } = require("playwright");
     }
     if (url.pathname === "/auth/v1/user" && !options.method) return json(user);
     if (url.pathname === "/auth/v1/user" && options.method === "PUT") {
+     authUpdates++;
      const change = JSON.parse(options.body);
      const recoverySession = options.headers?.Authorization === "Bearer recovery-token";
      const metadataOnly = change.data && !change.password;
@@ -53,13 +58,28 @@ const { chromium } = require("playwright");
      return json(user);
     }
     if (url.pathname === "/rest/v1/mva_saves"){
-     if (options.method === "POST") legacyWrites++;
+     if (options.method === "POST") {
+      legacyWrites++;
+      if (user.app_metadata.mva_legacy_writes_blocked) return json({message:"MVA_LEGACY_WRITE_BLOCKED"},400);
+     } else {
+      legacyReads++;
+     }
      return json([{payload}]);
     }
     if (url.pathname === "/rest/v1/mva_data"){
      groupReads++;
      const type = url.searchParams.get("data_type").slice(3);
      return json(rows[type] ? [rows[type]] : []);
+    }
+    if (url.pathname.startsWith("/storage/v1/object/")) {
+     if (options.method === "POST") {
+      mediaObjects.set(url.pathname, options.body);
+      return json({Key: url.pathname});
+     }
+     if (options.method === "GET") {
+      const file = mediaObjects.get(url.pathname);
+      return file&&!mediaUnavailable ? new Response(file) : json({message:"Test media unavailable"},404);
+     }
     }
     if (url.pathname === "/rest/v1/rpc/mva_write_data_batch"){
      const batch = JSON.parse(options.body).p_groups;
@@ -92,6 +112,18 @@ const { chromium } = require("playwright");
    groupReads = 0;
    await login();
    const unmarkedUsesLegacy = groupReads === 0 && !cloudRuntime && storageMode === "local";
+   user.app_metadata.mva_legacy_writes_blocked = true;
+   const beforeGuardLogin = {legacyReads,groupReads,authUpdates};
+   await login();
+   const guardOnlyLoginStopped = storageMode === "local" && !cloudSession && !cloudRuntime &&
+    !document.querySelector('[name="cloud-choice"]') && legacyReads === beforeGuardLogin.legacyReads && groupReads === beforeGuardLogin.groupReads;
+   let guardOnlyRecoveryStopped = false;
+   try {
+    await completePasswordRecovery({token:"recovery-token",recoveryCode,newPassword:"must-not-change"});
+   } catch (error) {
+    guardOnlyRecoveryStopped = error.message === localeText("recovery.previewGuardRequired") &&
+     authPassword === password && authUpdates === beforeGuardLogin.authUpdates && legacyReads === beforeGuardLogin.legacyReads;
+   }
    user.app_metadata.mva_preview_runtime = true;
    await login();
    const loaded = db.entries[0]?.id === "old" && !!cloudRuntime;
@@ -101,7 +133,12 @@ const { chromium } = require("playwright");
    const confirmationClosable = confirmation?.textContent.startsWith("Preview-Cloud geladen · 7")
     && dismiss?.textContent === "Schließen" && !confirmation.isConnected;
    db.entries.push({id:"new"});
+   const photoBytes = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5L8AAAAASUVORK5CYII=";
+   const photoDataUrl = "data:image/png;base64," + photoBytes;
+   const photoRef = await createCloudMediaResolver().media.uploadVerified(new Blob([unb64(photoBytes)],{type:"image/png"}),{name:"new-test.png"});
+   db.photos.push({id:"new-photo",src:photoRef,title:"Synthetic photo"});
    await cloudWrite();
+   const encryptedRowsBeforeAuth = JSON.stringify(rows);
    const store = MVACloudRecoveryStore.create();
    const [copy] = await store.listForUser(user.id);
    const recovery = await store.getById({id:copy.id,userId:user.id});
@@ -116,6 +153,12 @@ const { chromium } = require("playwright");
    };
    const secondPassword = "second-mock-password";
    const finalPassword = "final-mock-password";
+   const beforeStalePassword = authUpdates;
+   cloudSession.previewRuntime = false;
+   await setPassword(password,"stale-password");
+   const staleSessionPasswordStopped = authPassword === password && authUpdates === beforeStalePassword &&
+    document.body.textContent.includes(localeText("recovery.previewGuardRequired"));
+   cloudSession.previewRuntime = true;
    passwordUpdateMode = "reject";
    await setPassword(password,secondPassword);
    const rejectedPasswordPreserved = authPassword === password && !cloudSession.previewPasswordWrap;
@@ -158,14 +201,30 @@ const { chromium } = require("playwright");
    const recoveryCompleted=authPassword==="recovered-mock-password"&&!document.querySelector("#password-recovery-form")&&legacyWrites===0;
    await switchLocal();
    await login("recovered-mock-password");
-   const recoveryLoginPreservesGroups=storageMode==="cloud"&&!!cloudRuntime&&db.entries.some(e=>e.id==="new");
+   const recoveryLoginPreservesGroups=storageMode==="cloud"&&!!cloudRuntime&&db.entries.some(e=>e.id==="new") &&
+    db.photos.some(p=>p.id==="new-photo"&&p.src.path===photoRef.path) && JSON.stringify(rows)===encryptedRowsBeforeAuth;
+   const previousLocalSnapshot=await loadLocalSnapshot();
+   mediaUnavailable=true;
+   const incompleteBackupStopped=!(await switchLocal())&&storageMode==="cloud"&&!!cloudRuntime&&
+    db.entries.some(e=>e.id==="new")&&cloudSnapshotsEqual(await loadLocalSnapshot(),previousLocalSnapshot);
+   mediaUnavailable=false;
+   const switched=await switchLocal();
+   const localSnapshot=await loadLocalSnapshot();
+   const portableBackupVerified=switched&&storageMode==="local"&&localSnapshot.entries.some(e=>e.id==="new")&&
+    localSnapshot.photos.some(p=>p.id==="new-photo"&&p.src===photoDataUrl)&&JSON.stringify(rows)===encryptedRowsBeforeAuth;
+   await login("recovered-mock-password");
    await createCloudDataAccess().writeBatch([{type:"entries",value:[{id:"other-device"}],expectedRevision:rows.entries.revision}]);
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
+   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
 
   });
+  assert.equal(result.guardOnlyLoginStopped,true,"guard-only account must not load a stale legacy save");
+  assert.equal(result.guardOnlyRecoveryStopped,true,"guard-only account must not change its Auth password");
+  assert.equal(result.staleSessionPasswordStopped,true,"stale legacy session must not change Auth");
+  assert.equal(result.incompleteBackupStopped,true,"unavailable media must stop the local switch without replacing the previous backup");
+  assert.equal(result.portableBackupVerified,true,"new entry and photo bytes must survive local read-back under the guard");
   assert.equal(result.partialBlocked,true);
   assert.equal(result.unmarkedUsesLegacy,true);
   assert.equal(result.loaded,true);
@@ -185,8 +244,8 @@ const { chromium } = require("playwright");
   assert.equal(result.recoveryRotated,true);
   assert.equal(result.rotatedCodeRejectsOldCode,true);
   assert.equal(result.legacyWrites,0);
-  assert.deepEqual(result.writes,[["entries"],["entries"]]);
-  console.log("Preview-Integration bestanden.");
+  assert.deepEqual(result.writes,[["entries","photos"],["entries"]]);
+  console.log("Preview-Integration bestanden: Passwortwechsel, Recovery sowie lokaler Eintrags- und Medien-Readback unter simulierter Legacy-Schreibsperre.");
  } finally {
   await browser.close();
  }

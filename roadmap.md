@@ -18,12 +18,13 @@
 - [x] Passwort-Wiederherstellung mit einem Preview-Testkonto live geprüft; Nutzer bestätigt, dass die Anmeldung wieder funktioniert.
 - [x] Neue Wiederherstellungscodes für angemeldete Preview-Testkonten umgesetzt: aktuelles Passwort bestätigen, Schlüssel mit dem vorhandenen Ciphertext validieren, neuen Recovery-Umschlag separat in Supabase-Auth-Kontometadaten speichern und zurücklesen; kein Schreibzugriff auf Tagebuch, Medien, Legacy-Spielstand oder sieben Datengruppen.
 - [x] Wiederherstellungsablauf liest bei Preview-Konten den erneuerten Umschlag aus den Kontometadaten und nutzt für noch nicht erneuerte Konten den bisherigen Umschlag.
-- [ ] Codeerneuerung und Wiederherstellung mit dem neuen Code in Chromium-CI simulieren; lokalen Chromium-Browser gibt es in dieser Arbeitsumgebung nicht.
+- [x] Chromium-CI: Codeerneuerung, Ablehnung des bisherigen Codes, Wiederherstellung mit dem neuen Code und erneute Anmeldung mit erhaltenen Datengruppen (GitHub Actions 47348732023).
 - [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
 - [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
 - [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
 - [x] Server-Schreibsperre für den bisherigen Spielstand als opt-in SQL-Migration vorbereitet. Ein getrenntes Konto-Kennzeichen steuert die Sperre. Isolierter SQL-Test prüft alte Schreibzugriffe, Lesbarkeit, unveränderte Rechte und den neuen Speicherweg.
-- [ ] Passwortwechsel und Passwort-Wiederherstellung mit aktiver Sperre sowie die Rückkehr zum bisherigen Speicherweg mit neueren Einträgen und Medien absichern und testen.
+- [x] Isolierter Browsertest mit simulierter Schreibsperre deckt Passwortwechsel, Passwort-Wiederherstellung und lokale Sicherung mit bytegenauem Medienabgleich ab. Keine Aktivierung im geteilten Supabase-Projekt.
+- [ ] Schreibsperre auf einem isolierten, nicht produktiven Testsystem zusammen mit Auth prüfen. Sichere Rückführung in das bisherige Cloud-Format und die bereits ausgelieferten älteren App-Versionen bleiben offen.
 - [ ] Schreibsperre erst nach abgeschlossener Prüfung gezielt aktivieren. Preview und Hauptseite nutzen dasselbe Supabase-Projekt.
 - [ ] Freigabe und Übernahme in Alpha 1.4.1 nach bestandenen Abschlusstests.
 
