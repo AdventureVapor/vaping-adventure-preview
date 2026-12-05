@@ -678,3 +678,20 @@ Für eine Rückkehr vor dem Umschalten den neuesten vollständigen Stand aus
 allen sieben Gruppen sichern und dessen Wiederherstellung im bisherigen
 Format prüfen. Das Entfernen des Kennzeichens allein übernimmt keine
 Änderungen aus den Gruppen.
+
+### Passwortschutz in der aktuellen Preview
+
+Ein Konto mit aktiver Legacy-Schreibsperre darf in der App nicht in den
+alten Speicherpfad zurückfallen. Die aktuelle Preview stoppt deshalb
+Anmeldung oder Wiederherstellung ohne kompatiblen Preview-Speicher. Beim
+direkten Passwortwechsel werden die aktuellen Kontomerkmale erneut geprüft.
+Die kompatiblen Testkonten ändern das Passwort zusammen mit dem neuen
+Schlüsselumschlag, ohne den bisherigen Cloud-Spielstand zu beschreiben.
+
+Das schützt nur Clients, die diesen Code geladen haben. Die Datenbanksperre
+allein schützt ältere Clients nicht vor einer getrennten Auth-Änderung.
+Keine Aktivierung auf dem gemeinsam genutzten Supabase-Projekt, bevor dieser
+Fall isoliert geprüft und der validierte Rückweg in das alte Cloud-Format
+mit neueren Einträgen und Medien geklärt ist. Eine bytegenaue portable
+Sicherung und deren lokale Wiederherstellung sind nicht mit der Rückkehr
+zur alten Cloud-Speicherung gleichzusetzen.
