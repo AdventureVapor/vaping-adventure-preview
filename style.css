@@ -1070,3 +1070,13 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 .nicotine-panel{display:grid;grid-template-columns:clamp(72px,16vw,120px) minmax(0,1fr);align-items:center;gap:clamp(14px,3vw,30px)}
 .nicotine-illustration{width:100%;height:auto;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px}
 @media(max-width:420px){.nicotine-panel{grid-template-columns:1fr}.nicotine-illustration{width:78px}}
+
+.liquid-toolbar{flex-wrap:wrap}
+.liquid-inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.liquid-mode{grid-column:1/-1}
+.liquid-mode[hidden]{display:none}
+.liquid-inputs label{display:grid;gap:6px;min-width:0;font-weight:600}
+.liquid-inputs .field{width:100%;margin:0;min-height:44px}
+.liquid-example,.liquid-result{display:block;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.liquid-example p{margin:6px 0 0}
+.liquid-result{font-weight:600}

@@ -110,6 +110,11 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 
 - [x] Deutsch: zwölf bebilderte Lerntafeln mit Fortschrittsanzeige, Navigation und anschließendem Wissenstest mit zehn Fragen. Kurs-ID und bisherige Ergebnisse bleiben erhalten.
 
+## Education – Liquid-Rechenkurs
+
+- [x] Deutsch: 12 Lerntafeln, 15 Wissensfragen und lokaler Prozent-/Verhältnisrechner mit neutralen Übungswerten. Keine Werbung oder Nikotindosierung. Bestehende Kurs-ID, Fortschritte sowie englischer und französischer Kurs bleiben erhalten.
+- [x] Der Rechner rechnet bei bereits geladener App auch ohne Verbindung; kein vollständiger Offline-Start der App.
+
 ## Neue Education-Erweiterung – Cannabis-Teillegalisierung
 
 - [x] Eingebettete Tafeln zeigen nur die App-Navigation; der Footer der eigenständigen Ausstellung bleibt in den Originaldateien erhalten.

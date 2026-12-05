@@ -113,3 +113,7 @@ jobs:
         run: node tests/nicotine-course.test.js
       - name: Run CanG panels and offline logo browser test
         run: node tests/cang-panels-offline-logo.test.js
+      - name: Run liquid-course arithmetic and mobile browser tests
+        run: |
+          node tests/liquid-learning.test.js
+          node tests/liquid-course-ui.test.js
