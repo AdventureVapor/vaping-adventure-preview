@@ -136,7 +136,7 @@ function compareDiaryEntries(a,b){
  if(diff)return diff;
  return String(a?.id||'').localeCompare(String(b?.id||''));
 }
-let page="home", selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
+const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum"].includes(requestedLandingPage)?requestedLandingPage:"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
 const DIARY_PAGE_SIZE=25;
 let diaryCurrentPage=1;
 
