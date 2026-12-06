@@ -21,20 +21,20 @@ The application currently stores some learning material inside JavaScript files,
 
 ## Initial repository inventory
 
-An initial file and source scan was completed on 6 December 2026. It is a preliminary inventory, not a complete rights clearance.
+An initial file and source scan was completed on 6 December 2026. It is a preliminary inventory, not a complete rights clearance. The project owner clarified that the 18 boards in `websitecang/` were created by the owner together with the assistant. The folder name and source references alone do not establish that the board text was copied.
 
 | Repository item | Initial finding | Required follow-up |
 | --- | --- | --- |
-| `websitecang/` | Contains Start/Index pages and 18 course-board HTML files. The repository history describes these as source material for a course copied into MVA. | Confirm written permission and license for reuse and redistribution, or remove/replace these files and the derived material. |
-| `cannabis-law-course.js` | References the websitecang course material. | Trace which text and graphics derive from that material; confirm permission or replace them. |
-| `academy-courses.js` | Includes a source link to AOK material on nicotine. | Check whether the course text is original/adapted or reproduces protected expression; retain source attribution and obtain permission where needed. |
-| `app.js` | Includes course content and links to Wikipedia, BfR and DKFZ sources; links to Magische Pflanzen.de for plant-catalogue credit; loads the MVA logo from the production repository. | Trace the text, data and image provenance. A link or attribution alone does not grant redistribution rights. |
-| `plant-catalog.js` | Contains the plant catalogue used by the app. | Verify the catalogue's permission/license and the scope of the credit currently shown in the app. |
+| `websitecang/` and `cannabis-law-course.js` | Contains 18 course-board HTML files and a related course module. The project owner reports that the boards were created together with the assistant. | No separate permission request identified for the original MVA-authored boards. Check only for any third-party images or text incorporated into them. |
+| `plant-catalog.js` | Contains the plant catalogue used by the app; the app credits Magische Pflanzen.de. | Ask the catalogue rights holder for permission to use and redistribute the catalogue in MVA, including in an open-source repository and commercially, or replace the material. |
+| Controlled Vaping content | The app includes the Controlled Vaping program and related materials. | Ask the relevant rights holder for permission to publish and redistribute those materials, including in an open-source repository and commercially, or replace them with original MVA content. |
+| `academy-courses.js` and `app.js` | Include links to AOK, Wikipedia, BfR and DKFZ sources. The links are recorded as factual/source references, not presumed evidence of copied content. | Keep useful citations. If any passages or images are reproduced rather than independently written, check the relevant rights for those specific materials. |
 | `Bilder/DHV_logo.jpg` | Contains the Deutscher Hanfverband logo. | Confirm permission for repository redistribution and app display, or remove it. |
+| MVA logo | Loaded from the production repository. | Confirm its provenance and keep trademark/logo rights separate from the software license. |
 | PDF.js | Loaded from jsDelivr in the app. | Document the exact version and include its required license/notice. Review other external libraries and fonts too. |
 | `cloud-config.js` | Contains a Supabase publishable browser key. | This is intended to be public; complete a repository-wide secret/configuration review and recheck RLS before opening the source. |
 
-The initial scan did not identify a root `LICENSE` file in Preview or Production. It did not establish rights for the listed materials or complete a security audit.
+The initial scan did not identify a root `LICENSE` file in Preview or Production. It did not establish rights for the plant catalogue, Controlled Vaping materials, logos or libraries, and it did not complete a security audit.
 
 ## Rights review required
 
@@ -51,8 +51,9 @@ Private user data, account data, cloud saves, recovery codes, photos and backups
 ## Readiness checklist
 
 - [x] Make an initial inventory of visible source files and known source references.
-- [ ] Confirm ownership or compatible redistribution permission for each course, image, logo, font, and library.
-- [ ] Resolve the websitecang 18-board course and other embedded course-content rights.
+- [x] Record the owner's provenance statement for the 18 course boards.
+- [ ] Ask permission for the plant catalogue and Controlled Vaping materials, or replace them.
+- [ ] Confirm provenance/permission for images and logos, and required notices for libraries and fonts.
 - [ ] Separate MVA-authored code from course and media content where practical.
 - [ ] Complete and review the repository-wide secrets, configuration, privacy, and dependency audit.
 - [ ] Add the selected license and clear notices only after the review is complete.
