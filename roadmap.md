@@ -25,7 +25,9 @@
 - [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
 - [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
 - [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
-- [ ] Preview-Korrektur für Änderungen während des Wechsels zum lokalen Speicher prüfen. Bei einem geänderten Cloud-Spielstand wird der Wechsel abgebrochen. Der Regressionstest simuliert eine Änderung während des Mediendownloads.
+- [x] PR #175 in Preview-`main` gemergt: beim Abmelden werden die sieben Cloud-Gruppen nach dem Mediendownload erneut geprüft; IndexedDB-Sicherung und bytegleicher Read-back laufen in einer Transaktion. Ändert sich der aktive Spielstand während des Schreibens, wird die Transaktion abgebrochen und die bisherige lokale Sicherung bleibt erhalten.
+- [x] GitHub Actions Run 47680481057 bestanden: SQL, Browser-, Preview-Cloud-, Education- und Mobile-Liquidläufe grün.
+- [ ] Pages-Deploy und manuellen lokalen Speicherwechsel auf PC und Handy bestätigen; Production bleibt unverändert.
 - [x] Server-Schreibsperre für den bisherigen Spielstand als opt-in SQL-Migration vorbereitet. Ein getrenntes Konto-Kennzeichen steuert die Sperre. Isolierter SQL-Test prüft alte Schreibzugriffe, Lesbarkeit, unveränderte Rechte und den neuen Speicherweg.
 - [x] Isolierter Browsertest mit simulierter Schreibsperre deckt Passwortwechsel, Passwort-Wiederherstellung und lokale Sicherung mit bytegenauem Medienabgleich ab. Keine Aktivierung im geteilten Supabase-Projekt.
 - [ ] Schreibsperre auf einem isolierten, nicht produktiven Testsystem zusammen mit Auth prüfen. Sichere Rückführung in das bisherige Cloud-Format und die bereits ausgelieferten älteren App-Versionen bleiben offen.
