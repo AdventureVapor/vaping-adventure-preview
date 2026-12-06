@@ -174,7 +174,21 @@
           return {changed:changes.map(change=>change.type),snapshot:codec.join(baseline)};
         }catch(error){blocked=true;throw error}finally{busy=false}
       }
-      return Object.freeze({initial,save});
+      async function assertCurrent(snapshot){
+        if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneut anmelden und den Spielstand prüfen.");
+        assertSession();
+        const current=await readAll();
+        assertSession();
+        validate(current);
+        const remoteSnapshot=codec.join(current);
+        const changed=TYPES.some(type=>current[type].revision!==baseline[type].revision||!sameData(current[type].data,baseline[type].data));
+        if(changed||(snapshot!==undefined&&!sameData(remoteSnapshot,typeof snapshot==="string"?JSON.parse(snapshot):snapshot))){
+          blocked=true;
+          throw Error("Der Cloud-Spielstand wurde während der lokalen Sicherung auf einem anderen Gerät geändert. Die lokale Sicherung wurde nicht ersetzt; bitte erneut laden.");
+        }
+        return true;
+      }
+      return Object.freeze({initial,save,assertCurrent});
     }
     return Object.freeze({types:TYPES,read,readAll,write,sync,writeBatch,openRuntime});
   }
