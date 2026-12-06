@@ -292,8 +292,8 @@ async function mediaToPortableDataUrl(value){
  const blob=await mediaValueAsBlob(value),bytes=new Uint8Array(await blob.arrayBuffer());
  return 'data:'+(blob.type||value.mime||'application/octet-stream')+';base64,'+b64(bytes);
 }
-async function createPortableBackupSnapshot(){
- const snapshot=JSON.parse(JSON.stringify(db));
+async function createPortableBackupSnapshot(serialized=JSON.stringify(db)){
+ const snapshot=JSON.parse(serialized);
  for(const photo of snapshot.photos||[])if(isCloudMediaReference(photo.src))photo.src=await mediaToPortableDataUrl(photo.src);
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
@@ -737,6 +737,8 @@ async function flushCloudSave(){
 }
 async function switchLocal(){
  if(storageMode==='local')return true;
+ const userId=cloudSession?.userId, key=cloudKey;
+ const sameCloudSession=()=>storageMode==='cloud'&&cloudSession?.userId===userId&&cloudKey===key;
  const saved=await flushCloudSave();
  if(!saved)return false;
  // Keep the currently loaded cloud data when switching to local mode.
@@ -744,13 +746,20 @@ async function switchLocal(){
  // which could make newer cloud entries disappear from the active session.
  let localSnapshot, serializedSnapshot, localSaveStage='Vorbereitung der lokalen Sicherung';
  try{
+  if(!sameCloudSession())throw Error('Die Cloud-Sitzung hat sich geändert.');
+  const sourceSnapshot=JSON.stringify(db);
+  const requireCurrentSnapshot=()=>{
+   if(!sameCloudSession()||JSON.stringify(db)!==sourceSnapshot)throw Error('Der Cloud-Spielstand hat sich geändert. Bitte den Speicherwechsel erneut starten.');
+  };
   localSaveStage='Übertragen von Fotos und PDF-Anleitungen in die lokale Sicherung';
-  localSnapshot=await createPortableBackupSnapshot();
+  localSnapshot=await createPortableBackupSnapshot(sourceSnapshot);
+  requireCurrentSnapshot();
   localSaveStage='Umwandeln des Spielstands in das lokale Speicherformat';
   serializedSnapshot=JSON.stringify(localSnapshot);
   if(typeof serializedSnapshot!=='string')throw Error('Der Spielstand konnte nicht in ein speicherbares Format umgewandelt werden.');
   localSaveStage='Schreiben und Überprüfen in der lokalen IndexedDB';
   await saveLocalSnapshot(serializedSnapshot);
+  requireCurrentSnapshot();
  }catch(error){
   console.error('Lokaler Spielstand konnte vor dem Speicherwechsel nicht gesichert werden:',{stage:localSaveStage,error});
   const errorName=String(error?.name||'Unbekannter Fehler');
@@ -762,7 +771,7 @@ async function switchLocal(){
   const reason=isQuotaError
    ? 'Der verfügbare Speicher dieser Website auf deinem iPhone reicht wahrscheinlich nicht aus. Bitte nichts löschen, bevor ein zusätzliches JSON-Backup vorhanden ist.'
    : 'Technischer Fehler ('+errorName+'): '+errorMessage;
-  toast('Wechsel zum lokalen Speicher abgebrochen. Schritt: '+localSaveStage+'. '+reason+sizeInfo+' Du bleibst angemeldet; deine Cloud-Daten bleiben erhalten.');
+  toast('Wechsel zum lokalen Speicher abgebrochen. Schritt: '+localSaveStage+'. '+reason+sizeInfo+(sameCloudSession()?' Du bleibst angemeldet.':''));
   return false;
  }
  localDb=localSnapshot;

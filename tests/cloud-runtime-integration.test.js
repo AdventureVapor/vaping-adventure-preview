@@ -31,6 +31,7 @@ const { chromium } = require("playwright");
    let authUpdates = 0;
    let groupReads = 0;
    let mediaUnavailable = false;
+   let onMediaDownload;
    const mediaObjects = new Map();
    let authPassword = password;
    let passwordUpdateMode = "normal";
@@ -77,6 +78,7 @@ const { chromium } = require("playwright");
       return json({Key: url.pathname});
      }
      if (options.method === "GET") {
+      onMediaDownload?.();
       const file = mediaObjects.get(url.pathname);
       return file&&!mediaUnavailable ? new Response(file) : json({message:"Test media unavailable"},404);
      }
@@ -208,6 +210,13 @@ const { chromium } = require("playwright");
    const incompleteBackupStopped=!(await switchLocal())&&storageMode==="cloud"&&!!cloudRuntime&&
     db.entries.some(e=>e.id==="new")&&cloudSnapshotsEqual(await loadLocalSnapshot(),previousLocalSnapshot);
    mediaUnavailable=false;
+   onMediaDownload=()=>{
+    onMediaDownload=null;
+    db.entries.push({id:"edit-during-backup"});
+   };
+   const staleBackupStopped=!(await switchLocal())&&storageMode==="cloud"&&!!cloudRuntime&&
+    db.entries.some(e=>e.id==="edit-during-backup")&&cloudSnapshotsEqual(await loadLocalSnapshot(),previousLocalSnapshot);
+   db.entries=db.entries.filter(e=>e.id!=="edit-during-backup");
    const switched=await switchLocal();
    const localSnapshot=await loadLocalSnapshot();
    const portableBackupVerified=switched&&storageMode==="local"&&localSnapshot.entries.some(e=>e.id==="new")&&
@@ -217,13 +226,14 @@ const { chromium } = require("playwright");
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
+   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
 
   });
   assert.equal(result.guardOnlyLoginStopped,true,"guard-only account must not load a stale legacy save");
   assert.equal(result.guardOnlyRecoveryStopped,true,"guard-only account must not change its Auth password");
   assert.equal(result.staleSessionPasswordStopped,true,"stale legacy session must not change Auth");
   assert.equal(result.incompleteBackupStopped,true,"unavailable media must stop the local switch without replacing the previous backup");
+  assert.equal(result.staleBackupStopped,true,"an edit during media download must preserve the active Cloud session and previous local backup");
   assert.equal(result.portableBackupVerified,true,"new entry and photo bytes must survive local read-back under the guard");
   assert.equal(result.partialBlocked,true);
   assert.equal(result.unmarkedUsesLegacy,true);
