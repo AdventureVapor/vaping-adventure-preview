@@ -145,7 +145,7 @@
     "Backup wiederhergestellt":"Backup restored","CSV konnte nicht gelesen werden":"Could not read CSV",
     "Neue Einträge übernehmen":"Import new entries","mögliche Duplikate":"possible duplicates","erkannt":"detected","neu":"new",
     "Bitte eine gültige E-Mail-Adresse eingeben.":"Please enter a valid email address.",
-    "Wir unterstützen den:":"We support:",
+    "Wir unterstützen den:":"We support:","Projekt unterstützen →":"Support the project →",
     "Dein Profil":"Your profile","Abmelden":"Sign out","Gastmodus":"Guest mode","Du bist aktuell nicht mit einem Cloud-Konto angemeldet.":"You are not currently signed in to a cloud account.",
     "Verschlüsselte Cloud aktiv":"Encrypted cloud active","Nur auf diesem Gerät gespeichert":"Stored on this device only",
     "Speicher & Backup öffnen →":"Open storage & backup →","Cloud-Konto verbinden →":"Connect cloud account →",
@@ -462,7 +462,7 @@
   "Dunkles Nachtblau mit leuchtendem Akzent": "Bleu nuit profond avec une touche lumineuse",
   "Aktiv": "Actif",
   "Deine Auswahl wird auf diesem Gerät gespeichert.": "Votre choix est enregistré sur cet appareil.",
-  "Wir unterstützen den:": "Nous soutenons :"
+  "Wir unterstützen den:": "Nous soutenons :","Projekt unterstützen →":"Soutenir le projet →"
 };
   const reverse = Object.fromEntries(Object.entries(pairs).map(([de,en])=>[en,de]));
   let language = ["de","en","fr"].includes(localStorage.getItem("mva_language")) ? localStorage.getItem("mva_language") : "de";
