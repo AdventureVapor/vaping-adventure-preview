@@ -53,26 +53,37 @@ function openLocalStoreDb(){
   request.onblocked=()=>reject(Error("Die lokale Datenbank ist noch durch einen anderen Tab blockiert."));
  });
 }
-async function saveLocalSnapshot(snapshotOrSerialized){
+async function saveLocalSnapshot(snapshotOrSerialized,options={}){
  const serialized=typeof snapshotOrSerialized==="string"?snapshotOrSerialized:JSON.stringify(snapshotOrSerialized);
  if(typeof serialized!=="string")throw Error("Der Spielstand konnte nicht serialisiert werden.");
+ const validate=typeof options.validateBeforeCommit==="function"?options.validateBeforeCommit:null;
  const database=await openLocalStoreDb();
  try{
   await new Promise((resolve,reject)=>{
-   const tx=database.transaction("snapshots","readwrite");
-   tx.objectStore("snapshots").put(serialized,"current");
-   tx.oncomplete=resolve;
-   tx.onerror=()=>reject(tx.error||Error("Lokaler Spielstand konnte nicht geschrieben werden."));
-   tx.onabort=()=>reject(tx.error||Error("Schreiben des lokalen Spielstands wurde abgebrochen."));
+   const tx=database.transaction("snapshots","readwrite"),store=tx.objectStore("snapshots");
+   let validationError=null,verified=false;
+   const abort=error=>{validationError=error;try{tx.abort()}catch{}};
+   const validateNow=()=>{
+    if(!validate)return true;
+    try{validate();return true}catch(error){abort(error);return false}
+   };
+   tx.oncomplete=()=>verified?resolve():reject(Error("Die lokale Sicherung konnte nach dem Schreiben nicht vollständig bestätigt werden."));
+   tx.onerror=()=>reject(validationError||tx.error||Error("Lokaler Spielstand konnte nicht geschrieben werden."));
+   tx.onabort=()=>reject(validationError||tx.error||Error("Schreiben des lokalen Spielstands wurde abgebrochen."));
+   if(!validateNow())return;
+   const write=store.put(serialized,"current");
+   write.onerror=()=>abort(write.error||Error("Lokaler Spielstand konnte nicht geschrieben werden."));
+   write.onsuccess=()=>{
+    if(!validateNow())return;
+    const check=store.get("current");
+    check.onerror=()=>abort(check.error||Error("Lokale Sicherung konnte nicht überprüft werden."));
+    check.onsuccess=()=>{
+     if(check.result!==serialized){abort(Error("Die lokale Sicherung konnte nach dem Schreiben nicht vollständig bestätigt werden."));return}
+     if(!validateNow())return;
+     verified=true;
+    };
+   };
   });
-  const verified=await new Promise((resolve,reject)=>{
-   const tx=database.transaction("snapshots","readonly");
-   const request=tx.objectStore("snapshots").get("current");
-   request.onsuccess=()=>resolve(request.result);
-   request.onerror=()=>reject(request.error||Error("Lokale Sicherung konnte nicht überprüft werden."));
-   tx.onabort=()=>reject(tx.error||Error("Überprüfung der lokalen Sicherung wurde abgebrochen."));
-  });
-  if(verified!==serialized)throw Error("Die lokale Sicherung konnte nach dem Schreiben nicht vollständig bestätigt werden.");
  }finally{database.close()}
 }
 async function loadLocalSnapshot(){
@@ -758,7 +769,9 @@ async function switchLocal(){
   serializedSnapshot=JSON.stringify(localSnapshot);
   if(typeof serializedSnapshot!=='string')throw Error('Der Spielstand konnte nicht in ein speicherbares Format umgewandelt werden.');
   localSaveStage='Schreiben und Überprüfen in der lokalen IndexedDB';
-  await saveLocalSnapshot(serializedSnapshot);
+  if(cloudRuntime?.assertCurrent)await cloudRuntime.assertCurrent(sourceSnapshot);
+  requireCurrentSnapshot();
+  await saveLocalSnapshot(serializedSnapshot,{validateBeforeCommit:requireCurrentSnapshot});
   requireCurrentSnapshot();
  }catch(error){
   console.error('Lokaler Spielstand konnte vor dem Speicherwechsel nicht gesichert werden:',{stage:localSaveStage,error});
