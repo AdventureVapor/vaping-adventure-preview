@@ -144,3 +144,30 @@ h1,h2,h3,p{margin-top:0}
   .hero,.closing-cta{print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .content-section{break-inside:avoid}
 }
+
+.imprint-main{max-width:900px}
+.imprint-heading{margin:45px 0 24px}
+.imprint-heading h1{margin:8px 0 9px;font-size:clamp(34px,5vw,48px);line-height:1.08;letter-spacing:-1.5px}
+.imprint-heading>p:last-child{max-width:700px;color:var(--muted);font-size:14px}
+.imprint-draft-alert{display:flex;gap:15px;margin:0 0 16px;padding:20px;border:1px solid #ead8b4;border-radius:14px;background:#fff8e9}
+.imprint-draft-alert h2{margin:0 0 5px;font-size:16px}
+.imprint-draft-alert p{margin:0;color:#665d4d;font-size:13px;line-height:1.7}
+.imprint-card{margin:14px 0;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.imprint-card h2{margin:8px 0 11px;font-size:20px}
+.imprint-card address{font-style:normal;line-height:1.8}
+.imprint-card p{color:#48564d;font-size:14px}
+.imprint-card a{color:var(--green);font-weight:700}
+.imprint-placeholder{margin-top:12px;padding:15px 17px;border-left:3px solid #d59550;border-radius:0 10px 10px 0;background:#fff8e9}
+.imprint-placeholder strong{display:block;margin-bottom:5px;color:#6b542d;font-size:11px;letter-spacing:.5px}
+.imprint-placeholder p{margin:0;color:#665d4d;font-size:13px;line-height:1.7}
+.imprint-conditional{margin:14px 0 0!important;color:var(--muted)!important;font-size:12px!important}
+.imprint-next{margin:26px 0;padding:26px;border-radius:16px;background:#eaf0e8}
+.imprint-next p{margin:0 0 15px;color:#53645a;font-size:13px;line-height:1.7}
+.button-green{background:var(--green);color:white}
+.button-green:hover{background:var(--green-dark);color:white}
+@media(max-width:620px){
+  .imprint-heading{margin:32px 0 19px}
+  .imprint-card{padding:19px}
+  .imprint-draft-alert{padding:16px}
+  .imprint-next{padding:20px}
+}
