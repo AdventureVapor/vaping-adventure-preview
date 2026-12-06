@@ -129,11 +129,14 @@ const { chromium } = require("playwright");
    user.app_metadata.mva_preview_runtime = true;
    await login();
    const loaded = db.entries[0]?.id === "old" && !!cloudRuntime;
-   const confirmation = document.querySelector(".toast-persistent");
-   const dismiss = confirmation?.querySelector("button");
-   dismiss?.click();
-   const confirmationClosable = confirmation?.textContent.startsWith("Preview-Cloud geladen · 7")
-    && dismiss?.textContent === "Schließen" && !confirmation.isConnected;
+   const confirmationRemoved = !Array.from(document.querySelectorAll(".toast")).some(el=>el.textContent.includes("Preview-Cloud geladen"));
+   const guestBeforeLogout=JSON.stringify(localDb);
+   const diskBeforeLogout=await loadLocalSnapshot();
+   await logoutProfile();
+   const logoutPreservesLocal=storageMode==="local"&&!cloudSession&&!cloudRuntime&&!cloudKey&&!cloudEnvelope&&
+    db===localDb&&JSON.stringify(db)===guestBeforeLogout&&cloudSnapshotsEqual(await loadLocalSnapshot(),diskBeforeLogout);
+   await login();
+   const logoutReloadsCloud=storageMode==="cloud"&&!!cloudRuntime&&db.entries.some(e=>e.id==="old");
    db.entries.push({id:"new"});
    const photoBytes = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j5L8AAAAASUVORK5CYII=";
    const photoDataUrl = "data:image/png;base64," + photoBytes;
@@ -226,7 +229,7 @@ const { chromium } = require("playwright");
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationClosable,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
+   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationRemoved,logoutPreservesLocal,logoutReloadsCloud,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
 
   });
   assert.equal(result.guardOnlyLoginStopped,true,"guard-only account must not load a stale legacy save");
@@ -238,7 +241,9 @@ const { chromium } = require("playwright");
   assert.equal(result.partialBlocked,true);
   assert.equal(result.unmarkedUsesLegacy,true);
   assert.equal(result.loaded,true);
-  assert.equal(result.confirmationClosable,true);
+  assert.equal(result.confirmationRemoved,true);
+  assert.equal(result.logoutPreservesLocal,true,"logout must not copy cloud data to local storage");
+  assert.equal(result.logoutReloadsCloud,true,"cloud data must remain available after login");
   assert.equal(result.recovered,true);
   assert.equal(result.rejectedPasswordPreserved,true);
   assert.equal(result.updated,true);
