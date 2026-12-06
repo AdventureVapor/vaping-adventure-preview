@@ -224,8 +224,17 @@
   const originalHtml = new WeakMap();
   const originalAttrs = new WeakMap();
   const readLanguage = () => {
-    try { const value = localStorage.getItem("mva_language"); return order.includes(value) ? value : "de"; }
-    catch (_) { return "de"; }
+    let saved = null;
+    try { saved = localStorage.getItem("mva_language"); } catch (_) {}
+    if (order.includes(saved)) return saved;
+    const browserLanguages = typeof navigator !== "undefined" && Array.isArray(navigator.languages) && navigator.languages.length
+      ? navigator.languages
+      : [typeof navigator !== "undefined" ? navigator.language : ""];
+    const detected = browserLanguages
+      .map(value => String(value || "").toLowerCase().split(/[-_]/)[0])
+      .find(value => order.includes(value)) || "de";
+    try { localStorage.setItem("mva_language",detected); } catch (_) {}
+    return detected;
   };
   let language = readLanguage();
 
