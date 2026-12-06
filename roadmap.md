@@ -1,7 +1,8 @@
 # Vaping Adventure – Roadmap
 
 ## Cloud-Speicherung – aktueller Stand (06.12.2026)
-- [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert. CI und Pages-Deploy der aktuellen Preview sind erfolgreich (GitHub Actions Run 47566675563, Commit `708d365`).
+- [x] PR #159 am 01.12.2026 gemergt (Merge-Commit `dece1cef`); der fehlende `await` bei der asynchronen Medienprüfung ist behoben. CI und Pages-Deploy dieses PRs bestanden in Run 47566675563 (Commit `708d365`).
+- [x] Aktueller Preview-Stand auf `main`: Commit `5acc2e9`; Pages-Deploy erfolgreich (GitHub Actions Run 47695544205, 06.12.2026).
 - [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
 - [x] Isolierter Browserlauf zu Schreibsperre, Passwort-Recovery und lokaler Rücksicherung eines neueren Eintrags samt verschlüsseltem Foto bestanden; Medien wurden bytegenau zurückgelesen. PR #173 hat keine Supabase-Kontodaten geändert.
 - [ ] Die Datenbank-Schreibsperre bleibt im gemeinsamen Supabase-Projekt deaktiviert. Der sichere Rückweg mit neueren Einträgen und Medien sowie der Umgang mit älteren App-Versionen sind noch offen.
@@ -71,12 +72,12 @@
 
 Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowie noch offene Prüfungen. Ein Häkchen bedeutet, dass die Funktion umgesetzt und – soweit sinnvoll – erfolgreich geprüft wurde.
 
-## Versionsübersicht – Stand 28.11.2026
+## Versionsübersicht – Stand 06.12.2026
 
 | Version | Status | Kurzüberblick |
 |---|---|---|
 | **Alpha 1.3** | Entwicklung und wesentliche Praxistests erledigt; finale Release-/Sicherheitsfreigabe offen | Registrierung, Login, verschlüsselte Cloud, geräteübergreifende Synchronisierung, CSV/JSON-Backup, Geräte und Galerie umgesetzt und weitgehend praktisch bestätigt. Produktion bleibt gesperrt, bis letzte Sicherheitsprüfung und ausdrückliche Freigabe abgeschlossen sind. |
-| **1.4.1** | In Preview umgesetzt, QA offen; Cloud-Speicherung ist Release-Blocker mit höchster Priorität | Design-/Sprach-/Education-Erweiterungen, Gästebuch, Kontaktbereich, E-Mail-Vorlagen, Startanimation, PDF-Geräteanleitungen und sichere Aktivierung der getrennten Cloud-Datengruppen. Release erst nach vollständiger Speicher- und Synchronisationsprüfung. |
+| **1.4.1** | In Preview; Cloud-Speicherung für freigeschaltete Testkonten angebunden, allgemeine Freigabe blockiert | Oberfläche, Inhalte und Community-Funktionen; neue Cloud-Datengruppen nur für markierte Testkonten aktiv. Freigabe erst nach geprüftem Rückweg, Kompatibilität älterer App-Versionen, Speicher-Regression und ausdrücklicher Freigabe. |
 | **1.4.2** | In Entwicklung | Kontrolliert Vapen, Vape-Akademie, PWA, weitere Einstellungen sowie sichere Cloud-Datengruppen-/Medienmigration. Umfangreiche Live- und Regressionstests sind offen. |
 | **1.5** | Geplant | Google-Anmeldung, erweiterte Benutzerprofile und Kontoverknüpfung. |
 | **1.6** | Teilweise in Preview umgesetzt | Forum-Grundlage mit Themen, moderierten Antworten und mehrsprachiger Oberfläche ist vorhanden; Moderation, Sichtbarkeitstests und weitere Community-Funktionen sind offen. |
@@ -167,22 +168,24 @@ Version 1.4 wird in zwei kleinere Produktionsschritte aufgeteilt. Beide Releases
 
 **Release-Blocker – Cloud-Speicherung und Datensicherheit (höchste Priorität)**
 
-Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.2 auf 1.4.1 vorgezogen. Version 1.4.1 darf erst veröffentlicht werden, wenn die neue Speicherung vollständig funktioniert und die vorhandenen Nutzerdaten nachweislich vollständig erhalten bleiben.
+Die getrennte Cloud-Speicherung ist in Preview inzwischen an den regulären Lade- und Speicherablauf angebunden, aber ausschließlich für bereits migrierte, dedizierte Testkonten mit serverseitigem Kennzeichen. Andere Konten nutzen weiterhin den bisherigen Speicherweg. Die Produktionsversion ist unverändert. Eine allgemeine Freigabe bleibt blockiert, bis Rückweg, ältere App-Versionen und der gemeinsame Supabase-Rollout abgesichert sind.
 
-- [x] Statische Altannahme „8 fehlende Einträge“ entfernt: sicherer ID-basierter Ergänzungsplan berechnet die tatsächliche Differenz dynamisch, bewahrt die Altbestand-Reihenfolge und stoppt zusätzliche, doppelte oder inhaltlich abweichende Einträge (Preview-Code + isolierte Tests).
-- [ ] Datenmodell und Schreib-/Leseablauf aller sieben getrennten Datengruppen vollständig prüfen; normale App-Speichervorgänge müssen zuverlässig an die neue Speicherung angebunden sein.
-- [ ] Sichere Parallelphase umsetzen: Legacy-Cloud-Speicher zunächst als unveränderte Rückfallquelle erhalten; neue Schreibvorgänge kontrolliert in die getrennten Gruppen übernehmen.
-- [ ] Vorhandene Abweichungen zwischen Legacy-Spielstand und getrennten Gruppen sicher auflösen; aktuell dokumentierter Prüfstand: 87 Legacy-Tagebucheinträge gegenüber 78 Einträgen in den getrennten Gruppen, neun Einträge fehlen dort. Keine pauschale Überschreibung.
-- [ ] Alle 21 Geräte, vier Fotos sowie fünf eingebettete Bilder und zwei eingebettete PDFs vollständig migrieren und jede Medienreferenz durch erneutes Lesen/Entschlüsseln verifizieren.
-- [ ] Vollständigkeitsabgleich für Tagebuch, Geräte, Fotos, Spielstand/XP, Einstellungen und Medien durchführen; keine fehlenden, doppelten oder inhaltlich abweichenden Datensätze.
-- [ ] Schreibfehler, Netzwerkunterbrechungen, Versionskonflikte, erneute Anmeldung und Wiederholungsversuche testen; Fehler dürfen weder stillschweigend Daten verlieren noch einen falschen Erfolg melden.
-- [ ] Synchronisierung mit mindestens zwei Geräten und getrennten Testkonten prüfen; sicherstellen, dass jeder Benutzer ausschließlich seine eigenen Daten lesen und ändern kann.
-- [ ] Vollständiges JSON-Backup erstellen und Wiederherstellung praktisch testen.
-- [ ] Erst nach erfolgreicher Live-Prüfung und ausdrücklicher Freigabe die getrennte Cloud-Speicherung als regulären Speicher aktivieren.
-- [ ] Legacy-Speicher während der gesamten Einführungs- und Beobachtungsphase erhalten; keine automatische Löschung oder Abschaltung im 1.4.1-Release.
+- [x] Reguläres Laden und Speichern aller sieben Datengruppen für freigeschaltete Preview-Testkonten verbunden; Konten ohne Kennzeichen bleiben auf dem bisherigen Speicherweg.
+- [x] Revisionsgebundenes atomisches Speichern mit Vorprüfung, Kontowechsel-Schutz und vollständigem Read-back umgesetzt.
+- [x] Vor jeder geänderten Cloud-Gruppe wird eine lokal gespeicherte und per SHA-256 zurückgelesene AES-GCM-Recovery-Kopie verlangt; ein fehlgeschlagenes Backup stoppt den Schreibvorgang.
+- [x] Live-Speicherung und Neuanmeldung auf freigeschalteten Preview-Testkonten bestätigt; Änderungen zwischen PC und Handy wurden nach erneutem Laden wiedergefunden.
+- [x] Gleichzeitiges Bearbeiten mit veralteter Revision getestet: Der Versionskonflikt stoppte das zweite Schreiben, der zuerst gespeicherte Stand blieb erhalten.
+- [x] Haupt-Testkonto vor der Freischaltung nur lesend abgeglichen: 7/7 Gruppen und beide Fotos stimmten bytegenau; anschließend freigeschaltetes Konto im Preview geladen und ein markierter Testeintrag nach Neuanmeldung bestätigt.
+- [x] PR #175 schützt die lokale Rücksicherung beim Abmelden durch erneute Cloud-Prüfung, transaktionales IndexedDB-Schreiben und bytegleichen Read-back.
+- [x] SQL- und Browser-Simulationen für Schreibsperre, Passwortwechsel/-wiederherstellung und Recovery bestanden; die SQL-Schreibsperre wurde im gemeinsamen Supabase-Projekt nicht aktiviert.
+- [ ] Lokalen Speicherwechsel auf PC und Handy manuell bestätigen.
+- [ ] Zugang und Wiederherstellungscodes der zwei weiteren Preview-Testkonten prüfen; Nutzer prüft den Zugang.
+- [ ] Ältere App-Versionen und einen sicheren Rückweg mit neueren Einträgen und Medien auf einem isolierten, nicht produktiven System prüfen.
+- [ ] Erst nach den isolierten Prüfungen über eine gezielte Schreibsperre entscheiden. Preview und Production verwenden dasselbe Supabase-Projekt.
 - [ ] Abschließende Speicher-Regression auf Desktop und iPhone durchführen und Ergebnisse dokumentieren.
+- [ ] Produktionsübernahme erst nach vollständiger QA und ausdrücklicher Freigabe.
 
-**Wichtig:** Die derzeitige App schreibt reguläre Änderungen weiterhin in den bisherigen monolithischen Cloud-Spielstand. Die getrennten Datengruppen sind vorbereitet, aber noch nicht an den normalen Speichervorgang angeschlossen. Die Aktivierung ist daher ausdrücklich Release-blockierend. Die Roadmap-Eintragung selbst ändert keine Cloud-Daten.
+**Wichtig:** Die neue Speicherung läuft derzeit nur für markierte Preview-Testkonten. Die globale Schreibsperre ist aus; für übrige Konten bleibt der bisherige Speicherweg aktiv. Keine automatische Rückschreibung oder Löschung.
 
 **Ziel:** Die bereits weitgehend umgesetzten Funktionen bündeln, die wichtigsten offenen Praxistests abschließen und einen überschaubaren ersten 1.4-Release veröffentlichungsfähig machen.
 
