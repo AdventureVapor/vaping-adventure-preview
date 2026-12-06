@@ -2,7 +2,7 @@
 
 ## Cloud-Speicherung – aktueller Stand (06.12.2026)
 - [x] PR #159 am 01.12.2026 gemergt (Merge-Commit `dece1cef`); der fehlende `await` bei der asynchronen Medienprüfung ist behoben. CI und Pages-Deploy dieses PRs bestanden in Run 47566675563 (Commit `708d365`).
-- [x] Aktueller Preview-Stand auf `main`: Commit `5acc2e9`; Pages-Deploy erfolgreich (GitHub Actions Run 47695544205, 06.12.2026).
+- [x] Zuletzt erfolgreich veröffentlichte Preview-App: Commit `5acc2e9`; Pages-Deploy bestanden (GitHub Actions Run 47695544205, 06.12.2026).
 - [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
 - [x] Isolierter Browserlauf zu Schreibsperre, Passwort-Recovery und lokaler Rücksicherung eines neueren Eintrags samt verschlüsseltem Foto bestanden; Medien wurden bytegenau zurückgelesen. PR #173 hat keine Supabase-Kontodaten geändert.
 - [ ] Die Datenbank-Schreibsperre bleibt im gemeinsamen Supabase-Projekt deaktiviert. Der sichere Rückweg mit neueren Einträgen und Medien sowie der Umgang mit älteren App-Versionen sind noch offen.
