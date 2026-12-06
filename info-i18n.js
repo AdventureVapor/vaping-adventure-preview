@@ -1,0 +1,290 @@
+(() => {
+  "use strict";
+
+  const translations = {
+    en: {
+      "page.skip":"Skip to content",
+      "brand.aria":"My Vaping Adventure — information page",
+      "brand.logoAlt":"My Vaping Adventure logo",
+      "brand.tagline":"INFORM · REFLECT · MAKE YOUR OWN CHOICES",
+      "nav.aria":"Main navigation",
+      "nav.mission":"Our principles",
+      "nav.offer":"What MVA offers",
+      "nav.news":"News",
+      "nav.storage":"Data & storage",
+      "nav.community":"Contact & community",
+      "nav.legal":"Legal notice (draft)",
+      "nav.openApp":"Open diary",
+      "preview.strip":"Preview · public information page in progress",
+      "hero.eyebrow":"MY VAPING ADVENTURE",
+      "hero.title":"Inform without condemning.",
+      "hero.lead":"A personal diary and learning space about vaping, smoking and other substances people use for enjoyment. A place for personal experience, honest information and individual choices.",
+      "hero.app":"Open the diary app",
+      "hero.mission":"Read our principles",
+      "hero.note":"No hype.<br>No shaming.<br><strong>Both sides in view.</strong>",
+      "intro.aria":"MVA at a glance",
+      "intro.one.kicker":"WHAT MVA AIMS TO DO",
+      "intro.one.title":"Support informed decisions.",
+      "intro.one.text":"MVA helps you document your use, notice personal patterns and make sense of reliable information.",
+      "intro.two.kicker":"WHAT MVA IS NOT",
+      "intro.two.title":"No product advertising and no treatment.",
+      "intro.two.text":"MVA does not sell products for enjoyment and is not a substitute for medical advice or professional support.",
+      "news.eyebrow":"MVA PREVIEW · ROADMAP",
+      "news.title":"News & what comes next",
+      "news.lead":"What is new in the Preview, what we are working on for the next version, and what is planned after that.",
+      "news.date":"Roadmap updated: 6 December 2026",
+      "news.current.tag":"NEW IN THE PREVIEW",
+      "news.current.title":"Find contact and community features more easily",
+      "news.current.text":"The information page now links directly to Contact, Guestbook and Forum. Guestbook and forum posts may be visible to the public.",
+      "news.next.tag":"NEXT RELEASE · IN PROGRESS",
+      "news.next.title":"Secure cloud storage",
+      "news.next.text":"The new storage system has priority. Data preservation, synchronization and all seven data groups must be fully checked before release. No release date has been set.",
+      "news.later.tag":"AFTER THAT · IN DEVELOPMENT",
+      "news.later.title":"Controlled Vaping & Vape Academy",
+      "news.later.text":"Planned work includes expanding Controlled Vaping, adding Vape Academy lessons, a PWA and more settings. The scope may change based on Preview test results.",
+      "mission.eyebrow":"OUR PRINCIPLES",
+      "mission.title":"Inform, don’t condemn—and don’t sugar-coat.",
+      "mission.p1":"People have different experiences with vaping, smoking and other substances used for enjoyment. Some find them pleasant, relaxing or social; at the same time, they can involve health, mental, social and financial downsides. MVA aims to show both sides clearly, in plain language and without shaming anyone.",
+      "mission.p2":"Personal experience and scientific findings are not the same. We want to distinguish them and make sources easy to follow. A pleasant experience does not remove risks; an honest account of risks does not mean judging people. The two sides do not have to carry equal weight.",
+      "mission.p3":"MVA helps people understand their use, make their own decisions and work towards change if they want to. We do not encourage consumption or pretend that one solution fits everyone.",
+      "mission.principle1.title":"Respect, not shame",
+      "mission.principle1.text":"We talk about actions and consequences without putting people down.",
+      "mission.principle2.title":"Experience with context",
+      "mission.principle2.text":"People can describe benefits they have experienced, as well as risks and uncertainties.",
+      "mission.principle3.title":"Personal choice",
+      "mission.principle3.text":"We offer guidance without making personal decisions for anyone.",
+      "offer.eyebrow":"WHAT MVA OFFERS",
+      "offer.title":"A place to document and learn.",
+      "offer.lead":"The app combines a personal diary with learning materials and tools for reflection.",
+      "offer.diary.title":"Vaping diary",
+      "offer.diary.text":"Record and find entries, and get an overview of your habits.",
+      "offer.education.title":"Education",
+      "offer.education.text":"Explore basic information and background step by step.",
+      "offer.controlled.title":"Controlled Vaping",
+      "offer.controlled.text":"Set goals, reflect on your experience and support changes.",
+      "offer.backups.title":"Your own backups",
+      "offer.backups.text":"Export your save and choose where it is stored.",
+      "storage.eyebrow":"DATA & STORAGE",
+      "storage.title":"You choose where your diary is stored.",
+      "storage.lead":"This overview explains the storage options in plain language. It is not a complete privacy policy.",
+      "storage.local.tag":"LOCAL",
+      "storage.local.title":"On your device",
+      "storage.local.text":"In local mode, app data stays in this browser on this device. It is not automatically synchronized with other devices. Clearing browser data or changing devices can end access to local data.",
+      "storage.cloud.tag":"OPTIONAL",
+      "storage.cloud.title":"Encrypted cloud",
+      "storage.cloud.text":"If you use the cloud, the app encrypts your save in the browser before uploading it. Restoring access may require a password and, depending on your account, a separate recovery code. Keeping an additional JSON backup is still a good idea.",
+      "storage.note":"<strong>Important:</strong> Encryption is no substitute for your own backup. Keep recovery codes separately and securely. This short explanation does not cover every technical detail or all data processed for sign-in and operation.",
+      "support.eyebrow":"FREE TO USE",
+      "support.title":"Core features are intended to remain free.",
+      "support.text":"Voluntary project support is still being considered. This Preview has no donation feature or paid add-ons. Any future funding should be transparent and must not affect the independence of the content.",
+      "community.eyebrow":"QUESTIONS & COMMUNITY",
+      "community.title":"Contact & community",
+      "community.lead":"Have a question, feedback or something to discuss with others? Here are the MVA areas for getting in touch and taking part.",
+      "community.contact.tag":"CONTACT",
+      "community.contact.title":"Get in touch",
+      "community.contact.text":"For questions, technical feedback and ideas. The contact form prepares a message in your email app.",
+      "community.contact.link":"Open contact form",
+      "community.guestbook.tag":"GUESTBOOK",
+      "community.guestbook.title":"Greetings & feedback",
+      "community.guestbook.text":"Read approved entries. You need to be signed in to a cloud account to write; new posts are reviewed before they appear.",
+      "community.guestbook.link":"View guestbook",
+      "community.forum.tag":"FORUM",
+      "community.forum.title":"Join the conversation",
+      "community.forum.text":"You can read topics without an account. You need to be signed in to a cloud account to post; new posts are reviewed.",
+      "community.forum.link":"Open forum",
+      "community.note":"Guestbook and forum posts may be public. Do not share private diary or health information there.",
+      "legal.eyebrow":"LEGAL",
+      "legal.title":"This page is still a Preview.",
+      "legal.notice.title":"Full legal texts are still being prepared.",
+      "legal.notice.text":"The <a href=\"impressum.html\">draft legal notice</a> already includes the provider and contact details currently available. Missing information is marked. The privacy policy and terms of use are being prepared separately.",
+      "legal.medical":"MVA is for information and self-reflection. It does not provide a diagnosis or individual medical or addiction-treatment advice.",
+      "closing.aria":"Open the app",
+      "closing.eyebrow":"YOUR DIARY · YOUR DECISION",
+      "closing.title":"Curious about MVA?",
+      "closing.text":"Open the Preview to take a look at the app.",
+      "closing.app":"Open the diary app",
+      "footer.preview":"· Preview",
+      "footer.text":"A project for information, documentation and reflection."
+    },
+    fr: {
+      "page.skip":"Aller au contenu",
+      "brand.aria":"My Vaping Adventure — page d’information",
+      "brand.logoAlt":"Logo My Vaping Adventure",
+      "brand.tagline":"S’INFORMER · RÉFLÉCHIR · CHOISIR",
+      "nav.aria":"Navigation principale",
+      "nav.mission":"Nos principes",
+      "nav.offer":"Ce que propose MVA",
+      "nav.news":"Actualités",
+      "nav.storage":"Données et stockage",
+      "nav.community":"Contact et communauté",
+      "nav.legal":"Mentions légales (projet)",
+      "nav.openApp":"Ouvrir le journal",
+      "preview.strip":"Aperçu · page d’information publique en préparation",
+      "hero.eyebrow":"MY VAPING ADVENTURE",
+      "hero.title":"Informer sans condamner.",
+      "hero.lead":"Un journal personnel et un espace d’apprentissage autour du vapotage, du tabac et d’autres produits consommés pour le plaisir. Un lieu pour partager des expériences, consulter des informations honnêtes et faire ses propres choix.",
+      "hero.app":"Ouvrir l’application journal",
+      "hero.mission":"Lire nos principes",
+      "hero.note":"Sans enjoliver.<br>Sans culpabiliser.<br><strong>Les deux côtés en vue.</strong>",
+      "intro.aria":"MVA en bref",
+      "intro.one.kicker":"L’OBJECTIF DE MVA",
+      "intro.one.title":"Favoriser des choix éclairés.",
+      "intro.one.text":"MVA aide à noter sa consommation, à repérer ses habitudes et à mieux évaluer des informations fiables.",
+      "intro.two.kicker":"CE QUE MVA N’EST PAS",
+      "intro.two.title":"Ni publicité pour des produits ni traitement.",
+      "intro.two.text":"MVA ne vend aucun produit de consommation et ne remplace ni un avis médical ni un accompagnement professionnel.",
+      "news.eyebrow":"APERÇU MVA · FEUILLE DE ROUTE",
+      "news.title":"Actualités et prochaines étapes",
+      "news.lead":"Les nouveautés de l’aperçu, les travaux prévus pour la prochaine version et la suite du projet.",
+      "news.date":"Feuille de route mise à jour le 6 décembre 2026",
+      "news.current.tag":"NOUVEAU DANS L’APERÇU",
+      "news.current.title":"Trouver plus facilement le contact et la communauté",
+      "news.current.text":"La page d’information mène directement au contact, au livre d’or et au forum. Les contributions du livre d’or et du forum peuvent être visibles publiquement.",
+      "news.next.tag":"PROCHAINE VERSION · EN COURS",
+      "news.next.title":"Stockage cloud sécurisé",
+      "news.next.text":"Le nouveau stockage est prioritaire. La conservation des données, la synchronisation et les sept groupes de données doivent être vérifiés avant la publication. Aucune date de sortie n’est fixée.",
+      "news.later.tag":"ENSUITE · EN DÉVELOPPEMENT",
+      "news.later.title":"Vapotage contrôlé et Vape Academy",
+      "news.later.text":"Les travaux prévus comprennent le développement du programme de vapotage contrôlé, des cours Vape Academy, une PWA et des réglages supplémentaires. Le périmètre peut évoluer selon les résultats des tests de l’aperçu.",
+      "mission.eyebrow":"NOS PRINCIPES",
+      "mission.title":"Informer, sans diaboliser ni embellir.",
+      "mission.p1":"Les expériences du vapotage, du tabac et d’autres produits consommés pour le plaisir varient d’une personne à l’autre. Certains y trouvent du plaisir, de la détente ou un lien social ; ces usages peuvent aussi avoir des conséquences sur la santé, le bien-être psychique, la vie sociale et les finances. MVA veut présenter les deux côtés clairement et sans culpabiliser.",
+      "mission.p2":"Une expérience personnelle et un résultat scientifique ne sont pas la même chose. Nous voulons les distinguer et rendre les sources faciles à consulter. Une expérience agréable n’efface pas les risques ; parler honnêtement des risques ne signifie pas juger les personnes. Les deux côtés n’ont pas à avoir le même poids.",
+      "mission.p3":"MVA aide chacun à mieux comprendre sa consommation, à faire ses propres choix et, si nécessaire, à envisager des changements. Nous ne poussons pas à la consommation et ne prétendons pas qu’une même solution convienne à tout le monde.",
+      "mission.principle1.title":"Le respect, sans honte",
+      "mission.principle1.text":"Nous parlons des comportements et de leurs conséquences sans dévaloriser les personnes.",
+      "mission.principle2.title":"L’expérience mise en perspective",
+      "mission.principle2.text":"Les bénéfices ressentis peuvent être évoqués, tout comme les risques et les incertitudes.",
+      "mission.principle3.title":"Le libre choix",
+      "mission.principle3.text":"Nous proposons des repères sans décider à la place de chacun.",
+      "offer.eyebrow":"CE QUE PROPOSE MVA",
+      "offer.title":"Un espace pour noter et apprendre.",
+      "offer.lead":"L’application associe un journal personnel à des contenus pédagogiques et à des outils de réflexion.",
+      "offer.diary.title":"Journal de vapotage",
+      "offer.diary.text":"Noter et retrouver ses entrées, puis observer ses habitudes.",
+      "offer.education.title":"Éducation",
+      "offer.education.text":"Découvrir progressivement les bases et les informations de fond.",
+      "offer.controlled.title":"Vapotage contrôlé",
+      "offer.controlled.text":"Fixer des objectifs, faire le point sur son expérience et accompagner les changements.",
+      "offer.backups.title":"Vos propres sauvegardes",
+      "offer.backups.text":"Exporter vos données et choisir où les conserver.",
+      "storage.eyebrow":"DONNÉES ET STOCKAGE",
+      "storage.title":"Vous choisissez où votre journal est conservé.",
+      "storage.lead":"Cette présentation explique les options de stockage simplement. Elle ne constitue pas une politique de confidentialité complète.",
+      "storage.local.tag":"LOCAL",
+      "storage.local.title":"Sur votre appareil",
+      "storage.local.text":"En mode local, les données de l’application restent dans le navigateur de cet appareil. Elles ne sont pas automatiquement synchronisées avec d’autres appareils. Effacer les données du navigateur ou changer d’appareil peut rendre les données locales inaccessibles.",
+      "storage.cloud.tag":"FACULTATIF",
+      "storage.cloud.title":"Cloud chiffré",
+      "storage.cloud.text":"Si vous utilisez le cloud, l’application chiffre les données dans le navigateur avant leur envoi. La récupération peut nécessiter un mot de passe et, selon le compte, un code de récupération séparé. Il reste conseillé de conserver une sauvegarde JSON supplémentaire.",
+      "storage.note":"<strong>Important :</strong> Le chiffrement ne remplace pas une sauvegarde personnelle. Conservez les codes de récupération séparément et en lieu sûr. Cette brève présentation ne décrit pas tous les détails techniques ni toutes les données traitées pour la connexion et le fonctionnement.",
+      "support.eyebrow":"UTILISATION GRATUITE",
+      "support.title":"Les fonctions principales doivent rester gratuites.",
+      "support.text":"Le soutien volontaire du projet est encore à l’étude. Cet aperçu ne propose ni fonction de don ni option payante. Tout financement futur devra être transparent et préserver l’indépendance des contenus.",
+      "community.eyebrow":"QUESTIONS ET ÉCHANGES",
+      "community.title":"Contact et communauté",
+      "community.lead":"Une question, une remarque ou envie d’échanger ? Retrouvez ici les espaces MVA pour nous contacter et participer.",
+      "community.contact.tag":"CONTACT",
+      "community.contact.title":"Nous écrire",
+      "community.contact.text":"Pour vos questions, remarques techniques et idées. Le formulaire prépare un message dans votre application de messagerie.",
+      "community.contact.link":"Ouvrir le formulaire",
+      "community.guestbook.tag":"LIVRE D’OR",
+      "community.guestbook.title":"Messages et retours",
+      "community.guestbook.text":"Consultez les contributions validées. Pour écrire, vous devez être connecté à un compte cloud ; les nouveaux messages sont vérifiés avant publication.",
+      "community.guestbook.link":"Voir le livre d’or",
+      "community.forum.tag":"FORUM",
+      "community.forum.title":"Échanger ensemble",
+      "community.forum.text":"Les sujets sont consultables sans compte. Pour publier, vous devez être connecté à un compte cloud ; les nouvelles contributions sont vérifiées.",
+      "community.forum.link":"Ouvrir le forum",
+      "community.note":"Les messages du livre d’or et du forum peuvent être publics. N’y partagez pas de données privées de votre journal ni d’informations de santé.",
+      "legal.eyebrow":"INFORMATIONS LÉGALES",
+      "legal.title":"Cette page est encore un aperçu.",
+      "legal.notice.title":"Les textes juridiques complets sont en préparation.",
+      "legal.notice.text":"Le <a href=\"impressum.html\">projet de mentions légales</a> contient déjà les coordonnées actuellement disponibles. Les informations manquantes sont signalées. La politique de confidentialité et les conditions d’utilisation sont préparées séparément.",
+      "legal.medical":"MVA informe et favorise la réflexion personnelle. Le site ne fournit ni diagnostic ni conseil médical ou thérapeutique personnalisé.",
+      "closing.aria":"Accéder à l’application",
+      "closing.eyebrow":"VOTRE JOURNAL · VOTRE CHOIX",
+      "closing.title":"Curieux de découvrir MVA ?",
+      "closing.text":"Ouvrez l’aperçu pour découvrir l’application.",
+      "closing.app":"Ouvrir le journal",
+      "footer.preview":"· Aperçu",
+      "footer.text":"Un projet pour s’informer, consigner et réfléchir."
+    }
+  };
+
+  const flags = {
+    de: '<svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="13.333" fill="#000"/><rect y="13.333" width="60" height="13.334" fill="#dd0000"/><rect y="26.667" width="60" height="13.333" fill="#ffce00"/></svg>',
+    en: '<svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ed2939"/></svg>',
+    fr: '<svg class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="9"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="4"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>'
+  };
+  const labels = {de:"English",en:"Français",fr:"Deutsch"};
+  const ariaLabels = {de:"Switch to English",en:"Passer en français",fr:"Zu Deutsch wechseln"};
+  const order = ["de","en","fr"];
+  const originalText = new WeakMap();
+  const originalHtml = new WeakMap();
+  const originalAttrs = new WeakMap();
+  const readLanguage = () => {
+    try { const value = localStorage.getItem("mva_language"); return order.includes(value) ? value : "de"; }
+    catch (_) { return "de"; }
+  };
+  let language = readLanguage();
+
+  function originalAttr(el,name) {
+    let values = originalAttrs.get(el);
+    if (!values) { values = {}; originalAttrs.set(el,values); }
+    if (!(name in values)) values[name] = el.getAttribute(name);
+    return values[name];
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = language;
+    document.querySelectorAll("[data-info-i18n]").forEach(el => {
+      if (!originalText.has(el)) originalText.set(el,el.textContent);
+      const key = el.getAttribute("data-info-i18n");
+      el.textContent = language === "de" ? originalText.get(el) : (translations[language]?.[key] ?? originalText.get(el));
+    });
+    document.querySelectorAll("[data-info-html]").forEach(el => {
+      if (!originalHtml.has(el)) originalHtml.set(el,el.innerHTML);
+      const key = el.getAttribute("data-info-html");
+      el.innerHTML = language === "de" ? originalHtml.get(el) : (translations[language]?.[key] ?? originalHtml.get(el));
+    });
+    document.querySelectorAll("[data-info-aria]").forEach(el => {
+      const key = el.getAttribute("data-info-aria");
+      const original = originalAttr(el,"aria-label");
+      el.setAttribute("aria-label",language === "de" ? original : (translations[language]?.[key] ?? original));
+    });
+    document.querySelectorAll("[data-info-alt]").forEach(el => {
+      const key = el.getAttribute("data-info-alt");
+      const original = originalAttr(el,"alt");
+      el.setAttribute("alt",language === "de" ? original : (translations[language]?.[key] ?? original));
+    });
+    const title = document.querySelector("[data-info-title]");
+    if (title) {
+      if (!originalText.has(title)) originalText.set(title,title.textContent);
+      title.textContent = language === "de" ? originalText.get(title) : (language === "en" ? "About MVA — My Vaping Adventure" : "À propos de MVA — My Vaping Adventure");
+    }
+    const description = document.querySelector("[data-info-description]");
+    if (description) {
+      const original = originalAttr(description,"content");
+      const values = {
+        en:"My Vaping Adventure: a personal diary and learning space that informs without judging.",
+        fr:"My Vaping Adventure : un journal personnel et un espace d’apprentissage pour s’informer sans juger."
+      };
+      description.setAttribute("content",language === "de" ? original : values[language]);
+    }
+    const button = document.querySelector("#info-language-switch");
+    if (button) {
+      const next = order[(order.indexOf(language)+1)%order.length];
+      button.innerHTML = flags[next] + "<span>" + labels[language] + "</span>";
+      button.setAttribute("aria-label",ariaLabels[language]);
+    }
+  }
+
+  document.addEventListener("click",event => {
+    if (!event.target.closest("#info-language-switch")) return;
+    language = order[(order.indexOf(language)+1)%order.length];
+    try { localStorage.setItem("mva_language",language); } catch (_) {}
+    applyLanguage();
+  });
+  applyLanguage();
+})();
