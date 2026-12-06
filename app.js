@@ -970,19 +970,19 @@ function settings(v){
  vaping:'Vaping-Konfiguration',what:'Was vapest du?',hint:'Wähle aus, welche Kategorien du im Tagebuch und in der Auswertung verwenden möchtest. Ausgeblendete Kategorien und ihre bisherigen Einträge werden nicht gelöscht.',
  language:'Sprache',design:'Design',designHint:'Wähle eines der fünf App-Designs.',choose:'Design auswählen',
  login:'Anmeldung konfigurieren',guest:'Du nutzt My Vaping Adventure derzeit ohne Cloud-Anmeldung.',signed:'Du bist mit deinem Cloud-Konto angemeldet.',account:'Anmelden, registrieren oder Kontoeinstellungen öffnen',logout:'Abmelden',
- animation:'Startanimation',animationHint:'Die Startanimation nach der Anmeldung anzeigen.',profile:'Profil / Daten',profileHint:'Dein Konto und dein aktiver Speicherort.',guestMode:'Gastmodus · nur auf diesem Gerät',cloud:'Verschlüsselte Cloud',email:'E-Mail-Adresse',entries:'Tagebucheinträge',devices:'Geräte',materials:'Materialien',photos:'Fotos',backup:'Speicher & Backup öffnen',on:'Aktiv',off:'Aus'
+ animation:'Startanimation',animationHint:'Die Startanimation nach der Anmeldung anzeigen.',profile:'Profil / Daten',profileHint:'Dein Konto und dein aktiver Speicherort.',guestMode:'Gastmodus · nur auf diesem Gerät',cloud:'Verschlüsselte Cloud',email:'E-Mail-Adresse',entries:'Tagebucheinträge',devices:'Geräte',materials:'Materialien',photos:'Fotos',backup:'Speicher & Backup öffnen',supportTitle:'Projekt unterstützen',supportBody:'Wenn du MVA freiwillig unterstützen möchtest, kannst du in PayPal diese Empfängeradresse eingeben. Prüfe vor dem Senden Empfänger und Betrag. Die Unterstützung ist freiwillig und ohne Gegenleistung.',supportPaypal:'PayPal-Empfängeradresse',on:'Aktiv',off:'Aus'
  },
  en:{eyebrow:'YOUR PERSONAL SPACE',title:'Settings',intro:'Personalize My Vaping Adventure to suit how you use it.',
  vaping:'Vaping configuration',what:'What do you use?',hint:'Choose which categories you want to use in your diary and reports. Hidden categories and their existing entries are never deleted.',
  language:'Language',design:'Design',designHint:'Choose one of the five app themes.',choose:'Choose design',
  login:'Sign-in configuration',guest:'You are currently using My Vaping Adventure without a cloud sign-in.',signed:'You are signed in to your cloud account.',account:'Sign in, register or manage account settings',logout:'Sign out',
- animation:'Start animation',animationHint:'Show the start animation after signing in.',profile:'Profile / Data',profileHint:'Your account and active storage location.',guestMode:'Guest mode · this device only',cloud:'Encrypted cloud',email:'Email address',entries:'Diary entries',devices:'Devices',materials:'Materials',photos:'Photos',backup:'Open Storage & Backup',on:'On',off:'Off'
+ animation:'Start animation',animationHint:'Show the start animation after signing in.',profile:'Profile / Data',profileHint:'Your account and active storage location.',guestMode:'Guest mode · this device only',cloud:'Encrypted cloud',email:'Email address',entries:'Diary entries',devices:'Devices',materials:'Materials',photos:'Photos',backup:'Open Storage & Backup',supportTitle:'Support the project',supportBody:'If you would like to support MVA voluntarily, enter this recipient address in PayPal. Check the recipient and amount before sending. Support is voluntary and does not come with anything in return.',supportPaypal:'PayPal recipient address',on:'On',off:'Off'
  },
  fr:{eyebrow:'VOTRE ESPACE PERSONNEL',title:'Paramètres',intro:'Personnalisez My Vaping Adventure selon votre utilisation.',
  vaping:'Configuration du vapotage',what:'Qu’utilisez-vous ?',hint:'Choisissez les catégories à utiliser dans votre journal et vos rapports. Les catégories masquées et leurs anciennes entrées ne sont jamais supprimées.',
  language:'Langue',design:'Thème',designHint:'Choisissez l’un des cinq thèmes de l’application.',choose:'Choisir le thème',
  login:'Configuration de la connexion',guest:'Vous utilisez actuellement My Vaping Adventure sans connexion cloud.',signed:'Vous êtes connecté à votre compte cloud.',account:'Se connecter, créer un compte ou gérer le compte',logout:'Se déconnecter',
- animation:'Animation de démarrage',animationHint:'Afficher l’animation après la connexion.',profile:'Profil / Données',profileHint:'Votre compte et votre emplacement de stockage actif.',guestMode:'Mode invité · cet appareil uniquement',cloud:'Cloud chiffré',email:'Adresse e-mail',entries:'Entrées du journal',devices:'Appareils',materials:'Matériaux',photos:'Photos',backup:'Ouvrir Stockage et sauvegarde',on:'Activée',off:'Désactivée'
+ animation:'Animation de démarrage',animationHint:'Afficher l’animation après la connexion.',profile:'Profil / Données',profileHint:'Votre compte et votre emplacement de stockage actif.',guestMode:'Mode invité · cet appareil uniquement',cloud:'Cloud chiffré',email:'Adresse e-mail',entries:'Entrées du journal',devices:'Appareils',materials:'Matériaux',photos:'Photos',backup:'Ouvrir Stockage et sauvegarde',supportTitle:'Soutenir le projet',supportBody:'Si vous souhaitez soutenir MVA volontairement, saisissez cette adresse de destinataire dans PayPal. Vérifiez le destinataire et le montant avant l’envoi. Le soutien est volontaire et sans contrepartie.',supportPaypal:'Adresse du destinataire PayPal',on:'Activée',off:'Désactivée'
  }};
  const x=t[lang]||t.de, categories={
  vaporizer:{de:'Vaporizer',en:'Dry herb vaporizer',fr:'Vaporisateur'},
@@ -1014,6 +1014,9 @@ function settings(v){
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">👤</span><div><h2>${x.profile}</h2><p>${x.profileHint}</p></div></div>
    <div class="settings-data-grid"><div><small>${x.email}</small><b>${active?esc(cloudSession.email||'—'):x.guestMode}</b></div><div><small>${active?x.cloud:x.guestMode}</small><b>${active?'✓':'—'}</b></div><div><small>${x.entries}</small><b>${db.entries.length}</b></div><div><small>${x.devices}</small><b>${db.devices.length}</b></div><div><small>${x.materials}</small><b>${db.strains.length}</b></div><div><small>${x.photos}</small><b>${db.photos.length}</b></div></div>
    <button class="btn soft" data-page="backup">${x.backup}</button>
+  </section>
+  <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">＋</span><div><h2>${x.supportTitle}</h2><p>${x.supportBody}</p></div></div>
+   <div class="settings-data-grid"><div><small>${x.supportPaypal}</small><b>myvapingadventure@gmail.com</b></div></div>
   </section>
  </div>`;
  bindGlobal();
