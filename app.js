@@ -195,9 +195,10 @@ async function loadLocalSnapshot(){
 let localSaveQueue=Promise.resolve();
 const put=()=>{
  if(storageMode!=="local"){scheduleCloudSave();return}
+ const localSource=db;
  let serialized;
- try{serialized=JSON.stringify(db)}catch(error){toast("Lokaler Spielstand konnte nicht vorbereitet werden: "+(error?.message||error));return}
- localSaveQueue=localSaveQueue.catch(()=>{}).then(()=>saveLocalSnapshot(serialized)).then(()=>{localDb=db}).catch(error=>{
+ try{serialized=JSON.stringify(localSource)}catch(error){toast("Lokaler Spielstand konnte nicht vorbereitet werden: "+(error?.message||error));return}
+ localSaveQueue=localSaveQueue.catch(()=>{}).then(()=>saveLocalSnapshot(serialized)).then(()=>{localDb=localSource}).catch(error=>{
   console.error("Lokale IndexedDB-Sicherung fehlgeschlagen:",error);
   toast("Lokale Speicherung fehlgeschlagen. Bitte jetzt ein JSON-Backup herunterladen. "+(error?.message||""));
  });
@@ -583,7 +584,7 @@ async function cloudLogin(signup){
    cloudSaveRevision=cloudSavedRevision=0;
    $('#modal-root').innerHTML='';
    if($('#cloud-pass'))$('#cloud-pass').value='';
-   render();showLoginAnimation();toast('Preview-Cloud geladen · 7 Datengruppen',true);
+   render();showLoginAnimation();
    return;
   }
   if(box){
@@ -598,7 +599,7 @@ async function cloudLogin(signup){
     if(choice==='local'){
      if(!confirm(localeText('confirm.cloudReplace')))return;
      try{
-      db=localDb;storageMode='cloud';await cloudWrite();
+      db=JSON.parse(JSON.stringify(localDb));storageMode='cloud';await cloudWrite();
       setCloudStatus('Verschlüsselte Cloud · '+(cloudSession.email||''));
       $('#modal-root').innerHTML='';if($('#cloud-pass'))$('#cloud-pass').value='';render();showLoginAnimation();toast('Lokaler Spielstand sicher in die Cloud übertragen');
      }catch(error){
@@ -614,7 +615,7 @@ async function cloudLogin(signup){
    if(!confirm('Dein Cloud-Konto ist noch leer. Soll der lokale Spielstand jetzt verschlüsselt hochgeladen werden?\\n\\n'+localDb.entries.length+' Einträge · '+localDb.devices.length+' Geräte · '+localDb.strains.length+' Sorten · '+localDb.photos.length+' Fotos')){
     clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';storageMode='local';db=localDb;render();return;
    }
-   db=localDb;storageMode='cloud';let recovery=await createCloudEnvelope(password);await cloudWrite();
+   db=JSON.parse(JSON.stringify(localDb));storageMode='cloud';let recovery=await createCloudEnvelope(password);await cloudWrite();
    showRecoveryCode(recovery);
    if($('#cloud-pass'))$('#cloud-pass').value='';render();toast('Lokaler Spielstand sicher in die Cloud übertragen');
   }
@@ -899,10 +900,19 @@ function updateProfile(){
   : `<h3 class="profile-title">Dein Profil</h3><div class="profile-name">Gastmodus</div><div class="profile-email">Du bist aktuell nicht mit einem Cloud-Konto angemeldet.</div><div class="profile-state"><i></i> Nur auf diesem Gerät gespeichert</div><div class="profile-actions"><button class="btn primary" data-profile-action="settings">⚙ Einstellungen öffnen</button><button class="btn soft" data-profile-action="backup">Cloud-Konto verbinden →</button></div>`;
 }
 async function logoutProfile(){
- if(storageMode==='cloud'){await switchLocal();if(storageMode==='cloud')return}
+ if(storageMode==='cloud'){
+  const session=cloudSession,key=cloudKey;
+  if(!await flushCloudSave())return;
+  if(storageMode!=='cloud'||cloudSession!==session||cloudKey!==key)return;
+  if(cloudSavedRevision<cloudSaveRevision){toast('Abmeldung abgebrochen: Änderungen noch nicht bestätigt.');return}
+  clearTimeout(cloudTimer);cloudTimer=null;
+  cloudRuntime=null;cloudEnvelope=null;
+  storageMode='local';db=localDb;
+  $('#modal-root').innerHTML='';
+ }
  clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudPassword='';
  const menu=$('#profile-menu'),trigger=$('#profile-trigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
- updateNav();toast('Du wurdest abgemeldet.');
+ render();toast('Du wurdest abgemeldet.');
 }
 function go(p){page=p;updateNav();render();window.scrollTo(0,0)}
 function getAppSettings(){
