@@ -1,7 +1,10 @@
 # Vaping Adventure – Roadmap
 
-## Cloud-Speicherung – Abschlussprüfung (03.12.2026)
-- [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert.
+## Cloud-Speicherung – aktueller Stand (06.12.2026)
+- [x] PR #159 gemergt; asynchrone Medienprüfung korrigiert. CI und Pages-Deploy der aktuellen Preview sind erfolgreich (GitHub Actions Run 47566675563, Commit `708d365`).
+- [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
+- [x] Isolierter Browserlauf zu Schreibsperre, Passwort-Recovery und lokaler Rücksicherung eines neueren Eintrags samt verschlüsseltem Foto bestanden; Medien wurden bytegenau zurückgelesen. PR #173 hat keine Supabase-Kontodaten geändert.
+- [ ] Die Datenbank-Schreibsperre bleibt im gemeinsamen Supabase-Projekt deaktiviert. Der sichere Rückweg mit neueren Einträgen und Medien sowie der Umgang mit älteren App-Versionen sind noch offen.
 - [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
 - [x] Vollständiger Nur-Lese-Inhaltsvergleich inklusive bytegenauer Medienreferenz durch Nutzer bestätigt: 7/7 identisch, 1/1 Medien, keine Schreibzugriffe (Commit 5f6e02e).
 - [x] Reguläres Laden und Speichern in der Preview mit dem Adapter verbunden. Freigabe über serverseitige Supabase-Kontometadaten (`app_metadata.mva_preview_runtime: true`) für bereits migrierte, dedizierte Testkonten mit 7/7 gültigen Gruppen. Ohne Kennzeichnung bleibt der bisherige Pfad aktiv.
@@ -31,7 +34,7 @@
 
 ## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
 - [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
-- [ ] PR #169 ersetzt PR #165. Vor Aktivierung Passwortwechsel, Wiederherstellung und sicheren Rückweg mit neueren Einträgen und Medien prüfen. Die Supabase-Migration wurde noch nicht angewendet.
+- [x] PR #169 wurde gemergt; PR #173 ergänzt den Schutz für veraltete Clients und Recovery. Die SQL-Migration wurde im gemeinsamen Supabase-Projekt noch nicht angewendet.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
 - [ ] Dokumentationskonto zunächst ausschließlich lesend prüfen: Identität, bisheriger Spielstand, alle sieben Gruppen und Medienabgleich. Vor einer Schreibfreigabe ein vollständiges Backup erstellen.
 - [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
@@ -39,8 +42,8 @@
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
 - [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
 - [x] Korrektur in isoliertem Preview-Branch: Audit-Ergebnis wird vor der Auswertung vollständig abgewartet; die bestehende Medien-Sicherheitsprüfung bleibt unverändert streng.
-- [ ] CI und Pages-Deploy der Korrektur abwarten.
-- [ ] Danach ausschließlich die Read-only-Vorprüfung des älteren Testkontos wiederholen; Migration erst bei vollständig bestätigtem Bestand, 0/7 Gruppen und 0 ungültigen Medien starten.
+- [x] CI und Pages-Deploy der Korrektur abgeschlossen; der Fix ist auf `main` enthalten.
+- [x] Read-only-Vorprüfung nach dem Fix wiederholt: Bestand und Medienprüfung bestätigt; danach wurde die Erstmigration separat abgeschlossen und 7/7 Gruppen sowie 1/1 Medienreferenz zurückgelesen.
 - [x] Keine Supabase-Schreibzugriffe, keine Änderungen am Legacy-Spielstand, Haupttestkonto oder Production.
 
 ## Bestehendes Legacy-Konto – Read-only-Vorprüfung und sichere Erstmigration (30.11.2026)
@@ -53,10 +56,10 @@
 - [x] Ausdrückliche Nutzerfreigabe für echte Schreibzugriffe auf genau dieses ältere Preview-Testkonto am 30.11.2026 eingeholt.
 - [x] Zweistufige Live-Ausführungsseite `tests/cloud-legacy-account-migration.html` ergänzt und über PR #155 in Preview-`main` gemergt.
 - [x] Live-Seiten-Smoke-Test ohne Zugangsdaten und ohne Cloud-Schreibzugriffe sowie die vollständige CI-Prüfung bestanden.
-- [ ] Nutzer führt die echte Migration nach erneuter Read-only-Vorprüfung im Preview-Browser aus.
-- [ ] Vollständigen Read-back aller sieben Gruppen (Revision 1) und Byteprüfung des Fotos dokumentieren.
+- [x] Nutzer führte die echte Migration nach erneuter Read-only-Vorprüfung im Preview-Browser aus.
+- [x] Vollständiger Read-back aller sieben Gruppen (Revision 1) und Byteprüfung des Fotos dokumentiert; der aktuelle Laufzeit- und Kontotest ist im oberen Abschlussabschnitt zusammengefasst.
 
-**Sicherheitsgrenze:** Die Vorbereitung, CI und Smoke-Tests haben keine Supabase-Daten des älteren Kontos verändert. Die echte Migration ist noch nicht gestartet. Haupttestkonto, Legacy-Sicherung, normaler App-Speicherweg und Production bleiben unangetastet.
+**Historischer Sicherheitsstand (30.11.2026):** Vorbereitung, CI und Smoke-Tests änderten keine Supabase-Daten. Die später ausdrücklich freigegebene Erstmigration wurde abgeschlossen und read-back-geprüft. Haupttestkonto und Production blieben bei dieser Migration unangetastet; Production bleibt unverändert.
 
 **Arbeitsstand:** Preview – Entwicklung 1.4.1/1.4.2 und technische Stabilisierung  
 **Aktive Entwicklungsumgebung:** Preview  
@@ -77,8 +80,7 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 
 **Wichtig:** „Umgesetzt“ bedeutet nicht automatisch „produktionsreif“. Alle Änderungen bleiben in Preview, bis die jeweilige QA abgeschlossen und die Produktionsübernahme ausdrücklich freigegeben wurde.
 
-## Fotos-Datengruppe – gezielte Nur-Lese-Diagnose (29.11.2026)
-- [x] Separate Preview-Prüfseite ergänzt: Legacy-Feld `photos` wird entschlüsselt und direkt mit der entschlüsselten Cloud-Datengruppe verglichen.
+## Fotos-Datengruppe – gezielte Nur-Lese-Diagnose (29.11.2026)- [x] Separate Preview-Prüfseite ergänzt: Legacy-Feld `photos` wird entschlüsselt und direkt mit der entschlüsselten Cloud-Datengruppe verglichen.
 - [x] Unterschiede werden datensparsam ausschließlich als Feldpfade, Datentypen und Größen ausgegeben; Bilddaten, URLs, Dateinamen und Inhalte bleiben verborgen.
 - [x] Ausschließlich Authentifizierung und SELECT-Abfragen; keine Schreib-, RPC-, Upload-, Lösch-, Migrations- oder Reparaturaktionen.
 - [ ] Diagnose mit dem Preview-Testkonto ausführen und die gemeldeten Feldpfade auswerten.
@@ -178,7 +180,6 @@ Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.
 
 **Wichtig:** Die derzeitige App schreibt reguläre Änderungen weiterhin in den bisherigen monolithischen Cloud-Spielstand. Die getrennten Datengruppen sind vorbereitet, aber noch nicht an den normalen Speichervorgang angeschlossen. Die Aktivierung ist daher ausdrücklich Release-blockierend. Die Roadmap-Eintragung selbst ändert keine Cloud-Daten.
 
-
 **Ziel:** Die bereits weitgehend umgesetzten Funktionen bündeln, die wichtigsten offenen Praxistests abschließen und einen überschaubaren ersten 1.4-Release veröffentlichungsfähig machen.
 
 - [x] Zehn Designs (Original, Forest & Nature, Ocean Blue, Sunset, Midnight, Sakura, Graphite, Lavender, Desert und Aurora), responsive Oberflächenverbesserungen und französische App-Sprache in Preview umgesetzt
@@ -277,8 +278,7 @@ Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.
     - [ ] Bedienung, Speicherung, Wochenwechsel und Berechnung auf Desktop und iPhone testen
   - [x] Wochen-Navigation in „Woche auswählen“: Pfeil links für Vorwoche und Pfeil rechts für Folgewoche; automatische Aktualisierung der Wochenauswertung in Preview umgesetzt
   - [ ] Pfeilnavigation auf iPhone und Desktop praktisch testen; Wochenwechsel und berechnete Tagebuchwerte gegenprüfen
-- [ ] Vape-Akademie mit sieben Lernleveln, Kursquoten, Leveltests und Freischaltlogik umsetzen
-- [ ] Bestehende Kursfortschritte bei Einführung der Akademie erhalten und sicher migrieren
+- [ ] Vape-Akademie mit sieben Lernleveln, Kursquoten, Leveltests und Freischaltlogik umsetzen- [ ] Bestehende Kursfortschritte bei Einführung der Akademie erhalten und sicher migrieren
 - [ ] Akademie-Fortschritt und Freischaltlogik mit mehreren Testkonten und geräteübergreifender Synchronisierung prüfen
 - [x] Zentrales Einstellungsmenü in Preview als eigene Seite sowie über Desktop-Navigation und „Mehr“ erreichbar umgesetzt
   - [x] Vaping-Konfiguration mit sechs Kategorien: Vaporizer, E-Zigarette, Tabakheater, Zigarette, Joint und Bong
@@ -377,8 +377,7 @@ Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.
 
 ### Verschlüsselte Cloud und Datenspeicherung
 - [x] Supabase Auth und `mva_saves` eingerichtet
-- [x] Tabellenstruktur von `mva_saves` geprüft: `user_id` (`uuid`), `payload` (`jsonb`) und `updated_at` (`timestamptz`)
-- [x] Fremdschlüssel von `mva_saves.user_id` auf `auth.users.id` geprüft; `ON DELETE CASCADE` ist aktiv (beim Löschen eines Auth-Benutzerkontos wird auch dessen Cloud-Spielstand gelöscht)
+- [x] Tabellenstruktur von `mva_saves` geprüft: `user_id` (`uuid`), `payload` (`jsonb`) und `updated_at` (`timestamptz`)- [x] Fremdschlüssel von `mva_saves.user_id` auf `auth.users.id` geprüft; `ON DELETE CASCADE` ist aktiv (beim Löschen eines Auth-Benutzerkontos wird auch dessen Cloud-Spielstand gelöscht)
   - [x] Vier vorhandene Datensätze geprüft; keiner verweist auf ein nicht existentes Auth-Benutzerkonto
 - [x] Row Level Security (RLS) aktiviert und Policies in Supabase geprüft
   - [x] SELECT: `auth.uid() = user_id` – Nutzer können nur ihren eigenen Spielstand lesen
@@ -477,8 +476,7 @@ Die zuverlässige Speicherung in den getrennten Cloud-Datengruppen wird von 1.4.
 - [x] Weitere Sicherheits- und Konfigurationspunkte geprüft
   - [x] RLS-Policies und Tabellenstruktur von `mva_saves` geprüft
   - [x] Fremdschlüssel `mva_saves.user_id` → `auth.users.id` einschließlich `ON DELETE CASCADE` geprüft; vier vorhandene Datensätze ohne verwaiste Benutzerzuordnung
-  - [x] Browser-Konfiguration `cloud-config.js` geprüft: verwendet einen `sb_publishable_`-Schlüssel und die richtige Supabase-Projektadresse
-  - [x] App-Dateien `app.js`, `index.html`, `help.js`, `i18n.js`, `cloud-config.js` und `README.md` auf typische Muster geheimer Supabase-/Datenbank-Schlüssel geprüft; keine entsprechenden Treffer in ausführbarem App-Code oder Konfiguration gefunden
+  - [x] Browser-Konfiguration `cloud-config.js` geprüft: verwendet einen `sb_publishable_`-Schlüssel und die richtige Supabase-Projektadresse  - [x] App-Dateien `app.js`, `index.html`, `help.js`, `i18n.js`, `cloud-config.js` und `README.md` auf typische Muster geheimer Supabase-/Datenbank-Schlüssel geprüft; keine entsprechenden Treffer in ausführbarem App-Code oder Konfiguration gefunden
   - [ ] Vor Produktionsfreigabe vollständigen automatisierten Secret-Scan des gesamten Git-Verlaufs und Prüfung externer Deployment-Einstellungen durchführen (bisher nur gezielte Quelltextprüfung)
 
 ### Veröffentlichung
@@ -577,8 +575,7 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
 
 - [x] Desktop-Sidebar und Hauptbereich korrekt im Layout verankert
 - [x] Kopfzeile und Logo für große und kleine Bildschirme angepasst
-- [x] iPhone-Kopfzeile kompakter gestaltet, damit Sprachwahl, Design, Hilfe und Profil Platz finden
-- [x] Safe-Area-Abstände für iPhone berücksichtigt (untere Navigation, Dialoge, Galerie-Lightbox und Hinweise)
+- [x] iPhone-Kopfzeile kompakter gestaltet, damit Sprachwahl, Design, Hilfe und Profil Platz finden- [x] Safe-Area-Abstände für iPhone berücksichtigt (untere Navigation, Dialoge, Galerie-Lightbox und Hinweise)
 - [x] Abstand zum unteren Navigationsbereich verbessert, damit Inhalte nicht verdeckt werden
 - [x] Horizontales Überlaufen reduziert und Umbruchverhalten verbessert
 - [x] Bedienflächen und Dialoge für kleinere Displays optimiert
@@ -677,8 +674,7 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
 - [ ] Erforderliche Betreiberangaben zusammentragen: vollständiger Name, ladungsfähige Anschrift und erreichbare Kontaktmöglichkeit einschließlich E-Mail-Adresse
 - [ ] Prüfen, ob zusätzliche Angaben erforderlich sind (z. B. Register-/Umsatzsteuerangaben, Aufsichtsbehörde oder journalistisch-redaktionell verantwortliche Person)
 - [ ] Privatsphäre des Betreibers berücksichtigen und vor Veröffentlichung klären, ob eine geeignete alternative ladungsfähige Geschäfts-/Zustellanschrift rechtlich verwendet werden kann; keine erfundene Anschrift und keine ungeprüfte Adresse einer Wohneinrichtung verwenden
-- [ ] Impressum als eigene, dauerhaft erreichbare Seite erstellen und im Footer gut sichtbar mit „Impressum“ verlinken
-- [ ] Impressum klar von der Datenschutzerklärung trennen; beide Seiten gegenseitig sinnvoll erreichbar machen
+- [ ] Impressum als eigene, dauerhaft erreichbare Seite erstellen und im Footer gut sichtbar mit „Impressum“ verlinken- [ ] Impressum klar von der Datenschutzerklärung trennen; beide Seiten gegenseitig sinnvoll erreichbar machen
 - [ ] Angaben und rechtliche Einordnung vor Veröffentlichung anhand der tatsächlichen Betreiber- und Angebotsdaten prüfen lassen; keine Platzhalter oder ungeprüften Angaben live schalten
 - [ ] Darstellung und Erreichbarkeit des Impressums auf Desktop und iPhone prüfen
 - [ ] Sprachversionen für Deutsch, Englisch und Französisch vorsehen; rechtlich maßgebliche Angaben vollständig und konsistent halten
@@ -777,8 +773,7 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
 - [ ] Beiträge im Forum mit Nickname und freiwillig gewähltem Avatar/Profilbild des Verfassers anzeigen
 - [ ] E-Mail-Adresse, Geburtsdatum und weitere private Kontodaten niemals in Beiträgen oder öffentlichen Profilansichten offenlegen
 - [ ] Forum-Kategorien, Themenübersicht, Beitragsansicht und Antwortfunktion planen und umsetzen
-- [ ] Bearbeiten und Löschen eigener Beiträge sowie Moderationsmöglichkeiten festlegen
-- [ ] Spam-Schutz, Meldefunktion und angemessene Moderationsregeln prüfen
+- [ ] Bearbeiten und Löschen eigener Beiträge sowie Moderationsmöglichkeiten festlegen- [ ] Spam-Schutz, Meldefunktion und angemessene Moderationsregeln prüfen
 - [ ] Berechtigungen und Sichtbarkeit mit Gastzugriff sowie mehreren angemeldeten Testkonten umfassend testen
 - [ ] Forum auf Desktop und iPhone responsiv gestalten
 
@@ -877,8 +872,7 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
 ## Version 1.4.1 – Kontrolliertes Vapen
 
 ### Phase 1: Bestandsaufnahme – in Preview umgesetzt, Praxistest offen
-- [x] Eigenen Bereich „Kontrolliertes Vapen“ in der Navigation freigeschaltet
-- [x] Phase 1 als reine Bestandsaufnahme angelegt – ohne vorgegebene Reduktionsziele
+- [x] Eigenen Bereich „Kontrolliertes Vapen“ in der Navigation freigeschaltet- [x] Phase 1 als reine Bestandsaufnahme angelegt – ohne vorgegebene Reduktionsziele
 - [x] Wochenübersicht nach Montag bis Sonntag und vier Zeitfenstern (0–6, 6–12, 12–18, 18–24 Uhr) umgesetzt
 - [x] Sessions automatisch aus den vorhandenen Tagebucheinträgen ermittelt (ein Tagebucheintrag = eine Session)
 - [x] Kategorien Vaporizer, E-Zigarette und Tabakheater getrennt ausgewiesen
@@ -977,8 +971,7 @@ Die Änderung schützt vor allem vor einem unvollständigen oder fehlerhaften Im
 
 - [x] Cloud-Anfragen erhalten ein Zeitlimit von 20 Sekunden, damit eine ausbleibende Serverantwort nicht unbegrenzt auf Speichern oder Abmelden warten lässt.
 - [x] Zeitüberschreitungen werden als verständliche Fehlermeldung ausgegeben; die vorhandenen Wiederholungsversuche der Cloud-Speicherung bleiben aktiv.
-- [x] Auch der Token-Aktualisierungsaufruf nutzt dasselbe Zeitlimit.
-- [ ] Praxistest mit absichtlich langsamer/unterbrochener Verbindung auf PC und iPhone.
+- [x] Auch der Token-Aktualisierungsaufruf nutzt dasselbe Zeitlimit.- [ ] Praxistest mit absichtlich langsamer/unterbrochener Verbindung auf PC und iPhone.
 - [ ] Prüfen, ob der konkrete bisherige Cloud-Fehler dadurch verschwindet oder ob die angezeigte Serverfehlermeldung weitere Anpassungen erfordert.
 
 Hinweis: Das Zeitlimit verhindert endlos wartende Netzwerkanfragen. Es ersetzt keinen Test gegen das konfigurierte Cloud-Backend und beweist nicht, dass jeder Speicherfehler behoben ist.
@@ -1077,8 +1070,7 @@ Wichtig: Diese Stufe ändert keine vorhandenen Medien oder Cloud-Datensätze. De
 
 - [x] Beim Speichern eines Tagebucheintrags im Cloud-Modus den laufenden Timer abbrechen und den verschlüsselten Cloud-Schreibvorgang unmittelbar abwarten.
 - [x] Dialog erst nach bestätigtem Cloud-Speichern schließen; bei Uploadfehler bleibt der Dialog geöffnet und die Anmeldung bestehen, sodass erneut gespeichert werden kann.
-- [ ] Switch²-Eintrag konkret von 24.11. auf 23.11. ändern und prüfen, dass der Dialog erst nach erfolgreichem Cloud-Upload schließt.
-- [ ] Nach Neuladen und erneutem Anmelden kontrollieren, dass Datum und Eintrag dauerhaft erhalten sind.
+- [ ] Switch²-Eintrag konkret von 24.11. auf 23.11. ändern und prüfen, dass der Dialog erst nach erfolgreichem Cloud-Upload schließt.- [ ] Nach Neuladen und erneutem Anmelden kontrollieren, dass Datum und Eintrag dauerhaft erhalten sind.
 
 Hinweis: Die Änderung verhindert eine voreilige Erfolgsmeldung beim Bearbeiten. Sie garantiert nicht, dass ein übergroßer Cloud-Spielstand oder ein Backend-Fehler automatisch behoben ist; der konkrete Test mit dem vorhandenen Spielstand bleibt erforderlich.
 
@@ -1178,7 +1170,6 @@ Hinweis: Die IndexedDB-Kopie ist eine lokale zusätzliche Sicherung auf diesem B
 - [ ] Konfliktfall, Abbruch während einer Gruppe, Read-back und erneuter Start testen
 - [ ] Erst nach vollständiger QA und ausdrücklicher Nutzerfreigabe die neue Datengruppen-Speicherung aktivieren; Legacy bleibt bis dahin Rückfallquelle
 
-
 ## 12. Verifizierte Medienmigration vor der Datengruppen-Übernahme – Preview
 
 - [x] Separates Modul ergänzt, das eingebettete Data-URL-Fotos und PDFs im entschlüsselten Legacy-Spielstand erkennt.
@@ -1277,8 +1268,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Erwartete Ausgangswerte 123 (Altbestand) und 96 (getrennt) werden vor dem Schreiben erneut geprüft
 - [x] Ausschließlich XP wird geändert; Coins, Quests, Kurse und übrige Felder bleiben unverändert
 - [x] Optimistisches Schreiben mit erwarteter Revision und entschlüsselter Read-back-Prüfung
-- [x] JavaScript-Syntax geprüft; Cachekennung aktualisiert
-- [ ] In Preview frisches Backup über den Backup-Button im Migrationsbereich erstellen und XP-Korrektur ausdrücklich bestätigen
+- [x] JavaScript-Syntax geprüft; Cachekennung aktualisiert- [ ] In Preview frisches Backup über den Backup-Button im Migrationsbereich erstellen und XP-Korrektur ausdrücklich bestätigen
 
 
 
@@ -1397,8 +1387,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Körperliche Auswirkungen als Checkbox-Liste sowie Textfelder für negative/positive Lebensbereiche, persönlichen Nutzen, drei wichtigste Reduktionsgründe und Notizen ergänzt.
 - [x] Neue Antworten werden getrennt von der bestehenden Vierfeldertafel in `controlledVaping.step2Reflection` gespeichert.
 - [x] Reflexionsbereich optisch überarbeitet: körperliche Auswirkungen in vier Spalten (Tablet drei, Mobil zwei), weitere Textfelder in übersichtlichen Karten und deutlich vergrößerte Eingabeflächen; Platzhaltertexte „Eingabefeld/Eingabebereich“ entfernt.
-- [ ] Browserprüfung in Preview durchführen; Eingaben speichern, Seite verlassen und erneut öffnen, um die Wiederherstellung zu prüfen.
-- [ ] Englische und französische Übersetzungen für den neuen Reflexionsbereich ergänzen.
+- [ ] Browserprüfung in Preview durchführen; Eingaben speichern, Seite verlassen und erneut öffnen, um die Wiederherstellung zu prüfen.- [ ] Englische und französische Übersetzungen für den neuen Reflexionsbereich ergänzen.
 
 
 ## Cloud-Speicherung – echte Authentifizierung und Read-only-Zugriffsadapter (29.11.2026)
