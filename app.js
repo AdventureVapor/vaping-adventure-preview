@@ -108,7 +108,8 @@ const put=()=>{
  let serialized;
  try{serialized=JSON.stringify(db)}catch(error){toast("Lokaler Spielstand konnte nicht vorbereitet werden: "+(error?.message||error));return}
  localSaveQueue=localSaveQueue.catch(()=>{}).then(()=>saveLocalSnapshot(serialized)).then(()=>{localDb=db}).catch(error=>{
-  console.error("Lokale IndexedDB-Sicherung fehlgeschlagen:",error);  toast("Lokale Speicherung fehlgeschlagen. Bitte jetzt ein JSON-Backup herunterladen. "+(error?.message||""));
+  console.error("Lokale IndexedDB-Sicherung fehlgeschlagen:",error);
+  toast("Lokale Speicherung fehlgeschlagen. Bitte jetzt ein JSON-Backup herunterladen. "+(error?.message||""));
  });
 };
 for(const k of ["entries","devices","strains","photos"])if(!Array.isArray(db[k]))db[k]=[];
@@ -207,7 +208,8 @@ async function timedCloudFetch(url,options={},timeoutMs=20000){
  }finally{clearTimeout(timer)}
 }
 async function cloudFetch(path,options={},retry=true){
- const {session:boundSession,...requestOptions}=options; const session=boundSession||cloudSession;
+ const {session:boundSession,...requestOptions}=options;
+ const session=boundSession||cloudSession;
  const assertSession=()=>{
   if(boundSession&&boundSession!==cloudSession)throw Error('Cloud-Konto gewechselt.');
  };
@@ -306,7 +308,8 @@ async function createPortableBackupSnapshot(serialized=JSON.stringify(db)){
  for(const photo of snapshot.photos||[])if(isCloudMediaReference(photo.src))photo.src=await mediaToPortableDataUrl(photo.src);
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
-}async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
+}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
 async function cloudSignup(email,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
 async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
@@ -405,7 +408,8 @@ async function cloudWrite(){
  })().finally(()=>{cloudWritePromise=null});
  return cloudWritePromise;
 }
-function scheduleCloudSave(){ if(!cloudSession||!cloudKey)return;
+function scheduleCloudSave(){
+ if(!cloudSession||!cloudKey)return;
  setCloudStatus('Änderungen werden gespeichert …');
  clearTimeout(cloudTimer);
  cloudTimer=setTimeout(()=>cloudWrite().catch(e=>{
@@ -504,7 +508,8 @@ async function cloudLogin(signup){
     if(choice==='local'){
      if(!confirm(localeText('confirm.cloudReplace')))return;
      try{
-      db=localDb;storageMode='cloud';await cloudWrite();      setCloudStatus('Verschlüsselte Cloud · '+(cloudSession.email||''));
+      db=localDb;storageMode='cloud';await cloudWrite();
+      setCloudStatus('Verschlüsselte Cloud · '+(cloudSession.email||''));
       $('#modal-root').innerHTML='';if($('#cloud-pass'))$('#cloud-pass').value='';render();showLoginAnimation();toast('Lokaler Spielstand sicher in die Cloud übertragen');
      }catch(error){
       db=localDb;storageMode='local';setCloudStatus('Nur auf diesem Gerät');
@@ -603,7 +608,8 @@ async function rotatePreviewRecoveryCode(){
  if($('#cloud-current-password'))$('#cloud-current-password').value='';
  showRecoveryCode(code,true);
 }
-function handleRecoveryCodeRotation(){const button=$('#cloud-recovery-rotate');if(button?.disabled)return;button.disabled=true;button.textContent=localeText('storage.recoveryWorking');rotatePreviewRecoveryCode().catch(error=>{console.error(error);toast(error?.message||localeText('storage.recoveryFailed'))}).finally(()=>{if(button.isConnected){button.disabled=false;button.textContent=localeText('storage.recoveryRotate')}})}async function changeCloudPassword(){
+function handleRecoveryCodeRotation(){const button=$('#cloud-recovery-rotate');if(button?.disabled)return;button.disabled=true;button.textContent=localeText('storage.recoveryWorking');rotatePreviewRecoveryCode().catch(error=>{console.error(error);toast(error?.message||localeText('storage.recoveryFailed'))}).finally(()=>{if(button.isConnected){button.disabled=false;button.textContent=localeText('storage.recoveryRotate')}})}
+async function changeCloudPassword(){
  if(!cloudSession||storageMode!=='cloud')return toast('Bitte zuerst anmelden.');
  if(!cloudEnvelope?.password)return toast('Dieser ältere Cloud-Spielstand unterstützt den direkten Passwortwechsel noch nicht. Bitte nutze vorerst „Passwort vergessen“.');
  const current=$('#cloud-current-password')?.value||'',next=$('#cloud-new-password')?.value||'',confirmNext=$('#cloud-confirm-password')?.value||'';
@@ -702,7 +708,8 @@ function showPasswordRecoveryForm(token){
   button.disabled=true;button.textContent=t('recovery.working');button.setAttribute('aria-busy','true');
   feedback.style.display='block';feedback.dataset.error='false';feedback.textContent=t('recovery.working');
   try{
-   await completePasswordRecovery({token,recoveryCode:code,newPassword});   for(const id of ['password-recovery-code','password-recovery-new','password-recovery-confirm'])$('#'+id).value='';
+   await completePasswordRecovery({token,recoveryCode:code,newPassword});
+   for(const id of ['password-recovery-code','password-recovery-new','password-recovery-confirm'])$('#'+id).value='';
    root.innerHTML='';
    toast(t('recovery.success'),true);
   }catch(error){
@@ -803,7 +810,8 @@ function updateProfile(){
 }
 async function logoutProfile(){
  if(storageMode==='cloud'){await switchLocal();if(storageMode==='cloud')return}
- clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudPassword=''; const menu=$('#profile-menu'),trigger=$('#profile-trigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
+ clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudPassword='';
+ const menu=$('#profile-menu'),trigger=$('#profile-trigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
  updateNav();toast('Du wurdest abgemeldet.');
 }
 function go(p){page=p;updateNav();render();window.scrollTo(0,0)}
@@ -902,7 +910,8 @@ async function forumPage(v){
  try{
   if(!cloudReady())throw Error('setup');
   const topics=await cloudFetch('/rest/v1/mva_forum_topics?select=id,category,title,body,display_name,created_at&status=eq.approved&order=created_at.desc&limit=100');
-  const content=$('#forum-content');  if(selectedForumTopic){
+  const content=$('#forum-content');
+  if(selectedForumTopic){
    const topic=topics.find(x=>x.id===selectedForumTopic);
    if(!topic){selectedForumTopic=null}else{
     const replies=await cloudFetch('/rest/v1/mva_forum_replies?select=id,body,display_name,created_at&topic_id=eq.'+encodeURIComponent(topic.id)+'&status=eq.approved&order=created_at.asc&limit=100');
@@ -1001,7 +1010,8 @@ function settings(v){
   </section>
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">✨</span><div><h2>${x.animation}</h2><p>${x.animationHint}</p></div></div>
    <label class="settings-option"><span><b>${animation?x.on:x.off}</b></span><input type="checkbox" id="settings-animation" ${animation?'checked':''}><i></i></label>
-  </section>  <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">👤</span><div><h2>${x.profile}</h2><p>${x.profileHint}</p></div></div>
+  </section>
+  <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">👤</span><div><h2>${x.profile}</h2><p>${x.profileHint}</p></div></div>
    <div class="settings-data-grid"><div><small>${x.email}</small><b>${active?esc(cloudSession.email||'—'):x.guestMode}</b></div><div><small>${active?x.cloud:x.guestMode}</small><b>${active?'✓':'—'}</b></div><div><small>${x.entries}</small><b>${db.entries.length}</b></div><div><small>${x.devices}</small><b>${db.devices.length}</b></div><div><small>${x.materials}</small><b>${db.strains.length}</b></div><div><small>${x.photos}</small><b>${db.photos.length}</b></div></div>
    <button class="btn soft" data-page="backup">${x.backup}</button>
   </section>
@@ -1100,7 +1110,8 @@ function compress(file,done){
  let reader=new FileReader();
  reader.onerror=()=>toast('Foto konnte nicht gelesen werden.');
  reader.onload=()=>{
-  let image=new Image();  image.onerror=()=>toast('Bildformat konnte nicht verarbeitet werden.');
+  let image=new Image();
+  image.onerror=()=>toast('Bildformat konnte nicht verarbeitet werden.');
   image.onload=()=>{
    try{
     const canvas=document.createElement('canvas'),context=canvas.getContext('2d');
@@ -1199,7 +1210,8 @@ function courseView(c){
  const old=db.game.courses[c.id],lessons=courseLessons(c),questions=courseQuestions(c);
  const lessonMarkup=c.richLessons
   ? c.richLessons.map((lesson,i)=>`<section class="edu-lesson"><div class="edu-lesson-head"><span class="edu-lesson-number">0${i+1}</span><h3>${esc(lesson.title)}</h3></div><div class="edu-lesson-content">${lesson.html}</div></section>`).join('')
-  : `<h3>${localeText('course.lessonHeading')}</h3><ol class="course-lessons">${lessons.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`; const sourceMarkup=c.id==="ecig-structure"&&c.richLessons ? "<hr style='border:0;border-top:1px solid var(--line);margin:22px 0'><h3>Quellen und fachliche Grundlage</h3><p>Die inhaltliche Grundlage bildet dein gewünschter Wikipedia-Artikel:</p><ul><li><a href='https://de.wikipedia.org/wiki/Elektrische_Zigarette?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Elektrische Zigarette – Wikipedia</a></li><li><a href='https://de.wikipedia.org/wiki/Aufbau_von_elektronischen_Zigaretten?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Aufbau von elektronischen Zigaretten – Wikipedia</a></li></ul><p>Für die gesundheitlichen und sicherheitsbezogenen Aussagen ergänze ich seriöse Fachquellen:</p><ul><li><a href='https://www.bfr.bund.de/veroeffentlichung/e-zigaretten-alles-andere-als-harmlos/?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Bundesinstitut für Risikobewertung (BfR) – E-Zigaretten</a></li><li><a href='https://www.dkfz.de/fileadmin/user_upload/Krebspraevention/Download/pdf/Buecher_und_Berichte/2023_Risiken-von-E-Zigaretten-und-Tabakerhitzern.pdf?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Deutsches Krebsforschungszentrum – Risiken von E-Zigaretten</a></li></ul><p>Wikipedia dient als technische Einstiegsquelle, nicht als alleinige wissenschaftliche oder medizinische Autorität.</p>" : "";
+  : `<h3>${localeText('course.lessonHeading')}</h3><ol class="course-lessons">${lessons.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
+ const sourceMarkup=c.id==="ecig-structure"&&c.richLessons ? "<hr style='border:0;border-top:1px solid var(--line);margin:22px 0'><h3>Quellen und fachliche Grundlage</h3><p>Die inhaltliche Grundlage bildet dein gewünschter Wikipedia-Artikel:</p><ul><li><a href='https://de.wikipedia.org/wiki/Elektrische_Zigarette?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Elektrische Zigarette – Wikipedia</a></li><li><a href='https://de.wikipedia.org/wiki/Aufbau_von_elektronischen_Zigaretten?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Aufbau von elektronischen Zigaretten – Wikipedia</a></li></ul><p>Für die gesundheitlichen und sicherheitsbezogenen Aussagen ergänze ich seriöse Fachquellen:</p><ul><li><a href='https://www.bfr.bund.de/veroeffentlichung/e-zigaretten-alles-andere-als-harmlos/?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Bundesinstitut für Risikobewertung (BfR) – E-Zigaretten</a></li><li><a href='https://www.dkfz.de/fileadmin/user_upload/Krebspraevention/Download/pdf/Buecher_und_Berichte/2023_Risiken-von-E-Zigaretten-und-Tabakerhitzern.pdf?utm_source=chatgpt.com' target='_blank' rel='noopener noreferrer'>Deutsches Krebsforschungszentrum – Risiken von E-Zigaretten</a></li></ul><p>Wikipedia dient als technische Einstiegsquelle, nicht als alleinige wissenschaftliche oder medizinische Autorität.</p>" : "";
  const quizMarkup=questions.map((q,i)=>`<div class="formrow course-question" style="margin:14px 0"><label>${i+1}. ${esc(q[0])}</label>${q[1].map((a,j)=>`<label style="font-weight:400"><input type="radio" name="cq${i}" value="${j}" style="width:auto"> ${esc(a)}</label>`).join('')}</div>`).join('');
  const quizIntro=c.quizIntro
   ? "<p class='subheading'>"+esc(c.quizIntro)+"</p>"
@@ -1298,7 +1310,8 @@ async function renderCannabisCourse(c,step){
    const source=await response.text(),doc=new DOMParser().parseFromString(source,'text/html'),article=doc.querySelector('article.tafel, section.tafel');
    if(!article)throw new Error('Tafelinhalt nicht gefunden');
    article.querySelectorAll('[style]').forEach(node=>node.removeAttribute('style'));
-   // The standalone exhibition keeps its own navigation and footer; the embedded course uses the app controls.    article.querySelectorAll('script,style,iframe,form,.tafel-navigation,footer').forEach(node=>node.remove());
+   // The standalone exhibition keeps its own navigation and footer; the embedded course uses the app controls.
+    article.querySelectorAll('script,style,iframe,form,.tafel-navigation,footer').forEach(node=>node.remove());
    cannabisPanelCache[number]=article.innerHTML;
   }
   if(page!=='learn'||!v.isConnected)return;
@@ -1397,7 +1410,8 @@ function controlledVapingStep(v,n){
      '<div class="cv-balance-question"><h4>(b) '+copy.b+'</h4>'+number(cat,'b',copy.number,data.b)+'</div>'+
      '<div class="cv-balance-question"><h4>(c) '+copy.c+'</h4>'+choices(cat,'c',data.cChoice)+
       '<label class="cv-balance-field"><span>'+copy.days+'</span><input class="field" type="number" min="0" max="7" step="1" inputmode="numeric" data-cv3-cat="'+cat+'" data-cv3-field="cDays" value="'+esc(data.cDays??'')+'" placeholder="0"></label>'+textarea(cat,'cWhy',copy.cwhy,data.cWhy)+'</div>'+
-     '<div class="cv-balance-question"><h4>(d) '+copy.d+'</h4>'+choices(cat,'d',data.dChoice)+textarea(cat,'dWhy',copy.dwhy,data.dWhy)+'</div>'+     '<div class="cv-balance-question"><h4>(e) '+copy.e+'</h4>'+textarea(cat,'e',copy.e,data.e)+'</div>'+
+     '<div class="cv-balance-question"><h4>(d) '+copy.d+'</h4>'+choices(cat,'d',data.dChoice)+textarea(cat,'dWhy',copy.dwhy,data.dWhy)+'</div>'+
+     '<div class="cv-balance-question"><h4>(e) '+copy.e+'</h4>'+textarea(cat,'e',copy.e,data.e)+'</div>'+
      '<div class="cv-balance-question"><h4>(f) '+copy.f+'</h4>'+textarea(cat,'f',copy.f,data.f)+'</div>'+
      '<div class="cv-balance-question"><h4>(g) '+copy.g+'</h4>'+textarea(cat,'g',copy.g,data.g)+'</div></section>';
    }).join(''):'<p class="muted">'+(lang==='en'?'No categories are currently active.':lang==='fr'?'Aucune catégorie n’est actuellement active.':'Aktuell ist keine Konsumkategorie aktiviert.')+'</p>')+
@@ -1496,7 +1510,8 @@ function controlledVaping(v){
  const entries=db.entries.filter(e=>days.includes(e.date));
  const nextMonday=new Date(monday);nextMonday.setDate(monday.getDate()+7);
  const nextSunday=new Date(nextMonday);nextSunday.setDate(nextMonday.getDate()+6);
- const nextKey=iso(nextMonday); const dateDE=value=>localDate(value).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+ const nextKey=iso(nextMonday);
+ const dateDE=value=>localDate(value).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
  const weekLabel=(start,end)=>'Woche vom: '+dateDE(start)+' bis: '+dateDE(end);
  const goals=db.controlledVaping?.weeklyGoals||{};
  const target=goals[days[0]]||{},nextTarget=goals[nextKey]||{};
@@ -1595,7 +1610,8 @@ async function runCloudAudit(){
  button.disabled=true;result.textContent='Bestand wird lokal und ausschließlich lesend geprüft …';
  try{
   let auditSnapshot=db,sourceLabel='Aktueller lokaler Spielstand',cloudDiffers=false;
-  if(storageMode==='cloud'){   const payload=await cloudRead();
+  if(storageMode==='cloud'){
+   const payload=await cloudRead();
    if(!payload)throw Error('Für dieses Konto wurde noch kein gespeicherter Cloud-Spielstand gefunden.');
    auditSnapshot=await decryptCloud(payload);
    if(!auditSnapshot||typeof auditSnapshot!=='object'||!Array.isArray(auditSnapshot.entries)||!Array.isArray(auditSnapshot.devices))throw Error('Der gespeicherte Cloud-Spielstand hat keine gültige Struktur.');
@@ -1694,7 +1710,8 @@ async function mergeMissingDiaryEntries(){
   await access.write('entries',merged,current.revision);
   const verified=await access.read('entries');
   if(!verified.exists||!Array.isArray(verified.data)||verified.data.length!==mergePlan.totalCount||!cloudSnapshotsEqual(verified.data,merged)){
-   throw Error('Die Rückleseprüfung der Tagebuchgruppe ist fehlgeschlagen. Bitte nicht erneut starten; zuerst den Status prüfen.');  }
+   throw Error('Die Rückleseprüfung der Tagebuchgruppe ist fehlgeschlagen. Bitte nicht erneut starten; zuerst den Status prüfen.');
+  }
   result.textContent='Erfolgreich: '+mergePlan.missingCount+' fehlende Tagebucheinträge wurden ergänzt. Alle '+mergePlan.totalCount+' Einträge wurden erneut entschlüsselt und geprüft. Die '+mergePlan.existingCount+' vorhandenen Einträge blieben inhaltlich unverändert. Alter Cloud-Spielstand, Medien, XP und alle anderen Datengruppen wurden nicht verändert.';
  }catch(error){
   console.error('Sichere Ergänzung fehlender Tagebucheinträge fehlgeschlagen:',error);
@@ -1793,7 +1810,8 @@ async function runCloudGroupsMigration(){
    const verified=after[type];
    if(!verified?.exists||!cloudSnapshotsEqual(verified.data,expected[type])){
     throw Error('Read-back-Prüfung für „'+type+'“ fehlgeschlagen. Der atomare Schreibvorgang wurde nicht als vollständig bestätigt; bitte Status prüfen.');
-   }  }
+   }
+  }
   const finalReport=window.MVACloudMigrationCodec.compare(legacy,after);
   if(!finalReport.complete)throw Error('Nachprüfung unvollständig. Fehlend: '+finalReport.missing.join(', ')+'; abweichend: '+finalReport.mismatched.join(', ')+'. Der bisherige Cloud-Spielstand bleibt erhalten.');
   result.textContent='Erfolgreich: Alle sieben Datengruppen stimmen nach erneutem Lesen und Entschlüsseln mit dem bisherigen Cloud-Spielstand überein. Die Legacy-Sicherung wurde nicht verändert.';
@@ -1892,7 +1910,8 @@ function cloudEntryAudit(oldEntries,newEntries){
    const populated=fields.filter(key=>entry[key]!==undefined&&entry[key]!==null&&String(entry[key]).trim()!=="");
    const dateValues=[];
    const scan=value=>{
-    if(!value||typeof value!=="object")return;    for(const [key,item] of Object.entries(value)){
+    if(!value||typeof value!=="object")return;
+    for(const [key,item] of Object.entries(value)){
      if(/date|created|timestamp|time|datum/i.test(key)){
       if(typeof item==="string"){
        const match=item.match(/\d{4}-\d{2}-\d{2}/)||item.match(/\d{2}\.\d{2}\.\d{4}/);
@@ -1991,7 +2010,8 @@ async function runCloudGroupsAudit(){
    if(audit.inlineMediaCount>0){
     const media=createCloudMediaResolver().media;
     const check=await window.MVACloudMediaMigration.verifyExistingReferences(legacySnapshot,records,ref=>media.download(ref));
-    if(check.total===audit.inlineMediaCount&&check.verified===check.total&&!check.missing&&!check.different&&!check.unavailable){     const reused=await window.MVACloudMediaMigration.reuseVerifiedReferences(legacySnapshot,records,ref=>media.download(ref));
+    if(check.total===audit.inlineMediaCount&&check.verified===check.total&&!check.missing&&!check.different&&!check.unavailable){
+     const reused=await window.MVACloudMediaMigration.reuseVerifiedReferences(legacySnapshot,records,ref=>media.download(ref));
      if(reused.stats.reusedCount!==check.total)throw Error('Medienabgleich unvollständig.');
      legacySnapshot=reused.snapshot;
      verifiedMedia=check.total;
@@ -2090,7 +2110,8 @@ function validBackup(x){
   if(x.game.courses&&Object.values(x.game.courses).some(v=>!isRecord(v)||
    (v.passed!==undefined&&typeof v.passed!=='boolean')||
    (v.score!==undefined&&(!Number.isFinite(v.score)||v.score<0||v.score>100))||
-   (v.date!==undefined&&typeof v.date!=='string')))return false; }
+   (v.date!==undefined&&typeof v.date!=='string')))return false;
+ }
  if(x.controlledVaping!==undefined&&!isRecord(x.controlledVaping))return false;
  return true;
 }
