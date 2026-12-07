@@ -27,6 +27,17 @@
 
 ## Weitere Preview-Erweiterungen (07.12.2026)
 
+### Freiwillige Projektunterstützung – PayPal
+- [x] PayPal-Geschäftskonto und offizieller Zahlungslink eingerichtet (Nutzerbestätigung).
+- [x] Externen Zahlungslink in App-Einstellungen und Infoseite integriert (DE/EN/FR; Commits 87807c0, 6ac9f34, 6b4bd71, 74f0100); kein Zahlungs-SDK.
+- [x] Zahlungsseite mit frei wählbarem Betrag, PayPal, Apple Pay sowie Debit-/Kreditkarten per Nutzerscreenshot bestätigt; erste Testzahlung über 0,01 EUR am 07.12.2026 in den Geschäftsaktivitäten sichtbar. Endgültiger Status, Gebühren und einzelne Zahlungsarten nicht separat geprüft.
+- [x] Datenschutz-Arbeitsentwurf und Datensicherheitsblatt um externe Zahlungsabwicklung ergänzt.
+- [ ] Live-Links und mobile Darstellung in Preview prüfen; endgültigen Zahlungsstatus und Gebühren kontrollieren.
+- [ ] PayPal schriftlich um Bestätigung bitten, dass freiwillige Unterstützung der kostenlosen Informations- und Tagebuch-App mit Vaping-/Cannabisbezug zulässig ist; kein Warenverkauf. Nutzungsrichtlinie und Bedingungen der alternativen Zahlungsarten beachten. Vor öffentlicher Bewerbung klären.
+- [ ] Steuerliche Einordnung und Aufbewahrungsfristen klären; Einnahmen, Gebühren und Ausgaben dokumentieren; Geschäftskonto mit Mehrfaktor-Authentifizierung absichern.
+- [ ] Rechtstexte final prüfen und erst nach ausdrücklicher Freigabe in Production übernehmen.
+
+
 ### Kontrolliert Vapen – Schritt 4
 - [x] Abschnitt „Konsumregeln“ mit sechs mehrzeiligen Eingabefeldern und großem Notizfeld am Ende des bestehenden Kapitels ergänzt; DE/EN/FR; Speichern über die vorhandene Datengruppe controlledVaping (Commit `4a13b5a`, Cache-Version `6f6c0d4`).
 - [ ] Darstellung, Speichern, Neuladen und Cloud-/Lokal-Regression im Browser prüfen.
