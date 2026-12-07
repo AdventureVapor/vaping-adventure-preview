@@ -1,6 +1,31 @@
 # Vaping Adventure – Roadmap
 
-## Cloud-Speicherung – aktueller Stand (06.12.2026)
+## Cloud-Speicherung – Fortschrittsprotokoll (07.12.2026)
+
+**Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
+
+### Erledigt und nachgewiesen
+- [x] PR [#183](https://github.com/AdventureVapor/vaping-adventure-preview/pull/183) gemergt (Merge-Commit `573def6`): Abmelden vom ausdrücklichen lokalen Speicherwechsel getrennt; Cloud-Änderungen werden vor der Abmeldung bestätigt, der lokale Spielstand wird wiederhergestellt, die dauerhafte Erfolgsmeldung mit sieben Datengruppen entfällt. Sicherheitswarnungen bleiben erhalten.
+- [x] Automatisierter Cloud-Regressionstest nach Anpassung der veralteten Erwartung an die Login-Meldung bestanden: [GitHub Actions 47714162764](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47714162764).
+- [x] Testkonto 2: Erstellen, Bearbeiten und Löschen eines Testeintrags durch Nutzer bestätigt; Abruf in einem privaten Browserfenster ohne vorherigen lokalen Bestand erfolgreich.
+- [x] Testkonto 2: Nur-Lese-Abgleich zeigte 9 Legacy- und 10 getrennte Einträge, alle 9 ursprünglichen IDs erhalten, keine doppelten IDs oder abweichenden Felder bei gemeinsamen IDs; 3 statt 2 Sorten, 46 statt 40 XP, zusätzliche Kategorieeinstellung. Neuere Gruppen nicht durch Legacy überschreiben. 1/1 Medien bytegenau bestätigt.
+- [x] Smartphone und PC zeigten denselben Bestand; ein weiterer Testeintrag wurde geräteübergreifend bestätigt (11 Einträge).
+- [x] Nutzer bestätigte praktischen Abmeldetest nach PR #183 und Kontowechsel zwischen Testkonten 1 und 2; 11 Einträge in Testkonto 2 weiterhin vorhanden. Pages-Deploy-Protokoll zu #183 nicht unabhängig bestätigt.
+- [x] Dokumentationskonto: Hauptversion zeigte 87 Einträge, 21 Geräte, 5 Sorten, 4 Fotos. JSON-Backup heruntergeladen (Nutzerbestätigung; Dateiinhalt nicht unabhängig geprüft).
+- [x] Dokumentationskonto: Preview-Nur-Lese-Abgleich 7/7 Datengruppen vollständig identisch; 7/7 Mediendateien bytegenau bestätigt (2 PDF-Anleitungen, 1 Gerätebild, 4 Galerie-Fotos), keine fehlenden/abweichenden Referenzen und keine Schreibzugriffe.
+- [x] Auth-Kontometadaten im Supabase-Dashboard geprüft: beide Freigabekennzeichen `mva_preview_runtime` und `mva_legacy_writes_blocked` fehlen. Automatisches Laden ohne Auswahlfenster allein gilt daher nicht als technischer Freigabenachweis.
+- [x] Supabase-Leseprüfungen: RLS auf `public.mva_saves` aktiviert; eigene Lese-/Insert-/Update-Richtlinien vorhanden; keine benutzerdefinierten Trigger gefunden.
+- [x] Nutzer führte Entzug der direkten TRUNCATE-/TRIGGER-Rechte für `anon` und `authenticated` auf `public.mva_saves` aus; anschließende Abfrage ergab keine entsprechenden direkten Grants. Effektive Rechte über Rollenvererbung und tatsächliche Schreibsperre separat prüfen.
+
+### Offen – in dieser Reihenfolge
+- [ ] Vorhandene SQL-Migration für gezielten Legacy-Schreibschutz überprüfen und auf isoliertem System testen (auch alte Tokens/Sitzungen, INSERT/UPDATE/DELETE, unveränderte Leserechte, nicht umgestellte Konten, neuer Adapter und Rückweg).
+- [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
+- [ ] Dokumentationskonto vor Freigabe erneut lesend abgleichen; CSV-Sicherung und vorhandenen Wiederherstellungscode bestätigen. Keine erneute Migration bei weiterhin vollständiger Übereinstimmung erforderlich.
+- [ ] Freigabekennzeichen gezielt und kontrolliert setzen; neuen Adapter sowie serverseitigen Schutz bestätigen. Ersten eindeutig markierten Eintrag speichern, in frischer Sitzung und auf zweitem Gerät zurücklesen.
+- [ ] Bereits vor #183 versehentlich lokal kopierte Cloud-Daten gesondert absichern; keine automatische Löschung. Bewussten lokalen Export und Fehlerfälle auf Mobilgerät weiter prüfen.
+- [ ] Allgemeine Release-Freigabe und Production-Übernahme erst nach bestandenen Abschlussprüfungen und ausdrücklicher Freigabe.
+
+## Cloud-Speicherung – historischer Stand (06.12.2026)
 - [x] PR #159 am 01.12.2026 gemergt (Merge-Commit `dece1cef`); der fehlende `await` bei der asynchronen Medienprüfung ist behoben. CI und Pages-Deploy dieses PRs bestanden in Run 47566675563 (Commit `708d365`).
 - [x] Zuletzt erfolgreich veröffentlichte Preview-App: Commit `5acc2e9`; Pages-Deploy bestanden (GitHub Actions Run 47695544205, 06.12.2026).
 - [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
@@ -26,7 +51,7 @@
 - [x] Nutzer bestätigt: Wiederherstellungscode für Preview-Testkonto 2 erfolgreich erneuert und gesichert (04.12.2026).
 - [ ] Zwei weitere Preview-Testkonten mit verlorenem Code prüfen; Nutzer prüft deren Zugang selbst.
 - [ ] Ältere App-Versionen und Rückweg vor breiter Freigabe absichern.
-- [x] PR #175 in Preview-`main` gemergt: beim Abmelden werden die sieben Cloud-Gruppen nach dem Mediendownload erneut geprüft; IndexedDB-Sicherung und bytegleicher Read-back laufen in einer Transaktion. Ändert sich der aktive Spielstand während des Schreibens, wird die Transaktion abgebrochen und die bisherige lokale Sicherung bleibt erhalten.
+- [x] PR #175 in Preview-`main` gemergt: beim ausdrücklichen Speicherwechsel (seit PR #183 von Abmelden getrennt) werden die sieben Cloud-Gruppen nach dem Mediendownload erneut geprüft; IndexedDB-Sicherung und bytegleicher Read-back laufen in einer Transaktion. Ändert sich der aktive Spielstand während des Schreibens, wird die Transaktion abgebrochen und die bisherige lokale Sicherung bleibt erhalten.
 - [x] GitHub Actions Run 47680481057 bestanden: SQL, Browser-, Preview-Cloud-, Education- und Mobile-Liquidläufe grün.
 - [x] Pages-Deploy des PR #175 erfolgreich (GitHub Actions Run 47680643621).
 - [x] Manuellen Wechsel von Cloud zu lokal auf diesem PC mit Testkonto 2 erfolgreich bestätigt (Nutzerbestätigung nach JSON-Backup; lokaler Speicher wurde aktiviert).
@@ -42,7 +67,7 @@
 - [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
 - [x] PR #169 wurde gemergt; PR #173 ergänzt den Schutz für veraltete Clients und Recovery. Die SQL-Migration wurde im gemeinsamen Supabase-Projekt noch nicht angewendet.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
-- [ ] Dokumentationskonto zunächst ausschließlich lesend prüfen: Identität, bisheriger Spielstand, alle sieben Gruppen und Medienabgleich. Vor einer Schreibfreigabe ein vollständiges Backup erstellen.
+- [x] Dokumentationskonto ausschließlich lesend geprüft: bisheriger Spielstand, 7/7 Gruppen und 7/7 Medien bestätigt; JSON-Backup laut Nutzer heruntergeladen. Erneute Prüfung unmittelbar vor Freigabe erforderlich.
 - [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
@@ -73,7 +98,7 @@
 
 Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowie noch offene Prüfungen. Ein Häkchen bedeutet, dass die Funktion umgesetzt und – soweit sinnvoll – erfolgreich geprüft wurde.
 
-## Versionsübersicht – Stand 06.12.2026
+## Versionsübersicht – Stand 07.12.2026
 
 | Version | Status | Kurzüberblick |
 |---|---|---|
@@ -177,7 +202,7 @@ Die getrennte Cloud-Speicherung ist in Preview inzwischen an den regulären Lade
 - [x] Live-Speicherung und Neuanmeldung auf freigeschalteten Preview-Testkonten bestätigt; Änderungen zwischen PC und Handy wurden nach erneutem Laden wiedergefunden.
 - [x] Gleichzeitiges Bearbeiten mit veralteter Revision getestet: Der Versionskonflikt stoppte das zweite Schreiben, der zuerst gespeicherte Stand blieb erhalten.
 - [x] Haupt-Testkonto vor der Freischaltung nur lesend abgeglichen: 7/7 Gruppen und beide Fotos stimmten bytegenau; anschließend freigeschaltetes Konto im Preview geladen und ein markierter Testeintrag nach Neuanmeldung bestätigt.
-- [x] PR #175 schützt die lokale Rücksicherung beim Abmelden durch erneute Cloud-Prüfung, transaktionales IndexedDB-Schreiben und bytegleichen Read-back.
+- [x] PR #175 schützt die lokale Rücksicherung beim ausdrücklichen Speicherwechsel (seit PR #183 von Abmelden getrennt) durch erneute Cloud-Prüfung, transaktionales IndexedDB-Schreiben und bytegleichen Read-back.
 - [x] SQL- und Browser-Simulationen für Schreibsperre, Passwortwechsel/-wiederherstellung und Recovery bestanden; die SQL-Schreibsperre wurde im gemeinsamen Supabase-Projekt nicht aktiviert.
 - [ ] Lokalen Speicherwechsel auf PC und Handy manuell bestätigen.
 - [ ] Zugang und Wiederherstellungscodes der zwei weiteren Preview-Testkonten prüfen; Nutzer prüft den Zugang.
