@@ -127,5 +127,22 @@ async function preparePortableLegacySnapshot(records,{download,assertSession}={}
  const portable=await visit(snapshot);assertSession();
  return {snapshot:portable,revisions,mediaCount};
 }
-window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById,prepareLegacySnapshot,preparePortableLegacySnapshot});
+// Prepare and verify an encrypted legacy payload without writing it anywhere.
+// The caller must supply the actual legacy-format encryption/decryption adapters
+// and read the authoritative group revisions again after encryption.
+async function prepareEncryptedLegacySnapshot(records,{download,assertSession,encrypt,decrypt,readRecords}={}){
+ if(typeof encrypt!=="function"||typeof decrypt!=="function"||typeof readRecords!=="function")throw Error("Verschlüsselungs- oder Revisionsadapter fehlt.");
+ const portable=await preparePortableLegacySnapshot(records,{download,assertSession});
+ const expected=JSON.stringify(canonical(portable.snapshot));
+ assertSession();
+ const payload=await encrypt(clone(portable.snapshot));assertSession();
+ if(!payload||![1,2].includes(payload.v)||typeof payload.iv!=="string"||!payload.iv||typeof payload.ciphertext!=="string"||!payload.ciphertext||(payload.v===1&&(typeof payload.salt!=="string"||!payload.salt))||(payload.v===2&&payload.envelope?.v!==1))throw Error("Ungültiges verschlüsseltes Altformat.");
+ const decoded=await decrypt(clone(payload));assertSession();
+ if(JSON.stringify(canonical(decoded))!==expected)throw Error("Entschlüsselungsprüfung fehlgeschlagen.");
+ const current=prepareLegacySnapshot(await readRecords());assertSession();
+ const original=prepareLegacySnapshot(records);
+ if(JSON.stringify(canonical(current.revisions))!==JSON.stringify(canonical(portable.revisions))||JSON.stringify(canonical(current.snapshot))!==JSON.stringify(canonical(original.snapshot)))throw Error("Cloud-Daten während der Vorbereitung geändert. Sicherheitsstopp.");
+ return {payload:clone(payload),revisions:portable.revisions,mediaCount:portable.mediaCount,verified:true};
+}
+window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById,prepareLegacySnapshot,preparePortableLegacySnapshot,prepareEncryptedLegacySnapshot});
 })();
