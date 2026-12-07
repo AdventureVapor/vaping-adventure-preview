@@ -4,6 +4,26 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#f5f4ef"><meta name="description" content="Dein privates Vaping-Tagebuch mit lokalem Speicher und optionaler clientseitig verschlüsselter Cloud.">
   <title>My Vaping Adventure</title><link rel="stylesheet" href="style.css?v=20261205-liquid-learning">
+<style id="mobile-navigation-art">
+@media(max-width:650px){
+.mobile-nav button[data-page="home"],.more-link[data-page="home"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:0%}
+.mobile-nav button[data-page="diary"],.more-link[data-page="diary"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:100%;--mobile-art-y:0%}
+.mobile-nav button[data-page="strains"],.more-link[data-page="strains"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:33.333333333333336%}
+.mobile-nav button[data-page="devices"],.more-link[data-page="devices"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:100%;--mobile-art-y:33.333333333333336%}
+.mobile-nav button[data-page="gallery"],.more-link[data-page="gallery"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:66.66666666666667%}
+.mobile-nav button[data-page="forum"],.more-link[data-page="forum"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:100%;--mobile-art-y:66.66666666666667%}
+.mobile-nav button[data-page="guestbook"],.more-link[data-page="guestbook"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:100%}
+.mobile-nav button[data-page="contact"],.more-link[data-page="contact"]{--mobile-art:url("Bilder/personal-nav.webp");--mobile-art-x:100%;--mobile-art-y:100%}
+.mobile-nav button[data-page="quests"],.more-link[data-page="quests"]{--mobile-art:url("Bilder/adventure-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:0%}
+.mobile-nav button[data-page="learn"],.more-link[data-page="learn"]{--mobile-art:url("Bilder/adventure-nav.webp");--mobile-art-x:100%;--mobile-art-y:0%}
+.mobile-nav button[data-page="controlledVaping"],.more-link[data-page="controlledVaping"]{--mobile-art:url("Bilder/adventure-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:33.333333333333336%}
+.mobile-nav button[data-page="plantCatalog"],.more-link[data-page="plantCatalog"]{--mobile-art:url("Bilder/adventure-nav.webp");--mobile-art-x:100%;--mobile-art-y:33.333333333333336%}
+.mobile-nav button[data-page="settings"],.more-link[data-page="settings"]{--mobile-art:url("Bilder/adventure-nav.webp");--mobile-art-x:42.857143%;--mobile-art-y:66.66666666666667%}
+.mobile-nav button:is([data-page="home"],[data-page="diary"],[data-page="strains"],[data-page="devices"],[data-page="gallery"],[data-page="forum"],[data-page="guestbook"],[data-page="contact"],[data-page="quests"],[data-page="learn"],[data-page="controlledVaping"],[data-page="plantCatalog"],[data-page="settings"]){font-size:0;gap:2px}
+.mobile-nav button:is([data-page="home"],[data-page="diary"],[data-page="strains"],[data-page="devices"],[data-page="gallery"],[data-page="forum"],[data-page="guestbook"],[data-page="contact"],[data-page="quests"],[data-page="learn"],[data-page="controlledVaping"],[data-page="plantCatalog"],[data-page="settings"])::before{content:"";display:block;width:32px;height:30px;flex:none;background:var(--mobile-art) var(--mobile-art-x) var(--mobile-art-y)/800% 400% no-repeat;border-radius:4px}
+.more-link:is([data-page="home"],[data-page="diary"],[data-page="strains"],[data-page="devices"],[data-page="gallery"],[data-page="forum"],[data-page="guestbook"],[data-page="contact"],[data-page="quests"],[data-page="learn"],[data-page="controlledVaping"],[data-page="plantCatalog"],[data-page="settings"]) .more-icon{font-size:0;background:var(--mobile-art) var(--mobile-art-x) var(--mobile-art-y)/800% 400% no-repeat}
+}
+</style>
 </head>
 <body>
 <header class="topbar"><button class="brand" data-page="home"><span class="mark"><img src="https://raw.githubusercontent.com/AdventureVapor/vaping-adventure/main/Bilder/logo.png" alt="Vaping Adventure Logo"></span><span><small data-i18n-key="brand.tagline">DEIN PRIVATES TAGEBUCH</small></span></button><div class="topright"><span class="local" id="storage-status"><i></i> Nur auf diesem Gerät</span><button class="help-trigger" id="open-help" type="button" aria-label="Hilfe-Bibliothek öffnen" title="Hilfe-Bibliothek"><span aria-hidden="true">?</span><b>Hilfe</b></button><div class="profile-wrap"><button class="profile-trigger" id="profile-trigger" type="button" aria-label="Profilmenü öffnen" aria-expanded="false"><span id="profile-initial">G</span></button><div class="profile-menu" id="profile-menu" hidden></div></div></div></header>
