@@ -84,5 +84,21 @@ function compare(legacySnapshot,records){
  const mismatched=status.filter(item=>item.exists&&!item.matches).map(item=>item.type);
  return {readOnly:true,total:TYPES.length,existingCount,matchingCount,missing,mismatched,complete:existingCount===TYPES.length&&matchingCount===TYPES.length};
 }
-window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById});
+// Strict reconstruction for rollback preparation only. Never default missing data.
+function prepareLegacySnapshot(records){
+ if(!records||typeof records!=="object"||Array.isArray(records))throw Error("Ungültige Rückführungsdaten.");
+ if(Object.keys(records).some(key=>!TYPES.includes(key)))throw Error("Unbekannte Datengruppe. Sicherheitsstopp.");
+ const groups={};
+ for(const type of TYPES){
+  const record=records[type];
+  if(!record||record.exists!==true||!Number.isSafeInteger(record.revision)||record.revision<1||!Object.prototype.hasOwnProperty.call(record,"data")||record.data==null)throw Error("Unvollständige Datengruppe: "+type);
+  groups[type]=record.data;
+ }
+ const snapshot=split(groups);
+ for(const type of TYPES){
+  if(JSON.stringify(canonical(snapshot[type]))!==JSON.stringify(canonical(groups[type])))throw Error("Rückführungsabweichung: "+type);
+ }
+ return {snapshot,revisions:Object.fromEntries(TYPES.map(type=>[type,records[type].revision]))};
+}
+window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById,prepareLegacySnapshot});
 })();
