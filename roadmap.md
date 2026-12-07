@@ -29,6 +29,10 @@
 
 ## Weitere Preview-Erweiterungen (07.12.2026)
 
+### Infoseite – Projektvorstellung
+- [x] Funktionsübersicht auf zehn Kacheln erweitert, Projektgeschichte, Technik und Sprachen ergänzt (DE/EN/FR); Preview-Funktionen als solche gekennzeichnet. Leitbild bleibt unverändert.
+- [ ] Live-Darstellung, Sprachwechsel und Links prüfen. Production unverändert; Cloud-Freigabe bleibt vorrangig.
+
 ### Leitbild und gesellschaftliche Werte
 - [x] Bestehendes Leitbild um Gleichberechtigung und Teilhabe, Solidarität und Zusammenhalt, Schutz und Antidiskriminierung ergänzt; Selbstbestimmung vertieft. Deutsche, englische und französische Texte in der Infoseite umgesetzt.
 - [ ] Live-Darstellung und Sprachwechsel prüfen; Werte bei Community-Regeln, Moderation und barrierearmer Gestaltung berücksichtigen. Production unverändert.
