@@ -56,6 +56,45 @@ begin
 end $$;
 reset role;
 
+-- Simulate an existing session whose JWT still has the old app metadata.
+-- The guard must use current server-side metadata, not stale JWT claims.
+set role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
+select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated","app_metadata":{"mva_legacy_writes_blocked":false}}',false);
+reset role;
+update auth.users set raw_app_meta_data = '{"mva_legacy_writes_blocked":true}'
+where id = '22222222-2222-4222-8222-222222222222';
+set role authenticated;
+do $
+begin
+  begin
+    update public.mva_saves set payload = '{"state":"stale session"}' where user_id = auth.uid();
+    raise exception 'Stale session bypassed guard';
+  exception when sqlstate 'P0001' then
+    if sqlerrm <> 'MVA_LEGACY_WRITE_BLOCKED' then raise; end if;
+  end;
+  if (select payload from public.mva_saves where user_id = auth.uid())
+      is distinct from '{"state":"updated"}'::jsonb then
+    raise exception 'Stale session changed legacy payload';
+  end if;
+end $;
+reset role;
+-- Verify that removing the server flag restores writes for this account.
+-- This tests permissions only, not conversion of newer grouped data.
+update auth.users set raw_app_meta_data = '{}'::jsonb
+where id = '22222222-2222-4222-8222-222222222222';
+set role authenticated;
+update public.mva_saves set payload = '{"state":"unblocked"}' where user_id = auth.uid();
+do $
+begin
+  if (select payload from public.mva_saves where user_id = auth.uid())
+      is distinct from '{"state":"unblocked"}'::jsonb then
+    raise exception 'Unblocked account could not save';
+  end if;
+end $;
+reset role;
+select set_config('request.jwt.claims','{}',false);
+
 -- Deleting an Auth account still cascades: its metadata row is already gone.
 delete from auth.users where id = '11111111-1111-4111-8111-111111111111';
 do $$
