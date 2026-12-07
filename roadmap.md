@@ -25,6 +25,24 @@
 - [ ] Bereits vor #183 versehentlich lokal kopierte Cloud-Daten gesondert absichern; keine automatische Löschung. Bewussten lokalen Export und Fehlerfälle auf Mobilgerät weiter prüfen.
 - [ ] Allgemeine Release-Freigabe und Production-Übernahme erst nach bestandenen Abschlussprüfungen und ausdrücklicher Freigabe.
 
+## Weitere Preview-Erweiterungen (07.12.2026)
+
+### Kontrolliert Vapen – Schritt 4
+- [x] Abschnitt „Konsumregeln“ mit sechs mehrzeiligen Eingabefeldern und großem Notizfeld am Ende des bestehenden Kapitels ergänzt; DE/EN/FR; Speichern über die vorhandene Datengruppe controlledVaping (Commit `4a13b5a`, Cache-Version `6f6c0d4`).
+- [ ] Darstellung, Speichern, Neuladen und Cloud-/Lokal-Regression im Browser prüfen.
+
+### Datenschutz und Datensicherheit – vor allgemeiner Veröffentlichung
+- [x] [Datenschutzerklärung](datenschutz.html) als gekennzeichneten Arbeitsentwurf erstellt (Commit `48bdff8`): Verantwortlicher, Datenarten, Rechtsgrundlagen, lokale Speicherung, Cloud, sensible Angaben, Empfänger, Betroffenenrechte und Löschung.
+- [x] [Datensicherheitsblatt](datensicherheit.html) erstellt (Commit `924c964`): Verschlüsselung, Schlüsselableitung, sieben Datengruppen, Wiederherstellung, Sicherheitsgrenzen und offene Prüfungen.
+- [x] Beide Dokumente in App, Infoseite und Impressum verlinkt (Commits `acfca01`, `7d0461e`, `38f2134`).
+- [ ] Live-Veröffentlichung, Links, mobile Darstellung und Navigation prüfen; englische und französische Fassungen ergänzen.
+- [ ] Rechtsprüfung und tatsächliche Umsetzung der ausdrücklichen Einwilligung samt Widerruf für sensible Cloud-Daten; Hostingregion, Auftragsverarbeitung, Unterauftragnehmer und Drittlandtransfers klären.
+- [ ] Lösch- und Aufbewahrungskonzept einschließlich Konto, Medien und Backups verifizieren; Endgerätezugriffe, externe Ressourcen, Tracking sowie Erfordernis einer Datenschutz-Folgenabschätzung und eines Datenschutzbeauftragten prüfen.
+- [ ] Unabhängige Sicherheitsprüfung und organisatorische Maßnahmen dokumentieren; Nutzungsbedingungen und übrige Rechtstexte abschließen.
+- [ ] Erst nach Klärung der relevanten offenen Datenschutz- und Sicherheitsfragen allgemeine Freigabe erteilen.
+
+Die Dokumente sind keine Bestätigung der DSGVO-Konformität. Cloud-Speicherung 1.4.1 bleibt vorrangig; Production unverändert.
+
 ## Cloud-Speicherung – historischer Stand (06.12.2026)
 - [x] PR #159 am 01.12.2026 gemergt (Merge-Commit `dece1cef`); der fehlende `await` bei der asynchronen Medienprüfung ist behoben. CI und Pages-Deploy dieses PRs bestanden in Run 47566675563 (Commit `708d365`).
 - [x] Zuletzt erfolgreich veröffentlichte Preview-App: Commit `5acc2e9`; Pages-Deploy bestanden (GitHub Actions Run 47695544205, 06.12.2026).
