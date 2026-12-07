@@ -17,6 +17,8 @@
 - [x] Supabase-Leseprüfungen: RLS auf `public.mva_saves` aktiviert; eigene Lese-/Insert-/Update-Richtlinien vorhanden; keine benutzerdefinierten Trigger gefunden.
 - [x] Nutzer führte Entzug der direkten TRUNCATE-/TRIGGER-Rechte für `anon` und `authenticated` auf `public.mva_saves` aus; anschließende Abfrage ergab keine entsprechenden direkten Grants. Effektive Rechte über Rollenvererbung und tatsächliche Schreibsperre separat prüfen.
 
+- [x] SQL-Regressionsdatei für Legacy-Schreibschutz statisch überprüft; zwei fehlerhafte Dollar-Quote-Begrenzungen korrigiert (Commit `e7256ba`). Erneuter CI-Lauf noch nicht bestätigt; keine Änderung an Supabase.
+
 ### Offen – in dieser Reihenfolge
 - [ ] Vorhandene SQL-Migration für gezielten Legacy-Schreibschutz überprüfen und auf isoliertem System testen (auch alte Tokens/Sitzungen, INSERT/UPDATE/DELETE, unveränderte Leserechte, nicht umgestellte Konten, neuer Adapter und Rückweg).
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
