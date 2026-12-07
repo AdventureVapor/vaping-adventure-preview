@@ -27,6 +27,10 @@
 
 ## Weitere Preview-Erweiterungen (07.12.2026)
 
+### Leitbild und gesellschaftliche Werte
+- [x] Bestehendes Leitbild um Gleichberechtigung und Teilhabe, Solidarität und Zusammenhalt, Schutz und Antidiskriminierung ergänzt; Selbstbestimmung vertieft. Deutsche, englische und französische Texte in der Infoseite umgesetzt.
+- [ ] Live-Darstellung und Sprachwechsel prüfen; Werte bei Community-Regeln, Moderation und barrierearmer Gestaltung berücksichtigen. Production unverändert.
+
 ### Freiwillige Projektunterstützung – PayPal
 - [x] PayPal-Geschäftskonto und offizieller Zahlungslink eingerichtet (Nutzerbestätigung).
 - [x] Externen Zahlungslink in App-Einstellungen und Infoseite integriert (DE/EN/FR; Commits 87807c0, 6ac9f34, 6b4bd71, 74f0100); kein Zahlungs-SDK.
