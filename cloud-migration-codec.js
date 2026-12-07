@@ -100,5 +100,32 @@ function prepareLegacySnapshot(records){
  }
  return {snapshot,revisions:Object.fromEntries(TYPES.map(type=>[type,records[type].revision]))};
 }
-window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById,prepareLegacySnapshot});
+// Read-only media materialization; download must use the authenticated AES-GCM adapter.
+async function preparePortableLegacySnapshot(records,{download,assertSession}={}){
+ if(typeof download!=="function"||typeof assertSession!=="function")throw Error("Rückführungsadapter fehlt.");
+ assertSession();
+ const {snapshot,revisions}=prepareLegacySnapshot(records);
+ let mediaCount=0;
+ async function visit(value){
+  assertSession();
+  if(Array.isArray(value)){const result=[];for(const item of value)result.push(await visit(item));return result;}
+  if(value&&typeof value==="object"){
+   if(value.storage==="supabase"){
+    if(value.v!==1||typeof value.path!=="string"||!value.path||typeof value.mime!=="string"||!/^(image\/[a-z0-9.+-]+|application\/pdf)$/i.test(value.mime)||!Number.isSafeInteger(value.size)||value.size<1)throw Error("Ungültige Medienreferenz bei Rückführung.");
+    const blob=await download(value);assertSession();
+    if(!(blob instanceof Blob)||blob.size!==value.size||blob.type!==value.mime)throw Error("Mediengröße oder Dateityp weicht ab.");
+    const bytes=new Uint8Array(await blob.arrayBuffer());assertSession();
+    let binary="";for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+    const encoded=btoa(binary),decoded=atob(encoded);
+    if(decoded.length!==bytes.length||bytes.some((b,i)=>b!==decoded.charCodeAt(i)))throw Error("Medien-Rückleseprüfung fehlgeschlagen.");
+    mediaCount++;return "data:"+value.mime+";base64,"+encoded;
+   }
+   const result={};for(const key of Object.keys(value))Object.defineProperty(result,key,{value:await visit(value[key]),enumerable:true,writable:true,configurable:true});return result;
+  }
+  return value;
+ }
+ const portable=await visit(snapshot);assertSession();
+ return {snapshot:portable,revisions,mediaCount};
+}
+window.MVACloudMigrationCodec=Object.freeze({types:TYPES,split,join,compare,mergeEntriesById,prepareLegacySnapshot,preparePortableLegacySnapshot});
 })();
