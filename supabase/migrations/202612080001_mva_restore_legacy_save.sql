@@ -88,7 +88,7 @@ begin
 
   if p_expected_revisions is null
      or jsonb_typeof(p_expected_revisions) <> 'object'
-     or jsonb_object_length(p_expected_revisions) <> 7
+     or (select count(*) from jsonb_object_keys(p_expected_revisions)) <> 7
      or not (p_expected_revisions ?& array['entries','devices','strains','photos','game','controlledVaping','settings'])
      or exists (
        select 1
