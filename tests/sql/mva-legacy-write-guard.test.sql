@@ -65,7 +65,7 @@ reset role;
 update auth.users set raw_app_meta_data = '{"mva_legacy_writes_blocked":true}'
 where id = '22222222-2222-4222-8222-222222222222';
 set role authenticated;
-do $
+do $$
 begin
   begin
     update public.mva_saves set payload = '{"state":"stale session"}' where user_id = auth.uid();
@@ -77,7 +77,7 @@ begin
       is distinct from '{"state":"updated"}'::jsonb then
     raise exception 'Stale session changed legacy payload';
   end if;
-end $;
+end $$;
 reset role;
 -- Verify that removing the server flag restores writes for this account.
 -- This tests permissions only, not conversion of newer grouped data.
@@ -85,13 +85,13 @@ update auth.users set raw_app_meta_data = '{}'::jsonb
 where id = '22222222-2222-4222-8222-222222222222';
 set role authenticated;
 update public.mva_saves set payload = '{"state":"unblocked"}' where user_id = auth.uid();
-do $
+do $$
 begin
   if (select payload from public.mva_saves where user_id = auth.uid())
       is distinct from '{"state":"unblocked"}'::jsonb then
     raise exception 'Unblocked account could not save';
   end if;
-end $;
+end $$;
 reset role;
 select set_config('request.jwt.claims','{}',false);
 
