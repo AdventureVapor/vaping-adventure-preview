@@ -25,7 +25,7 @@
 
 - [x] SQL-Regressionsdatei für Legacy-Schreibschutz statisch überprüft; zwei fehlerhafte Dollar-Quote-Begrenzungen korrigiert (Commit `e7256ba`). Erneuter CI-Lauf noch nicht bestätigt; keine Änderung an Supabase.
 
-### Offen – in dieser Reihenfolge
+### Prüfschritte – erledigt und offen, in Reihenfolge
 - [x] SQL-Migration `202612030001_guard_mva_legacy_writes.sql` wird im CI-Lauf [282](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47973966278) auf einer kurzlebigen PostgreSQL-Datenbank tatsächlich angewendet und getestet: gesperrtes/unmarkiertes Konto, INSERT/UPDATE/DELETE, bestehende Leserechte, veraltete JWT-Metadaten, separater RPC-Schreibweg, Entsperrung und Kontolöschung.
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
 - [x] Preview v1-/v2-Spielstände erfolgreich mit den tatsächlichen `decryptCloud`-Funktionen der aktuellen Produktionsversion kreuzweise entschlüsselt; synthetische Daten, kein Live-Konto. CI [283](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47974837057) erfolgreich. Der sichere Live-Rückführungsweg bleibt separat offen.
