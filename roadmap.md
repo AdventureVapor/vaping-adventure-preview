@@ -5,6 +5,7 @@
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
 
 ### Erledigt und nachgewiesen
+- [x] 08.12.2026: SQL-Testblock-Begrenzer auf Preview-main und PR #184 korrigiert (`8adb770`, `c2c4b6d`). CI-Lauf [275](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47953247326) vollständig erfolgreich, einschließlich PostgreSQL, Legacy-Schreibschutz, isolierter verschlüsselter Rückführung und Cloud-Runtime. PR #184 aktuell nicht mergebar; Konfliktauflösung und erneuter CI-Lauf erforderlich. Keine Live-Supabase-Schreibzugriffe oder Production-Freigabe; Kompatibilität der echten Verschlüsselungsadapter bleibt offen.
 - [x] PR [#183](https://github.com/AdventureVapor/vaping-adventure-preview/pull/183) gemergt (Merge-Commit `573def6`): Abmelden vom ausdrücklichen lokalen Speicherwechsel getrennt; Cloud-Änderungen werden vor der Abmeldung bestätigt, der lokale Spielstand wird wiederhergestellt, die dauerhafte Erfolgsmeldung mit sieben Datengruppen entfällt. Sicherheitswarnungen bleiben erhalten.
 - [x] Automatisierter Cloud-Regressionstest nach Anpassung der veralteten Erwartung an die Login-Meldung bestanden: [GitHub Actions 47714162764](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47714162764).
 - [x] Testkonto 2: Erstellen, Bearbeiten und Löschen eines Testeintrags durch Nutzer bestätigt; Abruf in einem privaten Browserfenster ohne vorherigen lokalen Bestand erfolgreich.
@@ -709,7 +710,8 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
   - [x] **Liquid selber mischen – der Rechenkurs:** Volumen, Mischungsverhältnisse und Prozentrechnung mit neutralen Übungswerten; keine Anleitung zum Umgang mit hochkonzentriertem Nikotin oder riskanten Konzentraten – als mehrsprachiger Kurs mit Wissenstest umgesetzt
   - [x] **Aufbau und Funktion eines Tabakerhitzers:** Heizelement, Tabaksticks, Luftführung, Temperatursteuerung und Unterschiede zur Verbrennungszigarette und E-Zigarette – als mehrsprachiger Kurs mit Wissenstest umgesetzt
     - [x] Erweiterung vom 08.12.2026: 10 Lektionen und 9 Prüfungsfragen in DE/EN/FR, neutrale Gerätekunde am Beispiel glo Hyper Pro, Reinigung, Akkusicherheit, Gesundheitsrisiken und Quellenhinweis. Datenstruktur und Fragen geprüft; Preview-Commits `dc658c6` und `f92de9f`.
-    - [ ] Veröffentlichung auf GitHub Pages und mobile Darstellung prüfen; eigene Geräteillustrationen ergänzen.
+    - [x] Kurs in veröffentlichter Preview vom Nutzer angesehen und positiv bestätigt (08.12.2026).
+    - [ ] Abschlusstest praktisch prüfen; mobile Darstellung auf weiteren Geräten und eigene Geräteillustrationen offen.
   - [x] **Aufbau und Funktion eines Vaporizers:** Heizkammer, Temperaturregelung, Luftweg, Mundstück und Unterschiede zwischen Konduktion und Konvektion – als mehrsprachiger Kurs mit Wissenstest umgesetzt
   - [x] **Cannabis – Wirkungen und Nebenwirkungen:** sachliche Aufklärung zu möglichen akuten und längerfristigen Wirkungen, Nebenwirkungen, Risiken, Wechselwirkungen, Beeinträchtigung der Fahrtüchtigkeit und Warnzeichen; keine Konsumempfehlung oder individuelle medizinische Beratung – als mehrsprachiger Aufklärungskurs mit Wissenstest umgesetzt
 - [ ] Bestehende Kursfortschritte und ältere Spielstände bei Einführung des Levelsystems erhalten und sicher migrieren
