@@ -208,6 +208,23 @@ const { chromium } = require("playwright");
    await login("recovered-mock-password");
    const recoveryLoginPreservesGroups=storageMode==="cloud"&&!!cloudRuntime&&db.entries.some(e=>e.id==="new") &&
     db.photos.some(p=>p.id==="new-photo"&&p.src.path===photoRef.path) && JSON.stringify(rows)===encryptedRowsBeforeAuth;
+   // Exercise the real application encryption and media adapters without live writes.
+   const rollbackSession=cloudSession;
+   const rollbackAccess=createCloudDataAccess();
+   const rollbackRecords=await rollbackAccess.readAll();
+   const rollbackBefore=JSON.stringify(rows);
+   const rollbackLegacyWrites=legacyWrites;
+   const rollbackGroupWrites=writes.length;
+   const rollback=await MVACloudMigrationCodec.prepareEncryptedLegacySnapshot(rollbackRecords,{
+    download:ref=>createCloudMediaResolver().media.download(ref),
+    assertSession:()=>{if(cloudSession!==rollbackSession)throw Error("session changed")},
+    encrypt:encryptCloud,decrypt:decryptCloud,readRecords:()=>rollbackAccess.readAll()
+   });
+   const rollbackDecoded=await decryptCloud(rollback.payload);
+   const actualRollbackVerified=rollback.verified&&rollback.payload.v===2&&rollback.mediaCount===1&&
+    rollbackDecoded.entries.some(e=>e.id==="new")&&
+    rollbackDecoded.photos.some(p=>p.id==="new-photo"&&p.src===photoDataUrl)&&
+    JSON.stringify(rows)===rollbackBefore&&legacyWrites===rollbackLegacyWrites&&writes.length===rollbackGroupWrites;
    const previousLocalSnapshot=await loadLocalSnapshot();
    mediaUnavailable=true;
    const incompleteBackupStopped=!(await switchLocal())&&storageMode==="cloud"&&!!cloudRuntime&&
@@ -229,9 +246,10 @@ const { chromium } = require("playwright");
    db.entries.push({id:"conflict"});
    let conflictBlocked = false;
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
-   return {guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationRemoved,logoutPreservesLocal,logoutReloadsCloud,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
+   return {actualRollbackVerified,guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationRemoved,logoutPreservesLocal,logoutReloadsCloud,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
 
   });
+  assert.equal(result.actualRollbackVerified,true,"real application v2 encryption and media adapters must preserve newest data without writes");
   assert.equal(result.guardOnlyLoginStopped,true,"guard-only account must not load a stale legacy save");
   assert.equal(result.guardOnlyRecoveryStopped,true,"guard-only account must not change its Auth password");
   assert.equal(result.staleSessionPasswordStopped,true,"stale legacy session must not change Auth");
