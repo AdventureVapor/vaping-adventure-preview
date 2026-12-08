@@ -1080,3 +1080,16 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 .liquid-example,.liquid-result{display:block;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .liquid-example p{margin:6px 0 0}
 .liquid-result{font-weight:600}
+
+
+/* Controlled Vaping: strategy checklist in step 5 */
+.cv5-list{display:grid;gap:12px;margin-top:18px}
+.cv5-item{padding:16px;border:1px solid var(--border,rgba(127,127,127,.28));border-radius:14px;background:var(--surface,rgba(127,127,127,.06))}
+.cv5-option{display:flex;align-items:flex-start;gap:12px;cursor:pointer;line-height:1.55}
+.cv5-option input[type="checkbox"]{flex:0 0 22px;width:22px;height:22px;margin:2px 0 0;accent-color:var(--primary,#6b9b76);cursor:pointer}
+.cv5-option strong{display:inline-block;min-width:1.5em}
+.cv5-field{display:flex;flex-direction:column;gap:7px;margin:12px 0 0 34px}
+.cv5-field>span{font-size:.9rem;font-weight:700;color:var(--muted)}
+.cv5-field textarea.field{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:84px;padding:12px;resize:vertical;line-height:1.5;font:inherit}
+.cv5-custom-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-left:34px}
+@media(max-width:650px){.cv5-item{padding:13px}.cv5-option{gap:10px}.cv5-field{margin-left:0}.cv5-custom-fields{grid-template-columns:1fr;margin-left:0}}
