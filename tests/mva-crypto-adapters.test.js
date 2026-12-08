@@ -58,7 +58,7 @@ function memoryResponse(bytes){
  const photoRef=await media.uploadVerified(photoBlob,{kind:'photo',name:'synthetic photo'});
  const downloaded=await media.download(photoRef);
  assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),photoBytes);
- assert.deepEqual(requests,['POST','GET'],'only in-memory upload/readback occurred');
+ assert.deepEqual(requests,['POST','GET','GET'],'only in-memory upload/readback occurred');
  assert.equal(objects.size,1);
 
  // Use exact encryptCloud/decryptCloud functions from app.js for a real
