@@ -17,7 +17,7 @@ insert into auth.users(id) values
 
 create table public.mva_data (
   user_id uuid not null references auth.users(id) on delete cascade,
-  data_type text not null check (data_type in ('entries','devices','strains','photos','game','controlledVaping')),
+  data_type text not null check (data_type in ('entries','devices','strains','photos','game','controlledVaping','settings')),
   payload jsonb not null,
   updated_at timestamptz not null default now(),
   revision bigint not null default 1,
@@ -48,7 +48,7 @@ begin
   end if;
 
   if p_data_type is null
-     or p_data_type not in ('entries','devices','strains','photos','game','controlledVaping')
+     or p_data_type not in ('entries','devices','strains','photos','game','controlledVaping','settings')
      or p_expected_revision is null
      or p_expected_revision < 0 then
     raise exception 'Invalid data type or expected revision' using errcode = '22023';
@@ -98,12 +98,17 @@ grant execute on function public.mva_write_data(text, jsonb, bigint) to authenti
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 
-do $$
-declare v bigint;
+do $group_test$
+declare
+  v bigint;
+  group_name text;
+  encrypted_payload jsonb;
 begin
-  v := public.mva_write_data('entries',
-    '{"v":1,"algorithm":"A256GCM","revision":1,"iv":"aWlpaWlpaWlpaWlp","ciphertext":"Y2lwaGVydGV4dA=="}'::jsonb, 0);
-  if v <> 1 then raise exception 'initial insert did not return revision 1'; end if;
+  encrypted_payload := '{"v":1,"algorithm":"A256GCM","revision":1,"iv":"aWlpaWlpaWlpaWlp","ciphertext":"Y2lwaGVydGV4dA=="}'::jsonb;
+  foreach group_name in array array['entries','devices','strains','photos','game','controlledVaping','settings'] loop
+    v := public.mva_write_data(group_name, encrypted_payload, 0);
+    if v <> 1 then raise exception 'initial insert did not return revision 1 for %', group_name; end if;
+  end loop;
 
   begin
     perform public.mva_write_data('entries',
@@ -136,12 +141,12 @@ begin
     raise exception 'unknown group unexpectedly succeeded';
   exception when sqlstate '22023' then null;
   end;
-end $$;
+end $group_test$;
 
 do $$
 begin
-  if (select count(*) from public.mva_data) <> 1 then
-    raise exception 'authenticated user cannot see own single row';
+  if (select count(*) from public.mva_data) <> 7 then
+    raise exception 'authenticated user cannot see all seven rows';
   end if;
   if (select revision from public.mva_data where data_type='entries') <> 2 then
     raise exception 'expected persisted revision 2';
