@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Strain Collection – CSV (08.12.2026)
+- [x] CSV-Export und ergänzender CSV-Import in Preview implementiert (`fbeff9e`); Kategorie, Name, Hersteller, Notizen; Duplikatprüfung, Importbestätigung, bestehende Datensätze bleiben erhalten. Standard-Speicherfunktion `put()` wird genutzt; kein neuer Cloud-Schreibweg.
+- [ ] Browser-/Mobiltest, CSV-Rundreise, Duplikate und Cloud-Synchronisierung mit Testkonto prüfen; Production unverändert.
+
 ## Benutzersystem – Registrierung (Alpha 1.4.2, 08.12.2026)
 - [x] Mehrsprachiger Registrierungsprototyp in Preview: Nickname, Vorname, Nachname, Geburtsdatum, E-Mail, Passwort und Bestätigung; Anschrift, Telefon, Website freiwillig; Pflichtbestätigungen AGB/Datenschutz/Datensicherheit und freiwilliger Newsletter. Alters- und Formularprüfung, keine Übertragung oder Speicherung (`a660f84`). Bestehende Registrierung bleibt verfügbar.
 - [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
