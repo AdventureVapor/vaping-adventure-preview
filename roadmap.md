@@ -1,10 +1,16 @@
 # Vaping Adventure – Roadmap
 
+## Benutzersystem – Registrierung (Alpha 1.4.2, 08.12.2026)
+- [x] Mehrsprachiger Registrierungsprototyp in Preview: Nickname, Vorname, Nachname, Geburtsdatum, E-Mail, Passwort und Bestätigung; Anschrift, Telefon, Website freiwillig; Pflichtbestätigungen AGB/Datenschutz/Datensicherheit und freiwilliger Newsletter. Alters- und Formularprüfung, keine Übertragung oder Speicherung (`a660f84`). Bestehende Registrierung bleibt verfügbar.
+- [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
+- [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
+
 ## Cloud-Speicherung – Fortschrittsprotokoll (07.12.2026)
 
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
 
 ### Erledigt und nachgewiesen
+- [x] 08.12.2026: SQL-Testblock-Begrenzer auf Preview-main und PR #184 korrigiert (`8adb770`, `c2c4b6d`). CI-Lauf [275](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47953247326) vollständig erfolgreich, einschließlich PostgreSQL, Legacy-Schreibschutz, isolierter verschlüsselter Rückführung und Cloud-Runtime. PR #184 aktuell nicht mergebar; Konfliktauflösung und erneuter CI-Lauf erforderlich. Keine Live-Supabase-Schreibzugriffe oder Production-Freigabe; Kompatibilität der echten Verschlüsselungsadapter bleibt offen.
 - [x] PR [#183](https://github.com/AdventureVapor/vaping-adventure-preview/pull/183) gemergt (Merge-Commit `573def6`): Abmelden vom ausdrücklichen lokalen Speicherwechsel getrennt; Cloud-Änderungen werden vor der Abmeldung bestätigt, der lokale Spielstand wird wiederhergestellt, die dauerhafte Erfolgsmeldung mit sieben Datengruppen entfällt. Sicherheitswarnungen bleiben erhalten.
 - [x] Automatisierter Cloud-Regressionstest nach Anpassung der veralteten Erwartung an die Login-Meldung bestanden: [GitHub Actions 47714162764](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47714162764).
 - [x] Testkonto 2: Erstellen, Bearbeiten und Löschen eines Testeintrags durch Nutzer bestätigt; Abruf in einem privaten Browserfenster ohne vorherigen lokalen Bestand erfolgreich.
@@ -17,6 +23,8 @@
 - [x] Supabase-Leseprüfungen: RLS auf `public.mva_saves` aktiviert; eigene Lese-/Insert-/Update-Richtlinien vorhanden; keine benutzerdefinierten Trigger gefunden.
 - [x] Nutzer führte Entzug der direkten TRUNCATE-/TRIGGER-Rechte für `anon` und `authenticated` auf `public.mva_saves` aus; anschließende Abfrage ergab keine entsprechenden direkten Grants. Effektive Rechte über Rollenvererbung und tatsächliche Schreibsperre separat prüfen.
 
+- [x] SQL-Regressionsdatei für Legacy-Schreibschutz statisch überprüft; zwei fehlerhafte Dollar-Quote-Begrenzungen korrigiert (Commit `e7256ba`). Erneuter CI-Lauf noch nicht bestätigt; keine Änderung an Supabase.
+
 ### Offen – in dieser Reihenfolge
 - [ ] Vorhandene SQL-Migration für gezielten Legacy-Schreibschutz überprüfen und auf isoliertem System testen (auch alte Tokens/Sitzungen, INSERT/UPDATE/DELETE, unveränderte Leserechte, nicht umgestellte Konten, neuer Adapter und Rückweg).
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
@@ -26,6 +34,25 @@
 - [ ] Allgemeine Release-Freigabe und Production-Übernahme erst nach bestandenen Abschlussprüfungen und ausdrücklicher Freigabe.
 
 ## Weitere Preview-Erweiterungen (07.12.2026)
+
+### Infoseite – Projektvorstellung
+- [x] Funktionsübersicht auf zehn Kacheln erweitert, Projektgeschichte, Technik und Sprachen ergänzt (DE/EN/FR); Preview-Funktionen als solche gekennzeichnet. Leitbild bleibt unverändert.
+- [ ] Live-Darstellung, Sprachwechsel und Links prüfen. Production unverändert; Cloud-Freigabe bleibt vorrangig.
+
+### Leitbild und gesellschaftliche Werte
+- [x] Bestehendes Leitbild um Gleichberechtigung und Teilhabe, Solidarität und Zusammenhalt, Schutz und Antidiskriminierung ergänzt; Selbstbestimmung vertieft. Deutsche, englische und französische Texte in der Infoseite umgesetzt.
+- [ ] Live-Darstellung und Sprachwechsel prüfen; Werte bei Community-Regeln, Moderation und barrierearmer Gestaltung berücksichtigen. Production unverändert.
+
+### Freiwillige Projektunterstützung – PayPal
+- [x] PayPal-Geschäftskonto und offizieller Zahlungslink eingerichtet (Nutzerbestätigung).
+- [x] Externen Zahlungslink in App-Einstellungen und Infoseite integriert (DE/EN/FR; Commits 87807c0, 6ac9f34, 6b4bd71, 74f0100); kein Zahlungs-SDK.
+- [x] Zahlungsseite mit frei wählbarem Betrag, PayPal, Apple Pay sowie Debit-/Kreditkarten per Nutzerscreenshot bestätigt; erste Testzahlung über 0,01 EUR am 07.12.2026 in den Geschäftsaktivitäten sichtbar. Endgültiger Status, Gebühren und einzelne Zahlungsarten nicht separat geprüft.
+- [x] Datenschutz-Arbeitsentwurf und Datensicherheitsblatt um externe Zahlungsabwicklung ergänzt.
+- [ ] Live-Links und mobile Darstellung in Preview prüfen; endgültigen Zahlungsstatus und Gebühren kontrollieren.
+- [ ] PayPal schriftlich um Bestätigung bitten, dass freiwillige Unterstützung der kostenlosen Informations- und Tagebuch-App mit Vaping-/Cannabisbezug zulässig ist; kein Warenverkauf. Nutzungsrichtlinie und Bedingungen der alternativen Zahlungsarten beachten. Vor öffentlicher Bewerbung klären.
+- [ ] Steuerliche Einordnung und Aufbewahrungsfristen klären; Einnahmen, Gebühren und Ausgaben dokumentieren; Geschäftskonto mit Mehrfaktor-Authentifizierung absichern.
+- [ ] Rechtstexte final prüfen und erst nach ausdrücklicher Freigabe in Production übernehmen.
+
 
 ### Kontrolliert Vapen – Schritt 4
 - [x] Abschnitt „Konsumregeln“ mit sechs mehrzeiligen Eingabefeldern und großem Notizfeld am Ende des bestehenden Kapitels ergänzt; DE/EN/FR; Speichern über die vorhandene Datengruppe controlledVaping (Commit `4a13b5a`, Cache-Version `6f6c0d4`).
@@ -687,6 +714,9 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
   - [ ] Erweiterten Grundlagenkurs auf Desktop und iPhone prüfen; zehn Fragen, 80-%-Bestehensgrenze, Wiederholungsversuche, Ergebnis-/Fortschrittsspeicherung und Sprachwechsel DE/EN/FR testen
   - [x] **Liquid selber mischen – der Rechenkurs:** Volumen, Mischungsverhältnisse und Prozentrechnung mit neutralen Übungswerten; keine Anleitung zum Umgang mit hochkonzentriertem Nikotin oder riskanten Konzentraten – als mehrsprachiger Kurs mit Wissenstest umgesetzt
   - [x] **Aufbau und Funktion eines Tabakerhitzers:** Heizelement, Tabaksticks, Luftführung, Temperatursteuerung und Unterschiede zur Verbrennungszigarette und E-Zigarette – als mehrsprachiger Kurs mit Wissenstest umgesetzt
+    - [x] Erweiterung vom 08.12.2026: 10 Lektionen und 9 Prüfungsfragen in DE/EN/FR, neutrale Gerätekunde am Beispiel glo Hyper Pro, Reinigung, Akkusicherheit, Gesundheitsrisiken und Quellenhinweis. Datenstruktur und Fragen geprüft; Preview-Commits `dc658c6` und `f92de9f`.
+    - [x] Kurs in veröffentlichter Preview vom Nutzer angesehen und positiv bestätigt (08.12.2026).
+    - [ ] Abschlusstest praktisch prüfen; mobile Darstellung auf weiteren Geräten und eigene Geräteillustrationen offen.
   - [x] **Aufbau und Funktion eines Vaporizers:** Heizkammer, Temperaturregelung, Luftweg, Mundstück und Unterschiede zwischen Konduktion und Konvektion – als mehrsprachiger Kurs mit Wissenstest umgesetzt
   - [x] **Cannabis – Wirkungen und Nebenwirkungen:** sachliche Aufklärung zu möglichen akuten und längerfristigen Wirkungen, Nebenwirkungen, Risiken, Wechselwirkungen, Beeinträchtigung der Fahrtüchtigkeit und Warnzeichen; keine Konsumempfehlung oder individuelle medizinische Beratung – als mehrsprachiger Aufklärungskurs mit Wissenstest umgesetzt
 - [ ] Bestehende Kursfortschritte und ältere Spielstände bei Einführung des Levelsystems erhalten und sicher migrieren
