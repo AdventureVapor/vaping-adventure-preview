@@ -19,6 +19,16 @@ const cryptoApi=new Function('crypto',
 const window={};
 new Function('window',fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'))(window);
 const codec=window.MVACloudMigrationCodec;
+const productionPath=path.join(__dirname,'../production/app.js');
+const productionSource=fs.readFileSync(productionPath,'utf8');
+const productionStart=productionSource.indexOf('function b64(bytes){');
+const productionEnd=productionSource.indexOf("let cloudPassword='';",productionStart);
+if(productionStart<0||productionEnd<0)throw Error('Could not locate current production crypto functions');
+const productionCryptoBlock=productionSource.slice(productionStart,productionEnd)+"let cloudPassword='';";
+const productionCrypto=new Function('crypto',
+ 'let cloudKey=null,cloudSalt=null,cloudEnvelope=null;\n'+productionCryptoBlock+'\n'+
+ 'return {decryptCloud,setPassword(password){cloudPassword=password;}};'
+)(webcrypto);
 const b64=bytes=>Buffer.from(bytes).toString('base64');
 
 function memoryResponse(bytes){
@@ -88,6 +98,9 @@ function memoryResponse(bytes){
  const expected=structuredClone(snapshot);
  expected.photos[0].src='data:image/png;base64,'+b64(photoBytes);
  assert.deepEqual(decodedV2,expected,'MVA v2 snapshot and media roundtrip');
+ productionCrypto.setPassword(password);
+ const productionDecodedV2=await productionCrypto.decryptCloud(prepared.payload);
+ assert.deepEqual(productionDecodedV2,expected,'current production app decrypts the Preview v2 snapshot');
  assert.deepEqual(requests,['POST','GET','GET','GET'],'no database or live storage calls');
 
  // Exercise the same preview-runtime password-wrap branch used by marked accounts.
@@ -110,6 +123,9 @@ function memoryResponse(bytes){
  cryptoApi.setContext({password});
  const legacyDecoded=await cryptoApi.decryptCloud(legacyPayload);
  assert.deepEqual(legacyDecoded,{entries:snapshot.entries,settings:snapshot.settings},'MVA v1 legacy roundtrip');
+ productionCrypto.setPassword(password);
+ const productionDecodedV1=await productionCrypto.decryptCloud(legacyPayload);
+ assert.deepEqual(productionDecodedV1,{entries:snapshot.entries,settings:snapshot.settings},'current production app decrypts the Preview v1 snapshot');
 
  assert.deepEqual(requests,['POST','GET','GET','GET'],'all network-shaped operations stayed in memory');
  assert.equal(objects.size,1);
