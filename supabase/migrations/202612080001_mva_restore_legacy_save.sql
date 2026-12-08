@@ -160,11 +160,10 @@ begin
        - 'mva_legacy_writes_blocked'
    where id = v_user;
 
-  insert into public.mva_saves (user_id, payload, updated_at)
-  values (v_user, p_payload, now())
+  insert into public.mva_saves (user_id, payload)
+  values (v_user, p_payload)
   on conflict (user_id) do update
-    set payload = excluded.payload,
-        updated_at = excluded.updated_at;
+    set payload = excluded.payload;
 
   return true;
 end;
