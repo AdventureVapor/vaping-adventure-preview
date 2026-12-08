@@ -1487,6 +1487,65 @@ function controlledVapingStep(v,n){
  const fields=[['continueAdv',fourLang.left,fourLang.adv],['changeAdv',fourLang.right,fourLang.adv],['continueDis',fourLang.left,fourLang.dis],['changeDis',fourLang.right,fourLang.dis]];
  const table=n===2?'<section class="card cv-step-card"><h2>'+(lang==='en'?'Pros and cons of change':lang==='fr'?'Avantages et inconvénients du changement':'Pro / Kontra Veränderung')+'</h2><p class="muted">'+fourLang.hint+'</p><div class="cv-four-grid">'+fields.map(([key,col,row])=>'<label class="cv-four-cell"><span class="cv-four-col">'+col+'</span><strong>'+row+'</strong><textarea class="field" rows="5" maxlength="5000" data-cv-four="'+key+'" placeholder="'+(lang==='en'?'Write your thoughts here…':lang==='fr'?'Écrivez vos réflexions ici…':'Hier deine Gedanken eintragen …')+'">'+esc(saved[key]||'')+'</textarea></label>').join('')+'</div><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" class="btn primary" id="cv-four-save">'+fourLang.save+'</button></div></section>' : '';
  let balance='';
+ if(n===5){
+  const copy=lang==='en'?{
+   title:'Strategies for reaching my goals',intro:'If you want to keep your vaping within limits, it can help to know a few useful strategies. Not every strategy works equally well for everyone. Read through the list and tick all the strategies that seem helpful to you.',
+   items:[
+    ['A','I keep my vaping diary every day. (We definitely recommend this!)'],
+    ['B','I avoid the following places that tempt me to vape:','Places'],
+    ['C','I avoid contact with the following people who tempt me to vape:','People'],
+    ['D','I seek support from these friends, family members or other people:','People who can support me'],
+    ['E','I use my time for something other than vaping (for example, an enjoyable or distracting activity):','Activity and how long I will do it'],
+    ['F','I avoid the following situations in which I tend to vape (too much):','Situations'],
+    ['G','I remind myself why I want to change my habits and how this could improve my life. I do this in the following way:','How I remind myself'],
+    ['H','I decide exactly when I will vape and when I will not. During these times of day I will not vape:','Times when I will not vape'],
+    ['I','I do not vape in my home. (If needed, I tell the people I live with.)'],
+    ['J','I do not invite friends who vape.'],
+    ['K','I do not keep vapes or related equipment in my home.'],
+    ['L','I set specific rules for buying and storing vapes.']
+   ],
+   other:'M. I use these additional strategies that are not listed above:',save:'Save strategies',saved:'Your strategies have been saved.',placeholder:'Write your answer here…'
+  }:lang==='fr'?{
+   title:'Stratégies pour atteindre mes objectifs',intro:'Si vous souhaitez maîtriser votre consommation de vapotage, il est utile de connaître quelques stratégies. Elles ne conviennent pas toutes à tout le monde. Parcourez la liste et cochez celles qui vous semblent utiles.',
+   items:[
+    ['A','Je tiens chaque jour mon journal de vapotage. (Nous le recommandons vivement !)'],
+    ['B','J’évite les lieux suivants qui me tentent de vapoter :','Lieux'],
+    ['C','J’évite le contact avec les personnes suivantes qui me tentent de vapoter :','Personnes'],
+    ['D','Je demande du soutien aux amis, aux membres de ma famille ou aux autres personnes suivantes :','Personnes qui peuvent me soutenir'],
+    ['E','J’occupe mon temps autrement qu’en vapotant (par exemple avec une activité qui me plaît ou me distrait) :','Activité et durée'],
+    ['F','J’évite les situations suivantes dans lesquelles j’ai tendance à vapoter (trop) :','Situations'],
+    ['G','Je me rappelle pourquoi je souhaite changer mes habitudes et comment cela pourrait améliorer ma vie. Je le fais de la manière suivante :','Comment je me le rappelle'],
+    ['H','Je décide précisément à quels moments je vapote et à quels moments je ne vapote pas. Je ne vapote pas pendant les périodes suivantes :','Périodes sans vapotage'],
+    ['I','Je ne vapote pas chez moi. (Si nécessaire, j’en parle aux personnes avec qui je vis.)'],
+    ['J','Je n’invite pas d’amis qui vapotent.'],
+    ['K','Je ne garde pas de vapotes ni d’accessoires chez moi.'],
+    ['L','Je fixe des règles précises pour acheter et ranger les vapotes.']
+   ],
+   other:'M. J’applique les stratégies supplémentaires suivantes, qui ne figurent pas ci-dessus :',save:'Enregistrer les stratégies',saved:'Vos stratégies ont été enregistrées.',placeholder:'Saisissez votre réponse ici…'
+  }:{
+   title:'Strategien zur Zielerreichung',intro:'Wenn man den Vapekonsum in Grenzen halten will, ist es nützlich, ein paar Tricks oder Strategien zu kennen. Nicht jede Strategie ist für jede Person gleich gut geeignet. Gehen Sie bitte die folgende Liste durch und kreuzen Sie alle Strategien an, die Sie gut finden.',
+   items:[
+    ['A','Ich führe täglich Mein Vaping Tagebuch. (Das empfehlen wir auf jeden Fall zu tun!)'],
+    ['B','Ich vermeide folgende Orte, die mich in Versuchung bringen, zu vapen:','Orte'],
+    ['C','Ich vermeide den Kontakt zu folgenden Personen, die mich in Versuchung bringen, zu vapen:','Personen'],
+    ['D','Ich suche Unterstützung bei folgenden Freunden bzw. Familienmitgliedern oder anderen Menschen:','Personen, die mich unterstützen'],
+    ['E','Ich nutze meine Zeit für etwas anderes als zu vapen (z. B. eine Beschäftigung, die mir Freude macht oder mich ablenkt):','Beschäftigung und Dauer'],
+    ['F','Ich meide folgende Situationen, in denen ich zum (Zuviel-)Vapen neige:','Situationen'],
+    ['G','Ich mache mir immer wieder klar, weshalb ich meine Konsumgewohnheiten ändern möchte und wie sich das positiv auf mein Leben auswirken wird. Das mache ich so:','So erinnere ich mich daran'],
+    ['H','Ich lege genau fest, zu welcher Uhrzeit ich vape und wann nicht. In folgenden Zeiträumen des Tages vape ich nicht:','Zeiträume, in denen ich nicht vape'],
+    ['I','Ich vape in meiner Wohnung nicht. (Gegebenenfalls weihe ich Mitbewohnerinnen und Mitbewohner ein.)'],
+    ['J','Ich lade keine Freunde ein, die vapen.'],
+    ['K','Ich bewahre in meiner Wohnung keine Vapes und Utensilien auf.'],
+    ['L','Ich lege bestimmte Regeln für den Einkauf und die Aufbewahrung von Vapes fest.']
+   ],
+   other:'M. Ich wende folgende weitere Strategien an, die zuvor nicht aufgeführt sind:',save:'Strategien speichern',saved:'Deine Strategien wurden gespeichert.',placeholder:'Hier deine Antwort eintragen …'
+  };
+  const saved=db.controlledVaping?.step5Strategies||{};
+  const field=(key,label,value)=>'<label class="cv5-field"><span>'+esc(label)+'</span><textarea class="field" rows="3" maxlength="5000" data-cv5-field="'+key+'" placeholder="'+copy.placeholder+'">'+esc(value||'')+'</textarea></label>';
+  const items=copy.items.map(([letter,prompt,fieldLabel])=>'<article class="cv5-item"><label class="cv5-option"><input type="checkbox" data-cv5-check="'+letter+'" '+((saved.selected||[]).includes(letter)?'checked':'')+'><span><strong>'+letter+'.</strong> '+esc(prompt)+'</span></label>'+(fieldLabel?field(letter,fieldLabel,saved[letter]):'')+'</article>').join('');
+  const otherFields=[1,2,3,4].map(number=>field('M'+number,String(number)+'.',saved['M'+number])).join('');
+  balance='<section class="card cv-step-card cv-step5-strategies"><h2>'+copy.title+'</h2><p class="muted">'+copy.intro+'</p><div class="cv5-list">'+items+'<article class="cv5-item"><label class="cv5-option"><input type="checkbox" data-cv5-check="M" '+((saved.selected||[]).includes('M')?'checked':'')+'><span>'+esc(copy.other)+'</span></label><div class="cv5-custom-fields">'+otherFields+'</div></article></div><div class="row" style="justify-content:flex-end;margin-top:18px"><button type="button" class="btn primary" id="cv5-save">'+copy.save+'</button></div></section>';
+ }
  if(n===8){
   const leisureTitle=lang==='en'?'Possible leisure activities':lang==='fr'?'Activités de loisirs possibles':'Mögliche Freizeitaktivitäten';
   const leisureIntro=lang==='en'?'Choose activities that bring you joy. Invite other people to join you – it often makes things easier!':lang==='fr'?'Faites des activités qui vous font plaisir. Proposez à d’autres personnes de vous accompagner – cela facilite souvent les choses !':'Unternehmen Sie Dinge, die Ihnen Freude bereiten. Sprechen Sie dazu andere Leute an – das macht es oft einfacher!';
@@ -1616,6 +1675,18 @@ function controlledVapingStep(v,n){
    v.querySelectorAll('[data-cv4-rule]').forEach(field=>{current[field.dataset.cv4Rule]=field.value});
    db.controlledVaping.step4Rules=current;
    put();toast(fourLang.saved);
+  });
+ }
+ if(n===5){
+  v.querySelector('#cv5-save')?.addEventListener('click',()=>{
+   db.controlledVaping ||= {};
+   const current=db.controlledVaping.step5Strategies||{};
+   current.selected=Array.from(v.querySelectorAll('[data-cv5-check]:checked')).map(box=>box.dataset.cv5Check);
+   v.querySelectorAll('[data-cv5-field]').forEach(field=>{current[field.dataset.cv5Field]=field.value.trim()});
+   db.controlledVaping.step5Strategies=current;
+   put();
+   const language=window.MVA_I18N?.getLanguage?.()||'de';
+   toast(language==='en'?'Your strategies have been saved.':language==='fr'?'Vos stratégies ont été enregistrées.':'Deine Strategien wurden gespeichert.');
   });
  }
  if(n===8){
