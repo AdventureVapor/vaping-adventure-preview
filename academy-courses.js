@@ -18,13 +18,24 @@
       {id:"tobacco-heater-structure",title:"Aufbau und Funktion eines Tabakerhitzers",level:"Grundlagen",description:"Verstehe Heizeinheit, Tabakstick, Luftführung und die Unterschiede zu Zigarette und E-Zigarette.",lessons:[
         "Ein Tabakerhitzer besteht typischerweise aus Akku, Steuerung, Heizeinheit und einer Aufnahme für speziell vorgesehene Tabaksticks. Aufbau und Heiztechnik unterscheiden sich je nach Modell.",
         "Die Steuerung regelt den Heizvorgang. Tabak wird erhitzt statt wie in einer klassischen Zigarette verbrannt. Dabei entsteht ein Aerosol, das Nikotin und weitere gesundheitsschädliche Stoffe enthalten kann.",
-        "Ein Tabakerhitzer nutzt echten Tabak in dafür vorgesehenen Sticks. Eine E-Zigarette erhitzt dagegen Liquid; ein Kräuterverdampfer erhitzt getrocknetes Pflanzenmaterial. Keines dieser Produkte ist risikofrei."
+        "Ein Tabakerhitzer nutzt echten Tabak in dafür vorgesehenen Sticks. Eine E-Zigarette erhitzt dagegen Liquid; ein Kräuterverdampfer erhitzt getrocknetes Pflanzenmaterial. Keines dieser Produkte ist risikofrei.",
+        "Beim glo Hyper Pro dienen Drehregler, Display und Taste zur Steuerung und Statusanzeige. Die Heizkammer nimmt ausschließlich laut Hersteller kompatible Sticks auf. Heizprogramme unterscheiden sich in Dauer und Temperaturverlauf; daraus lässt sich keine gesundheitliche Unbedenklichkeit ableiten.",
+        "Das Display und Vibrationen melden verschiedene Betriebszustände. Eine unterbrochene Heizphase ist laut Hersteller nicht pausierbar. Bei widersprüchlichen Angaben zur Bedienung gilt die aktuelle modellspezifische Anleitung.",
+        "Auch tabakfreie Sticks können Nikotin enthalten. Keine Zigaretten, Flüssigkeiten oder nicht freigegebenen Materialien in die Heizkammer einbringen.",
+        "Vor der Reinigung ausschalten und vollständig abkühlen lassen. Laut Hersteller sind Feuchtigkeitsrückstände nach fünf Anwendungen und die Heizkammer nach etwa 20 Anwendungen zu reinigen. Nur geeignete trockene Hilfsmittel benutzen; nicht klopfen, schütteln oder in Wasser tauchen.",
+        "Bei ungewöhnlicher Hitze, Schäden, Geruch oder Ladeproblemen die Nutzung und gegebenenfalls den Ladevorgang beenden. Nur geeignete Ladeausrüstung verwenden und die Anleitung beachten. Nicht weiterverwenden, wenn das Gerät überhitzt.",
+        "Tabakerhitzer erzeugen keinen harmlosen Wasserdampf. Auch ohne Verbrennung können Schadstoffe entstehen. Nikotin kann abhängig machen und das Herz-Kreislauf-System belasten. Wer nicht konsumiert, sollte nicht beginnen; ein vollständiger Verzicht vermeidet die produktbedingte Belastung.",
+        "Quelle zur Gerätekunde und Pflege: glo, Tabakerhitzer-Anleitung für Anfänger, laut bereitgestelltem Artikel zuletzt Juli 2025 aktualisiert. Herstellerangaben sind keine unabhängige gesundheitliche Bewertung."
       ],questions:[
         ["Was wird in einem Tabakerhitzer verwendet?",["Beliebiges E-Liquid","Dafür vorgesehene Tabaksticks","Lose Akkuzellen"],1],
         ["Was geschieht mit dem Tabak?",["Er wird erhitzt","Er wird vollständig zu Asche verbrannt","Er wird durch Wasser gefiltert"],0],
         ["Welche Komponente steuert den Heizvorgang?",["Das Mundstück allein","Die Elektronik/Steuerung","Der Tabakstick"],1],
         ["Was unterscheidet ihn von einer E-Zigarette?",["Er nutzt Tabaksticks statt Liquid","Er enthält grundsätzlich keinen Akku","Er erzeugt keinen Ausstoß"],0],
-        ["Welche Aussage ist zutreffend?",["Tabakerhitzer sind risikofrei","Aerosole können Schadstoffe und Nikotin enthalten","Erhitzter Tabak ist medizinisch unbedenklich"],1]
+        ["Welche Aussage ist zutreffend?",["Tabakerhitzer sind risikofrei","Aerosole können Schadstoffe und Nikotin enthalten","Erhitzter Tabak ist medizinisch unbedenklich"],1],
+        ["Was ist vor der Reinigung wichtig?",["Gerät vollständig abkühlen lassen","Gerät in Wasser tauchen","Während des Ladens reinigen"],0],
+        ["Können tabakfreie Sticks Nikotin enthalten?",["Nein","Ja"],1],
+        ["Was tun bei Überhitzung?",["Weiterverwenden","Nutzung beenden"],1],
+        ["Ist ein Herstellerartikel eine unabhängige Gesundheitsbewertung?",["Ja","Nein"],1]
       ],disclaimer:"Sachliche Produktkunde, keine Konsumempfehlung. Tabakerhitzer sind gesundheitlich nicht unbedenklich; Nikotin macht abhängig. Herstellerhinweise und Altersgrenzen beachten."},
       {id:"vaporizer-structure",title:"Aufbau und Funktion eines Vaporizers",level:"Grundlagen",description:"Lerne Heizkammer, Temperaturregelung, Luftweg sowie Konduktion und Konvektion kennen.",lessons:[
         "Ein Kräuterverdampfer besitzt meist eine Heizkammer, Temperatursteuerung, Luftkanal und Mundstück. Je nach Modell kommen Akku oder Netzteil sowie austauschbare Siebe und Kammerteile hinzu.",
@@ -99,13 +110,24 @@
       {id:"tobacco-heater-structure",title:"How a Heated-Tobacco Device Works",level:"Basics",description:"Understand the heater, tobacco stick, airflow and differences from cigarettes and e-cigarettes.",lessons:[
         "A heated-tobacco device typically contains a battery, control electronics, a heating unit and a holder for specially designed tobacco sticks. Designs vary by model.",
         "The control system regulates heating. Tobacco is heated rather than burned like in a conventional cigarette. The resulting aerosol can contain nicotine and other harmful substances.",
-        "A heated-tobacco device uses real tobacco in purpose-made sticks. An e-cigarette heats liquid; a dry-herb vaporizer heats dried plant material. None of these products is risk-free."
+        "A heated-tobacco device uses real tobacco in purpose-made sticks. An e-cigarette heats liquid; a dry-herb vaporizer heats dried plant material. None of these products is risk-free.",
+        "On the glo Hyper Pro, a dial, display and button provide controls and status information. The chamber accepts only sticks identified as compatible by the manufacturer. Heating programmes differ in duration and temperature profile; this does not establish safety.",
+        "The display and vibrations indicate operating states. According to the manufacturer, an interrupted heating cycle cannot be paused. Where instructions conflict, consult the current model-specific manual.",
+        "Tobacco-free sticks may also contain nicotine. Do not insert cigarettes, liquids or unapproved materials into the chamber.",
+        "Switch off and allow the device to cool completely before cleaning. The manufacturer advises removing moisture after five uses and cleaning the chamber after about 20 uses. Use suitable dry tools; do not knock, shake or immerse the device.",
+        "Stop using or charging the device if it becomes unusually hot, damaged, smells unusual or has charging problems. Use suitable charging equipment and follow the manual. Do not continue using an overheating device.",
+        "Heated tobacco does not produce harmless water vapour. Harmful substances may be released without combustion. Nicotine can cause dependence and affect the cardiovascular system. Non-users should not start; abstinence avoids exposure from these products.",
+        "Device and maintenance source: glo beginner's heater guide, last updated July 2025 according to the supplied article. Manufacturer statements are not an independent health assessment."
       ],questions:[
         ["What is used in a heated-tobacco device?",["Any e-liquid","Purpose-made tobacco sticks","Loose battery cells"],1],
         ["What happens to the tobacco?",["It is heated","It is fully burned to ash","It is filtered through water"],0],
         ["Which part controls heating?",["The mouthpiece alone","The electronics/control system","The tobacco stick"],1],
         ["How does it differ from an e-cigarette?",["It uses tobacco sticks rather than liquid","It never has a battery","It produces no emissions"],0],
-        ["Which statement is accurate?",["Heated tobacco is risk-free","Aerosols may contain harmful substances and nicotine","Heated tobacco is medically harmless"],1]
+        ["Which statement is accurate?",["Heated tobacco is risk-free","Aerosols may contain harmful substances and nicotine","Heated tobacco is medically harmless"],1],
+        ["What should you do before cleaning?",["Allow the device to cool completely","Immerse it in water","Clean while charging"],0],
+        ["Can tobacco-free sticks contain nicotine?",["No","Yes"],1],
+        ["What should you do if it overheats?",["Continue using it","Stop using it"],1],
+        ["Is a manufacturer article an independent health assessment?",["Yes","No"],1]
       ],disclaimer:"Neutral product information, not a recommendation. Heated-tobacco products are not harmless; nicotine is addictive. Follow instructions and age restrictions."},
       {id:"vaporizer-structure",title:"How a Dry-Herb Vaporizer Works",level:"Basics",description:"Learn about the heating chamber, temperature control, airflow, conduction and convection.",lessons:[
         "A dry-herb vaporizer usually has a heating chamber, temperature control, air path and mouthpiece. Depending on the model, it may use a battery or mains power and replaceable screens.",
@@ -190,13 +212,24 @@
       {id:"tobacco-heater-structure",title:"Structure et fonctionnement du tabac chauffé",level:"Bases",description:"Comprends le système de chauffe, le stick de tabac, le flux d’air et les différences avec la cigarette et la cigarette électronique.",lessons:[
         "Un appareil de tabac chauffé comprend généralement une batterie, une électronique de commande, un système de chauffe et un logement pour des sticks de tabac spécifiques. La conception varie selon le modèle.",
         "Le système de commande régule la chauffe. Le tabac est chauffé au lieu d’être brûlé comme dans une cigarette classique. L’aérosol produit peut contenir de la nicotine et d’autres substances nocives.",
-        "Le tabac chauffé utilise du vrai tabac dans des sticks dédiés. Une cigarette électronique chauffe un liquide ; un vaporisateur d’herbes chauffe une matière végétale séchée. Aucun de ces produits n’est sans risque."
+        "Le tabac chauffé utilise du vrai tabac dans des sticks dédiés. Une cigarette électronique chauffe un liquide ; un vaporisateur d’herbes chauffe une matière végétale séchée. Aucun de ces produits n’est sans risque.",
+        "Sur le glo Hyper Pro, une molette, un écran et un bouton assurent la commande et l’affichage de l’état. La chambre accepte uniquement les sticks déclarés compatibles par le fabricant. Les programmes diffèrent par leur durée et leur profil thermique, sans garantir l’innocuité.",
+        "L’écran et les vibrations indiquent les états de fonctionnement. Selon le fabricant, un cycle interrompu ne peut pas être mis en pause. En cas de consignes contradictoires, consulter la notice actuelle du modèle.",
+        "Les sticks sans tabac peuvent aussi contenir de la nicotine. Ne pas introduire de cigarettes, de liquides ou de matières non autorisées dans la chambre.",
+        "Éteindre et laisser refroidir complètement avant le nettoyage. Le fabricant conseille de retirer l’humidité après cinq utilisations et de nettoyer la chambre après environ vingt utilisations. Employer des outils secs adaptés, sans secouer, frapper ni immerger l’appareil.",
+        "Arrêter l’utilisation ou la charge en cas de chaleur inhabituelle, de dommage, d’odeur anormale ou de problème de charge. Employer du matériel de charge adapté et suivre la notice. Ne pas continuer à utiliser un appareil en surchauffe.",
+        "Le tabac chauffé ne produit pas une vapeur d’eau inoffensive. Des substances nocives peuvent être émises sans combustion. La nicotine peut entraîner une dépendance et affecter le système cardiovasculaire. Ne pas commencer si l’on ne consomme pas ; l’abstinence évite l’exposition liée au produit.",
+        "Source technique et entretien : guide glo pour débutants, actualisé en juillet 2025 selon l’article fourni. Les déclarations du fabricant ne constituent pas une évaluation sanitaire indépendante."
       ],questions:[
         ["Qu’utilise un appareil de tabac chauffé ?",["N’importe quel e-liquide","Des sticks de tabac prévus à cet effet","Des cellules de batterie libres"],1],
         ["Que devient le tabac ?",["Il est chauffé","Il est entièrement brûlé en cendres","Il est filtré par l’eau"],0],
         ["Quelle partie commande la chauffe ?",["L’embout seul","L’électronique de commande","Le stick de tabac"],1],
         ["Quelle différence avec une cigarette électronique ?",["Il utilise des sticks de tabac plutôt qu’un liquide","Il n’a jamais de batterie","Il ne produit aucune émission"],0],
-        ["Quelle affirmation est exacte ?",["Le tabac chauffé est sans risque","L’aérosol peut contenir des substances nocives et de la nicotine","Le tabac chauffé est médicalement inoffensif"],1]
+        ["Quelle affirmation est exacte ?",["Le tabac chauffé est sans risque","L’aérosol peut contenir des substances nocives et de la nicotine","Le tabac chauffé est médicalement inoffensif"],1],
+        ["Que faire avant le nettoyage ?",["Laisser refroidir complètement","Immerger dans l’eau","Nettoyer pendant la charge"],0],
+        ["Les sticks sans tabac peuvent-ils contenir de la nicotine ?",["Non","Oui"],1],
+        ["Que faire en cas de surchauffe ?",["Continuer","Arrêter l’utilisation"],1],
+        ["Un article du fabricant est-il une évaluation sanitaire indépendante ?",["Oui","Non"],1]
       ],disclaimer:"Information neutre sur le produit, sans recommandation d’utilisation. Le tabac chauffé n’est pas inoffensif ; la nicotine crée une dépendance. Respecte les consignes et limites d’âge."},
       {id:"vaporizer-structure",title:"Structure et fonctionnement d’un vaporisateur",level:"Bases",description:"Découvre la chambre de chauffe, le contrôle de température, le flux d’air, la conduction et la convection.",lessons:[
         "Un vaporisateur d’herbes sèches possède généralement une chambre de chauffe, un contrôle de température, un conduit d’air et un embout. Selon le modèle, il fonctionne sur batterie ou secteur.",
