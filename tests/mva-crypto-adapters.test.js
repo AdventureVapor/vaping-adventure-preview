@@ -18,7 +18,7 @@ const cryptoApi=new Function('crypto',
 
 const window={};
 new Function('window',fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'))(window);
-new Function('window','crypto','CryptoKey',fs.readFileSync(path.join(__dirname,'../cloud-media.js'),'utf8'))(window,webcrypto,webcrypto.CryptoKey);
+new Function('window','crypto','CryptoKey',fs.readFileSync(path.join(__dirname,'../cloud-media.js'),'utf8'))(window,webcrypto,CryptoKey);
 const codec=window.MVACloudMigrationCodec;
 const b64=bytes=>Buffer.from(bytes).toString('base64');
 
