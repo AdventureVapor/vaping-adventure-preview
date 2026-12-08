@@ -1,6 +1,7 @@
 # Vaping Adventure – Roadmap
 
 ## Strain Collection – CSV (08.12.2026)
+- [x] Zusätzliches CSV-Kästchen direkt nach CSV-Tagebuch unter Speicher & Backup; gemeinsame Import-/Exportfunktionen, unveränderter Speicherweg (`9d02003`). Live- und Mobiltest offen.
 - [x] CSV-Export und ergänzender CSV-Import in Preview implementiert (`fbeff9e`); Kategorie, Name, Hersteller, Notizen; Duplikatprüfung, Importbestätigung, bestehende Datensätze bleiben erhalten. Standard-Speicherfunktion `put()` wird genutzt; kein neuer Cloud-Schreibweg.
 - [ ] Browser-/Mobiltest, CSV-Rundreise, Duplikate und Cloud-Synchronisierung mit Testkonto prüfen; Production unverändert.
 
