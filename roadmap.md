@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Benutzersystem – Registrierung (Alpha 1.4.2, 08.12.2026)
+- [x] Mehrsprachiger Registrierungsprototyp in Preview: Nickname, Vorname, Nachname, Geburtsdatum, E-Mail, Passwort und Bestätigung; Anschrift, Telefon, Website freiwillig; Pflichtbestätigungen AGB/Datenschutz/Datensicherheit und freiwilliger Newsletter. Alters- und Formularprüfung, keine Übertragung oder Speicherung (`a660f84`). Bestehende Registrierung bleibt verfügbar.
+- [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
+- [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
+
 ## Cloud-Speicherung – Fortschrittsprotokoll (07.12.2026)
 
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
