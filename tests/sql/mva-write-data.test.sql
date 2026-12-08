@@ -98,7 +98,7 @@ grant execute on function public.mva_write_data(text, jsonb, bigint) to authenti
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 
-do $
+do $group_test$
 declare
   v bigint;
   group_name text;
@@ -141,7 +141,7 @@ begin
     raise exception 'unknown group unexpectedly succeeded';
   exception when sqlstate '22023' then null;
   end;
-end $$;
+end $group_test$;
 
 do $$
 begin
