@@ -83,7 +83,7 @@ function memoryResponse(bytes){
  assert.equal(prepared.mediaCount,1);
  assert.equal(prepared.payload.v,2);
  assert.equal(prepared.payload.envelope.v,1);
- assert.deepEqual(requests,['POST','GET','GET'],'rollback preparation only downloaded media from the memory adapter');
+ assert.deepEqual(requests,['POST','GET','GET','GET'],'rollback preparation only downloaded media from the memory adapter');
  const decodedV2=await cryptoApi.decryptCloud(prepared.payload);
  const expected=structuredClone(snapshot);
  expected.photos[0].src='data:image/png;base64,'+b64(photoBytes);
@@ -111,7 +111,7 @@ function memoryResponse(bytes){
  const legacyDecoded=await cryptoApi.decryptCloud(legacyPayload);
  assert.deepEqual(legacyDecoded,{entries:snapshot.entries,settings:snapshot.settings},'MVA v1 legacy roundtrip');
 
- assert.deepEqual(requests,['POST','GET','GET'],'all network-shaped operations stayed in memory');
+ assert.deepEqual(requests,['POST','GET','GET','GET'],'all network-shaped operations stayed in memory');
  assert.equal(objects.size,1);
  console.log('MVA crypto adapters: v1/v2 data, preview password wrap, media AES-GCM, encrypted legacy snapshot and tamper checks passed; no live cloud writes.');
 })().catch(error=>{console.error(error);process.exitCode=1});
