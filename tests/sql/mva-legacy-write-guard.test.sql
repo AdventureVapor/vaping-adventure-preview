@@ -77,7 +77,7 @@ begin
       is distinct from '{"state":"updated"}'::jsonb then
     raise exception 'Stale session changed legacy payload';
   end if;
-end $;
+end $$;
 reset role;
 -- Verify that removing the server flag restores writes for this account.
 -- This tests permissions only, not conversion of newer grouped data.
@@ -91,7 +91,7 @@ begin
       is distinct from '{"state":"unblocked"}'::jsonb then
     raise exception 'Unblocked account could not save';
   end if;
-end $;
+end $$;
 reset role;
 select set_config('request.jwt.claims','{}',false);
 
