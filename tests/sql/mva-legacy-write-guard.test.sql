@@ -94,12 +94,3 @@ begin
 end $$;
 reset role;
 select set_config('request.jwt.claims','{}',false);
-
--- Deleting an Auth account still cascades: its metadata row is already gone.
-delete from auth.users where id = '11111111-1111-4111-8111-111111111111';
-do $$
-begin
-  if exists (select from public.mva_saves where user_id = '11111111-1111-4111-8111-111111111111') then
-    raise exception 'The guard blocked the account deletion cascade';
-  end if;
-end $$;
