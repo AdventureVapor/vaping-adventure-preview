@@ -30,7 +30,7 @@
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
 - [ ] Dokumentationskonto vor Freigabe erneut lesend abgleichen; CSV-Sicherung und vorhandenen Wiederherstellungscode bestätigen. Keine erneute Migration bei weiterhin vollständiger Übereinstimmung erforderlich.
 - [ ] Freigabekennzeichen gezielt und kontrolliert setzen; neuen Adapter sowie serverseitigen Schutz bestätigen. Ersten eindeutig markierten Eintrag speichern, in frischer Sitzung und auf zweitem Gerät zurücklesen.
-- [ ] Tatsächliche MVA-Adapter `encryptCloud`/`decryptCloud` und `MVAEncryptedMedia` über synthetische Eingaben und rein lokalen Speicher-Stub integrieren und testen; keine Live-Supabase-Schreibzugriffe.
+- [x] PR [#185](https://github.com/AdventureVapor/vaping-adventure-preview/pull/185) gemergt: tatsächliche `encryptCloud`/`decryptCloud`-Funktionen aus `app.js`, v1/v2-Formate, Preview-Passwort-Hülle und `MVAEncryptedMedia` AES-GCM mit synthetischen Testdaten und In-Memory-Storage geprüft. GitHub Actions [282](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47973966278) erfolgreich; keine Live-Supabase-Schreibzugriffe.
 - [ ] Bereits vor #183 versehentlich lokal kopierte Cloud-Daten gesondert absichern; keine automatische Löschung. Bewussten lokalen Export und Fehlerfälle auf Mobilgerät weiter prüfen.
 - [ ] Allgemeine Release-Freigabe und Production-Übernahme erst nach bestandenen Abschlussprüfungen und ausdrücklicher Freigabe.
 
