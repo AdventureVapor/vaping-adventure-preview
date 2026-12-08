@@ -109,6 +109,8 @@ jobs:
         run: node tests/settings-ui.test.js
       - name: Run isolated encrypted legacy rollback integration tests
         run: node tests/cloud-legacy-rollback-crypto.test.js
+      - name: Run MVA crypto and media adapter roundtrip tests
+        run: node tests/mva-crypto-adapters.test.js
       - name: Run preview cloud runtime integration test
         run: node tests/cloud-runtime-integration.test.js
       - name: Run nicotine course mobile browser test
