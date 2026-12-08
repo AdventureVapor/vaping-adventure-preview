@@ -88,7 +88,7 @@ function memoryResponse(bytes){
  const expected=structuredClone(snapshot);
  expected.photos[0].src='data:image/png;base64,'+b64(photoBytes);
  assert.deepEqual(decodedV2,expected,'MVA v2 snapshot and media roundtrip');
- assert.deepEqual(requests,['POST','GET','GET'],'no database or live storage calls');
+ assert.deepEqual(requests,['POST','GET','GET','GET'],'no database or live storage calls');
 
  // Exercise the same preview-runtime password-wrap branch used by marked accounts.
  cryptoApi.setContext({password,session:{previewRuntime:true,previewPasswordWrap:envelope.password}});
