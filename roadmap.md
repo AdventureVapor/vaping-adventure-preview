@@ -10,7 +10,7 @@
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
 
 ### Erledigt und nachgewiesen
-- [x] 08.12.2026: SQL-Testblock-Begrenzer auf Preview-main und PR #184 korrigiert (`8adb770`, `c2c4b6d`). CI-Lauf [275](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47953247326) vollständig erfolgreich, einschließlich PostgreSQL, Legacy-Schreibschutz, isolierter verschlüsselter Rückführung und Cloud-Runtime. PR #184 aktuell nicht mergebar; Konfliktauflösung und erneuter CI-Lauf erforderlich. Keine Live-Supabase-Schreibzugriffe oder Production-Freigabe; Kompatibilität der echten Verschlüsselungsadapter bleibt offen.
+- [x] 08.12.2026: SQL-Testblock-Begrenzer auf Preview-main und PR #184 korrigiert (`8adb770`, `c2c4b6d`). CI-Lauf [275](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47953247326) vollständig erfolgreich. PR #184 anschließend gemergt (`46efc9b`); enthält isolierte WebCrypto-AES-GCM-Rückführungstests mit synthetischen Testdaten. Keine Live-Supabase-Schreibzugriffe oder Production-Freigabe.
 - [x] PR [#183](https://github.com/AdventureVapor/vaping-adventure-preview/pull/183) gemergt (Merge-Commit `573def6`): Abmelden vom ausdrücklichen lokalen Speicherwechsel getrennt; Cloud-Änderungen werden vor der Abmeldung bestätigt, der lokale Spielstand wird wiederhergestellt, die dauerhafte Erfolgsmeldung mit sieben Datengruppen entfällt. Sicherheitswarnungen bleiben erhalten.
 - [x] Automatisierter Cloud-Regressionstest nach Anpassung der veralteten Erwartung an die Login-Meldung bestanden: [GitHub Actions 47714162764](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47714162764).
 - [x] Testkonto 2: Erstellen, Bearbeiten und Löschen eines Testeintrags durch Nutzer bestätigt; Abruf in einem privaten Browserfenster ohne vorherigen lokalen Bestand erfolgreich.
@@ -30,6 +30,7 @@
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
 - [ ] Dokumentationskonto vor Freigabe erneut lesend abgleichen; CSV-Sicherung und vorhandenen Wiederherstellungscode bestätigen. Keine erneute Migration bei weiterhin vollständiger Übereinstimmung erforderlich.
 - [ ] Freigabekennzeichen gezielt und kontrolliert setzen; neuen Adapter sowie serverseitigen Schutz bestätigen. Ersten eindeutig markierten Eintrag speichern, in frischer Sitzung und auf zweitem Gerät zurücklesen.
+- [ ] Tatsächliche MVA-Adapter `encryptCloud`/`decryptCloud` und `MVAEncryptedMedia` über synthetische Eingaben und rein lokalen Speicher-Stub integrieren und testen; keine Live-Supabase-Schreibzugriffe.
 - [ ] Bereits vor #183 versehentlich lokal kopierte Cloud-Daten gesondert absichern; keine automatische Löschung. Bewussten lokalen Export und Fehlerfälle auf Mobilgerät weiter prüfen.
 - [ ] Allgemeine Release-Freigabe und Production-Übernahme erst nach bestandenen Abschlussprüfungen und ausdrücklicher Freigabe.
 
