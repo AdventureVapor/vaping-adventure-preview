@@ -27,6 +27,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout production source for read-only compatibility check
+        run: git clone --depth 1 https://github.com/AdventureVapor/vaping-adventure.git production
       - uses: actions/setup-node@v4
         with:
           node-version: 20

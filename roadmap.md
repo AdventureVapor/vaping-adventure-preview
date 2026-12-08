@@ -5,7 +5,7 @@
 - [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
 - [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
 
-## Cloud-Speicherung – Fortschrittsprotokoll (07.12.2026)
+## Cloud-Speicherung – Fortschrittsprotokoll (08.12.2026)
 
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
 
@@ -26,8 +26,9 @@
 - [x] SQL-Regressionsdatei für Legacy-Schreibschutz statisch überprüft; zwei fehlerhafte Dollar-Quote-Begrenzungen korrigiert (Commit `e7256ba`). Erneuter CI-Lauf noch nicht bestätigt; keine Änderung an Supabase.
 
 ### Offen – in dieser Reihenfolge
-- [ ] Vorhandene SQL-Migration für gezielten Legacy-Schreibschutz überprüfen und auf isoliertem System testen (auch alte Tokens/Sitzungen, INSERT/UPDATE/DELETE, unveränderte Leserechte, nicht umgestellte Konten, neuer Adapter und Rückweg).
+- [x] SQL-Migration `202612030001_guard_mva_legacy_writes.sql` wird im CI-Lauf [282](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47973966278) auf einer kurzlebigen PostgreSQL-Datenbank tatsächlich angewendet und getestet: gesperrtes/unmarkiertes Konto, INSERT/UPDATE/DELETE, bestehende Leserechte, veraltete JWT-Metadaten, separater RPC-Schreibweg, Entsperrung und Kontolöschung.
 - [ ] Sichere Rückführung neuer Daten in das bisherige Format und Kompatibilität der Hauptversion abschließen. Erst dann gezielten Schreibschutz im gemeinsamen Supabase-Projekt anwenden und technisch verifizieren.
+- [ ] Preview-v1-/v2-Spielstände mit den tatsächlichen `decryptCloud`-Funktionen der Produktionsversion kreuzweise entschlüsseln; sichere Live-Rückführung und Hauptversions-Kompatibilität danach separat bewerten.
 - [ ] Dokumentationskonto vor Freigabe erneut lesend abgleichen; CSV-Sicherung und vorhandenen Wiederherstellungscode bestätigen. Keine erneute Migration bei weiterhin vollständiger Übereinstimmung erforderlich.
 - [ ] Freigabekennzeichen gezielt und kontrolliert setzen; neuen Adapter sowie serverseitigen Schutz bestätigen. Ersten eindeutig markierten Eintrag speichern, in frischer Sitzung und auf zweitem Gerät zurücklesen.
 - [x] PR [#185](https://github.com/AdventureVapor/vaping-adventure-preview/pull/185) gemergt: tatsächliche `encryptCloud`/`decryptCloud`-Funktionen aus `app.js`, v1/v2-Formate, Preview-Passwort-Hülle und `MVAEncryptedMedia` AES-GCM mit synthetischen Testdaten und In-Memory-Storage geprüft. GitHub Actions [282](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/47973966278) erfolgreich; keine Live-Supabase-Schreibzugriffe.
