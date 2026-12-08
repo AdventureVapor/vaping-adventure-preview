@@ -54,6 +54,10 @@
 - [ ] Rechtstexte final prüfen und erst nach ausdrücklicher Freigabe in Production übernehmen.
 
 
+### Kontrolliert Vapen – Schritt 5
+- [x] Strategieliste A–M mit auswählbaren Kästchen, Freitextfeldern für B–H und vier eigenen Strategiefeldern bei M ergänzt; Auswahl und Texte werden im Spielstand gespeichert (DE/EN/FR).
+- [ ] Darstellung, Speichern, Neuladen und Cloud-/Lokal-Regression im Browser prüfen.
+
 ### Kontrolliert Vapen – Schritt 4
 - [x] Abschnitt „Konsumregeln“ mit sechs mehrzeiligen Eingabefeldern und großem Notizfeld am Ende des bestehenden Kapitels ergänzt; DE/EN/FR; Speichern über die vorhandene Datengruppe controlledVaping (Commit `4a13b5a`, Cache-Version `6f6c0d4`).
 - [ ] Darstellung, Speichern, Neuladen und Cloud-/Lokal-Regression im Browser prüfen.
