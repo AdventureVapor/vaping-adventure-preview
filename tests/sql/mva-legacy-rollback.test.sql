@@ -19,7 +19,7 @@ begin
   select jsonb_object_agg(data_type,revision) into revisions
     from public.mva_data where user_id=auth.uid();
   select payload into old_payload from public.mva_saves where user_id=auth.uid();
-  raise notice 'rollback revisions %, count %, invalid %, key types %', revisions, (select count(*) from jsonb_each(revisions)), (select string_agg(key, ',') from jsonb_each(revisions) e where e.key not in ('entries','devices','strains','photos','game','controlledVaping','settings') or jsonb_typeof(e.value)<>'number' or e.value::text !~ '^[1-9][0-9]*
+  raise notice 'rollback revisions: %', revisions;
   stale_revisions := jsonb_set(revisions,'{entries}',to_jsonb((revisions->>'entries')::bigint-1));
   begin
     perform public.mva_restore_legacy_save(new_payload,stale_revisions,old_payload);
