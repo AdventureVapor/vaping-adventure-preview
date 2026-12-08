@@ -86,17 +86,29 @@ begin
     raise exception using errcode = '22023', message = 'Invalid encrypted legacy payload';
   end if;
 
-  if p_expected_revisions is null
-     or jsonb_typeof(p_expected_revisions) <> 'object'
-     or (select count(*) from jsonb_object_keys(p_expected_revisions)) <> 7
-     or exists (
-       select 1
-       from jsonb_each(p_expected_revisions) e
-       where e.key not in ('entries','devices','strains','photos','game','controlledVaping','settings')
-          or jsonb_typeof(e.value) <> 'number'
-          or e.value::text !~ '^[1-9][0-9]*$'
-     ) then
-    raise exception using errcode = '22023', message = 'Expected revisions must contain exactly seven positive integers';
+  if p_expected_revisions is null or jsonb_typeof(p_expected_revisions) <> 'object' then
+    raise exception using errcode = '22023', message = 'MVA_ROLLBACK_INVALID_REVISIONS_OBJECT';
+  end if;
+  if (select count(*) from jsonb_each(p_expected_revisions)) <> 7 then
+    raise exception using errcode = '22023', message = 'MVA_ROLLBACK_INVALID_REVISIONS_COUNT';
+  end if;
+  if exists (
+    select 1 from jsonb_each(p_expected_revisions) e
+    where e.key not in ('entries','devices','strains','photos','game','controlledVaping','settings')
+  ) then
+    raise exception using errcode = '22023', message = 'MVA_ROLLBACK_INVALID_REVISION_KEY';
+  end if;
+  if exists (
+    select 1 from jsonb_each(p_expected_revisions) e
+    where jsonb_typeof(e.value) <> 'number'
+  ) then
+    raise exception using errcode = '22023', message = 'MVA_ROLLBACK_INVALID_REVISION_TYPE';
+  end if;
+  if exists (
+    select 1 from jsonb_each(p_expected_revisions) e
+    where e.value::text !~ '^[1-9][0-9]*$'
+  ) then
+    raise exception using errcode = '22023', message = 'MVA_ROLLBACK_INVALID_REVISION_VALUE';
   end if;
 
   -- This account-row lock serializes rollback with both legacy and grouped
