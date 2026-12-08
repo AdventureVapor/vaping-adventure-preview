@@ -18,7 +18,6 @@ const cryptoApi=new Function('crypto',
 
 const window={};
 new Function('window',fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'))(window);
-new Function('window','crypto','CryptoKey',fs.readFileSync(path.join(__dirname,'../cloud-media.js'),'utf8'))(window,webcrypto,CryptoKey);
 const codec=window.MVACloudMigrationCodec;
 const b64=bytes=>Buffer.from(bytes).toString('base64');
 
@@ -35,6 +34,7 @@ function memoryResponse(bytes){
  cryptoApi.setContext({password});
  await cryptoApi.createCloudEnvelope(password);
  const key=cryptoApi.getKey();
+ new Function('window','crypto','CryptoKey',fs.readFileSync(path.join(__dirname,'../cloud-media.js'),'utf8'))(window,webcrypto,key.constructor);
  const envelope=cryptoApi.getEnvelope();
  assert.equal(envelope.v,1,'MVA envelope version');
 
