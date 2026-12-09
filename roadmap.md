@@ -90,7 +90,8 @@ Die Dokumente sind keine Bestätigung der DSGVO-Konformität. Cloud-Speicherung 
 - [x] Zuletzt erfolgreich veröffentlichte Preview-App: Commit `5acc2e9`; Pages-Deploy bestanden (GitHub Actions Run 47695544205, 06.12.2026).
 - [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
 - [x] Isolierter Browserlauf zu Schreibsperre, Passwort-Recovery und lokaler Rücksicherung eines neueren Eintrags samt verschlüsseltem Foto bestanden; Medien wurden bytegenau zurückgelesen. PR #173 hat keine Supabase-Kontodaten geändert.
-- [ ] Nach beiden Migrationen Trigger und Rückweg-Funktion in Supabase nur lesend verifizieren; danach vor Freigabe den Schutz und Rollback-Ablauf mit dediziertem Testkonto prüfen.
+- [x] 09.12.2026: Nutzer führte eine Nur-Lese-Katalogabfrage aus. Ergebnis: 5 erwartete Objekte vorhanden — Trigger `mva_guard_data_runtime` und `mva_guard_legacy_save` sowie drei `SECURITY DEFINER`-Funktionen einschließlich `mva_restore_legacy_save`. Keine Daten geschrieben.
+- [ ] Schutz- und Rollback-Verhalten mit dediziertem Preview-Testkonto prüfen; Dokumentationskonto bleibt bis dahin unverändert.
 - [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
 - [x] Vollständiger Nur-Lese-Inhaltsvergleich inklusive bytegenauer Medienreferenz durch Nutzer bestätigt: 7/7 identisch, 1/1 Medien, keine Schreibzugriffe (Commit 5f6e02e).
 - [x] Reguläres Laden und Speichern in der Preview mit dem Adapter verbunden. Freigabe über serverseitige Supabase-Kontometadaten (`app_metadata.mva_preview_runtime: true`) für bereits migrierte, dedizierte Testkonten mit 7/7 gültigen Gruppen. Ohne Kennzeichnung bleibt der bisherige Pfad aktiv.
