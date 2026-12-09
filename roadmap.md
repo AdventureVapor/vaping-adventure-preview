@@ -1573,3 +1573,11 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Nach GitHub-Pages-Deployment den Medienbestand im Runtime-Konto erneut nur lesend prüfen und Ergebnis dokumentieren.
 
 **Sicherheitsgrenze:** Die Änderung betrifft nur die Preview-Prüffunktion. Sie schreibt, lädt oder löscht keine Cloud-Daten. Production bleibt unverändert.
+
+## Kontrolliert Vapen – Schritt 11: Platzhalter für angekündigte Inhalte (09.12.2026)
+
+- [x] In der Preview im Inhaltsbereich von Schritt 11 einen roten Hinweis ergänzt: „Folgt noch“ (englisch/französisch lokalisiert).
+- [x] Cache-Schlüssel für `app.js` aktualisiert, damit die Preview die neue Darstellung lädt.
+- [ ] Vom Nutzer angekündigte Inhalte vom iPhone einbauen und den Platzhalter durch die Tabelle/Inhalte ersetzen.
+
+**Sicherheitsgrenze:** Preview-Oberfläche und Roadmap geändert; keine Cloud-Spielstände oder Produktionsdateien verändert.
