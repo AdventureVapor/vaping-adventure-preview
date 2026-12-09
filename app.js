@@ -1740,6 +1740,11 @@ function controlledVapingStep(v,n){
    toast(lang==='en'?'Your own activities have been saved.':lang==='fr'?'Vos activités ont été enregistrées.':'Deine eigenen Aktivitäten wurden gespeichert.');
   });
  }
+ if(n===11){
+  const note=lang==='en'?'Coming soon':lang==='fr'?'À venir':'Folgt noch';
+  balance='<section class="card cv-step-card" role="status" aria-live="polite" style="border:2px solid #c62828;background:#fff2f0;color:#8f1d14;text-align:center;padding:22px"><strong style="font-size:1.1rem;color:inherit">'+esc(note)+'</strong></section>';
+ }
+
 }
 function controlledVaping(v){
  const lang=window.MVA_I18N?.getLanguage?.()||'de';
