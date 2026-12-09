@@ -24,7 +24,7 @@ small{color:#b4c6b7}
 <main>
 <h1>Wiederherstellungscode sicher prüfen</h1>
 <p>Diese Seite prüft bis zu drei mögliche Codes für dein eigenes MVA-Konto. Sie meldet sich normal mit E-Mail-Adresse und aktuellem Passwort an und liest anschließend nur den verschlüsselten Legacy-Spielstand.</p>
-<p class="notice"><strong>Nur-Lese-Prüfung:</strong> Die Codes werden im Browser geprüft. Ein passender Code wird nicht verwendet, um ein Passwort zu ändern. Es gibt keine Datenbank-Schreibzugriffe, keine RPC-Aufrufe, keine Storage-Zugriffe und keine Änderungen am Konto oder Spielstand.</p>
+<p class="notice"><strong>Nur-Lese-Prüfung:</strong> Die Codes werden im Browser geprüft. Ein passender Code wird nicht verwendet, um ein Passwort zu ändern. Es gibt keine App-Datenbank-Schreibzugriffe, RPC-Aufrufe oder Supabase-Storage-Zugriffe. Passwort, Wiederherstellungsumschlag und Spielstand bleiben unverändert. Supabase kann wie bei einer normalen Anmeldung den Anmeldezeitpunkt erfassen.</p>
 <p class="warning"><strong>Datenschutz:</strong> Gib deine Codes und dein Passwort nur hier auf der Preview-Seite ein, niemals im Chat. Die Felder werden nach der Prüfung geleert und nicht in Local Storage gespeichert. Die Anmeldung sendet dein Passwort an Supabase, wie bei einem normalen Login.</p>
 <form id="check-form" autocomplete="off">
 <label for="email">E-Mail des Dokumentationskontos</label>
