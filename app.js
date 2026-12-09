@@ -1166,6 +1166,12 @@ function showWeeklyDiaryDetails(items,scope,lang,emptyText,button){
   const report=document.createElement('section');
   report.id='mva-week-print-report';
   report.lang=lang;
+  const logo=document.createElement('img');
+  const appLogo=document.querySelector('img[alt="Vaping Adventure Logo"]');
+  logo.alt='My Vaping Adventure';
+  logo.src=appLogo?.currentSrc||appLogo?.src||'https://raw.githubusercontent.com/AdventureVapor/vaping-adventure/main/Bilder/logo.png';
+  logo.style.cssText='display:block;width:55mm;max-width:100%;height:auto;max-height:30mm;object-fit:contain;object-position:left center;margin:0 0 12pt';
+  report.appendChild(logo);
   const heading=document.createElement('h1');heading.textContent='My Vaping Adventure – '+title;report.appendChild(heading);
   const scopeText=document.createElement('p');scopeText.textContent=scope;report.appendChild(scopeText);
   const count=document.createElement('p');count.textContent=items.length+' · '+title;report.appendChild(count);
@@ -1176,7 +1182,8 @@ function showWeeklyDiaryDetails(items,scope,lang,emptyText,button){
   report.appendChild(style);document.getElementById(report.id)?.remove();document.body.appendChild(report);
   const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
   window.addEventListener('afterprint',cleanup);
-  try{window.print()}catch(e){cleanup();alert(lang==='en'?'Printing is unavailable in this browser.':lang==='fr'?'Impression indisponible dans ce navigateur.':'Drucken ist in diesem Browser nicht verfügbar.')}
+  const printReport=()=>{try{window.print()}catch(e){cleanup();alert(lang==='en'?'Printing is unavailable in this browser.':lang==='fr'?'Impression indisponible dans ce navigateur.':'Drucken ist in diesem Browser nicht verfügbar.')}};
+  if(logo.complete)printReport();else{logo.addEventListener('load',printReport,{once:true});logo.addEventListener('error',printReport,{once:true});}
  };
  root.querySelector('[data-cv-close]').focus();
 }
