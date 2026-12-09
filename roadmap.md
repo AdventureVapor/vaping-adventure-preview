@@ -90,7 +90,7 @@ Die Dokumente sind keine Bestätigung der DSGVO-Konformität. Cloud-Speicherung 
 - [x] Zuletzt erfolgreich veröffentlichte Preview-App: Commit `5acc2e9`; Pages-Deploy bestanden (GitHub Actions Run 47695544205, 06.12.2026).
 - [x] PR #169 und PR #173 gemergt. PR #173 stoppt Anmeldung, Passwortwechsel und Wiederherstellung, wenn ein Konto für alte Schreibzugriffe gesperrt ist, aber der aktuelle Client den Preview-Speicher nicht unterstützt.
 - [x] Isolierter Browserlauf zu Schreibsperre, Passwort-Recovery und lokaler Rücksicherung eines neueren Eintrags samt verschlüsseltem Foto bestanden; Medien wurden bytegenau zurückgelesen. PR #173 hat keine Supabase-Kontodaten geändert.
-- [ ] Die Datenbank-Schreibsperre bleibt im gemeinsamen Supabase-Projekt deaktiviert. Der sichere Rückweg mit neueren Einträgen und Medien sowie der Umgang mit älteren App-Versionen sind noch offen.
+- [ ] Zweite SQL-Migration `202612080001_mva_restore_legacy_save.sql` noch nicht angewendet; danach müssen Server-Schutz und Rückweg vor der gezielten Konto-Freigabe bestätigt werden.
 - [x] Älteres Preview-Testkonto: 9 Einträge, 22 Geräte, 2 Sorten, 1 Foto; 7/7 Gruppen Revision 1 vorhanden.
 - [x] Vollständiger Nur-Lese-Inhaltsvergleich inklusive bytegenauer Medienreferenz durch Nutzer bestätigt: 7/7 identisch, 1/1 Medien, keine Schreibzugriffe (Commit 5f6e02e).
 - [x] Reguläres Laden und Speichern in der Preview mit dem Adapter verbunden. Freigabe über serverseitige Supabase-Kontometadaten (`app_metadata.mva_preview_runtime: true`) für bereits migrierte, dedizierte Testkonten mit 7/7 gültigen Gruppen. Ohne Kennzeichnung bleibt der bisherige Pfad aktiv.
@@ -125,7 +125,7 @@ Die Dokumente sind keine Bestätigung der DSGVO-Konformität. Cloud-Speicherung 
 
 ## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
 - [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
-- [x] PR #169 wurde gemergt; PR #173 ergänzt den Schutz für veraltete Clients und Recovery. Die SQL-Migration wurde im gemeinsamen Supabase-Projekt noch nicht angewendet.
+- [x] 09.12.2026: Nutzer hat die erste SQL-Migration `202612030001_guard_mva_legacy_writes.sql` im gemeinsamen Supabase-Projekt ausgeführt; Supabase meldete „Success. No rows returned“. Keine Konto-Freigabemarker wurden gesetzt. Die zweite Migration `202612080001_mva_restore_legacy_save.sql` steht noch aus.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
 - [x] Dokumentationskonto ausschließlich lesend geprüft: bisheriger Spielstand, 7/7 Gruppen und 7/7 Medien bestätigt; JSON-Backup laut Nutzer heruntergeladen. Erneute Prüfung unmittelbar vor Freigabe erforderlich.
 - [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
