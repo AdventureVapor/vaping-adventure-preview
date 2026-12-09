@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MVA – Wiederherstellungscode prüfen</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101713;color:#edf4ed}
+body{max-width:760px;margin:32px auto;padding:0 18px}
+main{background:#1b2820;border:1px solid #38513f;border-radius:16px;padding:24px}
+h1{font-size:1.55rem;margin-top:0}p{color:#c6d4c8}
+label{display:block;margin:14px 0 6px}
+input{box-sizing:border-box;width:100%;padding:12px;border-radius:8px;border:1px solid #58705d;background:#0e1711;color:white;font:inherit}
+button{margin-top:18px;padding:12px 18px;border:0;border-radius:9px;background:#7dbb83;color:#102014;font-weight:700;font:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}
+#status{white-space:pre-wrap;background:#101a13;border-radius:10px;padding:16px;margin-top:18px;min-height:80px}
+.notice{border-left:4px solid #7dbb83;padding-left:12px}
+.warning{border-left:4px solid #d5aa55;padding-left:12px}
+small{color:#b4c6b7}
+</style>
+</head>
+<body>
+<main>
+<h1>Wiederherstellungscode sicher prüfen</h1>
+<p>Diese Seite prüft bis zu drei mögliche Codes für dein eigenes MVA-Konto. Sie meldet sich normal mit E-Mail-Adresse und aktuellem Passwort an und liest anschließend nur den verschlüsselten Legacy-Spielstand.</p>
+<p class="notice"><strong>Nur-Lese-Prüfung:</strong> Die Codes werden im Browser geprüft. Ein passender Code wird nicht verwendet, um ein Passwort zu ändern. Es gibt keine App-Datenbank-Schreibzugriffe, RPC-Aufrufe oder Supabase-Storage-Zugriffe. Passwort, Wiederherstellungsumschlag und Spielstand bleiben unverändert. Supabase kann wie bei einer normalen Anmeldung den Anmeldezeitpunkt erfassen.</p>
+<p class="warning"><strong>Datenschutz:</strong> Gib deine Codes und dein Passwort nur hier auf der Preview-Seite ein, niemals im Chat. Die Felder werden nach der Prüfung geleert und nicht in Local Storage gespeichert. Die Anmeldung sendet dein Passwort an Supabase, wie bei einem normalen Login.</p>
+<form id="check-form" autocomplete="off">
+<label for="email">E-Mail des Dokumentationskontos</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Aktuelles Kontopasswort</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<label for="candidate-1">Möglicher Wiederherstellungscode 1</label>
+<input id="candidate-1" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="candidate-2">Möglicher Wiederherstellungscode 2</label>
+<input id="candidate-2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label for="candidate-3">Möglicher Wiederherstellungscode 3</label>
+<input id="candidate-3" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="run" type="submit">Codes nur lesend prüfen</button>
+</form>
+<div id="status" role="status" aria-live="polite">Bereit. Es werden keine Codes oder Kontodaten angezeigt.</div>
+<p><small>Wenn dein Konto kein unterstütztes verschlüsseltes Wiederherstellungsformat besitzt, wird die Prüfung gestoppt, ohne etwas zu ändern.</small></p>
+</main>
+<script src="../cloud-config.js"></script>
+<script>
+(function(){
+"use strict";
+var form=document.getElementById("check-form");
+var button=document.getElementById("run");
+var status=document.getElementById("status");
+var encoder=new TextEncoder();
+var decoder=new TextDecoder();
+function setStatus(message){status.textContent=message}
+function fromB64(value){return Uint8Array.from(atob(value),function(character){return character.charCodeAt(0)})}
+function normalizeCode(value){return String(value||"").replace(/[\s-]/g,"").toLowerCase()}
+async function request(path,options){
+ var config=window.MVA_CLOUD;
+ if(!config||!/^https:\/\//.test(config.url||"")||!config.apiKey)throw Error("Cloud-Konfiguration fehlt.");
+ var response=await fetch(config.url.replace(/\/$/,"")+path,Object.assign({},options||{},{
+  headers:Object.assign({apikey:config.apiKey,"Content-Type":"application/json"},options&&options.headers||{})
+ }));
+ var raw=await response.text();
+ var data=null;
+ if(raw){try{data=JSON.parse(raw)}catch{data={message:raw.slice(0,200)}}}
+ if(!response.ok)throw Error(data&& (data.msg||data.message||data.error_description)||("Cloud-Fehler ("+response.status+")"));
+ return data;
+}
+async function deriveKey(code,salt){
+ var material=await crypto.subtle.importKey("raw",encoder.encode(code),"PBKDF2",false,["deriveKey"]);
+ return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:600000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"]);
+}
+async function unwrap(key,box){
+ return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(box.iv)},key,fromB64(box.ciphertext)));
+}
+async function candidateWorks(code,box,user){
+ var normalized=normalizeCode(code);
+ if(!/^[a-f0-9]{48}$/.test(normalized))return false;
+ if(box&&box.v===2&&box.envelope&&box.envelope.v===1&&box.envelope.recovery){
+  var previewRuntime=user.app_metadata&&user.app_metadata.mva_preview_runtime===true;
+  var recoveryWrap=previewRuntime&&user.user_metadata&&user.user_metadata.mva_preview_recovery_wrap||box.envelope.recovery;
+  if(!recoveryWrap.salt||!recoveryWrap.iv||!recoveryWrap.ciphertext)return false;
+  try{
+   var rawKey=await unwrap(await deriveKey(normalized,fromB64(recoveryWrap.salt)),recoveryWrap);
+   var dataKey=await crypto.subtle.importKey("raw",rawKey,{name:"AES-GCM"},false,["decrypt"]);
+   await crypto.subtle.decrypt({name:"AES-GCM",iv:fromB64(box.iv)},dataKey,fromB64(box.ciphertext));
+   return true;
+  }catch{return false}
+ }
+ throw Error("Für dieses Konto liegt kein unterstütztes Recovery-Envelope vor. Es wurde nichts geändert.");
+}
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+ if(button.disabled)return;
+ var email=document.getElementById("email").value.trim().toLowerCase();
+ var password=document.getElementById("password").value;
+ var inputs=[document.getElementById("candidate-1"),document.getElementById("candidate-2"),document.getElementById("candidate-3")];
+ var candidates=inputs.map(function(input){return input.value});
+ if(!candidates.some(function(code){return normalizeCode(code).length>0})){setStatus("Bitte mindestens einen möglichen Code eingeben.");return}
+ button.disabled=true;
+ button.textContent="Prüfung läuft …";
+ setStatus("Anmeldung und Nur-Lese-Prüfung laufen …");
+ try{
+  var config=window.MVA_CLOUD;
+  if(!config||!config.url||!config.apiKey)throw Error("Cloud-Konfiguration fehlt.");
+  var session=await request("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email:email,password:password})});
+  if(!session||!session.access_token||!session.user||!session.user.id)throw Error("Anmeldung konnte nicht bestätigt werden.");
+  var user=session.user;
+  var rows=await request("/rest/v1/mva_saves?select=payload&user_id=eq."+encodeURIComponent(user.id)+"&limit=1",{headers:{Authorization:"Bearer "+session.access_token}});
+  var box=rows&&rows[0]&&rows[0].payload;
+  if(!box)throw Error("Für dieses Konto wurde kein verschlüsselter Legacy-Spielstand gefunden.");
+  var matches=[];
+  for(var i=0;i<candidates.length;i++){
+   if(!normalizeCode(candidates[i]))continue;
+   if(await candidateWorks(candidates[i],box,user))matches.push(i+1);
+  }
+  if(matches.length){
+   setStatus("Passender Code gefunden: Kandidat "+matches.join(", ")+" . Das Passwort und die Cloud-Daten wurden nicht verändert.");
+  }else{
+   setStatus("Keiner der eingegebenen Codes passt zu diesem Kontostand. Es wurde nichts geändert.");
+  }
+ }catch(error){
+  setStatus((error&&error.message)||"Prüfung fehlgeschlagen. Es wurde nichts geändert.");
+ }finally{
+  document.getElementById("password").value="";
+  inputs.forEach(function(input){input.value=""});
+  button.disabled=false;
+  button.textContent="Codes nur lesend prüfen";
+ }
+});
+})();
+</script>
+</body>
+</html>
