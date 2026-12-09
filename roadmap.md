@@ -1581,3 +1581,13 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Vom Nutzer angekündigte Inhalte vom iPhone einbauen und den Platzhalter durch die Tabelle/Inhalte ersetzen.
 
 **Sicherheitsgrenze:** Preview-Oberfläche und Roadmap geändert; keine Cloud-Spielstände oder Produktionsdateien verändert.
+
+## Dokumentationskonto – Runtime-Speicherung freigeschaltet (09.12.2026)
+
+- [x] Vorprüfung für das Dokumentationskonto: 7/7 Datengruppen stimmen mit dem bisherigen Cloud-Spielstand überein.
+- [x] Alle 7 Mediendateien wurden bytegenau bestätigt; keine fehlenden, abweichenden oder nicht abrufbaren Referenzen.
+- [x] `mva_preview_runtime=true` und `mva_legacy_writes_blocked=true` für das ausgewählte Dokumentationskonto gesetzt.
+- [x] Nach Ab- und erneuter Anmeldung in der Preview waren die bisherigen Daten sichtbar.
+- [ ] Ersten regulären Dokumentationseintrag nach der Aktivierung speichern und nach Neuladen bestätigen.
+
+**Sicherheitsgrenze:** Aktivierung gilt für die Preview. Produktionsversion und Produktionsspeicherung bleiben unverändert.
