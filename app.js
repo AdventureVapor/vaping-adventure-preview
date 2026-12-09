@@ -1787,7 +1787,7 @@ function controlledVaping(v){
  const weekInput=$('#cv-week')?.value||now(),chosen=localDate(weekInput),monday=new Date(chosen);
  monday.setDate(chosen.getDate()-(chosen.getDay()+6)%7);
  const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return iso(d)});
- const entries=db.entries.filter(e=>days.includes(e.date));
+ const entries=db.entries.filter(e=>days.includes(e.date)&&['vaporizer','ecig','heater','cigarette','joint','bong'].includes(e.category)&&isCategoryEnabled(e.category));
  const nextMonday=new Date(monday);nextMonday.setDate(monday.getDate()+7);
  const nextSunday=new Date(nextMonday);nextSunday.setDate(nextMonday.getDate()+6);
  const nextKey=iso(nextMonday);
