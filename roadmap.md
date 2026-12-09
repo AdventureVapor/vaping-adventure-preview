@@ -1560,3 +1560,16 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Vor jedem echten Medienupload oder Datenbank-Schreibzugriff ausdrückliche Freigabe für genau dieses ältere Preview-Testkonto einholen.
 
 **Sicherheitsgrenze:** Runbook und Roadmap ändern keine Supabase-Daten. Keine Live-Migration, kein Upload, kein RPC, keine Änderung an `app.js`, Haupttestkonto oder Production.
+
+## Preview-Cloudspeicherung – Live-Smoke-Test und Medienprüfung (09.12.2026)
+
+- [x] Für das isolierte Preview-Testkonto die Runtime-Speicherung aktiviert und Legacy-Schreibzugriffe serverseitig gesperrt; Production und Dokumentationskonto blieben unberührt.
+- [x] Nach erneuter Anmeldung blieb ein neuer Tagebucheintrag nach Neuladen erhalten. Revisionen: `entries` 11→12, `game` 5→6 und `strains` 2→3; das entspricht Tagebucheintrag, XP und gleichzeitig gespeicherter Testsorte.
+- [x] Neues Testgerät blieb nach Neuladen erhalten. Nur `devices` stieg von Revision 1 auf 2; die übrigen sechs Gruppen blieben unverändert.
+- [x] Alle sieben Runtime-Datengruppen sind weiterhin vorhanden.
+- [x] Nur-Lese-Medienprüfung unverändert abgeschlossen; sie zeigte eine Abweichung zwischen aktuellem Runtime-Spielstand und Legacy-`mva_saves`. Es wurden keine Daten verändert.
+- [x] Ursache im Preview-Code gefunden: `runCloudAudit()` verglich auch bei Runtime-Konten ausschließlich den alten Legacy-Spielstand.
+- [x] Preview-Medienprüfung angepasst: Bei Runtime-Konten wird der aktuelle entschlüsselte Stand über `cloudRuntime.assertCurrent(db)` gegen alle sieben Gruppen geprüft; die Runtime-Auswertung bleibt lesend. Änderung in Commit `c33891c1`.
+- [ ] Nach GitHub-Pages-Deployment den Medienbestand im Runtime-Konto erneut nur lesend prüfen und Ergebnis dokumentieren.
+
+**Sicherheitsgrenze:** Die Änderung betrifft nur die Preview-Prüffunktion. Sie schreibt, lädt oder löscht keine Cloud-Daten. Production bleibt unverändert.
