@@ -1570,7 +1570,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Nur-Lese-Medienprüfung unverändert abgeschlossen; sie zeigte eine Abweichung zwischen aktuellem Runtime-Spielstand und Legacy-`mva_saves`. Es wurden keine Daten verändert.
 - [x] Ursache im Preview-Code gefunden: `runCloudAudit()` verglich auch bei Runtime-Konten ausschließlich den alten Legacy-Spielstand.
 - [x] Preview-Medienprüfung angepasst: Bei Runtime-Konten wird der aktuelle entschlüsselte Stand über `cloudRuntime.assertCurrent(db)` gegen alle sieben Gruppen geprüft; die Runtime-Auswertung bleibt lesend. Änderung in Commit `c33891c1`.
-- [ ] Nach GitHub-Pages-Deployment den Medienbestand im Runtime-Konto erneut nur lesend prüfen und Ergebnis dokumentieren.
+- [x] Nach GitHub-Pages-Deployment den Runtime-Medienbestand erneut nur lesend geprüft: 7/7 Cloud-Dateien bytegenau bestätigt, keine fehlenden oder abweichenden Referenzen (11.12.2026).
 
 **Sicherheitsgrenze:** Die Änderung betrifft nur die Preview-Prüffunktion. Sie schreibt, lädt oder löscht keine Cloud-Daten. Production bleibt unverändert.
 
@@ -1588,7 +1588,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Alle 7 Mediendateien wurden bytegenau bestätigt; keine fehlenden, abweichenden oder nicht abrufbaren Referenzen.
 - [x] `mva_preview_runtime=true` und `mva_legacy_writes_blocked=true` für das ausgewählte Dokumentationskonto gesetzt.
 - [x] Nach Ab- und erneuter Anmeldung in der Preview waren die bisherigen Daten sichtbar.
-- [ ] Ersten regulären Dokumentationseintrag nach der Aktivierung speichern und nach Neuladen bestätigen.
+- [x] Regulären Dokumentationseintrag nach der Aktivierung gespeichert; Nutzer bestätigte Erhalt nach erneutem Anmelden (11.12.2026).
 
 **Sicherheitsgrenze:** Aktivierung gilt für die Preview. Produktionsversion und Produktionsspeicherung bleiben unverändert.
 
@@ -1607,9 +1607,19 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Integrierte Speicherpipeline: 9/9 bestanden (simulierte Auth-/Cloud-Adapter; eigens benannte Test-IndexedDB wurde gelöscht).
 - [x] Legacy-Erstmigrations-Simulator: 13/13 bestanden (nur synthetische Testdaten, keine Uploads oder Live-Schreibzugriffe).
 - [x] Verschlüsselte Datengruppen-Simulation: alle 22 Prüfpunkte bestanden (AES-GCM, Revisionen, Konflikte, Nutzerbindung, Medienreferenzen und Read-back).
-- [ ] Nach der Runtime-Aktivierung einen regulären Tagebucheintrag im Preview-Dokumentationskonto speichern und nach Neuladen sowie erneutem Anmelden bestätigen.
-- [ ] Nach dem Pages-Deployment den Runtime-Medienbestand im Preview-Konto ausschließlich lesend und bytegenau prüfen.
-- [ ] Den vorgesehenen Live-Rundlauf zu Abmelden, Cloud-/Lokalwechsel, kurzzeitiger Unterbrechung und erneuter Synchronisierung in einem eigens dafür bestimmten Konto dokumentieren.
+- [x] Regulärer Tagebucheintrag im Preview-Dokumentationskonto wurde vom Nutzer nach Neuladen und erneutem Anmelden bestätigt.
+- [x] Runtime-Medienbestand nach dem Pages-Deployment ausschließlich lesend geprüft: 7/7 Dateien bytegenau bestätigt.
+- [ ] Cloud-/Lokalwechsel, kurzzeitige Netzwerkunterbrechung und anschließende Synchronisierung im Preview-Konto praktisch prüfen und dokumentieren.
 - [ ] Erst nach bestandenen Live-Gates einen Produktions-Release-Kandidaten erstellen und separat freigeben.
 
 **Einordnung:** Die Simulationen belegen die isolierten Speicherbausteine, nicht den erfolgreichen Live-Rundlauf mit einem echten Preview-Konto. Keine Live-Cloud-Daten wurden durch diese Tests gelesen oder verändert; die Hauptversion bleibt unverändert.
+
+
+### Ergebnisse der nur lesenden Live-Prüfung (11.12.2026)
+
+- [x] Runtime-Spielstand: 7 Cloud-Medienreferenzen, keine eingebetteten Dateien im JSON; keine Änderungen.
+- [x] Medienabruf und Bytevergleich: 7/7 bestätigt; 0 fehlend, 0 abweichend, 0 nicht abrufbar.
+- [x] Gruppenvergleich: keine Konflikte bei übereinstimmenden IDs; 2 neue Einträge und 6 XP sind nur im aktuellen Runtime-Spielstand gegenüber dem blockierten Legacy-Abzug vorhanden. Der Legacy-Abzug blieb unverändert.
+- [x] Es erfolgten 0 Uploads, 0 Schreibzugriffe und 0 Löschungen.
+
+**Release-Status:** Speichersimulationen, bestätigter Live-Speicherrundlauf und Medienprüfung sind grün. Ein Live-Test für Cloud-/Lokalwechsel sowie Offline-Wiederanlauf steht noch aus. Produktionscode bleibt unverändert; Release-Kandidat und Produktionsfreigabe sind noch nicht erstellt.
