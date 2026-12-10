@@ -1249,7 +1249,7 @@ function strainCsvCandidates(text,existing){
   const read=i=>String(i<0?'':row[i]??'').trim();
   const raw=read(ci),category=Object.keys(names).find(k=>normalize(k)===normalize(raw)||normalize(names[k])===normalize(raw));
   const x={category,name:read(ni),manufacturer:read(mi),notes:read(oi),vaporizerFill:read(col('vaporizerfill')),thc:read(col('thc')),cbd:read(col('cbd')),nicotine:read(col('nicotinemgml','nicotine')),vg:read(col('vg')),pg:read(col('pg'))};
-  if(!category||!x.name||row.length!==header.length){invalid++;continue;}
+  if(!raw||!x.name){invalid++;continue;}if(!category)x.category=raw;
   const key=fingerprint(x);if(seen.has(key)){duplicates++;continue;}seen.add(key);added.push(x);
  }
  return {added,duplicates,invalid};
