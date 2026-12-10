@@ -1591,3 +1591,11 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Ersten regulären Dokumentationseintrag nach der Aktivierung speichern und nach Neuladen bestätigen.
 
 **Sicherheitsgrenze:** Aktivierung gilt für die Preview. Produktionsversion und Produktionsspeicherung bleiben unverändert.
+
+
+## Open-Source-Lizenz und öffentliche Informationen (11.12.2026)
+
+- [x] MIT-Lizenz für MVA-eigene Bestandteile in Hauptprojekt und Preview eingetragen.
+- [x] Drittinhalte wie Websitecang-Kursmaterial, DHV-Logo und gekennzeichnete Quellen ausdrücklich ausgenommen.
+- [x] Info-Seite, Leitbild, AGB, Datenschutz- und Datensicherheitsblatt um Lizenzumfang und die Trennung von Lizenz- und Repository-Schreibrechten ergänzt.
+- [ ] Vor allgemeiner Veröffentlichung alle Drittmaterialien und Quellenvermerke weiter prüfen.
