@@ -61,3 +61,8 @@ The browser configuration uses the Supabase project URL and a publishable key (o
 ## Legacy data
 
 The app can read the existing `pvd_entries`, `pvd_devices`, and `pvd_game` local-storage records when opened on the same site origin as the earlier Alpha 1.2 app.
+
+
+## License
+
+Original MVA software and materials owned by Patrick Christoph Dornfeld are licensed under the MIT License; see [LICENSE](LICENSE). The license permits use, modification, redistribution, and commercial use of covered material, subject to retaining the copyright and permission notice. Third-party materials are excluded; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The MIT license does not give anyone write access to this original GitHub repository. Repository write access is managed separately through GitHub permissions.
