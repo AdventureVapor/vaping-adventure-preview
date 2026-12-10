@@ -1599,3 +1599,17 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Drittinhalte wie Websitecang-Kursmaterial, DHV-Logo und gekennzeichnete Quellen ausdrücklich ausgenommen.
 - [x] Info-Seite, Leitbild, AGB, Datenschutz- und Datensicherheitsblatt um Lizenzumfang und die Trennung von Lizenz- und Repository-Schreibrechten ergänzt.
 - [ ] Vor allgemeiner Veröffentlichung alle Drittmaterialien und Quellenvermerke weiter prüfen.
+
+
+## Cloud-Speicherung und Release-Bereitschaft (11.12.2026)
+
+- [x] Isolierte Runtime-Simulation: 7/7 bestanden (keine echte Cloud-Verbindung).
+- [x] Integrierte Speicherpipeline: 9/9 bestanden (simulierte Auth-/Cloud-Adapter; eigens benannte Test-IndexedDB wurde gelöscht).
+- [x] Legacy-Erstmigrations-Simulator: 13/13 bestanden (nur synthetische Testdaten, keine Uploads oder Live-Schreibzugriffe).
+- [x] Verschlüsselte Datengruppen-Simulation: alle 22 Prüfpunkte bestanden (AES-GCM, Revisionen, Konflikte, Nutzerbindung, Medienreferenzen und Read-back).
+- [ ] Nach der Runtime-Aktivierung einen regulären Tagebucheintrag im Preview-Dokumentationskonto speichern und nach Neuladen sowie erneutem Anmelden bestätigen.
+- [ ] Nach dem Pages-Deployment den Runtime-Medienbestand im Preview-Konto ausschließlich lesend und bytegenau prüfen.
+- [ ] Den vorgesehenen Live-Rundlauf zu Abmelden, Cloud-/Lokalwechsel, kurzzeitiger Unterbrechung und erneuter Synchronisierung in einem eigens dafür bestimmten Konto dokumentieren.
+- [ ] Erst nach bestandenen Live-Gates einen Produktions-Release-Kandidaten erstellen und separat freigeben.
+
+**Einordnung:** Die Simulationen belegen die isolierten Speicherbausteine, nicht den erfolgreichen Live-Rundlauf mit einem echten Preview-Konto. Keine Live-Cloud-Daten wurden durch diese Tests gelesen oder verändert; die Hauptversion bleibt unverändert.
