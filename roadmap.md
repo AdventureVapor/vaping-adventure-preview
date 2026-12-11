@@ -5,7 +5,12 @@
 - [x] CSV-Export und ergänzender CSV-Import in Preview implementiert (`fbeff9e`); Kategorie, Name, Hersteller, Notizen; Duplikatprüfung, Importbestätigung, bestehende Datensätze bleiben erhalten. Standard-Speicherfunktion `put()` wird genutzt; kein neuer Cloud-Schreibweg.
 - [ ] Browser-/Mobiltest, CSV-Rundreise, Duplikate und Cloud-Synchronisierung mit Testkonto prüfen; Production unverändert.
 
-## Benutzersystem – Registrierung (Alpha 1.4.2, 08.12.2026)
+## Benutzersystem – Registrierung (Ziel Alpha 1.4.1, aktualisiert 11.12.2026)
+
+**Releaseplanung:** Auf Wunsch des Projektverantwortlichen Fertigstellung möglichst bereits für 1.4.1 vorsehen; Cloud-Speicherung bleibt vorrangig. Falls die Sicherheits- und Datenschutzprüfungen nicht rechtzeitig bestanden sind, Registrierung auf 1.4.2 verschieben.
+- [x] 11.12.2026: Quellcode des Registrierungsprototyps erneut geprüft: DE/EN/FR, Pflichtfeldprüfung, Mindestalter 18, Passwort mindestens acht Zeichen und Passwortbestätigung vorhanden. Keine echte Kontoerstellung über den Prototyp; Live-Darstellung nicht erneut verifiziert.
+- [ ] Neues Formular mit Supabase Auth verbinden, E-Mail-Bestätigung und Fehlerfälle testen; bestehende Anmeldung, Konten, Recovery und verschlüsselte Cloud-Speicherung unverändert funktionsfähig halten.
+- [ ] Abschlussprüfung auf Desktop und Smartphone mit dedizierten Testkonten; Pflichtfelder, Altersgrenze, Einwilligungen, Newsletter-Abmeldung und bestehende Konten prüfen. Erst danach Freigabe erteilen.
 - [x] Mehrsprachiger Registrierungsprototyp in Preview: Nickname, Vorname, Nachname, Geburtsdatum, E-Mail, Passwort und Bestätigung; Anschrift, Telefon, Website freiwillig; Pflichtbestätigungen AGB/Datenschutz/Datensicherheit und freiwilliger Newsletter. Alters- und Formularprüfung, keine Übertragung oder Speicherung (`a660f84`). Bestehende Registrierung bleibt verfügbar.
 - [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
 - [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
