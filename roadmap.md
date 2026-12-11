@@ -15,6 +15,13 @@
 - [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
 - [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
 
+## Benutzersystem – Externe Anmeldung (OAuth, geplant 11.12.2026)
+- [ ] Google und Facebook als optionale Anmeldewege prüfen und zunächst in Preview erproben; Apple optional als weiterer Anbieter evaluieren. E-Mail/Passwort bleibt erhalten.
+- [ ] Supabase-Anbieter konfigurieren, OAuth Authorization Code mit PKCE und erlaubte Redirect-URLs prüfen; Client-Secrets niemals im öffentlichen Repository oder Browsercode hinterlegen.
+- [ ] Erstregistrierung mit fehlenden Pflichtangaben, Altersprüfung, Rechtstexten und separatem freiwilligem Newsletter verbinden; Datenminimierung und Datenschutzinformationen zu Anbietern prüfen.
+- [ ] Separates clientseitiges Entsperr- und Recovery-Konzept für verschlüsselte Cloud-Daten entwickeln; OAuth-Token nicht als Datenschlüssel verwenden. Bestehende Konten und Identitätsverknüpfungen gegen Doppelkonten, Datenverlust und unbefugten Zugriff absichern.
+- [ ] Desktop-/Mobiltests einschließlich Abbruch, Logout, Kontowechsel, Verknüpfung und Recovery; erst nach Sicherheitsprüfung aktivieren. Ziel 1.4.2, optional früher nur bei bestandenen Prüfungen; Cloud-Freigabe 1.4.1 bleibt vorrangig.
+
 ## Cloud-Speicherung – Fortschrittsprotokoll (08.12.2026)
 
 **Priorität Alpha 1.4.1: Dokumentationskonto sicher freigeben.** Production bleibt unverändert; die allgemeine Freigabe ist weiterhin blockiert.
