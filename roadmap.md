@@ -1609,7 +1609,8 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Verschlüsselte Datengruppen-Simulation: alle 22 Prüfpunkte bestanden (AES-GCM, Revisionen, Konflikte, Nutzerbindung, Medienreferenzen und Read-back).
 - [x] Regulärer Tagebucheintrag im Preview-Dokumentationskonto wurde vom Nutzer nach Neuladen und erneutem Anmelden bestätigt.
 - [x] Runtime-Medienbestand nach dem Pages-Deployment ausschließlich lesend geprüft: 7/7 Dateien bytegenau bestätigt.
-- [ ] Cloud-/Lokalwechsel, kurzzeitige Netzwerkunterbrechung und anschließende Synchronisierung im Preview-Konto praktisch prüfen und dokumentieren.
+- [x] Cloud→Lokal→Cloud-Rundwechsel im Preview-Dokumentationskonto durchgeführt: lokaler Spielstand wurde vollständig angezeigt; nach erneuter Anmeldung war der Cloud-Spielstand wieder aktiv und die Bestandszahlen stimmten überein. Cloud-Daten blieben unverändert.
+- [ ] Kurzzeitige Netzwerkunterbrechung und anschließende Synchronisierung im Preview-Konto praktisch prüfen und dokumentieren.
 - [ ] Erst nach bestandenen Live-Gates einen Produktions-Release-Kandidaten erstellen und separat freigeben.
 
 **Einordnung:** Die Simulationen belegen die isolierten Speicherbausteine, nicht den erfolgreichen Live-Rundlauf mit einem echten Preview-Konto. Keine Live-Cloud-Daten wurden durch diese Tests gelesen oder verändert; die Hauptversion bleibt unverändert.
