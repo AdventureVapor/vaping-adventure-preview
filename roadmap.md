@@ -1610,6 +1610,8 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Regulärer Tagebucheintrag im Preview-Dokumentationskonto wurde vom Nutzer nach Neuladen und erneutem Anmelden bestätigt.
 - [x] Runtime-Medienbestand nach dem Pages-Deployment ausschließlich lesend geprüft: 7/7 Dateien bytegenau bestätigt.
 - [x] Cloud→Lokal→Cloud-Rundwechsel im Preview-Dokumentationskonto durchgeführt: lokaler Spielstand wurde vollständig angezeigt; nach erneuter Anmeldung war der Cloud-Spielstand wieder aktiv und die Bestandszahlen stimmten überein. Cloud-Daten blieben unverändert.
+- [x] Recovery-Karte in der Preview ergänzt: lokale verschlüsselte Recovery-Kopie nur lesend prüfen; eine erneute Synchronisierung braucht eine ausdrückliche Bestätigung; bei Konflikten wird gestoppt.
+- [x] Read-only-Prüfung im Dokumentationskonto bestätigt: neueste Recovery-Kopie war bereits im Cloud-Stand enthalten; es erfolgte keine Synchronisierung oder Cloud-Änderung.
 - [ ] Kurzzeitige Netzwerkunterbrechung und anschließende Synchronisierung im Preview-Konto praktisch prüfen und dokumentieren.
 - [ ] Erst nach bestandenen Live-Gates einen Produktions-Release-Kandidaten erstellen und separat freigeben.
 
