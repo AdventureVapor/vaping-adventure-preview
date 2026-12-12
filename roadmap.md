@@ -1681,3 +1681,15 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Leere `identities` werden als möglicher bereits vorhandener Account behandelt.
 - [x] Preview-Build [49036838545](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/49036838545) erfolgreich; Production unverändert.
 - [ ] Ergebnis des ersten Testversuchs klären. Der Server könnte den Account trotz der damaligen Fehlermeldung angelegt haben; denselben Alias nicht erneut absenden, bis die Bestätigungs-E-Mail geprüft ist.
+
+
+
+## Kontodaten und Anmeldung (13.12.2026)
+
+- [x] In Preview unter **Einstellungen → Kontodaten** einen Bereich ergänzt, der Registrierungsangaben anzeigt und bearbeiten lässt.
+- [x] Testkonto `myvapingadventure+test1@gmail.com` erfolgreich registriert; Registrierungsangaben werden in den Einstellungen angezeigt.
+- [x] Nutzerprüfung bestätigt: Kontodaten bleiben nach Abmelden und erneutem Anmelden erhalten.
+- [x] Bei älteren Konten wie dem Dokumentationskonto ist bisher nur die E-Mail-Adresse vorhanden; die übrigen Angaben wurden vor Einführung des Registrierungsformulars nicht gespeichert und können ergänzt werden.
+- [ ] Als nächstes mit dem Testkonto einen Tagebucheintrag in der Cloud speichern, ab- und wieder anmelden und prüfen, ob der Eintrag erhalten bleibt.
+- [ ] Vor Übernahme in Production die Speicherung persönlicher Profilangaben und Einwilligungen sowie die offenen Live-Speichertests in den Release-Gates abschließend prüfen.
+
