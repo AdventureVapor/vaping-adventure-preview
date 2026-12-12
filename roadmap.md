@@ -1672,3 +1672,12 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Speicherung der gewählten App-Sprache in der lokalen Spracheinstellung implementiert.
 - [ ] Verhalten nach vollständigem Neuladen nochmals prüfen; der Live-Preview-Test zeigte nach dem Reload wieder Deutsch.
 - [x] Preview-Build erfolgreich; Sprachwechsel Französisch → Deutsch im geöffneten Formular mit erhaltenen Testwerten praktisch geprüft. Kein Konto angelegt und keine Daten an Supabase übermittelt.
+
+
+## Registrierung: Supabase-Antwort korrigiert (12.12.2026)
+
+- [x] Preview verarbeitet sowohl eine in `user` verschachtelte Nutzerantwort als auch die rohe Supabase-Antwort mit direkter `id`.
+- [x] Eine Antwort ohne bestätigte Nutzer-ID zeigt jetzt einen verständlichen Hinweis und sperrt ein erneutes Absenden im geöffneten Formular.
+- [x] Leere `identities` werden als möglicher bereits vorhandener Account behandelt.
+- [x] Preview-Build [49036838545](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/49036838545) erfolgreich; Production unverändert.
+- [ ] Ergebnis des ersten Testversuchs klären. Der Server könnte den Account trotz der damaligen Fehlermeldung angelegt haben; denselben Alias nicht erneut absenden, bis die Bestätigungs-E-Mail geprüft ist.
