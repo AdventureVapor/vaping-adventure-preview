@@ -1669,5 +1669,6 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 
 - [x] Einheitliche Sprachsteuerung in Preview: Deutsch, Englisch und Französisch.
 - [x] Sprachauswahl direkt im Registrierungsdialog ergänzt; Formularwerte bleiben beim Wechsel erhalten.
-- [x] Gewählte App-Sprache wird lokal gespeichert und nach erneutem Laden wiederhergestellt.
+- [x] Speicherung der gewählten App-Sprache in der lokalen Spracheinstellung implementiert.
+- [ ] Verhalten nach vollständigem Neuladen nochmals prüfen; der Live-Preview-Test zeigte nach dem Reload wieder Deutsch.
 - [x] Preview-Build erfolgreich; Sprachwechsel Französisch → Deutsch im geöffneten Formular mit erhaltenen Testwerten praktisch geprüft. Kein Konto angelegt und keine Daten an Supabase übermittelt.
