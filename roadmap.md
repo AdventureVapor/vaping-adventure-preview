@@ -1663,3 +1663,11 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Forenregeln in Preview ergänzt und auf My Vaping Adventure zugeschnitten, in Deutsch, Englisch und Französisch.
 - [x] Regeln decken respektvollen Umgang, Themen und Beiträge, verantwortungsvollen Austausch zu Vaping/Nikotin/Cannabis, Werbung, Urheberrecht/Privatsphäre sowie Moderation und Meldungen ab.
 - [x] Regeln im Forum als aufklappbarer Abschnitt eingebunden; Production bleibt unverändert.
+
+
+## Registrierung: Sprachwechsel (12.12.2026)
+
+- [x] Einheitliche Sprachsteuerung in Preview: Deutsch, Englisch und Französisch.
+- [x] Sprachauswahl direkt im Registrierungsdialog ergänzt; Formularwerte bleiben beim Wechsel erhalten.
+- [x] Gewählte App-Sprache wird lokal gespeichert und nach erneutem Laden wiederhergestellt.
+- [x] Preview-Build erfolgreich; Sprachwechsel Französisch → Deutsch im geöffneten Formular mit erhaltenen Testwerten praktisch geprüft. Kein Konto angelegt und keine Daten an Supabase übermittelt.
