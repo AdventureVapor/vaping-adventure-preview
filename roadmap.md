@@ -12,7 +12,7 @@
 - [ ] Neues Formular mit Supabase Auth verbinden, E-Mail-Bestätigung und Fehlerfälle testen; bestehende Anmeldung, Konten, Recovery und verschlüsselte Cloud-Speicherung unverändert funktionsfähig halten.
 - [ ] Abschlussprüfung auf Desktop und Smartphone mit dedizierten Testkonten; Pflichtfelder, Altersgrenze, Einwilligungen, Newsletter-Abmeldung und bestehende Konten prüfen. Erst danach Freigabe erteilen.
 - [x] Mehrsprachiger Registrierungsprototyp in Preview: Nickname, Vorname, Nachname, Geburtsdatum, E-Mail, Passwort und Bestätigung; Anschrift, Telefon, Website freiwillig; Pflichtbestätigungen AGB/Datenschutz/Datensicherheit und freiwilliger Newsletter. Alters- und Formularprüfung, keine Übertragung oder Speicherung (`a660f84`). Bestehende Registrierung bleibt verfügbar.
-- [x] 12.12.2026: Im Registrierungsprototyp den Button für bestehende Konten korrigiert: Er schließt den Entwurf und setzt den Fokus auf den vorhandenen Cloud-Login; er startet keine neue Registrierung.
+- [x] 12.12.2026: Im Registrierungsprototyp den Button für bestehende Konten korrigiert: Er schließt den Entwurf und setzt den Fokus auf den vorhandenen Cloud-Login; er startet keine neue Registrierung. Live in Preview geprüft; Pages-Build [619](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/49027967606) erfolgreich. Der Registrierungsentwurf bleibt ohne Kontoanlage und Datenübertragung.
 - [ ] Browser- und Mobiltests mit fiktiven Daten; AGB veröffentlichen und verlinken; Erforderlichkeit der Pflichtdaten prüfen.
 - [ ] Serverseitige Validierung, eindeutige Nicknames, private Profildaten mit RLS, versionierte AGB-Bestätigung, E-Mail-Verifizierung und getrennte Newsletter-Einwilligung mit Double-opt-in und Widerruf umsetzen. Bestehende Konten erhalten; Cloud-Freigabe 1.4.1 bleibt vorrangig.
 
@@ -1641,3 +1641,16 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Es erfolgten 0 Uploads, 0 Schreibzugriffe und 0 Löschungen.
 
 **Release-Status:** Speichersimulationen, bestätigter Live-Speicherrundlauf und Medienprüfung sind grün. Ein Live-Test für Cloud-/Lokalwechsel sowie Offline-Wiederanlauf steht noch aus. Produktionscode bleibt unverändert; Release-Kandidat und Produktionsfreigabe sind noch nicht erstellt.
+
+
+## Veröffentlichungsprüfung (12.12.2026)
+
+- [x] Registrierungsentwurf in Preview live geprüft: mehrsprachige Formularfelder sichtbar; der Login-Weg für bestehende Konten kehrt korrekt zum vorhandenen Login zurück.
+- [x] Preview-Pages-Build [619](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/49027967606) für Commit `6b09991` erfolgreich.
+- [x] Produktionsbranch `main` separat geprüft: letzter Pages-Build [70](https://github.com/AdventureVapor/vaping-adventure/actions/runs/48670737041) vom 10.12.2026 erfolgreich; die heutige Preview-Änderung ist dort nicht enthalten.
+- [x] Für Production ist kein GitHub-Release angelegt. PR [#7](https://github.com/AdventureVapor/vaping-adventure/pull/7) zur Alpha 1.3 steht weiterhin als offener Entwurf; GitHub meldet ihn derzeit als nicht mergebar, und die im PR genannten Auth-, Wiederherstellungs-, Kontentrennungs- und Browserprüfungen sind offen.
+- [ ] Preview-Konto bei kurzer Netzunterbrechung und anschließender Wiederherstellung praktisch prüfen.
+- [ ] Echtes Registrierungsformular nicht aktivieren, solange AGB unveröffentlicht sind und sichere serverseitige Profil-/Einwilligungsverwaltung sowie ein dedizierter Registrierungs-Testweg fehlen.
+- [ ] Release-Kandidat nach bestandenen Speicher-, Auth-, Rechts- und Mobilprüfungen separat erstellen; Production erst nach ausdrücklicher Freigabe aktualisieren.
+
+**Stand:** Die Preview-Änderung ist veröffentlicht. Eine neue Hauptversion ist noch nicht veröffentlicht; der Produktionsbranch bleibt unverändert.
