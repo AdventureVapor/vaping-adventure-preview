@@ -1119,7 +1119,8 @@
       "confirm.deleteEntry": "Supprimer cette entrée ?"
     }
   };
-  let language = "de";
+  const languageStorageKey = "mva_ui_language";
+  let language = (() => { try { const saved = localStorage.getItem(languageStorageKey); return ["de", "en", "fr"].includes(saved) ? saved : "de"; } catch { return "de"; } })();
   const getLanguage = () => language;
   const t = (key, params = {}) => {
     const template = dictionaries[language]?.[key] ?? dictionaries.de[key] ?? key;
@@ -1147,6 +1148,7 @@
   };
   const setLanguage = value => {
     language = ["de", "en", "fr"].includes(value) ? value : "de";
+    try { localStorage.setItem(languageStorageKey, language); } catch {}
     apply(document);
     window.MVA_ON_LANGUAGE_CHANGE?.(language);
     return language;
