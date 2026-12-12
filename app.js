@@ -1625,6 +1625,7 @@ function courseView(c){
   return;
  }
  if(c.id==='cannabis-teillegalisierung'){renderCannabisCourse(c,0);return}
+ if(c.id==='mva-first-steps'&&c.richLessons?.length){renderMvaHowtoCourse(c,0);return}
  if(c.id==='nicotine-knowledge'&&courseLessons(c).length===12){renderNicotineCourse(c,0);$('#nicotine-heading')?.focus();return;}
  const old=db.game.courses[c.id],lessons=courseLessons(c),questions=courseQuestions(c);
  const lessonMarkup=c.richLessons
@@ -1665,6 +1666,47 @@ const nicotineIllustrations=[
  '<circle cx="32" cy="32" r="20"/><path d="M32 19v13l7 4m6-2 5 5 8-8"/>',
  '<rect x="17" y="12" width="31" height="41" rx="4"/><path d="M14 22h7m-7 10h7m-7 10h7m5-18h14m-14 8h14m-14 8h9"/>'
 ];
+function renderMvaHowtoCourse(c,step){
+ const v=$('#view');if(!v)return;
+ const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
+ const copy={
+  de:{overview:'← Zur Kursübersicht',lesson:'LEKTION',quiz:'WISSENSTEST',previous:'← Vorherige Lektion',next:'Nächste Lektion →',toQuiz:'Zum Wissenstest →',quizTitle:'Wissenstest',quizIntro:'5 Fragen · mindestens 80 % zum Bestehen.',submit:'Test auswerten',quizBack:'← Zurück zu Lektion 16',passed:'Bereits bestanden',description:'App-Anleitung · Schritt für Schritt'},
+  en:{overview:'← Course overview',lesson:'LESSON',quiz:'KNOWLEDGE TEST',previous:'← Previous lesson',next:'Next lesson →',toQuiz:'Take the knowledge test →',quizTitle:'Knowledge test',quizIntro:'5 questions · at least 80% required to pass.',submit:'Submit answers',quizBack:'← Back to lesson 16',passed:'Already passed',description:'App guide · step by step'},
+  fr:{overview:'← Vue d’ensemble du cours',lesson:'LEÇON',quiz:'TEST DE CONNAISSANCES',previous:'← Leçon précédente',next:'Leçon suivante →',toQuiz:'Passer le test →',quizTitle:'Test de connaissances',quizIntro:'5 questions · 80 % minimum pour réussir.',submit:'Évaluer les réponses',quizBack:'← Retour à la leçon 16',passed:'Déjà réussi',description:'Guide de l’application · étape par étape'}
+ };
+ const x=copy[lang]||copy.de,lessons=courseLessons(c),questions=courseQuestions(c),total=lessons.length;
+ if(!total)return;
+ step=Math.max(0,Math.min(step,total));
+ const old=db.game.courses[c.id],isQuiz=step===total;
+ const current=isQuiz?x.quiz:x.lesson+' '+(step+1)+' / '+total;
+ const toolbar='<div class="cang-course-toolbar"><button type="button" class="btn soft" id="mva-howto-overview">'+x.overview+'</button><span class="pill">'+current+'</span></div>';
+ const progress='<div class="cang-progress" aria-hidden="true"><span style="width:'+((isQuiz?1:(step+1)/total)*100)+'%"></span></div>';
+ let content='';
+ if(isQuiz){
+  const items=questions.map((q,i)=>'<fieldset class="formrow course-question cang-question"><legend>'+(i+1)+'. '+esc(q[0])+'</legend>'+q[1].map((answer,j)=>'<label><input type="radio" name="mva-howto-q'+i+'" value="'+j+'" required> '+esc(answer)+'</label>').join('')+'</fieldset>').join('');
+  content='<section class="card cang-lesson-card">'+progress+'<h2>'+x.quizTitle+'</h2><p class="subheading">'+esc(c.quizIntro||x.quizIntro)+'</p>'+(old?.passed?'<p class="pill">'+x.passed+' · '+esc(old.score)+'%</p>':'')+'<form id="mva-howto-quiz">'+items+'<div class="cang-course-actions"><button type="button" class="btn" id="mva-howto-quiz-back">'+x.quizBack+'</button><button type="submit" class="btn primary">'+x.submit+'</button></div></form></section>';
+ }else{
+  const lesson=c.richLessons?.[step];
+  if(!lesson)return;
+  content='<section class="card cang-lesson-card">'+progress+'<h2 id="mva-howto-heading" tabindex="-1">'+esc(lesson.title)+'</h2><div class="edu-course-content">'+lesson.html+'</div></section><div class="cang-course-actions"><button type="button" class="btn" id="mva-howto-prev" '+(step===0?'disabled':'')+'>'+x.previous+'</button><span class="tagline">'+x.lesson+' '+(step+1)+' / '+total+'</span><button type="button" class="btn primary" id="mva-howto-next">'+(step===total-1?x.toQuiz:x.next)+'</button></div>';
+ }
+ v.innerHTML=header('MY VAPING EDUCATION',courseTitle(c),c.description||x.description,'')+toolbar+content+'<p class="tagline">'+esc(c.disclaimer||'')+'</p>';
+ $('#mva-howto-overview').onclick=()=>{render();v.querySelector('[data-course="mva-first-steps"]')?.focus();};
+ if(!isQuiz){
+  $('#mva-howto-prev').onclick=()=>{if(step>0)renderMvaHowtoCourse(c,step-1)};
+  $('#mva-howto-next').onclick=()=>renderMvaHowtoCourse(c,step+1);
+  v.querySelector('#mva-howto-heading')?.focus();
+  return;
+ }
+ $('#mva-howto-quiz-back').onclick=()=>renderMvaHowtoCourse(c,total-1);
+ $('#mva-howto-quiz').onsubmit=e=>{
+  e.preventDefault();
+  const answers=new FormData(e.currentTarget);
+  if(questions.some((_,i)=>!answers.has('mva-howto-q'+i)))return toast(localeText('course.answerAll'));
+  saveCourseScore(c,questions.reduce((sum,q,i)=>sum+(Number(answers.get('mva-howto-q'+i))===q[2]?1:0),0),questions.length);
+ };
+ v.querySelector('.cang-lesson-card h2')?.focus();
+}
 function renderNicotineCourse(c,step){
  const v=$('#view'),lessons=courseLessons(c),questions=courseQuestions(c);
  const total=lessons.length,isQuiz=step===total;
