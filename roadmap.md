@@ -1694,3 +1694,12 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Der getrennte lokale Stand blieb bei 89 Einträgen; der Cloud-Stand wurde auf 92 aktualisiert. Keine Änderung an der Hauptversion.
 - [ ] Vor Übernahme in Production die Speicherung persönlicher Profilangaben und Einwilligungen sowie die offenen Live-Speichertests in den Release-Gates abschließend prüfen.
 
+
+
+
+## Education: MVA-Howto in der Hauptansicht (13.12.2026)
+
+- [x] Der Kurs **My Vaping Adventure – Erste Schritte / How to** öffnet seine Lektionen in der Hauptansicht statt im kleinen Kursdialog.
+- [x] Vor- und Zurücknavigation, Kursübersicht und Wissenstest sind in die Ansichtsführung eingebunden.
+- [x] Preview live geprüft: Lektion 1 und der Wechsel zu Lektion 2 werden im Hauptbereich angezeigt.
+- [x] Nur die Preview wurde geändert; Production bleibt unverändert.
