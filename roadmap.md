@@ -138,10 +138,12 @@ Die Dokumente sind keine Bestätigung der DSGVO-Konformität. Cloud-Speicherung 
 
 ## Nächstes Ziel: Dokumentationskonto sicher auf den neuen Speicher umstellen
 - [x] PR #168 in Preview übernommen; Erneuerung des Wiederherstellungscodes für Testkonto 2 live bestätigt.
-- [x] 09.12.2026: Nutzer führte die Migrationen `202612030001_guard_mva_legacy_writes.sql` und `202612080001_mva_restore_legacy_save.sql` im gemeinsamen Supabase-Projekt aus; beide meldeten „Success. No rows returned“. Keine Konto-Freigabemarker wurden gesetzt.
+- [x] 09.12.2026: Nutzer führte die Migrationen `202612030001_guard_mva_legacy_writes.sql` und `202612080001_mva_restore_legacy_save.sql` im gemeinsamen Supabase-Projekt aus; beide meldeten „Success. No rows returned“. Zu diesem Zeitpunkt waren keine Konto-Freigabemarker gesetzt.
+- [x] 12.12.2026: Nur lesend verifiziert, dass `mva_preview_runtime` und `mva_legacy_writes_blocked` für das Dokumentationskonto aktiv sind. Die Marker wurden bei dieser Prüfung nicht verändert.
+- [x] 12.12.2026: Markierter technischer Speichertest im Dokumentationskonto gespeichert, nach Neuladen und erneuter Anmeldung im Preview-Cloud-Tagebuch zurückgelesen. Nur die getrennten Datengruppen enthalten den neuen Eintrag; der alte Legacy-Spielstand blieb unverändert. Keine doppelten IDs.
+- [x] 12.12.2026: Nur-Lese-Medienabgleich bestätigt 7/7 Dateien bytegenau; der abschließende Datengruppen-Abgleich bestätigte die bestehenden gemeinsamen Einträge und keine Feldabweichungen.
 - [ ] Produktionsversion mit geprüftem Cloud-Adapter und kompatibler Schreibsperre vorbereiten; Production bleibt bis dahin unverändert.
-- [x] Dokumentationskonto ausschließlich lesend geprüft: bisheriger Spielstand, 7/7 Gruppen und 7/7 Medien bestätigt; JSON-Backup laut Nutzer heruntergeladen. Erneute Prüfung unmittelbar vor Freigabe erforderlich.
-- [ ] Erst nach bestätigtem Abgleich das Dokumentationskonto kontrolliert umstellen und mit Neuladen, Ab-/Anmeldung sowie einem eindeutig markierten Testeintrag prüfen.
+- [ ] Dokumentationskonto unmittelbar vor der Produktionsfreigabe erneut nur lesend abgleichen und ein aktuelles JSON-Backup sicherstellen.
 
 ## Fehlerkorrektur – asynchrone Medienprüfung der Erstmigration (01.12.2026)
 - [x] Ursache des erneuten Sicherheitsstopps gefunden: `MVACloudMigration.audit()` ist asynchron, wurde in der Live-Vorprüfung aber ohne `await` ausgewertet. Dadurch wurde das Promise fälschlich wie ein Audit-Ergebnis behandelt und die Meldung „keine Pfadangabe“ erzeugt.
