@@ -1690,6 +1690,7 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Testkonto `myvapingadventure+test1@gmail.com` erfolgreich registriert; Registrierungsangaben werden in den Einstellungen angezeigt.
 - [x] Nutzerprüfung bestätigt: Kontodaten bleiben nach Abmelden und erneutem Anmelden erhalten.
 - [x] Bei älteren Konten wie dem Dokumentationskonto ist bisher nur die E-Mail-Adresse vorhanden; die übrigen Angaben wurden vor Einführung des Registrierungsformulars nicht gespeichert und können ergänzt werden.
-- [x] Cloud-Wiederanmeldung im Preview-Testkonto geprüft: nach Abmeldung wieder angemeldet und den Cloud-Spielstand geladen; der vorhandene neutrale Preview-Testeintrag war danach weiterhin sichtbar (91 Cloud-Einträge). Es wurde kein zusätzlicher Tagebucheintrag angelegt und kein Cloud-Eintrag geändert.
+- [x] Cloud-Schreib- und Wiederanmeldetest im Preview-Testkonto erfolgreich: einen klar als technischen Test gekennzeichneten, nicht konsumbezogenen Tagebucheintrag gespeichert; nach Abmeldung und erneuter Anmeldung den Cloud-Spielstand mit 92 Einträgen geladen und den neuen Eintrag wiedergefunden.
+- [x] Der getrennte lokale Stand blieb bei 89 Einträgen; der Cloud-Stand wurde auf 92 aktualisiert. Keine Änderung an der Hauptversion.
 - [ ] Vor Übernahme in Production die Speicherung persönlicher Profilangaben und Einwilligungen sowie die offenen Live-Speichertests in den Release-Gates abschließend prüfen.
 
