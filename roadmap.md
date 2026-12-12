@@ -1657,3 +1657,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Release-Kandidat nach bestandenen Speicher-, Auth-, Rechts- und Mobilprüfungen separat erstellen; Production erst nach ausdrücklicher Freigabe aktualisieren.
 
 **Stand:** Die Preview-Änderung ist veröffentlicht. Eine neue Hauptversion ist noch nicht veröffentlicht; der Produktionsbranch bleibt unverändert.
+
+## Forum (12.12.2026)
+
+- [x] Forenregeln in Preview ergänzt und auf My Vaping Adventure zugeschnitten, in Deutsch, Englisch und Französisch.
+- [x] Regeln decken respektvollen Umgang, Themen und Beiträge, verantwortungsvollen Austausch zu Vaping/Nikotin/Cannabis, Werbung, Urheberrecht/Privatsphäre sowie Moderation und Meldungen ab.
+- [x] Regeln im Forum als aufklappbarer Abschnitt eingebunden; Production bleibt unverändert.
