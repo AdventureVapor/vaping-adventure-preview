@@ -259,7 +259,7 @@ function toast(s, persistent){
 const cloudConfig=()=>window.MVA_CLOUD||{};
 function cloudReady(){let c=cloudConfig();return /^https:\/\//.test(c.url||'')&&!!c.apiKey}
 function b64(bytes){const a=new Uint8Array(bytes);let binary="";const chunk=0x8000;for(let i=0;i<a.length;i+=chunk)binary+=String.fromCharCode(...a.subarray(i,i+chunk));return btoa(binary)}
-function unb64(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}
+function unb64(value){if(typeof value!=="string"||!value.length)throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const normalized=value.replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"");if(!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized))throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const unpadded=normalized.replace(/=+$/,"");if(unpadded.length%4===1)throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const padded=unpadded+"=".repeat((4-unpadded.length%4)%4);return Uint8Array.from(atob(padded),c=>c.charCodeAt(0))}
 async function deriveCloudKey(password,salt){let material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function aesWrap(key,bytes){let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);return {iv:b64(iv),ciphertext:b64(cipher)}}
 async function aesUnwrap(key,box){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.ciphertext)))}
