@@ -1,8 +1,9 @@
 # Vaping Adventure – Roadmap
 
 ## Education – Originalfolien als Download (13.12.2026)
-- [x] Nutzer-PDF `Kleingedruckte.pdf` geprüft: 19 Seiten, Autor Patrick Dornfeld, Ausstellung Oberkircher Hanfmarkt am 25.10.2026.
-- [ ] PDF in der Education-Kursansicht als Download mit Quellenangabe ergänzen; Preview-Auslieferung und Download anschließend live prüfen. Production unverändert.
+- [x] Original-PDF (19 Seiten) in der Education-Kursansicht als Download eingebunden; die Quellenangabe nennt Oberkircher Hanfmarkt und Ausstellungsdatum ohne Personennamen.
+- [x] PDF-Autor-Metadatum aus der ausgelieferten Kopie entfernt; Folieninhalt und 19 Seiten bleiben erhalten.
+- [x] Preview live geprüft: Download aus dem Kurs ausgelöst und erfolgreich abgeschlossen. Production unverändert.
 
 
 ## Kontrolliert Vapen – Schritt 6 (13.12.2026)
