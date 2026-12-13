@@ -1840,6 +1840,24 @@ async function renderCannabisCourse(c,step){
  }
 }
 
+function cvIsoWeekKey(date=new Date()){
+ const target=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+ target.setUTCDate(target.getUTCDate()+4-(target.getUTCDay()||7));
+ const year=target.getUTCFullYear(),yearStart=new Date(Date.UTC(year,0,1));
+ const week=Math.ceil((((target-yearStart)/86400000)+1)/7);
+ return year+'-W'+String(week).padStart(2,'0');
+}
+function cvIsoWeekStart(key){
+ const match=/^(\\d{4})-W(\\d{2})$/.exec(key||'');
+ if(!match)return cvIsoWeekStart(cvIsoWeekKey());
+ const year=Number(match[1]),week=Number(match[2]),jan4=new Date(Date.UTC(year,0,4));
+ const offset=(jan4.getUTCDay()+6)%7;
+ return new Date(Date.UTC(year,0,4-offset+7*(week-1)));
+}
+function cvPlanDate(date,lang){
+ return new Intl.DateTimeFormat(lang==='en'?'en-GB':lang==='fr'?'fr-FR':'de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(date);
+}
+
 function controlledVapingStep(v,n){
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const titles={
@@ -1976,7 +1994,14 @@ function controlledVapingStep(v,n){
   const customTitle=lang==='en'?'My own activities':lang==='fr'?'Mes propres activités':'Meine eigenen Aktivitäten';
   const customHint=lang==='en'?'Add up to four activities of your own and save them. They will remain here when you return to this step.':lang==='fr'?'Ajoutez jusqu’à quatre activités personnelles et enregistrez-les. Elles resteront disponibles lorsque vous reviendrez à cette étape.':'Tragen Sie bis zu vier eigene Aktivitäten ein und speichern Sie diese. Sie bleiben erhalten, wenn Sie zu diesem Schritt zurückkehren.';
   const customSave=lang==='en'?'Save activities':lang==='fr'?'Enregistrer les activités':'Aktivitäten speichern';
-  balance='<section class="card cv-step-card cv-leisure-card"><section class="cv-reflection-block"><h2>'+esc(introduction[0])+'</h2>'+introduction.slice(1).map(text=>'<p>'+esc(text)+'</p>').join('')+'</section><h2>'+leisureTitle+'</h2><div class="cv-leisure-grid">'+translatedActivities.map((activity,index)=>'<label class="cv-leisure-item"><input type="checkbox" data-cv8-activity="'+index+'" '+(selected.includes(index)?'checked':'')+' style="flex:none;width:18px;height:18px"><span class="cv-leisure-number">'+(index+1)+'</span><span>'+esc(activity)+'</span></label>').join('')+'</div><section class="cv-own-leisure"><h3>'+customTitle+'</h3><p class="muted">'+customHint+'</p><div class="cv-own-leisure-grid">'+[0,1,2,3].map(index=>'<label class="cv-own-leisure-field"><span>'+(index+1)+'.</span><input class="field" type="text" maxlength="100" data-cv8-custom="'+index+'" value="'+esc(custom[index]||'')+'" placeholder="'+(lang==='en'?'Enter an activity…':lang==='fr'?'Saisissez une activité…':'Eigene Aktivität eintragen …')+'"></label>').join('')+'</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn primary" id="cv8-custom-save">'+customSave+'</button></div></section><p class="cv-leisure-note">'+leisureIntro+'</p></section>';
+  const planLang=lang==='en'?{title:'Weekly plan for enjoyable activities',week:'Select week',from:'From',to:'to',intro:'Plan enjoyable things for the coming week using the plan below. Remember:',warning1:'Enjoyable things usually do not just happen by themselves.',warning2:'Make sure these activities do not conflict with your consumption goals.',day:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],activity:'Enjoyable activity',time:'Time',place:'Place',withWhom:'With whom?',save:'Save weekly plan',saved:'Your weekly plan has been saved.'}:lang==='fr'?{title:'Plan hebdomadaire des activités agréables',week:'Choisir la semaine',from:'Du',to:'au',intro:'Planifiez des activités agréables pour la semaine à venir à l’aide du plan ci-dessous. N’oubliez pas :',warning1:'Les activités agréables ne se réalisent généralement pas toutes seules.',warning2:'Veillez à ce que ces activités ne soient pas en conflit avec vos objectifs de consommation.',day:['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'],activity:'Activité agréable',time:'Heure',place:'Lieu',withWhom:'Avec qui ?',save:'Enregistrer le plan',saved:'Votre plan hebdomadaire a été enregistré.'}:{title:'Wochenplan für schöne Dinge',week:'Woche auswählen',from:'Von',to:'bis',intro:'Planen Sie für die kommende Woche schöne Dinge in Ihren Alltag ein. Benutzen Sie dazu den folgenden Wochenplan. Bedenken Sie:',warning1:'Auch schöne Dinge ergeben sich im Regelfall nicht einfach so.',warning2:'Achten Sie darauf, dass diese Dinge nicht mit Ihren Konsumzielen kollidieren.',day:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'],activity:'Schöne Dinge',time:'Zeit',place:'Ort',withWhom:'Mit wem?',save:'Wochenplan speichern',saved:'Dein Wochenplan wurde gespeichert.'};
+  const step8=db.controlledVaping||{},weekKey=step8.step8SelectedWeek||cvIsoWeekKey(),weekStart=cvIsoWeekStart(weekKey),weekEnd=new Date(weekStart.getTime()+6*86400000);
+  const weekLabel=planLang.from+' '+cvPlanDate(weekStart,lang)+' '+planLang.to+' '+cvPlanDate(weekEnd,lang);
+  const weekPlan=(step8.step8WeeklyPlans&&step8.step8WeeklyPlans[weekKey])||[];
+  const planField=(dayIndex,key,label,value)=>'<td><input class="field" type="text" maxlength="160" data-cv8-plan="'+dayIndex+'-'+key+'" aria-label="'+esc(planLang.day[dayIndex]+' '+cvPlanDate(new Date(weekStart.getTime()+dayIndex*86400000),lang)+' · '+label)+'" value="'+esc(value||'')+'" style="min-width:110px;background:#fff;color:#17221b"></td>';
+  const weekRows=planLang.day.map((dayName,index)=>{const date=new Date(weekStart.getTime()+index*86400000),row=weekPlan[index]||{};return '<tr><th scope="row">'+esc(dayName)+'<br><strong>'+esc(cvPlanDate(date,lang))+'</strong></th>'+planField(index,'activity',planLang.activity,row.activity)+planField(index,'time',planLang.time,row.time)+planField(index,'place',planLang.place,row.place)+planField(index,'withWhom',planLang.withWhom,row.withWhom)+'</tr>'}).join('');
+  const weekPlanMarkup='<section class="card cv-step-card cv8-week-plan"><h2>'+esc(planLang.title)+'</h2><label class="cv-own-leisure-field"><span>'+esc(planLang.week)+'</span><input class="field" type="week" id="cv8-week-select" value="'+esc(weekKey)+'" aria-label="'+esc(planLang.week)+'"></label><p class="muted" id="cv8-week-range">'+esc(weekLabel)+'</p><p>'+esc(planLang.intro)+'</p><p class="tagline">! '+esc(planLang.warning1)+'</p><p class="tagline">! '+esc(planLang.warning2)+'</p><div style="overflow-x:auto"><table class="cv8-week-plan-table" style="width:100%;min-width:760px;border-collapse:collapse"><thead><tr><th scope="col">'+(lang==='en'?'Day':lang==='fr'?'Jour':'Tag')+'</th><th scope="col">'+esc(planLang.activity)+'</th><th scope="col">'+esc(planLang.time)+'</th><th scope="col">'+esc(planLang.place)+'</th><th scope="col">'+esc(planLang.withWhom)+'</th></tr></thead><tbody>'+weekRows+'</tbody></table></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn primary" id="cv8-week-plan-save">'+esc(planLang.save)+'</button></div></section>';
+  balance='<section class="card cv-step-card cv-leisure-card"><section class="cv-reflection-block"><h2>'+esc(introduction[0])+'</h2>'+introduction.slice(1).map(text=>'<p>'+esc(text)+'</p>').join('')+'</section><h2>'+leisureTitle+'</h2><div class="cv-leisure-grid">'+translatedActivities.map((activity,index)=>'<label class="cv-leisure-item"><input type="checkbox" data-cv8-activity="'+index+'" '+(selected.includes(index)?'checked':'')+' style="flex:none;width:18px;height:18px"><span class="cv-leisure-number">'+(index+1)+'</span><span>'+esc(activity)+'</span></label>').join('')+'</div><section class="cv-own-leisure"><h3>'+customTitle+'</h3><p class="muted">'+customHint+'</p><div class="cv-own-leisure-grid">'+[0,1,2,3].map(index=>'<label class="cv-own-leisure-field"><span>'+(index+1)+'.</span><input class="field" type="text" maxlength="100" data-cv8-custom="'+index+'" value="'+esc(custom[index]||'')+'" placeholder="'+(lang==='en'?'Enter an activity…':lang==='fr'?'Saisissez une activité…':'Eigene Aktivität eintragen …')+'"></label>').join('')+'</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button type="button" class="btn primary" id="cv8-custom-save">'+customSave+'</button></div></section><p class="cv-leisure-note">'+leisureIntro+'</p></section>'+weekPlanMarkup;
  }
  if(n===3){
   const copy=lang==='en'?{
@@ -2177,12 +2202,27 @@ function controlledVapingStep(v,n){
   });
  }
  if(n===8){
+  const captureWeekPlan=()=>{
+   db.controlledVaping ||= {};
+   const key=v.querySelector('#cv8-week-select')?.value||db.controlledVaping.step8SelectedWeek||cvIsoWeekKey();
+   const previous=(db.controlledVaping.step8WeeklyPlans&&db.controlledVaping.step8WeeklyPlans[key])||[];
+   const rows=Array.from({length:7},(_,dayIndex)=>{const row={...(previous[dayIndex]||{})};['activity','time','place','withWhom'].forEach(field=>{row[field]=v.querySelector('[data-cv8-plan="'+dayIndex+'-'+field+'"]')?.value.trim()||''});return row});
+   db.controlledVaping.step8WeeklyPlans ||= {};
+   db.controlledVaping.step8WeeklyPlans[key]=rows;db.controlledVaping.step8SelectedWeek=key;
+  };
   v.querySelector('#cv8-custom-save')?.addEventListener('click',()=>{
    db.controlledVaping ||= {};
    db.controlledVaping.step8SelectedActivities=Array.from(v.querySelectorAll('[data-cv8-activity]:checked'),box=>Number(box.dataset.cv8Activity));
    db.controlledVaping.step8CustomActivities=[0,1,2,3].map(index=>v.querySelector('[data-cv8-custom="'+index+'"]')?.value.trim()||'');
-   put();
-   toast(lang==='en'?'Your activities have been saved.':lang==='fr'?'Vos activités ont été enregistrées.':'Deine Aktivitäten wurden gespeichert.');
+   put();toast(lang==='en'?'Your activities have been saved.':lang==='fr'?'Vos activités ont été enregistrées.':'Deine Aktivitäten wurden gespeichert.');
+  });
+  v.querySelector('#cv8-week-plan-save')?.addEventListener('click',()=>{
+   captureWeekPlan();put();
+   const copy=lang==='en'?'Your weekly plan has been saved.':lang==='fr'?'Votre plan hebdomadaire a été enregistré.':'Dein Wochenplan wurde gespeichert.';
+   toast(copy);
+  });
+  v.querySelector('#cv8-week-select')?.addEventListener('change',event=>{
+   captureWeekPlan();db.controlledVaping.step8SelectedWeek=event.target.value||cvIsoWeekKey();put();render();
   });
  }
  if(n===11){
