@@ -1745,7 +1745,7 @@ async function renderCannabisCourse(c,step){
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const pdfLabels={de:'Originalfolien herunterladen (PDF) · 19 Seiten · 4,8 MB',en:'Download original slides (PDF) · 19 pages · 4.8 MB',fr:'Télécharger les diapositives originales (PDF) · 19 pages · 4,8 Mo'};
  const pdfCredit={de:'Originalausstellung: Oberkircher Hanfmarkt · 25. Oktober 2026',en:'Original exhibition: Oberkircher Hanfmarkt · 25 October 2026',fr:'Exposition originale : Oberkircher Hanfmarkt · 25 octobre 2026'};
- const pdfDownload='<div class="card cang-original-download" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div><strong>'+pdfCredit[lang]+'</strong></div><a class="btn soft" href="downloads/kleingedruckte-hanfmarkt-originalfolien.pdf" download>'+pdfLabels[lang]+'</a></div>';
+ const pdfDownload='<div class="card cang-original-download" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div><strong>'+pdfCredit[lang]+'</strong></div><a class="btn soft" href="downloads/kleingedruckte-hanfmarkt-originalfolien.pdf?v=20261213-name-removed" download>'+pdfLabels[lang]+'</a></div>';
  const nav='<div class="cang-course-toolbar"><button type="button" class="btn soft" id="cang-overview">← Zur Kursübersicht</button><span class="pill">CANNABISRECHT · '+(isQuiz?'WISSENSTEST':('TAFEL '+(step+1)+' / '+total))+'</span></div>';
  if(isQuiz){
   const quizMarkup=questions.map((q,i)=>'<fieldset class="formrow course-question cang-question"><legend>'+(i+1)+'. '+esc(q[0])+'</legend>'+q[1].map((a,j)=>'<label><input type="radio" name="cq'+i+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>').join('');
