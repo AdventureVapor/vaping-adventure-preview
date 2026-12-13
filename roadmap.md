@@ -3,6 +3,7 @@
 ## Infoseite – separate Produktionsfreigabe (13.12.2026)
 - [x] Betreiber bestätigt: keine zugeteilte USt-IdNr./W-IdNr.; redaktionelle Verantwortung beim Betreiber; direktes Kontaktformular ohne private Telefonnummer gewünscht.
 - [x] Impressumsentwurf entsprechend aktualisiert (Commit `fc78aca`); Entwurfsstatus bleibt bis zur technischen und rechtlichen Prüfung bestehen.
+- [x] Mehrsprachige eigenständige Formularoberfläche vorbereitet; Versand bis Backend-Freigabe deaktiviert.
 - [ ] Direktes Kontaktformular mit serverseitigem Versand, Validierung, Rate-Limit/Spamschutz und datensparsamer Verarbeitung einrichten; keine Geheimnisse im Browser. Versanddienst konfigurieren und Zustellung testen.
 - [ ] Datenschutzerklärung, Datensicherheitsblatt, AGB, Leitbild, Projektbeschreibung und Kontakt/Unterstützung finalisieren; DE/EN/FR abgleichen.
 - [ ] Nur Infoseite und zugehörige geprüfte Assets in Production übernehmen; Cloud- und Tagebuchcode unverändert lassen.
