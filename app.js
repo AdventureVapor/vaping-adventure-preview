@@ -1199,10 +1199,37 @@ async function forumPage(v){
 
 async function guestbook(v){
  const signedIn=!!cloudSession&&storageMode==='cloud',t=localeText;
- v.innerHTML=`${header(t('guestbook.eyebrow'),t('guestbook.title'),t('guestbook.subtitle'),'')}<section class="guestbook-wrap"><div class="card guestbook-intro"><p>${t('guestbook.rules')}</p></div>${signedIn?`<form class="card guestbook-form" id="guestbook-form"><div class="formrow"><label for="guestbook-name">${t('guestbook.name')}</label><input class="field" id="guestbook-name" name="display_name" maxlength="40" required autocomplete="nickname" placeholder="${t('guestbook.name')}"></div><div class="formrow"><label for="guestbook-message">${t('guestbook.message')}</label><textarea class="field" id="guestbook-message" name="message" rows="4" maxlength="1000" required placeholder="${t('guestbook.message')}"></textarea></div><div class="guestbook-trap" aria-hidden="true"><label>${t('guestbook.website')}<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn primary" type="submit">${t('guestbook.submit')}</button><p class="tagline guestbook-feedback" id="guestbook-feedback" aria-live="polite"></p></form>`:`<div class="card guestbook-login"><p>${t('guestbook.login')}</p><button class="btn primary" data-page="backup">${t('guestbook.connect')}</button></div>`}<div class="guestbook-list" id="guestbook-list"><div class="card empty">${t('guestbook.loading')}</div></div></section>`;
- const list=$('#guestbook-list');
- try{if(!cloudReady())throw Error('setup');const rows=await cloudFetch('/rest/v1/mva_guestbook?select=id,display_name,message,created_at&status=eq.approved&order=created_at.desc&limit=100');const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=rows.length?rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}catch(error){list.innerHTML=`<div class="card empty">${error.message==='setup'?t('guestbook.setup'):t('guestbook.error')}</div>`;}
- const form=$('#guestbook-form');if(form)form.addEventListener('submit',async event=>{event.preventDefault();const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),name=String(data.get('display_name')||'').trim(),message=String(data.get('message')||'').trim();if(data.get('website')||!name||!message||name.length>40||message.length>1000)return;if(Date.now()-Number(localStorage.getItem('mva_guestbook_last_submit')||0)<60000){feedback.textContent=t('guestbook.limit');return}button.disabled=true;button.textContent=t('guestbook.submitting');try{await cloudFetch('/rest/v1/mva_guestbook',{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:cloudSession.userId,display_name:name,message,status:'pending'})});localStorage.setItem('mva_guestbook_last_submit',String(Date.now()));form.reset();feedback.textContent=t('guestbook.pending')}catch(error){feedback.textContent=t('guestbook.submitError')}finally{button.disabled=false;button.textContent=t('guestbook.submit')}});
+ let nickname=String(cloudSession?.registrationData?.nickname||'').trim();
+ const nicknameMarkup=value=>value
+  ? '<span class="guestbook-profile-nickname"><strong>'+esc(value)+'</strong><input type="hidden" name="display_name" value="'+esc(value)+'"></span>'
+  : '<input class="field" id="guestbook-name" name="display_name" maxlength="40" required autocomplete="nickname" placeholder="'+esc(t('guestbook.name'))+'"><p class="tagline">'+t('guestbook.nicknameSaved')+'</p>';
+ v.innerHTML=`${header(t('guestbook.eyebrow'),t('guestbook.title'),t('guestbook.subtitle'),'')}<section class="guestbook-wrap"><div class="card guestbook-intro"><p>${t('guestbook.rules')}</p></div>${signedIn?`<form class="card guestbook-form" id="guestbook-form"><div class="formrow" id="guestbook-name-row"><label>${t('guestbook.name')}</label>${nickname?nicknameMarkup(nickname):'<p class="tagline">'+t('guestbook.nicknameLoading')+'</p>'}</div><div class="formrow"><label for="guestbook-message">${t('guestbook.message')}</label><textarea class="field" id="guestbook-message" name="message" rows="4" maxlength="1000" required placeholder="${t('guestbook.message')}"></textarea></div><div class="guestbook-trap" aria-hidden="true"><label>${t('guestbook.website')}<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn primary" type="submit" disabled>${t('guestbook.submit')}</button><p class="tagline guestbook-feedback" id="guestbook-feedback" aria-live="polite"></p></form>`:`<div class="card guestbook-login"><p>${t('guestbook.login')}</p><button class="btn primary" data-page="backup">${t('guestbook.connect')}</button></div>`}<div class="guestbook-list" id="guestbook-list"><div class="card empty">${t('guestbook.loading')}</div></div></section>`;
+ ensureSupportFooter(v);
+ const list=$('#guestbook-list'),form=$('#guestbook-form'),nameRow=$('#guestbook-name-row');
+ const profilePromise=signedIn?fetchAccountRegistrationData().catch(()=>({registration:cloudSession?.registrationData||{}})):Promise.resolve(null);
+ const entriesPromise=(async()=>{try{if(!cloudReady())throw Error('setup');return {rows:await cloudFetch('/rest/v1/mva_guestbook?select=id,display_name,message,created_at&status=eq.approved&order=created_at.desc&limit=100')}}catch(error){return {error}}})();
+ const [account,entries]=await Promise.all([profilePromise,entriesPromise]);
+ if(page!=='guestbook'||!v.isConnected)return;
+ if(signedIn){
+  nickname=String(account?.registration?.nickname||cloudSession?.registrationData?.nickname||'').trim();
+  if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+'</label>'+nicknameMarkup(nickname);
+  const submitButton=form?.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=false;
+ }
+ if(entries.error){list.innerHTML=`<div class="card empty">${entries.error.message==='setup'?t('guestbook.setup'):t('guestbook.error')}</div>`;}
+ else{const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=entries.rows.length?entries.rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}
+ if(form)form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),enteredName=String(data.get('display_name')||'').trim(),message=String(data.get('message')||'').trim(),name=nickname||enteredName;
+  if(data.get('website')||!name||!message||name.length>40||message.length>1000)return;
+  if(Date.now()-Number(localStorage.getItem('mva_guestbook_last_submit')||0)<60000){feedback.textContent=t('guestbook.limit');return}
+  button.disabled=true;button.textContent=t('guestbook.submitting');
+  try{
+   if(!nickname){await saveGuestbookNickname(name);nickname=name;if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+'</label>'+nicknameMarkup(nickname);}
+   await cloudFetch('/rest/v1/mva_guestbook',{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:cloudSession.userId,display_name:name,message,status:'pending'})});
+   localStorage.setItem('mva_guestbook_last_submit',String(Date.now()));form.reset();feedback.textContent=t('guestbook.pending');
+  }catch(error){feedback.textContent=t('guestbook.submitError')}
+  finally{button.disabled=false;button.textContent=t('guestbook.submit')}
+ });
 }
 function contact(v){
  const t=localeText;
@@ -1239,6 +1266,15 @@ async function fetchAccountRegistrationData(){
  cloudSession.userMetadata=user.user_metadata||{};
  cloudSession.registrationData=user.user_metadata?.mva_registration||{};
  return {email:user.email||cloudSession.email||'',registration:cloudSession.registrationData};
+}
+async function saveGuestbookNickname(nickname){
+ if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
+ const registration={...(cloudSession.registrationData||{}),nickname:String(nickname||'').trim()};
+ const userMetadata={...(cloudSession.userMetadata||{}),mva_registration:registration};
+ const user=await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:`Bearer ${cloudSession.token}`},body:JSON.stringify({data:userMetadata})});
+ cloudSession.userMetadata=user.user_metadata||userMetadata;
+ cloudSession.registrationData=user.user_metadata?.mva_registration||registration;
+ return cloudSession.registrationData;
 }
 function renderAccountDataPanel(panel,account,lang,editing=false,message=''){
  const words={
