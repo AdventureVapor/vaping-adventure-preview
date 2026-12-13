@@ -16,7 +16,7 @@ fr:["Contact","L’envoi direct n’est pas encore activé. Veuillez utiliser l�
 const ids=["heading","notice","nameLabel","emailLabel","subjectLabel","messageLabel","privacyText","privacyLink","send"];
 const language=document.getElementById("language");function render(){document.documentElement.lang=language.value;ids.forEach((id,i)=>document.getElementById(id).textContent=translations[language.value][i]);}
 language.value=(navigator.language||"de").slice(0,2);if(!translations[language.value])language.value="de";language.addEventListener("change",render);render();const cfg=window.MVA_CONTACT||{}, button=document.getElementById("send"), notice=document.getElementById("notice"), form=document.getElementById("contact");
-const messages={de:["Bitte bestätige den Spamschutz.","Nachricht wird gesendet …","Nachricht wurde zum Versand angenommen.","Versand nicht bestätigt. Bitte nutze gegebenenfalls die E-Mail-Adresse."],en:["Please complete the spam check.","Sending …","Message accepted for delivery.","Delivery not confirmed. Please use email if necessary."],fr:["Veuillez valider la protection antispam.","Envoi en cours…","Message accepté pour envoi.","Envoi non confirmé. Utilisez l’e-mail si nécessaire."]};
+const messages={de:["Bitte bestätige den Spamschutz.","Nachricht wird gesendet …","Nachricht wurde im MVA-Kontaktpostfach gespeichert.","Versand nicht bestätigt. Bitte nutze gegebenenfalls die E-Mail-Adresse."],en:["Please complete the spam check.","Sending …","Message saved in the MVA contact inbox.","Delivery not confirmed. Please use email if necessary."],fr:["Veuillez valider la protection antispam.","Envoi en cours…","Message enregistré dans la boîte de contact MVA.","Envoi non confirmé. Utilisez l’e-mail si nécessaire."]};
 let token="",widget,busy=false;
 function status(i){notice.textContent=messages[language.value][i];}
 function enable(){button.disabled=!token||busy||!cfg.enabled;}
@@ -26,7 +26,7 @@ if(cfg.enabled&&cfg.siteKey&&window.MVA_CLOUD?.url){
 language.addEventListener("change",()=>{if(cfg.enabled&&!busy)status(token?0:0);});
 form.addEventListener("submit",async e=>{e.preventDefault();if(!cfg.enabled||!token||busy)return;busy=true;enable();status(1);try{
  const body=Object.fromEntries(["name","email","subject","message"].map(id=>[id,document.getElementById(id).value]));body.token=token;
- const response=await fetch(window.MVA_CLOUD.url+"/functions/v1/mva-contact",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.MVA_CLOUD.apiKey},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+ const response=await fetch(window.MVA_CLOUD.url+"/functions/v1/mva-contact-inbox",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.MVA_CLOUD.apiKey},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
  const result=await response.json();if(!response.ok||result.code!=="accepted")throw Error("unconfirmed");form.reset();language.value=document.documentElement.lang;status(2);
  }catch{status(3);}finally{token="";busy=false;if(widget!==undefined)turnstile.reset(widget);enable();}
 });
