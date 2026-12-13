@@ -1746,3 +1746,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Ausrutscher meistern: persönliche Definition, Checkboxen, Tagesanzahl, sieben Hinweise und Erste-Hilfe-Plan in Preview-Quellcode implementiert (DE/EN/FR).
 - [x] An bestehende controlledVaping-Speicherfunktion und Druck/PDF-Muster angebunden.
 - [ ] Browser-, Cloud-Speicher-, Design- und Drucktests; Logo im Ausdruck prüfen.
+
+
+### 13.12.2026 – Kontrolliert Vapen: Schritt 3
+- [x] Kategorie-Reiter entsprechend aktivierten Kategorien und individueller Reihenfolge; Alle als letzter Reiter mit ursprünglicher Gesamtansicht.
+- [x] Bestehende Eingabefelder und Speicherlogik beibehalten; Reiterwechsel ohne Neuaufbau der Formulare.
+- [ ] Browser- und Veröffentlichungstest.
