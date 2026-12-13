@@ -427,8 +427,12 @@ async function openPreviewCloudRuntime(legacyPayload){
  };
  const adapter=await createCloudDataAccess().openRuntime({
   assertSession,
-  async saveRecovery(desired,previous){
+  async assertRemoteWritable(){
+   assertSession();
    if(!cloudSnapshotsEqual(await cloudRead(session),legacyPayload))throw Error('Der bisherige Cloud-Spielstand wurde in einer anderen App geändert.');
+   assertSession();
+  },
+  async saveRecovery(desired,previous){
    assertSession();
    const [legacySnapshot,targetSnapshot]=await Promise.all([encryptCloud(previous),encryptCloud(desired)]);
    assertSession();
