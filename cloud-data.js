@@ -144,35 +144,83 @@
       const initial=validate(baseline);
       async function save(snapshot){
         if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneutes Laden erforderlich.");
+        const desired=JSON.parse(JSON.stringify(snapshot));
+        const rawGroups=codec.split(desired);
+        let groups=null,recoverySaved=false;
         busy=true;
+        const matches=(records,values)=>TYPES.every(type=>records[type]?.exists===true&&sameData(records[type].data,values[type]));
+        const matchesBaseline=records=>TYPES.every(type=>records[type]?.revision===baseline[type].revision&&sameData(records[type].data,baseline[type].data));
         try{
-          assertSession();
-          const desired=JSON.parse(JSON.stringify(snapshot));
-          const desiredGroups=codec.split(desired);
-          const current=await readAll();
-          assertSession();
-          validate(current);
-          for(const type of TYPES)if(current[type].revision!==baseline[type].revision||!sameData(current[type].data,baseline[type].data))throw Error("Versionskonflikt: "+type);
-          if(TYPES.every(type=>sameData(desiredGroups[type],baseline[type].data)))return {changed:[],snapshot:codec.join(baseline)};
-          await saveRecovery(desired,codec.join(baseline));
-          assertSession();
-          const prepared=await prepareSnapshot(desired);
-          assertSession();
-          const groups=codec.split(prepared);
-          const changes=TYPES.filter(type=>!sameData(groups[type],baseline[type].data)).map(type=>({type,value:groups[type],expectedRevision:baseline[type].revision}));
-          if(!changes.length)return {changed:[],snapshot:codec.join(baseline)};
-          await writeBatch(changes);
-          assertSession();
-          const confirmed=await readAll();
-          assertSession();
-          validate(confirmed);
-          for(const type of TYPES){
-            const changed=changes.some(change=>change.type===type);
-            if(confirmed[type].revision!==baseline[type].revision+(changed?1:0)||!sameData(confirmed[type].data,groups[type]))throw Error("Read-back nicht eindeutig: "+type);
+          for(let attempt=0;attempt<4;attempt++){
+            try{
+              assertSession();
+              const current=await readAll();
+              assertSession();
+              validate(current);
+              if(matches(current,rawGroups)){
+                baseline=current;
+                return {changed:[],snapshot:codec.join(baseline),recovered:true};
+              }
+              if(!matchesBaseline(current)){
+                const conflict=Error("Versionskonflikt: Der Preview-Cloud-Spielstand wurde auf einem anderen Gerät geändert. Bitte neu laden.");
+                conflict.code="MVA_REVISION_CONFLICT";
+                throw conflict;
+              }
+              if(TYPES.every(type=>sameData(rawGroups[type],baseline[type].data)))return {changed:[],snapshot:codec.join(baseline)};
+              if(!recoverySaved){
+                await saveRecovery(desired,codec.join(baseline));
+                recoverySaved=true;
+              }
+              assertSession();
+              if(!groups){
+                const prepared=await prepareSnapshot(desired);
+                assertSession();
+                groups=codec.split(prepared);
+              }
+              if(matches(current,groups)){
+                baseline=current;
+                return {changed:[],snapshot:codec.join(baseline),recovered:true};
+              }
+              if(!matchesBaseline(current)){
+                const conflict=Error("Versionskonflikt: Der Preview-Cloud-Spielstand wurde auf einem anderen Gerät geändert. Bitte neu laden.");
+                conflict.code="MVA_REVISION_CONFLICT";
+                throw conflict;
+              }
+              const changes=TYPES.filter(type=>!sameData(groups[type],baseline[type].data)).map(type=>({type,value:groups[type],expectedRevision:baseline[type].revision}));
+              if(!changes.length)return {changed:[],snapshot:codec.join(baseline)};
+              await writeBatch(changes);
+              assertSession();
+              const confirmed=await readAll();
+              assertSession();
+              validate(confirmed);
+              const mismatches=TYPES.filter(type=>{
+                const changed=changes.some(change=>change.type===type);
+                return confirmed[type].revision!==baseline[type].revision+(changed?1:0)||!sameData(confirmed[type].data,groups[type]);
+              });
+              if(mismatches.length){
+                const error=Error("Read-back nicht eindeutig: "+mismatches.join(", "));
+                error.code="MVA_POST_WRITE_READBACK_MISMATCH";
+                throw error;
+              }
+              baseline=confirmed;
+              return {changed:changes.map(change=>change.type),snapshot:codec.join(baseline)};
+            }catch(error){
+              const message=String(error?.message||error);
+              if(error?.code==="MVA_REVISION_CONFLICT"||error?.code==="MVA_POST_WRITE_READBACK_MISMATCH"){
+                blocked=true;
+                throw error;
+              }
+              if(/versionskonflikt|andere app geändert/i.test(message)){
+                blocked=true;
+                error.code="MVA_REVISION_CONFLICT";
+                throw error;
+              }
+              const retryable=error?.name==="TypeError"||/(failed to fetch|network|connection|verbindung|timeout|timed out|abgebrochen|temporär|temporar|HTTP\s*5\d\d|\b50[0234]\b)/i.test(message);
+              if(!retryable||attempt===3)throw error;
+              await new Promise(resolve=>setTimeout(resolve,[1000,3000,8000][attempt]));
+            }
           }
-          baseline=confirmed;
-          return {changed:changes.map(change=>change.type),snapshot:codec.join(baseline)};
-        }catch(error){blocked=true;throw error}finally{busy=false}
+        }finally{busy=false}
       }
       async function assertCurrent(snapshot){
         if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneut anmelden und den Spielstand prüfen.");

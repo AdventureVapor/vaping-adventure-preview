@@ -1703,3 +1703,17 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Vor- und Zurücknavigation, Kursübersicht und Wissenstest sind in die Ansichtsführung eingebunden.
 - [x] Preview live geprüft: Lektion 1 und der Wechsel zu Lektion 2 werden im Hauptbereich angezeigt.
 - [x] Nur die Preview wurde geändert; Production bleibt unverändert.
+
+
+## Preview-Speicherung – Wiederanlauf nach Netzunterbrechung (13.12.2026)
+
+- [x] Getrennten Preview-Runtime-Pfad geprüft: Er hatte bisher keinen automatischen Wiederholungsversuch; ein Fehler sperrte den Adapter.
+- [x] In PR [#190](https://github.com/AdventureVapor/vaping-adventure-preview/pull/190) sichere Wiederholung bei vorübergehenden Netzwerk-/Serverfehlern ergänzt. Vor jedem Wiederholungsversuch werden alle sieben Gruppen erneut gelesen; es wird nur bei unveränderter Ausgangsversion erneut geschrieben.
+- [x] Einen bereits bestätigten Zielstand nach Antwortverlust erkennen; Versionskonflikte und unklare Read-backs bleiben Sicherheitsstopps.
+- [x] Tagebucheintrags-ID über erneute Speicher-Klicks stabil halten, damit Eintrag und XP nicht doppelt hinzugefügt werden.
+- [x] Synthetischen Wiederanlauftest ergänzt: erster Runtime-Leseversuch fällt aus; nach Wiederkehr der Verbindung wird genau ein atomarer Schreibvorgang bestätigt.
+- [x] Sprachwahl vereinheitlicht: Das ältere Übersetzungsmodul überschreibt nach Neuladen nicht länger die in Einstellungen/Formular gespeicherte Sprache.
+- [x] GitHub-Workflow erfolgreich: Cloud-Datengruppen-/Wiederanlauftests, Sprach- und Einstellungsprüfung sowie übrige Preview-Regressionsprüfungen bestanden.
+- [ ] Nach Deployment in Preview den kurzen Netzwerkausfall mit dem Preview-Testkonto live prüfen, Cloud-Read-back bestätigen und den technischen Testeintrag wieder löschen.
+
+**Sicherheitsgrenze:** Die Änderung betrifft ausschließlich die Preview. CI verwendet synthetische Daten und einen simulierten Speicher. Keine Live-Cloud-Daten wurden verändert; Production bleibt unverändert.

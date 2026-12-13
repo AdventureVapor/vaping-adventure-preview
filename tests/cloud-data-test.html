@@ -24,8 +24,9 @@ pre{white-space:pre-wrap;background:#080d0a;padding:16px;border-radius:10px;min-
 const out=document.getElementById("out"),button=document.getElementById("run");
 function assert(ok,message){if(!ok)throw Error(message)}
 function makeServer(){
- const rows=new Map();let failAfterCommit=false,writeCount=0;
+ const rows=new Map();let failAfterCommit=false,writeCount=0,offlineRequests=0;
  async function request(path,options={}){
+  if(offlineRequests>0){offlineRequests--;throw new TypeError("Failed to fetch (simulierter Netzausfall)");}
   const url=new URL(path,"https://mock.invalid");
   const type=(url.searchParams.get("data_type")||"").replace(/^eq\./,"")||JSON.parse(options.body||"{}").p_data_type;
   if(path.startsWith("/rest/v1/mva_data?")){
@@ -53,7 +54,7 @@ function makeServer(){
   }
   throw Error("Unerwarteter Mock-Aufruf: "+path);
  }
- return {request,rows,get writeCount(){return writeCount},timeoutAfterNextCommit(){failAfterCommit=true}};
+ return {request,rows,get writeCount(){return writeCount},timeoutAfterNextCommit(){failAfterCommit=true},offlineForRequests(count){offlineRequests=count}};
 }
 async function run(){
  button.disabled=true;out.textContent="Tests laufen …\n";
@@ -101,6 +102,19 @@ async function run(){
   const afterTimeout=await first.write("devices",[{name:"Testgerät"}],0);
   assert(afterTimeout.revision===1&&afterTimeout.data[0].name==="Testgerät","Read-back nach Timeout hat nicht bestätigt");
   log("Timeout nach erfolgreichem Commit wird per entschlüsseltem Read-back erkannt");
+  const runtimeServer=makeServer(),runtimeAccess=window.MVAEncryptedData.create({request:runtimeServer.request,userId:"runtime-test-user",key});
+  const runtimeSeed={entries:[{id:"entry-base",notes:"synthetisch"}],devices:[],strains:[],photos:[],game:{xp:0,coins:0,quests:[],courses:{}},controlledVaping:{},settings:{}};
+  const seedGroups=window.MVACloudMigrationCodec.split(runtimeSeed);
+  await runtimeAccess.writeBatch(window.MVAEncryptedData.types.map(type=>({type,value:seedGroups[type],expectedRevision:0})));
+  const runtime=await runtimeAccess.openRuntime({saveRecovery:async()=>true});
+  const runtimeTarget=JSON.parse(JSON.stringify(runtime.initial));
+  runtimeTarget.entries.push({id:"entry-after-outage",notes:"synthetischer Wiederanlauftest"});
+  runtimeServer.offlineForRequests(7);
+  const runtimeSaved=await runtime.save(runtimeTarget);
+  const runtimeRead=await runtimeAccess.readAll();
+  assert(runtimeSaved.changed.includes("entries")&&runtimeRead.entries.data.some(entry=>entry.id==="entry-after-outage"),"Preview-Runtime hat den Eintrag nach kurzzeitigem Netzfehler nicht sicher gespeichert");
+  assert(runtimeServer.writeCount===2,"Preview-Runtime hat nach dem Netzausfall nicht genau einen atomaren Schreibvorgang ausgeführt");
+  log("Preview-Runtime: kurzzeitiger Netzfehler wird automatisch wiederholt und der Eintrag einmalig bestätigt");
   const wrongUser=window.MVAEncryptedData.create({request:server.request,userId:"anderer-testnutzer",key});
   let rejected=false;
   try{await wrongUser.read("entries")}catch(e){rejected=true}
