@@ -1093,3 +1093,8 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 .cv5-field textarea.field{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:84px;padding:12px;resize:vertical;line-height:1.5;font:inherit}
 .cv5-custom-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-left:34px}
 @media(max-width:650px){.cv5-item{padding:13px}.cv5-option{gap:10px}.cv5-field{margin-left:0}.cv5-custom-fields{grid-template-columns:1fr;margin-left:0}}
+
+/* Einheitliche Inline-Symbole für Links und Speicher & Backup */
+.sidebar .nav[data-page="links"] .sidebar-nav-title{width:auto;text-align:left}
+.sidebar .nav-inline-icon,.sidebar-note .storage-backup-link svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-note .storage-backup-link{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.4}
