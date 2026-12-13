@@ -513,15 +513,23 @@ function scheduleCloudSave(){
 }
 function setCloudStatus(text){let el=$('#storage-status');if(el)el.innerHTML=`<i></i> ${esc(text)}`;let feedback=$('#modal-save-feedback');if(feedback&&feedback.dataset.error!=='true'){feedback.style.display='block';feedback.textContent=text}}
 
-let previewCloudRecoveryCandidate=null;
+let previewCloudRecoveryCandidate=null,previewCloudRecoveryResealCandidate=null;
 function previewRecoveryText(key){
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const text={
-  de:{title:'Lokale Cloud-Wiederherstellung',description:'Prüft die neueste verschlüsselte lokale Recovery-Kopie. Ein Abgleich verändert noch keine Daten; eine Synchronisierung erfolgt erst nach deiner Bestätigung.',check:'Recovery-Kopie prüfen',checking:'Recovery-Kopie wird geprüft …',none:'Keine lokale Recovery-Kopie für dieses Konto gefunden.',already:'Der neueste gesicherte Stand ist bereits in der Cloud. Es ist keine Synchronisierung nötig.',pending:'Die Cloud entspricht der gespeicherten Ausgangsbasis. Die Recovery-Kopie kann sicher erneut synchronisiert werden.',retry:'Recovery-Kopie sicher synchronisieren',working:'Sichere Synchronisierung läuft …',done:'Recovery-Kopie wurde vollständig in die Preview-Cloud synchronisiert.',conflict:'Cloud und Recovery-Kopie weichen voneinander ab. Es wurde nichts überschrieben. Die Recovery-Kopie bleibt erhalten.',failure:'Prüfung oder Synchronisierung fehlgeschlagen. Die lokale Recovery-Kopie bleibt erhalten.'},
-  en:{title:'Local cloud recovery',description:'Checks the newest encrypted local recovery copy. Checking does not change data; synchronization starts only after you confirm.',check:'Check recovery copy',checking:'Checking recovery copy …',none:'No local recovery copy was found for this account.',already:'The newest saved state is already in the cloud. No synchronization is needed.',pending:'The cloud matches the saved baseline. The recovery copy can be safely synchronized again.',retry:'Safely synchronize recovery copy',working:'Safe synchronization in progress …',done:'The recovery copy was fully synchronized to the Preview cloud.',conflict:'The cloud and recovery copy differ. Nothing was overwritten. The recovery copy is preserved.',failure:'The check or synchronization failed. The local recovery copy is preserved.'},
-  fr:{title:'Récupération locale du cloud',description:'Vérifie la dernière copie de récupération locale chiffrée. La vérification ne modifie aucune donnée ; la synchronisation ne commence qu’après confirmation.',check:'Vérifier la copie de récupération',checking:'Vérification de la copie …',none:'Aucune copie locale de récupération trouvée pour ce compte.',already:'La dernière version sauvegardée est déjà dans le cloud. Aucune synchronisation nécessaire.',pending:'Le cloud correspond à la base enregistrée. La copie de récupération peut être resynchronisée en toute sécurité.',retry:'Synchroniser la copie en toute sécurité',working:'Synchronisation sécurisée en cours …',done:'La copie a été entièrement synchronisée avec le cloud Preview.',conflict:'Le cloud et la copie de récupération diffèrent. Aucune donnée n’a été écrasée. La copie est conservée.',failure:'La vérification ou la synchronisation a échoué. La copie locale est conservée.'}
+  de:{title:'Lokale Cloud-Wiederherstellung',description:'Prüft die neueste lokale Recovery-Kopie. Ältere unverschlüsselte Kopien bleiben erhalten; bei Bedarf kannst du zusätzlich eine verschlüsselte Kopie erstellen.',check:'Recovery-Kopie prüfen',checking:'Recovery-Kopie wird geprüft …',none:'Keine lokale Recovery-Kopie für dieses Konto gefunden.',already:'Der neueste gesicherte Stand ist bereits in der Cloud. Es ist keine Synchronisierung nötig.',pending:'Die Cloud entspricht der gespeicherten Ausgangsbasis. Die verschlüsselte Recovery-Kopie kann sicher erneut synchronisiert werden.',retry:'Recovery-Kopie sicher synchronisieren',working:'Sichere Synchronisierung läuft …',done:'Recovery-Kopie wurde vollständig in die Preview-Cloud synchronisiert.',conflict:'Cloud und Recovery-Kopie weichen voneinander ab. Es wurde nichts überschrieben. Die Recovery-Kopie bleibt erhalten.',failure:'Prüfung oder Synchronisierung fehlgeschlagen. Die lokale Recovery-Kopie bleibt erhalten.',plain:'Die neueste Recovery-Kopie liegt in einem älteren unverschlüsselten Format. Cloud und Originalkopie bleiben unverändert. Du kannst jetzt eine zusätzliche verschlüsselte Kopie im Browser erstellen.',seal:'Zusätzliche Recovery-Kopie verschlüsseln',sealing:'Zusätzliche verschlüsselte Recovery-Kopie wird lokal erstellt …',sealed:'Eine neue verschlüsselte Recovery-Kopie wurde lokal gesichert. Die ursprüngliche Kopie bleibt erhalten; die Cloud wurde nicht verändert.',sealFailure:'Die zusätzliche verschlüsselte Kopie konnte nicht vollständig bestätigt werden. Die Originalkopie bleibt erhalten.'},
+  en:{title:'Local cloud recovery',description:'Checks the latest local recovery copy. Older unencrypted copies are preserved; you can create an additional encrypted copy if needed.',check:'Check recovery copy',checking:'Checking recovery copy …',none:'No local recovery copy was found for this account.',already:'The newest saved state is already in the cloud. No synchronization is needed.',pending:'The cloud matches the saved baseline. The encrypted recovery copy can be safely synchronized again.',retry:'Safely synchronize recovery copy',working:'Safe synchronization in progress …',done:'The recovery copy was fully synchronized to the Preview cloud.',conflict:'The cloud and recovery copy differ. Nothing was overwritten. The recovery copy is preserved.',failure:'The check or synchronization failed. The local recovery copy is preserved.',plain:'The latest recovery copy uses an older unencrypted format. The cloud and original copy remain unchanged. You can create an additional encrypted copy in this browser.',seal:'Encrypt an additional recovery copy',sealing:'Creating an additional encrypted local recovery copy …',sealed:'A new encrypted recovery copy was saved locally. The original remains; the cloud was not changed.',sealFailure:'The additional encrypted copy could not be fully verified. The original copy is preserved.'},
+  fr:{title:'Récupération locale du cloud',description:'Vérifie la dernière copie locale. Les anciennes copies non chiffrées sont conservées ; vous pouvez créer une copie chiffrée supplémentaire si nécessaire.',check:'Vérifier la copie de récupération',checking:'Vérification de la copie …',none:'Aucune copie locale de récupération trouvée pour ce compte.',already:'La dernière version sauvegardée est déjà dans le cloud. Aucune synchronisation nécessaire.',pending:'Le cloud correspond à la base enregistrée. La copie chiffrée peut être resynchronisée en toute sécurité.',retry:'Synchroniser la copie en toute sécurité',working:'Synchronisation sécurisée en cours …',done:'La copie a été entièrement synchronisée avec le cloud Preview.',conflict:'Le cloud et la copie de récupération diffèrent. Aucune donnée n’a été écrasée. La copie est conservée.',failure:'La vérification ou la synchronisation a échoué. La copie locale est conservée.',plain:'La dernière copie utilise un ancien format non chiffré. Le cloud et l’original restent inchangés. Vous pouvez créer une copie chiffrée supplémentaire dans ce navigateur.',seal:'Chiffrer une copie supplémentaire',sealing:'Création d’une copie locale chiffrée supplémentaire …',sealed:'Une nouvelle copie chiffrée a été enregistrée localement. L’original est conservé ; le cloud n’a pas changé.',sealFailure:'La copie chiffrée supplémentaire n’a pas pu être entièrement vérifiée. L’original est conservé.'}
  };
  return text[lang]?.[key]||text.de[key]||key;
+}
+function isMvaPlainRecoverySnapshot(value){
+ return !!value&&typeof value==='object'&&!Array.isArray(value)&&
+  Array.isArray(value.entries)&&Array.isArray(value.devices)&&Array.isArray(value.strains)&&Array.isArray(value.photos)&&
+  !!value.game&&typeof value.game==='object'&&!Array.isArray(value.game);
+}
+function appendPreviewRecoveryRetry(result){
+ const retry=document.createElement('button');retry.type='button';retry.className='btn primary';retry.style.marginTop='10px';retry.textContent=previewRecoveryText('retry');retry.onclick=retryPreviewCloudRecovery;result.appendChild(document.createElement('br'));result.appendChild(retry);
 }
 function previewRecoveryCard(){
  if(storageMode!=='cloud'||!cloudSession?.previewRuntime)return '';
@@ -529,7 +537,7 @@ function previewRecoveryCard(){
 }
 async function runPreviewCloudRecoveryCheck(){
  const result=$('#cloud-recovery-result');if(!result)return;
- previewCloudRecoveryCandidate=null;
+ previewCloudRecoveryCandidate=null;previewCloudRecoveryResealCandidate=null;
  if(storageMode!=='cloud'||!cloudSession?.previewRuntime||!cloudRuntime){result.textContent=previewRecoveryText('failure');return}
  result.textContent=previewRecoveryText('checking');
  let store;
@@ -538,17 +546,48 @@ async function runPreviewCloudRecoveryCheck(){
   const records=await store.listForUser(cloudSession.userId);
   if(!records.length){result.textContent=previewRecoveryText('none');return}
   const latest=await store.getById({id:records[0].id,userId:cloudSession.userId});
-  const baseline=await decryptCloud(latest.payload.legacySnapshot,'Recovery-Baseline');
-  const target=await decryptCloud(latest.payload.targetSnapshot,'Recovery-Ziel');
+  const rawBaseline=latest.payload.legacySnapshot,rawTarget=latest.payload.targetSnapshot;
+  if(isMvaPlainRecoverySnapshot(rawBaseline)&&isMvaPlainRecoverySnapshot(rawTarget)){
+   previewCloudRecoveryResealCandidate={userId:cloudSession.userId,baseline:rawBaseline,target:rawTarget};
+   result.textContent=previewRecoveryText('plain');
+   const seal=document.createElement('button');seal.type='button';seal.className='btn soft';seal.style.marginTop='10px';seal.textContent=previewRecoveryText('seal');seal.onclick=securePreviewLegacyRecoveryCopy;result.appendChild(document.createElement('br'));result.appendChild(seal);
+   return;
+  }
+  const baseline=await decryptCloud(rawBaseline,'Recovery-Baseline');
+  const target=await decryptCloud(rawTarget,'Recovery-Ziel');
   const current=JSON.parse(JSON.stringify(db));
   if(cloudSnapshotsEqual(current,target)){result.textContent=previewRecoveryText('already');return}
   if(!cloudSnapshotsEqual(current,baseline)){result.textContent=previewRecoveryText('conflict');return}
   previewCloudRecoveryCandidate={userId:cloudSession.userId,baseline,target};
-  result.textContent=previewRecoveryText('pending');
-  const retry=document.createElement('button');retry.type='button';retry.className='btn primary';retry.style.marginTop='10px';retry.textContent=previewRecoveryText('retry');retry.onclick=retryPreviewCloudRecovery;result.appendChild(document.createElement('br'));result.appendChild(retry);
+  result.textContent=previewRecoveryText('pending');appendPreviewRecoveryRetry(result);
  }catch(error){
   console.error('Preview-Recovery-Prüfung fehlgeschlagen:',error);
   result.textContent=previewRecoveryText('failure')+' '+(error?.message||'');
+ }finally{if(store)await store.close().catch(()=>{})}
+}
+async function securePreviewLegacyRecoveryCopy(){
+ const result=$('#cloud-recovery-result'),source=previewCloudRecoveryResealCandidate;
+ if(!result||!source||storageMode!=='cloud'||!cloudSession?.previewRuntime||cloudSession.userId!==source.userId||!cloudKey)return;
+ previewCloudRecoveryResealCandidate=null;result.textContent=previewRecoveryText('sealing');
+ let store;
+ try{
+  const encryptedBaseline=await encryptCloud(source.baseline),encryptedTarget=await encryptCloud(source.target);
+  const localBaseline=await decryptCloud(encryptedBaseline,'Recovery-Baseline'),localTarget=await decryptCloud(encryptedTarget,'Recovery-Ziel');
+  if(!cloudSnapshotsEqual(localBaseline,source.baseline)||!cloudSnapshotsEqual(localTarget,source.target))throw Error('Verschlüsselter Round-trip stimmt nicht mit der Originalkopie überein.');
+  store=window.MVACloudRecoveryStore.create();
+  const saved=await store.save({userId:source.userId,legacySnapshot:encryptedBaseline,targetSnapshot:encryptedTarget,baselineAudit:{kind:'preview-recovery-reseal',sourceFormat:'legacy-local-snapshot'},expectedRevisions:[]});
+  if(saved?.userId!==source.userId||saved.verified!==true||!saved.id)throw Error('Die neue Recovery-Kopie wurde nicht bestätigt.');
+  const readback=await store.getById({id:saved.id,userId:source.userId});
+  const baseline=await decryptCloud(readback.payload.legacySnapshot,'Recovery-Baseline'),target=await decryptCloud(readback.payload.targetSnapshot,'Recovery-Ziel');
+  if(!cloudSnapshotsEqual(baseline,source.baseline)||!cloudSnapshotsEqual(target,source.target))throw Error('Der verschlüsselte Read-back stimmt nicht vollständig mit der Originalkopie überein.');
+  result.textContent=previewRecoveryText('sealed');
+  const current=JSON.parse(JSON.stringify(db));
+  if(cloudSnapshotsEqual(current,target)){result.textContent=previewRecoveryText('already');return}
+  if(!cloudSnapshotsEqual(current,baseline)){result.textContent=previewRecoveryText('conflict');return}
+  previewCloudRecoveryCandidate={userId:source.userId,baseline,target};result.textContent=previewRecoveryText('pending');appendPreviewRecoveryRetry(result);
+ }catch(error){
+  console.error('Preview-Recovery-Verschlüsselung fehlgeschlagen:',error);
+  result.textContent=previewRecoveryText('sealFailure')+' '+(error?.message||'');
  }finally{if(store)await store.close().catch(()=>{})}
 }
 async function retryPreviewCloudRecovery(){
