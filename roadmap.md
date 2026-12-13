@@ -1770,3 +1770,8 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Eigene App-Seite Links mit DHV, Cannabisfakten, DHS, My Brain My Choice und Land der Träume.
 - [x] Desktop-Menü und mobile Mehr-Seite, DE/EN/FR-Beschreibungen, externe Links mit noreferrer/noopener.
 - [ ] Browser- und Veröffentlichungstest; externe Erreichbarkeit regelmäßig bei redaktioneller Pflege prüfen.
+
+### 13.12.2026 – Icons für Links und Speicher & Backup
+- [x] Einheitliche, dünn gezeichnete SVG-Linienicons in der Sidebar und den Mehr-Kacheln ergänzt.
+- [x] Links-Symbol als Kettenglied und Speicher-/Backup-Symbol als Cloud mit Upload-Pfeil gestaltet; Farben folgen dem jeweiligen Theme.
+- [x] Preview live geprüft: neue CSS-/App-Version geladen; Labels „Links“ und „Speicher & Backup“ bleiben korrekt sichtbar.
