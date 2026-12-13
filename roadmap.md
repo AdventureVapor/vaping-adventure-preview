@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Education – DHV-Footer im Kleingedruckten (13.12.2026)
+- [x] Beim Neurendern der Cannabis-Tafeln und des Tests den gemeinsamen DHV-Support-Footer erhalten.
+- [ ] Preview nach Veröffentlichung durch Vor-/Weiterblättern und am Testende live prüfen.
+
 ## Education – Originalfolien als Download (13.12.2026)
 - [x] Original-PDF (19 Seiten) in der Education-Kursansicht als Download eingebunden; die Quellenangabe nennt Oberkircher Hanfmarkt und Ausstellungsdatum ohne Personennamen.
 - [x] PDF-Autor-Metadatum aus der ausgelieferten Kopie entfernt; Folieninhalt und 19 Seiten bleiben erhalten.
