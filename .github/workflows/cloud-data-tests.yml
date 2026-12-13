@@ -66,7 +66,7 @@ jobs:
             await cvPage.goto('http://127.0.0.1:8080/tests/controlled-vaping-test.html');
             const cvResult=await cvPage.locator('#out').textContent();
             console.log('Kontrolliertes Vapen: '+cvResult);
-            if(!cvResult.includes('ERGEBNIS: Alle 14 Zeitfenster-Tests bestanden'))throw Error('Zeitfenster-Regressionstest fehlgeschlagen');
+            if(!cvResult.includes('ERGEBNIS: Alle 23 Zeitfenster-Tests bestanden'))throw Error('Zeitfenster-Regressionstest fehlgeschlagen');
             await browser.close();
           })().catch(e=>{console.error(e);process.exit(1)});
           NODE
