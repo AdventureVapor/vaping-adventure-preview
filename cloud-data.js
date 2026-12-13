@@ -19,6 +19,14 @@
     return value;
   }
   function sameData(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b))}
+  // Safari reports failed fetches as "Load failed". A wrapped read error
+  // must retain the original cause so runtime retries can recognise it.
+  function retryableNetworkError(error){
+    const message=String(error?.message||error);
+    return error?.name==="TypeError"||error?.name==="NetworkError"||
+      error?.cause?.name==="TypeError"||error?.cause?.name==="NetworkError"||
+      /(load failed|failed to fetch|network|connection|verbindung|offline|timeout|timed out|abgebrochen|temporär|temporar|HTTP\s*5\d\d|\b50[0234]\b)/i.test(message);
+  }
   function make({request,userId,key}){
     if(typeof request!=="function"||!userId||typeof CryptoKey==="undefined"||!(key instanceof CryptoKey))throw Error("Datengruppen-Cloud: Request-Funktion, Nutzer oder AES-Schlüssel fehlt.");
     async function seal(type,value,revision){
@@ -38,7 +46,7 @@
       try{
         rows=await request("/rest/v1/mva_data?select=data_type,payload,revision&user_id=eq."+encodeURIComponent(userId)+"&data_type=eq."+encodeURIComponent(type)+"&limit=1");
       }catch(error){
-        throw Error("Lesefehler bei Datengruppe „"+type+"“: "+String(error?.message||error));
+        throw Error("Lesefehler bei Datengruppe „"+type+"“: "+String(error?.message||error),{cause:error});
       }
       const row=rows?.[0];
       if(!row)return {type,revision:0,data:null,exists:false};
@@ -215,8 +223,8 @@
                 error.code="MVA_REVISION_CONFLICT";
                 throw error;
               }
-              const retryable=error?.name==="TypeError"||/(failed to fetch|network|connection|verbindung|timeout|timed out|abgebrochen|temporär|temporar|HTTP\s*5\d\d|\b50[0234]\b)/i.test(message);
-              if(!retryable||attempt===3)throw error;
+              if(!retryableNetworkError(error))throw error;
+              if(attempt===3)throw Error("Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.",{cause:error});
               await new Promise(resolve=>setTimeout(resolve,[1000,3000,8000][attempt]));
             }
           }

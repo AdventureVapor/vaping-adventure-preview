@@ -19,6 +19,8 @@ async function fixture(){
  return batch.map(g=>({data_type:g.p_data_type,revision:g.p_expected_revision+1}));
  }
  const type=new URL(path,"https://simulation.invalid").searchParams.get("data_type").slice(3);
+ if(type==="entries"&&mode==="load-failed-once"){mode="";throw new TypeError("Load failed")}
+ if(type==="entries"&&mode==="load-failed-persistent")throw new TypeError("Load failed");
  return rows[type]?[structuredClone(rows[type])]:[];
  }});
  const initial=MVACloudMigrationCodec.split({});
@@ -31,6 +33,8 @@ const tests=[
  ["Nur geänderte Gruppe, danach unverändert",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});const result=await r.save(r.initial);check(result.changed.join()==="entries","falsche Gruppen");await r.save(result.snapshot);check(f.writes.length===1&&f.recovery()>0,"unnötiger Schreibzugriff")}],
  ["Zwei Geräte: veraltete Baseline stoppt",async()=>{const f=await fixture(),a=await f.open(),b=await f.open();a.initial.entries.push({id:"1"});await a.save(a.initial);b.initial.entries.push({id:"2"});await reject(()=>b.save(b.initial));check(f.writes.length===1,"überschrieben")}],
  ...["offline","recovery","switch"].map(mode=>["Sicherheitsstopp: "+mode,async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode(mode);await reject(()=>r.save(r.initial));check(f.writes.length===0,"unerlaubter Schreibzugriff");await reject(()=>r.save(r.initial))}]),
+ ["Safari-Lesefehler: Verbindung kehrt zurück",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"retry"});f.setMode("load-failed-once");const result=await r.save(r.initial);check(result.changed.join()==="entries"&&f.writes.length===1,"Eintrag nicht genau einmal bestätigt")}],
+ ["Safari-Lesefehler: Verbindung bleibt getrennt",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"offline"});f.setMode("load-failed-persistent");let message="";try{await r.save(r.initial)}catch(e){message=e.message}check(message.includes("Speicherung nicht bestätigt")&&f.writes.length===0,"Netzwerkfehler nicht sicher behandelt");f.setMode("");await r.save(r.initial);check(f.writes.length===1,"Wiederholung nicht genau einmal gespeichert")}],
  ["Antwortverlust nach Commit",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode("timeout");const result=await r.save(r.initial);check(result.changed.length===1&&f.writes.length===1,"Commit nicht bestätigt")}],
  ["Beschädigter Read-back sperrt Adapter",async()=>{const f=await fixture(),r=await f.open();r.initial.entries.push({id:"1"});f.setMode("corrupt");await reject(()=>r.save(r.initial));await reject(()=>r.save(r.initial));check(f.writes.length===1,"erneuter Schreibzugriff")}]
 ];

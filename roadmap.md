@@ -1,5 +1,11 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Speicherung – Offline-Fehlerbehandlung (13.12.2026)
+- [x] Nutzer meldete „Load failed“ bei Datengruppe Einträge während getrennter Internetverbindung; nach Wiederherstellung bestätigte er erfolgreiches Speichern.
+- [x] Preview: Safari-Lesefehler als vorübergehenden Verbindungsfehler erkennen, ursprüngliche Fehlerursache erhalten, vorhandene vier Versuche mit 1/3/8 Sekunden Wartezeit nutzen und nach Ausschöpfung verständlich auf nicht bestätigte Speicherung hinweisen. Revisions- und Konfliktschutz unverändert.
+- [ ] Ergänzte isolierte Regressionstests (kurzer und anhaltender Lesefehler, genau ein bestätigter Schreibvorgang nach Rückkehr der Verbindung) ausführen; anschließend Browser-/Mobiltest in Preview mit Testkonto.
+- [ ] Separat verschlüsselte lokale Sicherung bereits vor dem ersten Netzwerkzugriff konzipieren und automatische Synchronisierung nach längerer Trennung mit Konto-, Konflikt- und Wiederanmeldetests absichern. Bestehende Recovery-Prüfung benötigt aktuell einen Cloud-Lesezugriff. Keine Freigabe für Production aus diesem Schritt.
+
 ## Gästebuch – Nickname aus Einstellungen (13.12.2026)
 - [x] Vorhandenen Nickname aus den Cloud-Kontodaten als Gästebuchnamen verwenden; das Eingabefeld erscheint nur, wenn keiner gespeichert ist.
 - [x] Bei der ersten Einreichung mit Fallback-Nickname diesen in `mva_registration.nickname` der Einstellungen speichern.
