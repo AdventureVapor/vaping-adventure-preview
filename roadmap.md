@@ -4,6 +4,8 @@
 - [x] Vorhandenen Nickname aus den Cloud-Kontodaten als Gästebuchnamen verwenden; das Eingabefeld erscheint nur, wenn keiner gespeichert ist.
 - [x] Bei der ersten Einreichung mit Fallback-Nickname diesen in `mva_registration.nickname` der Einstellungen speichern.
 - [ ] Preview mit Bestandskonto und Konto ohne gespeicherten Nickname live prüfen.
+- [x] 13.12.2026: Willkommensgruß live geprüft; Eintrag ist freigegeben. Dabei fiel auf, dass gespeicherte Zeilenumbrüche in der öffentlichen Anzeige zusammenfallen und `**` als Text erscheint.
+- [ ] Korrektur der Zeilenumbrüche rendern; anschließende Preview-Darstellung prüfen.
 
 ## Education – DHV-Footer im Kleingedruckten (13.12.2026)
 - [x] Beim Neurendern der Cannabis-Tafeln und des Tests den gemeinsamen DHV-Support-Footer erhalten.
