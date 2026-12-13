@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Kontrolliert Vapen – Schritt 6 (13.12.2026)
+- [x] Mehrsprachige Checkliste Risikosituationen (DE/EN/FR) mit 42 Checkboxen in vier Gruppen, vier Freitextfeldern sowie drei Hauptrisikosituationen und drei Gegenstrategien in Preview implementiert (`be10577`). Stabile sprachunabhängige Auswahl-IDs; Speicherung über `db.controlledVaping.step6Risks` und vorhandenes `put()`; Druck-/PDF-Ansicht der aktuellen Eingaben.
+- [ ] Pages-Deployment, Browser-/Mobiltest, Sprachwechsel, lokale und verschlüsselte Cloud-Speicherrundreise mit Testkonto sowie Druck/PDF prüfen. Production unverändert.
+
 ## Strain Collection – CSV (08.12.2026)
 - [x] Zusätzliches CSV-Kästchen direkt nach CSV-Tagebuch unter Speicher & Backup; gemeinsame Import-/Exportfunktionen, unveränderter Speicherweg (`9d02003`). Live- und Mobiltest offen.
 - [x] CSV-Export und ergänzender CSV-Import in Preview implementiert (`fbeff9e`); Kategorie, Name, Hersteller, Notizen; Duplikatprüfung, Importbestätigung, bestehende Datensätze bleiben erhalten. Standard-Speicherfunktion `put()` wird genutzt; kein neuer Cloud-Schreibweg.
