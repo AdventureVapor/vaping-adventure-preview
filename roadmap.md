@@ -1740,3 +1740,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Nach Deployment in Preview den kurzen Netzwerkausfall mit dem Preview-Testkonto live prüfen, Cloud-Read-back bestätigen und den technischen Testeintrag wieder löschen.
 
 **Sicherheitsgrenze:** Die Änderung betrifft ausschließlich die Preview. CI verwendet synthetische Daten und einen simulierten Speicher. Keine Live-Cloud-Daten wurden verändert; Production bleibt unverändert.
+
+
+### 13.12.2026 – Kontrolliert Vapen: Schritt 7
+- [x] Ausrutscher meistern: persönliche Definition, Checkboxen, Tagesanzahl, sieben Hinweise und Erste-Hilfe-Plan in Preview-Quellcode implementiert (DE/EN/FR).
+- [x] An bestehende controlledVaping-Speicherfunktion und Druck/PDF-Muster angebunden.
+- [ ] Browser-, Cloud-Speicher-, Design- und Drucktests; Logo im Ausdruck prüfen.
