@@ -55,8 +55,12 @@ The browser configuration uses the Supabase project URL and a publishable key (o
 ## Development and deployment
 
 - The Preview project is maintained in the `AdventureVapor/vaping-adventure-preview` repository.
-- The production project is maintained separately in `AdventureVapor/vaping-adventure`.
+- The production project is maintained separately in the `AdventureVapor/vaping-adventure` repository.
 - Make and test changes in Preview first. Do not deploy to production until the release checks are complete and an explicit release approval has been given.
+
+## Open-source status
+
+The Preview has no open-source license yet. Public visibility alone does not grant general permission to reuse or redistribute the code. See the [open-source readiness proposal](OPEN_SOURCE_READINESS.md) before a license is selected.
 
 ## Legacy data
 
