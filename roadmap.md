@@ -1,6 +1,9 @@
 # Vaping Adventure – Roadmap
 
 ## MVA-Kontaktpostfach – kostenfreie Zwischenlösung (13.12.2026)
+- [x] Isolierte Nachrichtentabelle und Stundenlimit im Testprojekt installiert; SQL-Berechtigungen und Limit 20/21 sowie Lesestatus geprüft.
+- [x] Betreiberkonto bestätigt und Admin-Edge-Function im Testprojekt bereitgestellt; Testclient mit öffentlichem Testprojekt-Key konfiguriert.
+- [ ] Browser-Anmeldung mit Betreiber und Nichtbetreiber prüfen; Testclient noch nicht veröffentlicht.
 - [x] Betreiber hat internes Kontaktpostfach statt externem E-Mail-Versand vorerst freigegeben. Keine eigene Domain oder kostenpflichtigen Dienste anschaffen, bis ausreichende freiwillige Unterstützung vorhanden ist.
 - [ ] Separate, zugriffsgeschützte Nachrichtentabelle und serverseitige Annahme mit Eingabevalidierung, CAPTCHA und Versandlimit im Testprojekt vorbereiten; bestehende Resend-Funktion deaktiviert lassen.
 - [ ] Verwaltungsbereich: ausschließlich explizit autorisiertes Betreiberkonto, neue/gelesene Nachrichten, Löschung, Antwort über bestehendes MVA-E-Mail-Konto; keine öffentliche Lesemöglichkeit und keine Verbindung zu Tagebuchdaten.
