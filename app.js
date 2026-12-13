@@ -1216,7 +1216,7 @@ async function guestbook(v){
   const submitButton=form?.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=false;
  }
  if(entries.error){list.innerHTML=`<div class="card empty">${entries.error.message==='setup'?t('guestbook.setup'):t('guestbook.error')}</div>`;}
- else{const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=entries.rows.length?entries.rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}
+ else{const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=entries.rows.length?entries.rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}
  if(form)form.addEventListener('submit',async event=>{
   event.preventDefault();
   const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),enteredName=String(data.get('display_name')||'').trim(),message=String(data.get('message')||'').trim(),name=nickname||enteredName;
