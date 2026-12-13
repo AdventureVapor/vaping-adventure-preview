@@ -2,7 +2,7 @@
 
 ## Education – DHV-Footer im Kleingedruckten (13.12.2026)
 - [x] Beim Neurendern der Cannabis-Tafeln und des Tests den gemeinsamen DHV-Support-Footer erhalten.
-- [ ] Preview nach Veröffentlichung durch Vor-/Weiterblättern und am Testende live prüfen.
+- [x] Preview live geprüft: DHV-Logo bleibt nach dem Wechsel auf mehrere Kurstafeln sichtbar; Quellenzeile zeigt Hanfmarkt und Datum ohne Personennamen. Wissenstest-Footer wird zusätzlich durch CI und denselben Renderpfad abgedeckt.
 
 ## Education – Originalfolien als Download (13.12.2026)
 - [x] Original-PDF (19 Seiten) in der Education-Kursansicht als Download eingebunden; die Quellenangabe nennt Oberkircher Hanfmarkt und Ausstellungsdatum ohne Personennamen.
