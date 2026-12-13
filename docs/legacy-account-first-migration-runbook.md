@@ -26,6 +26,8 @@ Eine erneute read-only Prüfung identifizierte außerdem das ältere Schnuffel-T
 
 Die Gmail-Testadresse wurde separat als frisch angelegtes Konto geprüft und bleibt eine eigenständige Vergleichsbasis. Es wurden keine Daten zwischen Konten kopiert und keine Schreibzugriffe ausgeführt. Die Freenet-Baseline ersetzt nicht die ursprüngliche 9-Einträge-Baseline; beide werden in der Ausführungsseite als getrennte, exakte Bestände geprüft.
 
+**Offener Abgleich:** Bei einer späteren Vorprüfung, die der Nutzer dem Freenet-Konto zuordnet, wurden 7 Einträge, 21 Geräte, 1 Sorte und 0 Fotos entschlüsselt. Das weicht von der vorherigen Freenet-Prüfung mit 92 Einträgen ab. Die Ausführungsseite hat vor jeder Migration gestoppt; es gab 0 Schreibzugriffe, RPC-Aufrufe oder Uploads. Vor einer Migration müssen bestätigte Anmelde-E-Mail und aktueller Bestand erneut abgeglichen werden.
+
 ## Geplanter Ablauf – noch nicht ausgeführt
 
 1. **Frische Authentifizierung und Identitätsbindung**
