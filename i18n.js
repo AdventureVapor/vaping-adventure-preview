@@ -465,7 +465,7 @@
   "Wir unterstützen den:": "Nous soutenons :","Projekt unterstützen →":"Soutenir le projet →"
 };
   const reverse = Object.fromEntries(Object.entries(pairs).map(([de,en])=>[en,de]));
-  let language = ["de","en","fr"].includes(localStorage.getItem("mva_language")) ? localStorage.getItem("mva_language") : "de";
+  let language = (() => { try { const ui=localStorage.getItem("mva_ui_language"), legacy=localStorage.getItem("mva_language"); return ["de","en","fr"].includes(ui) ? ui : ["de","en","fr"].includes(legacy) ? legacy : "de"; } catch { return "de"; } })();
   const textOriginal = new WeakMap();
   const textRendered = new WeakMap();
   const attrOriginal = new WeakMap();
