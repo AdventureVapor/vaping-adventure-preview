@@ -1848,7 +1848,7 @@ function cvIsoWeekKey(date=new Date()){
  return year+'-W'+String(week).padStart(2,'0');
 }
 function cvIsoWeekStart(key){
- const match=/^(\\d{4})-W(\\d{2})$/.exec(key||'');
+ const match=/^(\d{4})-W(\d{2})$/.exec(key||'');
  if(!match)return cvIsoWeekStart(cvIsoWeekKey());
  const year=Number(match[1]),week=Number(match[2]),jan4=new Date(Date.UTC(year,0,4));
  const offset=(jan4.getUTCDay()+6)%7;
