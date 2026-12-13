@@ -1764,3 +1764,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Produktions-Release-Kandidaten erst nach Abschluss der übrigen Auth-, Rechts-, Mobil- und Gesamt-QA-Prüfungen vorbereiten und separat freigeben.
 
 **Einordnung:** Der Live-Migrationstest und das normale Laden der getrennten Gruppen funktionieren für dieses Legacy-Testkonto. Produktionscode und Produktionsbranch wurden nicht verändert.
+
+
+### 13.12.2026 – Links
+- [x] Eigene App-Seite Links mit DHV, Cannabisfakten, DHS, My Brain My Choice und Land der Träume.
+- [x] Desktop-Menü und mobile Mehr-Seite, DE/EN/FR-Beschreibungen, externe Links mit noreferrer/noopener.
+- [ ] Browser- und Veröffentlichungstest; externe Erreichbarkeit regelmäßig bei redaktioneller Pflege prüfen.
