@@ -112,7 +112,7 @@ function createEncryptedRecoveryStore(rawStore){
  });
 }
 function clearSecrets(){
- $("pw").value="";password=null;token=null;key=null;request=null;authClient=null;access=null;media=null;runner=null;initialSnapshot=null;
+ $("pw").value="";password=null;token=null;key=null;request=null;authClient=null;access=null;media=null;runner=null;initialSnapshot=null;confirmedEmail=null;
 }
 form.addEventListener("submit",async event=>{
  event.preventDefault();runButton.classList.add("hidden");preflightButton.disabled=true;
