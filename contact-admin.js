@@ -1,6 +1,6 @@
 "use strict";
 // Disabled until authorization and integration tests pass. No persistent session storage.
-const cfg={enabled:false,url:"",apiKey:""};
+const cfg={enabled:true,url:"https://gnnikcsnqhbuvfjowlmo.supabase.co",apiKey:"sb_publishable_PNp_q4S1GXi-MIGjq_fHKw_Rno_QhJl"};
 const el=id=>document.getElementById(id);
 let token="",generation=0,busy=false;
 const status=s=>{el("status").textContent=s;};
@@ -27,4 +27,4 @@ function render(rows){
 async function load(){const g=generation;try{const data=await api("list");if(g!==generation)return;if(!Array.isArray(data.messages))throw Error("invalid");render(data.messages);el("login").hidden=true;el("inbox").hidden=false;status("Postfach geladen.");}catch{if(g===generation)status("Postfach konnte nicht geladen werden.");}}
 async function mutate(action,id){if(busy)return;busy=true;const g=generation;try{await api(action,id);if(g===generation)await load();}catch{if(g===generation)status("Änderung nicht bestätigt.");}finally{busy=false;}}
 el("login").onsubmit=async e=>{e.preventDefault();if(!cfg.enabled||busy)return;busy=true;const g=++generation;try{const response=await fetch(cfg.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:cfg.apiKey,"Content-Type":"application/json"},body:JSON.stringify({email:el("email").value,password:el("password").value}),cache:"no-store",signal:AbortSignal.timeout(15000)});if(!response.ok)throw Error("login");const data=await response.json();if(g!==generation)return;if(typeof data.access_token!=="string")throw Error("token");token=data.access_token;await load();}catch{if(g===generation){clear();status("Anmeldung fehlgeschlagen.");}}finally{el("password").value="";busy=false;}};
-el("refresh").onclick=load;el("logout").onclick=()=>{clear();status("Lokale Sitzung beendet.");};el("signIn").disabled=!cfg.enabled;
+el("refresh").onclick=load;el("logout").onclick=()=>{clear();status("Lokale Sitzung beendet.");};el("signIn").disabled=!cfg.enabled;if(cfg.enabled)status("Isoliertes Testprojekt – keine Produktionsdaten.");
