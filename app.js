@@ -1742,10 +1742,14 @@ const cannabisPanelCache={};
 async function renderCannabisCourse(c,step){
  const v=$('#view');if(!v)return;
  const total=18,questions=courseQuestions(c),old=db.game.courses[c.id],title=courseTitle(c),isQuiz=step===total;
+ const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
+ const pdfLabels={de:'Originalfolien herunterladen (PDF) · 19 Seiten · 4,8 MB',en:'Download original slides (PDF) · 19 pages · 4.8 MB',fr:'Télécharger les diapositives originales (PDF) · 19 pages · 4,8 Mo'};
+ const pdfCredit={de:'Originalausstellung: Oberkircher Hanfmarkt · 25. Oktober 2026 · Patrick Dornfeld',en:'Original exhibition: Oberkircher Hanfmarkt · 25 October 2026 · Patrick Dornfeld',fr:'Exposition originale : Oberkircher Hanfmarkt · 25 octobre 2026 · Patrick Dornfeld'};
+ const pdfDownload='<div class="card cang-original-download" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0"><div><strong>'+pdfCredit[lang]+'</strong></div><a class="btn soft" href="downloads/kleingedruckte-hanfmarkt-originalfolien.pdf" download>'+pdfLabels[lang]+'</a></div>';
  const nav='<div class="cang-course-toolbar"><button type="button" class="btn soft" id="cang-overview">← Zur Kursübersicht</button><span class="pill">CANNABISRECHT · '+(isQuiz?'WISSENSTEST':('TAFEL '+(step+1)+' / '+total))+'</span></div>';
  if(isQuiz){
   const quizMarkup=questions.map((q,i)=>'<fieldset class="formrow course-question cang-question"><legend>'+(i+1)+'. '+esc(q[0])+'</legend>'+q[1].map((a,j)=>'<label><input type="radio" name="cq'+i+'" value="'+j+'"> '+esc(a)+'</label>').join('')+'</fieldset>').join('');
-  v.innerHTML=header('MY VAPING EDUCATION',title,'Abschlusstest · 18 Fragen · mindestens 80 % zum Bestehen','')+nav+'<section class="card cang-lesson-card"><div class="cang-progress"><span style="width:100%"></span></div><h2>Wissenstest</h2><p class="subheading">'+esc(c.quizIntro)+'</p><form id="cang-quiz-form">'+quizMarkup+'<div class="cang-course-actions"><button type="button" class="btn" id="cang-quiz-back">← Zurück zu Tafel 18</button><button type="submit" class="btn primary">Test auswerten</button></div></form></section><p class="tagline">'+esc(c.disclaimer)+'</p>';
+  v.innerHTML=header('MY VAPING EDUCATION',title,'Abschlusstest · 18 Fragen · mindestens 80 % zum Bestehen','')+nav+pdfDownload+'<section class="card cang-lesson-card"><div class="cang-progress"><span style="width:100%"></span></div><h2>Wissenstest</h2><p class="subheading">'+esc(c.quizIntro)+'</p><form id="cang-quiz-form">'+quizMarkup+'<div class="cang-course-actions"><button type="button" class="btn" id="cang-quiz-back">← Zurück zu Tafel 18</button><button type="submit" class="btn primary">Test auswerten</button></div></form></section><p class="tagline">'+esc(c.disclaimer)+'</p>';
   $('#cang-overview').onclick=()=>learn(v);
   $('#cang-quiz-back').onclick=()=>renderCannabisCourse(c,total-1);
   $('#cang-quiz-form').onsubmit=e=>{
@@ -1760,7 +1764,7 @@ async function renderCannabisCourse(c,step){
   return;
  }
  const number=step+1;
- v.innerHTML=header('MY VAPING EDUCATION',title,'Originalausstellung · Tafel '+number+' von '+total,'')+nav+'<section class="card cang-lesson-card"><div class="cang-progress"><span style="width:'+((number/total)*100)+'%"></span></div><div class="cang-panel-loading">Tafel '+number+' wird geladen …</div></section><div class="cang-course-actions"><button type="button" class="btn" id="cang-prev" '+(step===0?'disabled':'')+'>← Vorherige Tafel</button><span class="tagline">Tafel '+number+' / '+total+'</span><button type="button" class="btn primary" id="cang-next">'+(step===total-1?'Zum Wissenstest →':'Nächste Tafel →')+'</button></div>';
+ v.innerHTML=header('MY VAPING EDUCATION',title,'Originalausstellung · Tafel '+number+' von '+total,'')+nav+pdfDownload+'<section class="card cang-lesson-card"><div class="cang-progress"><span style="width:'+((number/total)*100)+'%"></span></div><div class="cang-panel-loading">Tafel '+number+' wird geladen …</div></section><div class="cang-course-actions"><button type="button" class="btn" id="cang-prev" '+(step===0?'disabled':'')+'>← Vorherige Tafel</button><span class="tagline">Tafel '+number+' / '+total+'</span><button type="button" class="btn primary" id="cang-next">'+(step===total-1?'Zum Wissenstest →':'Nächste Tafel →')+'</button></div>';
  $('#cang-overview').onclick=()=>learn(v);
  const previous=$('#cang-prev'),next=$('#cang-next');
  if(previous)previous.onclick=()=>renderCannabisCourse(c,step-1);
