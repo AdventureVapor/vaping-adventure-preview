@@ -144,10 +144,10 @@
       const initial=validate(baseline);
       async function save(snapshot){
         if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneutes Laden erforderlich.");
-        busy=true;
         const desired=JSON.parse(JSON.stringify(snapshot));
         const rawGroups=codec.split(desired);
         let groups=null,recoverySaved=false;
+        busy=true;
         const matches=(records,values)=>TYPES.every(type=>records[type]?.exists===true&&sameData(records[type].data,values[type]));
         const matchesBaseline=records=>TYPES.every(type=>records[type]?.revision===baseline[type].revision&&sameData(records[type].data,baseline[type].data));
         try{
