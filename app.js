@@ -90,6 +90,7 @@ window.MVA_PLANT_CATALOG = [
 window.MVA_PLANT_CATALOG_NOTICE = "Die angegebenen Temperaturen sind nicht verbindlich und können je nach Gerät und Pflanzenmaterial variieren. Generell gilt die Regel, dass man, wenn man zu wenig schmeckt, die Temperatur etwas höher stellen und wenn der Dampf zu kratzig ist, die Temperatur besser runterregeln sollte. Die angegebenen Wirkungen sind teils volksmedizinisch bekannt, teils wissenschaftlich belegt. Das Vaporisieren hilft gegen Übelkeit generell weniger als wenn man die Pflanzen als Tee trinken würde, bei Atemwegserkrankungen hingegen hilft es mehr.";
 
 function localeText(key, params){return window.MVA_LOCALES?.t(key,params) ?? key;}
+function setAppLanguage(value){if(window.MVA_I18N?.setLanguage)return window.MVA_I18N.setLanguage(value);return window.MVA_LOCALES?.setLanguage(value)}
 const KEY="mva_alpha12", OLD={entries:"pvd_entries",devices:"pvd_devices",game:"pvd_game"};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let localDb=get(KEY,{entries:get(OLD.entries,[]),devices:get(OLD.devices,[]),strains:[],photos:[],game:get(OLD.game,{xp:0,coins:0,quests:[],courses:{}})});
@@ -682,7 +683,7 @@ function openRegistrationPreview(){
   }finally{if(save?.isConnected)save.disabled=false}
  });
  if(preserved)preserved.forEach(({id,type,value,checked})=>{const el=$('#'+id);if(!el)return;if(type==='checkbox')el.checked=checked;else el.value=value});
- $('#reg-language').addEventListener('change',event=>window.MVA_LOCALES?.setLanguage(event.target.value));
+ $('#reg-language').addEventListener('change',event=>setAppLanguage(event.target.value));
  $('#reg-preview-form').addEventListener('submit',e=>{e.preventDefault();$('#modal-save').click()});
  $('#reg-existing').onclick=()=>{$('#modal-root').innerHTML='';setTimeout(()=>$('#cloud-email')?.focus(),0)};
 }
@@ -1352,7 +1353,7 @@ function settings(v){
  v.querySelectorAll('[data-vaping-category]').forEach(input=>input.addEventListener('change',()=>{
   getAppSettings().vapingCategories[input.dataset.vapingCategory]=input.checked;put();refreshCategoryOrder();
  }));
- $('#settings-language').addEventListener('change',event=>window.MVA_LOCALES?.setLanguage(event.target.value));
+ $('#settings-language').addEventListener('change',event=>setAppLanguage(event.target.value));
  $('#settings-animation').addEventListener('change',event=>{localStorage.setItem('mva_login_animation',event.target.checked?'true':'false');const label=event.target.closest('.settings-option')?.querySelector('b');if(label)label.textContent=event.target.checked?x.on:x.off});
  const accountPanel=v.querySelector('#account-data-panel');let accountData=null,accountMessage='';
  const showAccountData=(editing=false)=>renderAccountDataPanel(accountPanel,accountData,lang,editing,accountMessage);
