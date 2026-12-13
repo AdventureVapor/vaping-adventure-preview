@@ -1101,3 +1101,8 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 .sidebar-note .nav[data-nav-art="backup"]{width:100%;margin:8px 0 0}
 .more-icon.more-mountain{width:64px;height:42px;border-radius:8px;background-image:url("Bilder/links-backup-nav.webp");background-size:200% 140%;background-position:0 50%;background-repeat:no-repeat;background-color:transparent}
 .more-icon.more-mountain[data-art="backup"]{background-position:100% 50%}
+
+/* Theme-Regeln dürfen die Bergbilder der Links- und Backup-Karten nicht zurücksetzen. */
+body[data-theme] .more-icon.more-mountain{background-color:transparent!important;background-image:url("Bilder/links-backup-nav.webp")!important;background-size:200% 140%!important;background-repeat:no-repeat!important}
+body[data-theme] .more-icon.more-mountain[data-art="links"]{background-position:0 50%!important}
+body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position:100% 50%!important}
