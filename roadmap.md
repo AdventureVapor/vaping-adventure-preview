@@ -1,6 +1,10 @@
 # Vaping Adventure – Roadmap
 
 ## Cloud-Speicherung – Offline-Fehlerbehandlung (13.12.2026)
+- [x] Retry-Korrektur `5fa0b9a`: Pages-Deployment erfolgreich abgeschlossen.
+- [x] Im Prüfbranch: verschlüsselte, kontogebundene IndexedDB-Recovery-Kopie vor dem ersten Cloud-Lesezugriff; bestehende Online-Prüfung des Legacy-Spielstands und Revisionsschutz bleiben vor Cloud-Schreibzugriffen erhalten.
+- [ ] Neue Browser-Integration und isolierte Tests mit simuliertem dauerhaften Lesefehler, Recovery-Read-back und Wiederholung ohne doppelte Schreibvorgänge prüfen; erst danach Preview übernehmen.
+- [ ] Automatische Synchronisierung bei Wiederverbindung separat absichern. Aktuell manuelle Wiederholung über Speichern bzw. Recovery-Prüfung. Production unverändert.
 - [x] Nutzer meldete „Load failed“ bei Datengruppe Einträge während getrennter Internetverbindung; nach Wiederherstellung bestätigte er erfolgreiches Speichern.
 - [x] Preview: Safari-Lesefehler als vorübergehenden Verbindungsfehler erkennen, ursprüngliche Fehlerursache erhalten, vorhandene vier Versuche mit 1/3/8 Sekunden Wartezeit nutzen und nach Ausschöpfung verständlich auf nicht bestätigte Speicherung hinweisen. Revisions- und Konfliktschutz unverändert.
 - [ ] Ergänzte isolierte Regressionstests (kurzer und anhaltender Lesefehler, genau ein bestätigter Schreibvorgang nach Rückkehr der Verbindung) ausführen; anschließend Browser-/Mobiltest in Preview mit Testkonto.
