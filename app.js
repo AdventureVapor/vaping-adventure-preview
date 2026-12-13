@@ -1984,13 +1984,15 @@ function controlledVapingStep(v,n){
   const categoryNames={vaporizer:lang==='en'?'Vaporizer':lang==='fr'?'Vaporisateur':'Vaporizer',ecig:lang==='en'?'E-cigarette':lang==='fr'?'Cigarette électronique':'E-Zigarette',heater:lang==='en'?'Tobacco heater':lang==='fr'?'Tabac chauffé':'Tabakheater',cigarette:lang==='en'?'Cigarette':'Zigarette',joint:'Joint',bong:'Bong'};
   const activeCategories=categoryOrder().filter(isCategoryEnabled);
   const answers=db.controlledVaping?.step3Balance||{};
+  const selectedCategory=activeCategories[0]||'all';
+  const tabs=activeCategories.length?'<div class="row" role="group" aria-label="'+esc(copy.category)+'" style="gap:8px;flex-wrap:wrap;margin:0 0 12px">'+[...activeCategories,'all'].map(cat=>'<button type="button" class="btn '+(cat===selectedCategory?'primary':'soft')+'" data-cv3-tab="'+cat+'" aria-pressed="'+(cat===selectedCategory)+'">'+esc(cat==='all'?(lang==='en'?'All':lang==='fr'?'Toutes':'Alle'):categoryNames[cat])+'</button>').join('')+'</div>':'';
   const textarea=(cat,key,label,value)=>'<label class="cv-balance-field"><span>'+label+'</span><textarea class="field" rows="3" maxlength="5000" data-cv3-cat="'+cat+'" data-cv3-field="'+key+'" placeholder="'+copy.placeholder+'">'+esc(value||'')+'</textarea></label>';
   const number=(cat,key,label,value)=>'<label class="cv-balance-field"><span>'+label+'</span><input class="field" type="number" min="0" step="1" inputmode="numeric" data-cv3-cat="'+cat+'" data-cv3-field="'+key+'" value="'+esc(value??'')+'" placeholder="0"></label>';
   const choices=(cat,key,value)=>'<div class="cv-balance-choice" role="group" aria-label="'+(key==='c'?copy.c:copy.d)+'"><label><input type="checkbox" data-cv3-choice="'+key+'" data-cv3-cat="'+cat+'" value="yes" '+(value==='yes'?'checked':'')+'> '+copy.yes+'</label><label><input type="checkbox" data-cv3-choice="'+key+'" data-cv3-cat="'+cat+'" value="no" '+(value==='no'?'checked':'')+'> '+copy.no+'</label></div>';
   balance='<section class="card cv-step-card"><p class="cv-balance-intro">'+copy.intro+'</p><h2>'+copy.checklist+'</h2><p class="muted">'+copy.hint+'</p>'+
-   (activeCategories.length?activeCategories.map(cat=>{
+   tabs+(activeCategories.length?activeCategories.map(cat=>{
     const data=answers[cat]||{};
-    return '<section class="cv-balance-category"><h3>'+copy.category+': '+categoryNames[cat]+'</h3>'+
+    return '<section class="cv-balance-category" data-cv3-panel="'+cat+'"'+(cat===selectedCategory?'':' hidden style="display:none"')+'><h3>'+copy.category+': '+categoryNames[cat]+'</h3>'+
      '<div class="cv-balance-question"><h4>(a) '+copy.a+'</h4>'+number(cat,'a',copy.number,data.a)+'</div>'+
      '<div class="cv-balance-question"><h4>(b) '+copy.b+'</h4>'+number(cat,'b',copy.number,data.b)+'</div>'+
      '<div class="cv-balance-question"><h4>(c) '+copy.c+'</h4>'+choices(cat,'c',data.cChoice)+
@@ -2057,6 +2059,15 @@ function controlledVapingStep(v,n){
   });
  }
  if(n===3){
+  v.querySelectorAll('[data-cv3-tab]').forEach(button=>button.addEventListener('click',()=>{
+   const selected=button.dataset.cv3Tab;
+   v.querySelectorAll('[data-cv3-tab]').forEach(tab=>{
+    const active=tab===button;tab.setAttribute('aria-pressed',String(active));tab.classList.toggle('primary',active);tab.classList.toggle('soft',!active);
+   });
+   v.querySelectorAll('[data-cv3-panel]').forEach(panel=>{
+    const visible=selected==='all'||panel.dataset.cv3Panel===selected;panel.hidden=!visible;panel.style.display=visible?'':'none';
+   });
+  }));
   v.querySelectorAll('[data-cv3-choice]').forEach(box=>box.addEventListener('change',()=>{
    if(box.checked)v.querySelectorAll('[data-cv3-choice="'+box.dataset.cv3Choice+'"][data-cv3-cat="'+box.dataset.cv3Cat+'"]').forEach(other=>{if(other!==box)other.checked=false});
   }));
