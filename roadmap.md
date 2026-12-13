@@ -1,5 +1,12 @@
 # Vaping Adventure – Roadmap
 
+## MVA-Kontaktpostfach – kostenfreie Zwischenlösung (13.12.2026)
+- [x] Betreiber hat internes Kontaktpostfach statt externem E-Mail-Versand vorerst freigegeben. Keine eigene Domain oder kostenpflichtigen Dienste anschaffen, bis ausreichende freiwillige Unterstützung vorhanden ist.
+- [ ] Separate, zugriffsgeschützte Nachrichtentabelle und serverseitige Annahme mit Eingabevalidierung, CAPTCHA und Versandlimit im Testprojekt vorbereiten; bestehende Resend-Funktion deaktiviert lassen.
+- [ ] Verwaltungsbereich: ausschließlich explizit autorisiertes Betreiberkonto, neue/gelesene Nachrichten, Löschung, Antwort über bestehendes MVA-E-Mail-Konto; keine öffentliche Lesemöglichkeit und keine Verbindung zu Tagebuchdaten.
+- [ ] Aufbewahrungsfrist und Datenschutzhinweise festlegen; Zugriffsschutz, Zustellung ins Postfach und Bedienung testen; Betreiber kontrolliert Postfach regelmäßig.
+- [ ] Erst nach Prüfung separat mit der Infoseite veröffentlichen; spätere eigene Domain und E-Mail-Versand optional, spendenfinanziert.
+
 ## Infoseite – separate Produktionsfreigabe (13.12.2026)
 - [x] Betreiber bestätigt: keine zugeteilte USt-IdNr./W-IdNr.; redaktionelle Verantwortung beim Betreiber; direktes Kontaktformular ohne private Telefonnummer gewünscht.
 - [x] Impressumsentwurf entsprechend aktualisiert (Commit `fc78aca`); Entwurfsstatus bleibt bis zur technischen und rechtlichen Prüfung bestehen.
