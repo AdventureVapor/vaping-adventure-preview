@@ -30,6 +30,7 @@ const { chromium } = require("playwright");
    let legacyReads = 0;
    let authUpdates = 0;
    let groupReads = 0;
+   let readDisconnected = false;
    let mediaUnavailable = false;
    let onMediaDownload;
    const mediaObjects = new Map();
@@ -69,6 +70,7 @@ const { chromium } = require("playwright");
     }
     if (url.pathname === "/rest/v1/mva_data"){
      groupReads++;
+     if(readDisconnected)throw new TypeError("Load failed");
      const type = url.searchParams.get("data_type").slice(3);
      return json(rows[type] ? [rows[type]] : []);
     }
@@ -142,6 +144,18 @@ const { chromium } = require("playwright");
    const photoDataUrl = "data:image/png;base64," + photoBytes;
    const photoRef = await createCloudMediaResolver().media.uploadVerified(new Blob([unb64(photoBytes)],{type:"image/png"}),{name:"new-test.png"});
    db.photos.push({id:"new-photo",src:photoRef,title:"Synthetic photo"});
+   readDisconnected=true;
+   let offlineError="";
+   try{await cloudWrite()}catch(error){offlineError=error.message}
+   const storeOffline=MVACloudRecoveryStore.create();
+   const copiesOffline=await storeOffline.listForUser(user.id);
+   const savedOffline=await storeOffline.getById({id:copiesOffline[0].id,userId:user.id});
+   await storeOffline.close();
+   if(writes.length!==0||!offlineError.includes("verschlüsselte lokale Recovery-Kopie")||
+      !(await decryptCloud(savedOffline.payload.targetSnapshot)).entries.some(e=>e.id==="new")){
+     throw Error("Offline recovery test failed");
+   }
+   readDisconnected=false;
    await cloudWrite();
    const encryptedRowsBeforeAuth = JSON.stringify(rows);
    const store = MVACloudRecoveryStore.create();
