@@ -1772,9 +1772,9 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [ ] Browser- und Veröffentlichungstest; externe Erreichbarkeit regelmäßig bei redaktioneller Pflege prüfen.
 
 ### 13.12.2026 – Icons für Links und Speicher & Backup
-- [x] Einheitliche, dünn gezeichnete SVG-Linienicons in der Sidebar und den Mehr-Kacheln ergänzt.
-- [x] Links-Symbol als Kettenglied und Speicher-/Backup-Symbol als Cloud mit Upload-Pfeil gestaltet; Farben folgen dem jeweiligen Theme.
-- [x] Preview live geprüft: neue CSS-/App-Version geladen; Labels „Links“ und „Speicher & Backup“ bleiben korrekt sichtbar.
+- [x] Bergpanorama-Bildkacheln für Links und Speicher & Backup in Sidebar und mobiler Mehr-Seite ergänzt.
+- [x] Nach Rückmeldung die mobilen Mehr-Kacheln auf 38 × 38 px wie die übrigen Icons angepasst und den dunklen Leerbereich aus dem Bildausschnitt genommen.
+- [x] Theme-Überschreibung korrigiert; aktualisierte CSS-Version in der Preview live geladen.
 
 
 ### 13.12.2026 – Kontrolliert Vapen: Schritt 8
