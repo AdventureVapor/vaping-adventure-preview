@@ -528,6 +528,14 @@ function isMvaPlainRecoverySnapshot(value){
   Array.isArray(value.entries)&&Array.isArray(value.devices)&&Array.isArray(value.strains)&&Array.isArray(value.photos)&&
   !!value.game&&typeof value.game==='object'&&!Array.isArray(value.game);
 }
+function previewRecoveryShape(value){
+ if(value===null)return 'null';
+ if(Array.isArray(value))return 'array('+value.length+')';
+ if(typeof value!=='object')return typeof value;
+ const version=value.v===undefined?'v fehlt':'v='+String(value.v);
+ const keys=Object.keys(value).filter(key=>/^[A-Za-z0-9_-]{1,48}$/.test(key)).slice(0,12).join(',');
+ return 'object; '+version+'; keys='+keys;
+}
 function appendPreviewRecoveryRetry(result){
  const retry=document.createElement('button');retry.type='button';retry.className='btn primary';retry.style.marginTop='10px';retry.textContent=previewRecoveryText('retry');retry.onclick=retryPreviewCloudRecovery;result.appendChild(document.createElement('br'));result.appendChild(retry);
 }
@@ -540,13 +548,14 @@ async function runPreviewCloudRecoveryCheck(){
  previewCloudRecoveryCandidate=null;previewCloudRecoveryResealCandidate=null;
  if(storageMode!=='cloud'||!cloudSession?.previewRuntime||!cloudRuntime){result.textContent=previewRecoveryText('failure');return}
  result.textContent=previewRecoveryText('checking');
- let store;
+ let store,recoveryShape='';
  try{
   store=window.MVACloudRecoveryStore.create();
   const records=await store.listForUser(cloudSession.userId);
   if(!records.length){result.textContent=previewRecoveryText('none');return}
   const latest=await store.getById({id:records[0].id,userId:cloudSession.userId});
   const rawBaseline=latest.payload.legacySnapshot,rawTarget=latest.payload.targetSnapshot;
+  recoveryShape='Struktur ohne Nutzdaten: Baseline ['+previewRecoveryShape(rawBaseline)+']; Ziel ['+previewRecoveryShape(rawTarget)+'].';
   if(isMvaPlainRecoverySnapshot(rawBaseline)&&isMvaPlainRecoverySnapshot(rawTarget)){
    previewCloudRecoveryResealCandidate={userId:cloudSession.userId,baseline:rawBaseline,target:rawTarget};
    result.textContent=previewRecoveryText('plain');
@@ -562,7 +571,7 @@ async function runPreviewCloudRecoveryCheck(){
   result.textContent=previewRecoveryText('pending');appendPreviewRecoveryRetry(result);
  }catch(error){
   console.error('Preview-Recovery-Prüfung fehlgeschlagen:',error);
-  result.textContent=previewRecoveryText('failure')+' '+(error?.message||'');
+  result.textContent=previewRecoveryText('failure')+' '+(error?.message||'')+(recoveryShape?' · '+recoveryShape:'');
  }finally{if(store)await store.close().catch(()=>{})}
 }
 async function securePreviewLegacyRecoveryCopy(){
