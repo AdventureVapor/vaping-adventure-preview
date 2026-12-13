@@ -259,30 +259,30 @@ function toast(s, persistent){
 const cloudConfig=()=>window.MVA_CLOUD||{};
 function cloudReady(){let c=cloudConfig();return /^https:\/\//.test(c.url||'')&&!!c.apiKey}
 function b64(bytes){const a=new Uint8Array(bytes);let binary="";const chunk=0x8000;for(let i=0;i<a.length;i+=chunk)binary+=String.fromCharCode(...a.subarray(i,i+chunk));return btoa(binary)}
-function unb64(value){if(typeof value!=="string"||!value.length)throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const normalized=value.replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"");if(!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized))throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const unpadded=normalized.replace(/=+$/,"");if(unpadded.length%4===1)throw Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld.");const padded=unpadded+"=".repeat((4-unpadded.length%4)%4);return Uint8Array.from(atob(padded),c=>c.charCodeAt(0))}
+function unb64(value,label="Base64"){const invalid=()=>Error("Verschlüsselte Cloud-Daten enthalten ein ungültiges Base64-Feld ("+label+").");if(typeof value!=="string"||!value.length)throw invalid();const normalized=value.replace(/-/g,"+").replace(/_/g,"/").replace(/\\s/g,"");if(!/^[A-Za-z0-9+/]*={0,2}$/.test(normalized))throw invalid();const unpadded=normalized.replace(/=+$/,"");if(unpadded.length%4===1)throw invalid();const padded=unpadded+"=".repeat((4-unpadded.length%4)%4);return Uint8Array.from(atob(padded),c=>c.charCodeAt(0))}
 async function deriveCloudKey(password,salt){let material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function aesWrap(key,bytes){let iv=crypto.getRandomValues(new Uint8Array(12)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);return {iv:b64(iv),ciphertext:b64(cipher)}}
-async function aesUnwrap(key,box){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},key,unb64(box.ciphertext)))}
+async function aesUnwrap(key,box,label='AES-Wrap'){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv,label+'.iv')},key,unb64(box.ciphertext,label+'.ciphertext')))}
 async function encryptCloud(data){if(!cloudKey)throw Error('Verschlüsselungsschlüssel fehlt');let iv=crypto.getRandomValues(new Uint8Array(12)),bytes=new TextEncoder().encode(JSON.stringify(data)),cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},cloudKey,bytes);return cloudEnvelope?{v:2,envelope:cloudEnvelope,iv:b64(iv),ciphertext:b64(cipher)}:{v:1,salt:b64(cloudSalt),iv:b64(iv),ciphertext:b64(cipher)}}
-async function decryptCloud(box){
+async function decryptCloud(box,context='Cloud'){
  if(box?.v===2&&box.envelope?.v===1){
   const storedWrap=cloudSession?.previewRuntime&&cloudSession.previewPasswordWrap;
   const env=storedWrap?{...box.envelope,password:storedWrap}:box.envelope;
   const cachedEnvelopeMatches=!!cloudKey&&!!cloudEnvelope&&cloudSnapshotsEqual(cloudEnvelope,env);
   if(!cachedEnvelopeMatches){
-   const salt=unb64(env.password.salt);
+   const salt=unb64(env.password.salt,context+'.envelope.password.salt');
    const kek=await deriveCloudKey(cloudPassword,salt);
-   const raw=await aesUnwrap(kek,env.password);
+   const raw=await aesUnwrap(kek,env.password,context+'.envelope.password');
    cloudKey=await crypto.subtle.importKey('raw',raw,{name:'AES-GCM'},false,['encrypt','decrypt']);
    cloudEnvelope=env;
   }
-  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},cloudKey,unb64(box.ciphertext));
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv,context+'.iv')},cloudKey,unb64(box.ciphertext,context+'.ciphertext'));
   return JSON.parse(new TextDecoder().decode(plain));
  }
  if(box?.v!==1)throw Error('Unbekanntes Cloud-Backup-Format');
  const cachedLegacyKeyMatches=!!cloudKey&&!!cloudSalt&&b64(cloudSalt)===box.salt;
  if(!cachedLegacyKeyMatches){
-  cloudSalt=unb64(box.salt);
+  cloudSalt=unb64(box.salt,context+'.salt');
   cloudKey=await deriveCloudKey(cloudPassword,cloudSalt);
  }
  cloudEnvelope=null;
@@ -538,8 +538,8 @@ async function runPreviewCloudRecoveryCheck(){
   const records=await store.listForUser(cloudSession.userId);
   if(!records.length){result.textContent=previewRecoveryText('none');return}
   const latest=await store.getById({id:records[0].id,userId:cloudSession.userId});
-  const baseline=await decryptCloud(latest.payload.legacySnapshot);
-  const target=await decryptCloud(latest.payload.targetSnapshot);
+  const baseline=await decryptCloud(latest.payload.legacySnapshot,'Recovery-Baseline');
+  const target=await decryptCloud(latest.payload.targetSnapshot,'Recovery-Ziel');
   const current=JSON.parse(JSON.stringify(db));
   if(cloudSnapshotsEqual(current,target)){result.textContent=previewRecoveryText('already');return}
   if(!cloudSnapshotsEqual(current,baseline)){result.textContent=previewRecoveryText('conflict');return}
