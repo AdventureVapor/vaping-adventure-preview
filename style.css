@@ -1094,7 +1094,10 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 .cv5-custom-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-left:34px}
 @media(max-width:650px){.cv5-item{padding:13px}.cv5-option{gap:10px}.cv5-field{margin-left:0}.cv5-custom-fields{grid-template-columns:1fr;margin-left:0}}
 
-/* Einheitliche Inline-Symbole für Links und Speicher & Backup */
-.sidebar .nav[data-page="links"] .sidebar-nav-title{width:auto;text-align:left}
-.sidebar .nav-inline-icon,.sidebar-note .storage-backup-link svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.sidebar-note .storage-backup-link{display:flex;align-items:center;gap:8px;text-align:left;line-height:1.4}
+/* Bergsprite-Kacheln für Links und Speicher & Backup */
+.sidebar .nav[data-nav-art="links"]{--nav-art-image:url("Bilder/links-backup-nav.webp");--art-x:0%;--art-y:50%}
+.sidebar .nav[data-nav-art="backup"]{--nav-art-image:url("Bilder/links-backup-nav.webp");--art-x:100%;--art-y:50%}
+.sidebar .nav[data-nav-art="links"]::before,.sidebar .nav[data-nav-art="backup"]::before{background-size:200% 140%}
+.sidebar-note .nav[data-nav-art="backup"]{width:100%;margin:8px 0 0}
+.more-icon.more-mountain{width:64px;height:42px;border-radius:8px;background-image:url("Bilder/links-backup-nav.webp");background-size:200% 140%;background-position:0 50%;background-repeat:no-repeat;background-color:transparent}
+.more-icon.more-mountain[data-art="backup"]{background-position:100% 50%}
