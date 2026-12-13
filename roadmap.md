@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Gästebuch – Nickname aus Einstellungen (13.12.2026)
+- [x] Vorhandenen Nickname aus den Cloud-Kontodaten als Gästebuchnamen verwenden; das Eingabefeld erscheint nur, wenn keiner gespeichert ist.
+- [x] Bei der ersten Einreichung mit Fallback-Nickname diesen in `mva_registration.nickname` der Einstellungen speichern.
+- [ ] Preview mit Bestandskonto und Konto ohne gespeicherten Nickname live prüfen.
+
 ## Education – DHV-Footer im Kleingedruckten (13.12.2026)
 - [x] Beim Neurendern der Cannabis-Tafeln und des Tests den gemeinsamen DHV-Support-Footer erhalten.
 - [x] Preview live geprüft: DHV-Logo bleibt nach dem Wechsel auf mehrere Kurstafeln sichtbar; Quellenzeile zeigt Hanfmarkt und Datum ohne Personennamen. Wissenstest-Footer wird zusätzlich durch CI und denselben Renderpfad abgedeckt.
