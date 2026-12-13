@@ -23,6 +23,11 @@ Deno.serve(async (req: Request) => {
     if(!check.ok)return result(503,"unavailable");
     const verification=await check.json();
     if(verification.success!==true||verification.hostname!=="adventurevapor.github.io"||verification.action!=="mva_contact")return result(400,"captcha");
+    const dbUrl=env("SUPABASE_URL"), role=env("SUPABASE_SERVICE_ROLE_KEY");
+    if(!dbUrl||!role)return result(503,"unavailable");
+    const quota=await fetch(dbUrl+"/rest/v1/rpc/mva_contact_take_quota",{method:"POST",headers:{apikey:role,Authorization:"Bearer "+role,"Content-Type":"application/json"},body:"{}",signal:AbortSignal.timeout(5000)});
+    if(!quota.ok)return result(503,"unavailable");
+    if(await quota.json()!==true)return result(429,"rate_limited");
     const sent=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:sender,to:["myvapingadventure@gmail.com"],reply_to:email,subject:"MVA Kontakt: "+subject,text:"Name: "+name+"\nE-Mail: "+email+"\n\n"+message}),signal:AbortSignal.timeout(10000)});
     if(!sent.ok)return result(502,"send_failed");
     return result(200,"accepted");
