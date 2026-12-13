@@ -1752,3 +1752,15 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Kategorie-Reiter entsprechend aktivierten Kategorien und individueller Reihenfolge; Alle als letzter Reiter mit ursprünglicher Gesamtansicht.
 - [x] Bestehende Eingabefelder und Speicherlogik beibehalten; Reiterwechsel ohne Neuaufbau der Formulare.
 - [ ] Browser- und Veröffentlichungstest.
+
+## Legacy-Freenet-Migration und App-Leseprüfung (13.12.2026)
+
+- [x] Read-only-Vorprüfung erfolgreich: freigegebene Legacy-Baseline mit 7 Tagebucheinträgen, 21 Geräten, 1 Sorte und 0 Fotos; 0/7 getrennte Gruppen; Codec 7/7 gültig; keine ungültigen Medien.
+- [x] Separater Migrationslauf erfolgreich: alle 7 Datengruppen gemeinsam angelegt; je Revision 1; zwei verschlüsselte Recovery-Kopien erfolgreich zurückgelesen; der Legacy-Spielstand blieb unverändert; keine Schreibantwort ging verloren.
+- [x] Preview-App mit dem migrierten Testkonto angemeldet: Cloud-Spielstand aktiv und mit dem erwarteten Bestand geladen; der getrennte lokale Gerätestand blieb unverändert.
+- [x] In der Preview-App nur lesend abgeglichen: 7/7 Datengruppen stimmen mit dem bisherigen Cloud-Spielstand überein; keine Daten geschrieben.
+- [ ] Offline-/Netzunterbrechung und Wiederanlauf weiter praktisch prüfen.
+- [ ] Rückwärtskompatibilität älterer App-Versionen, sicherer Rückweg und gemeinsamer Supabase-Rollout bleiben Release-Gates.
+- [ ] Produktions-Release-Kandidaten erst nach Abschluss der übrigen Auth-, Rechts-, Mobil- und Gesamt-QA-Prüfungen vorbereiten und separat freigeben.
+
+**Einordnung:** Der Live-Migrationstest und das normale Laden der getrennten Gruppen funktionieren für dieses Legacy-Testkonto. Produktionscode und Produktionsbranch wurden nicht verändert.
