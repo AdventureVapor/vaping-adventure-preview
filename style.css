@@ -1106,3 +1106,10 @@ body[data-theme] .sidebar .nav[data-nav-art]:is(.active, :hover) {
 body[data-theme] .more-icon.more-mountain{background-color:transparent!important;background-image:url("Bilder/links-backup-nav.webp")!important;background-size:200% 140%!important;background-repeat:no-repeat!important}
 body[data-theme] .more-icon.more-mountain[data-art="links"]{background-position:0 50%!important}
 body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position:100% 50%!important}
+
+/* Mobile: Bergmotive als kompakte, quadratische Icons wie die übrigen Mehr-Karten. */
+@media(max-width:650px){
+ body[data-theme] .more-link .more-icon.more-mountain{width:38px!important;height:38px!important;min-width:38px!important;border-radius:11px!important;background-color:transparent!important;background-image:url("Bilder/links-backup-nav.webp")!important;background-size:300% 100%!important;background-repeat:no-repeat!important}
+ body[data-theme] .more-link .more-icon.more-mountain[data-art="links"]{background-position:32% 50%!important}
+ body[data-theme] .more-link .more-icon.more-mountain[data-art="backup"]{background-position:100% 50%!important}
+}
