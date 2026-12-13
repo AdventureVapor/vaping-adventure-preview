@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Education – Originalfolien als Download (13.12.2026)
+- [x] Nutzer-PDF `Kleingedruckte.pdf` geprüft: 19 Seiten, Autor Patrick Dornfeld, Ausstellung Oberkircher Hanfmarkt am 25.10.2026.
+- [ ] PDF in der Education-Kursansicht als Download mit Quellenangabe ergänzen; Preview-Auslieferung und Download anschließend live prüfen. Production unverändert.
+
+
 ## Kontrolliert Vapen – Schritt 6 (13.12.2026)
 - [x] Mehrsprachige Checkliste Risikosituationen (DE/EN/FR) mit Auswahlfeldern in vier Gruppen, vier Freitextfeldern sowie drei Hauptrisikosituationen und drei Gegenstrategien in Preview implementiert (`be10577`). Stabile sprachunabhängige Auswahl-IDs; Speicherung über `db.controlledVaping.step6Risks` und vorhandenes `put()`; Druck-/PDF-Ansicht der aktuellen Eingaben.
 - [x] Nutzer bestätigte die Sichtbarkeit auf dem Handy. Live-Prüfung in lokalem Preview-Modus: Auswahl und Freitext speichern, nach Neuladen wiederherstellen und anschließend vollständig bereinigen; Sprache DE→EN→FR→DE wechselt die Checklisteninhalte. Kein Tagebuch- oder Cloud-Datensatz verändert.
