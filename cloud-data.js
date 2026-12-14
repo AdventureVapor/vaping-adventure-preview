@@ -138,7 +138,7 @@
     }
     // Isolated runtime adapter: baseline is captured at load, never refreshed
     // silently before a write. No legacy fallback and no implicit activation.
-    async function openRuntime({assertSession=()=>{},prepareSnapshot=async value=>value,saveRecovery}={}){
+    async function openRuntime({assertSession=()=>{},prepareSnapshot=async value=>value,saveRecovery,assertRemoteWritable=async()=>{}}={}){
       if(typeof saveRecovery!=="function")throw Error("Recovery callback required.");
       const codec=window.MVACloudMigrationCodec;
       if(!codec)throw Error("Migration codec missing.");
@@ -159,6 +159,13 @@
         const matches=(records,values)=>TYPES.every(type=>records[type]?.exists===true&&sameData(records[type].data,values[type]));
         const matchesBaseline=records=>TYPES.every(type=>records[type]?.revision===baseline[type].revision&&sameData(records[type].data,baseline[type].data));
         try{
+          // Save the desired state against the last confirmed baseline before network I/O.
+          assertSession();
+          if(!TYPES.every(type=>sameData(rawGroups[type],baseline[type].data))){
+            await saveRecovery(desired,codec.join(baseline));
+            assertSession();
+            recoverySaved=true;
+          }
           for(let attempt=0;attempt<4;attempt++){
             try{
               assertSession();
@@ -175,10 +182,8 @@
                 throw conflict;
               }
               if(TYPES.every(type=>sameData(rawGroups[type],baseline[type].data)))return {changed:[],snapshot:codec.join(baseline)};
-              if(!recoverySaved){
-                await saveRecovery(desired,codec.join(baseline));
-                recoverySaved=true;
-              }
+              if(!recoverySaved)throw Error("Lokale Recovery-Kopie fehlt; Cloud-Schreiben gesperrt.");
+              await assertRemoteWritable();
               assertSession();
               if(!groups){
                 const prepared=await prepareSnapshot(desired);
@@ -224,7 +229,7 @@
                 throw error;
               }
               if(!retryableNetworkError(error))throw error;
-              if(attempt===3)throw Error("Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.",{cause:error});
+              if(attempt===3)throw Error("Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. "+(recoverySaved?"Eine verschlüsselte lokale Recovery-Kopie wurde gesichert. ":"")+"Bitte Internetverbindung prüfen und erneut speichern.",{cause:error});
               await new Promise(resolve=>setTimeout(resolve,[1000,3000,8000][attempt]));
             }
           }
