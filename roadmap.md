@@ -1,5 +1,14 @@
 # Vaping Adventure – Roadmap
 
+## Kontaktpostfach – isolierter Teststand (15.12.2026)
+- [x] Statt externer Mailzustellung internes Supabase-Postfach vorbereitet; vorhandene Nachrichtentabelle mit RLS, ohne direkte Leserechte für anon/authenticated, geprüft. Eine künstliche Testnachricht gespeichert.
+- [x] Preview: Passwortanmeldung, Magic Link und Passwort-Wiederherstellung implementiert (`e7f0169`, `7961c39`); Serverprotokoll bestätigt einen erfolgreichen Postfachzugriff. E-Mail-Versandlimit blockierte weitere Tests; verständlichere Fehlermeldungen ergänzt (`ee51f4d`, `5b6dc65`).
+- [x] Öffentliche Postfach-Demo mit ausschließlich flüchtigen Beispieldaten erstellt (`c118ed2`).
+- [x] Kontaktformular auf Branch contact-form-preparation vom Tagebuch-Cloudprojekt getrennt (`0af4800`, `79ef603`); Serverfunktion mva-contact-inbox v1 im isolierten Testprojekt bereitgestellt, echte Annahme hart gesperrt.
+- [ ] Turnstile-Widget konfigurieren; öffentlichen Sitekey im Kontaktformular, geheimen Schlüssel ausschließlich als Edge-Function-Secret hinterlegen. Öffentlichen Formular-Endpunkt mit serverseitiger CAPTCHA-Prüfung, Quota und negativen Sicherheitstests absichern.
+- [ ] Echten Formularversand mit synthetischer Nachricht, geschützte Anzeige, Gelesen-Status, Löschen und Wiederanmeldung testen; Datenschutztext an tatsächliche Verarbeitung anpassen.
+- [ ] Separate Info-Freigabe in Production erst nach erfolgreicher Prüfung. Keine Änderung an Tagebuchdaten oder Produktionsprojekt.
+ 
 ## Infoseite – separate Produktionsfreigabe (13.12.2026)
 - [x] Betreiber bestätigt: keine zugeteilte USt-IdNr./W-IdNr.; redaktionelle Verantwortung beim Betreiber; direktes Kontaktformular ohne private Telefonnummer gewünscht.
 - [x] Impressumsentwurf entsprechend aktualisiert (Commit `fc78aca`); Entwurfsstatus bleibt bis zur technischen und rechtlichen Prüfung bestehen.
