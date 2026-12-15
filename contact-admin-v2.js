@@ -25,7 +25,7 @@ function render(rows){
   card.append(mark,document.createTextNode(" "),del,document.createTextNode(" "),reply);parent.append(card);
  }
 }
-async function load(){const g=generation;try{const data=await api("list");if(g!==generation)return;if(!Array.isArray(data.messages))throw Error("invalid");render(data.messages);el("login").hidden=true;el("inbox").hidden=false;status("Postfach geladen.");}catch{if(g===generation)status("Postfach konnte nicht geladen werden.");}}
+async function load(){const g=generation;try{const data=await api("list");if(g!==generation)return;if(!Array.isArray(data.messages))throw Error("invalid");render(data.messages);el("login").hidden=true;el("inbox").hidden=false;status(data.messages.length?"Postfach geladen.":"Anmeldung erfolgreich. Das Testpostfach ist leer.");}catch{if(g===generation)status("Postfach konnte nicht geladen werden.");}}
 async function mutate(action,id){if(busy)return;busy=true;const g=generation;try{await api(action,id);if(g===generation)await load();}catch{if(g===generation)status("Änderung nicht bestätigt.");}finally{busy=false;}}
 
 function toggle(disabled){for(const id of ["signIn","magic","forgot","savePassword"])el(id).disabled=disabled;}
@@ -37,7 +37,7 @@ async function requestLink(recovery){
   const result=recovery?await client.auth.resetPasswordForEmail(email,{redirectTo}):await client.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:redirectTo}});
   if(result.error)throw result.error;
   status("Wenn das Konto berechtigt ist, wurde ein Link versandt. Bitte die neueste E-Mail öffnen.");
- }catch{status("Link konnte nicht angefordert werden. Bitte E-Mail-Adresse prüfen oder später erneut versuchen.");}
+ }catch(error){if(error?.status===429||error?.code==="over_email_send_rate_limit"){status("Supabase hat das E-Mail-Versandlimit erreicht. Es wurde kein neuer Link versandt. Bitte keine weiteren Links anfordern, bis das Limit wieder frei ist.");}else{status("Link konnte nicht angefordert werden. Bitte E-Mail-Adresse prüfen oder später erneut versuchen.");}}
  finally{busy=false;toggle(false);}
 }
 el("login").onsubmit=async e=>{
