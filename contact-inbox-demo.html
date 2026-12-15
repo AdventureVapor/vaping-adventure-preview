@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>MVA · Postfach-Demo</title><link rel="stylesheet" href="info.css"></head><body>
+<main class="imprint-main"><a href="info.html">← My Vaping Adventure</a><h1>Kontaktpostfach – Demo</h1><p><strong>Nur Beispieldaten, keine Verbindung zur Datenbank.</strong> Diese Ansicht ist ohne Anmeldung nutzbar. Änderungen gehen beim Neuladen verloren. Bitte keine persönlichen Daten eingeben.</p>
+<p id="status" role="status"></p><p><button id="sample" type="button">Testnachricht hinzufügen</button> <button id="reset" type="button">Demo zurücksetzen</button></p><div id="messages"></div><p><a href="contact-admin.html">Zum geschützten Testpostfach</a></p></main>
+<script>
+"use strict";
+let rows=[],seq=0;
+const el=id=>document.getElementById(id);
+function node(tag,text){const n=document.createElement(tag);n.textContent=text;return n;}
+function sample(){rows.unshift({id:++seq,date:new Date(),name:"MVA Systemtest",email:"test@example.invalid",subject:"[TEST] Kontaktformular "+seq,message:"Dies ist eine künstliche Testnachricht. Keine personenbezogenen Daten.",read:false});render();}
+function render(){
+ el("status").textContent=rows.length+" Nachrichten · "+rows.filter(r=>!r.read).length+" ungelesen";
+ const list=el("messages");list.replaceChildren();
+ if(!rows.length)list.append(node("p","Keine Nachrichten vorhanden."));
+ for(const r of rows){
+ const card=node("article","");card.className="imprint-card";card.append(node("h2",(r.read?"":"● ")+r.subject),node("p",r.date.toLocaleString("de-DE")),node("p",r.name+" · "+r.email),node("p",r.message));
+ const mark=node("button",r.read?"Als ungelesen markieren":"Als gelesen markieren");mark.type="button";mark.onclick=()=>{r.read=!r.read;render();};
+ const del=node("button","Löschen");del.type="button";del.onclick=()=>{if(confirm("Testnachricht löschen?")){rows=rows.filter(x=>x.id!==r.id);render();}};
+ const reply=node("button","Antwort simulieren");reply.type="button";reply.onclick=()=>{el("status").textContent="Demo: Es wird keine E-Mail versandt.";};
+ card.append(mark,document.createTextNode(" "),del,document.createTextNode(" "),reply);list.append(card);
+ }
+}
+el("sample").onclick=sample;el("reset").onclick=()=>{rows=[];seq=0;sample();};sample();
+</script></body></html>
