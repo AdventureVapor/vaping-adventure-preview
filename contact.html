@@ -8,7 +8,7 @@
 <p><label for="message" id="messageLabel"></label><br><textarea id="message" required maxlength="4000" rows="8"></textarea></p>
 <div id="captcha"></div><p id="privacyText"></p><p><a id="privacyLink" href="datenschutz.html"></a></p><button id="send" type="submit" disabled></button></form>
 <p><a href="mailto:myvapingadventure@gmail.com">myvapingadventure@gmail.com</a></p></main>
-<script src="cloud-config.js"></script><script src="contact-config.js"></script><script>
+<script src="contact-config.js"></script><script>
 const translations={
 de:["Kontakt","Der direkte Versand ist noch nicht freigeschaltet. Bitte nutze vorerst die E-Mail-Adresse unten.","Name (optional)","E-Mail-Adresse","Betreff","Nachricht","Bitte keine Gesundheitsdaten, Passwörter oder Tagebucheinträge übermitteln.","Datenschutz","Nachricht senden"],
 en:["Contact","Direct sending is not enabled yet. Please use the email address below for now.","Name (optional)","Email address","Subject","Message","Please do not submit health data, passwords or diary entries.","Privacy policy","Send message"],
@@ -20,13 +20,13 @@ const messages={de:["Bitte bestätige den Spamschutz.","Nachricht wird gesendet 
 let token="",widget,busy=false;
 function status(i){notice.textContent=messages[language.value][i];}
 function enable(){button.disabled=!token||busy||!cfg.enabled;}
-if(cfg.enabled&&cfg.siteKey&&window.MVA_CLOUD?.url){
+if(cfg.enabled&&cfg.siteKey&&cfg.url&&cfg.apiKey){
  const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=()=>{widget=turnstile.render("#captcha",{sitekey:cfg.siteKey,action:"mva_contact",callback:t=>{token=t;enable();},"expired-callback":()=>{token="";enable();},"error-callback":()=>{token="";enable();status(3);}});status(0);};script.onerror=()=>status(3);document.head.append(script);
 }
 language.addEventListener("change",()=>{if(cfg.enabled&&!busy)status(token?0:0);});
 form.addEventListener("submit",async e=>{e.preventDefault();if(!cfg.enabled||!token||busy)return;busy=true;enable();status(1);try{
  const body=Object.fromEntries(["name","email","subject","message"].map(id=>[id,document.getElementById(id).value]));body.token=token;
- const response=await fetch(window.MVA_CLOUD.url+"/functions/v1/mva-contact-inbox",{method:"POST",headers:{"Content-Type":"application/json","apikey":window.MVA_CLOUD.apiKey},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+ const response=await fetch(cfg.url+"/functions/v1/mva-contact-inbox",{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.apiKey},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
  const result=await response.json();if(!response.ok||result.code!=="accepted")throw Error("unconfirmed");form.reset();language.value=document.documentElement.lang;status(2);
  }catch{status(3);}finally{token="";busy=false;if(widget!==undefined)turnstile.reset(widget);enable();}
 });
