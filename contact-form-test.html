@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>MVA · Kontaktformular Systemtest</title><link rel="stylesheet" href="info.css"></head><body>
+<main class="imprint-main"><a href="info.html">← My Vaping Adventure</a><h1>Kontaktformular – Systemtest</h1><p>Nur Testprojekt. Diese Seite sendet ausschließlich eine feste künstliche Nachricht, keine Namen, E-Mail-Adressen oder Texte von Besuchern. Cloudflare Turnstile prüft den Zugriff.</p><div id="captcha"></div><p><button id="send" type="button" disabled>Testnachricht senden</button></p><p id="status" role="status" aria-live="polite">Spamschutz wird geladen …</p><p><a href="contact-admin.html">Zum geschützten Postfach</a></p></main>
+<script>
+"use strict";
+let token="",widget,busy=false;
+const button=document.getElementById("send"),status=document.getElementById("status");
+function enable(){button.disabled=busy||!token;}
+window.initMvaCaptcha=()=>{widget=turnstile.render("#captcha",{sitekey:"0x4AAAAAAGxcXNd1sAhj3Eck",action:"mva_contact",callback:t=>{token=t;status.textContent="Spamschutz bestätigt. Testnachricht kann gesendet werden.";enable();},"expired-callback":()=>{token="";enable();status.textContent="Prüfung abgelaufen. Bitte erneut bestätigen.";},"error-callback":()=>{token="";enable();status.textContent="Spamschutz konnte nicht geladen werden.";}});};
+button.onclick=async()=>{if(!token||busy)return;busy=true;enable();status.textContent="Testnachricht wird gesendet …";
+try{const response=await fetch("https://gnnikcsnqhbuvfjowlmo.supabase.co/functions/v1/mva-contact-inbox",{method:"POST",headers:{"Content-Type":"application/json","apikey":"sb_publishable_PNp_q4S1GXi-MIGjq_fHKw_Rno_QhJl"},body:JSON.stringify({name:"MVA Systemtest",email:"test@example.invalid",subject:"[TEST] Turnstile",message:"Synthetische Testnachricht ohne personenbezogene Daten.",token}),signal:AbortSignal.timeout(25000)});const result=await response.json();if(response.ok&&result.code==="accepted")status.textContent="Erfolg: Testnachricht in Supabase gespeichert.";else status.textContent="Versand nicht bestätigt (HTTP "+response.status+", "+String(result.code||"unbekannt")+").";}
+catch{status.textContent="Verbindungsfehler. Versand nicht bestätigt.";}
+finally{token="";busy=false;enable();if(widget!==undefined)turnstile.reset(widget);}};
+</script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=initMvaCaptcha&render=explicit" async defer></script></body></html>
