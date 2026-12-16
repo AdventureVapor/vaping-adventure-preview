@@ -1,5 +1,11 @@
 # Vaping Adventure – Roadmap
 
+## Infoseite – Aktualisierung (16.12.2026)
+- [x] Impressum, AGB, Datenschutz und Datensicherheitsblatt zentral verlinkt; AGB in Fußzeile; Rechtshinweise DE/EN/FR aktualisiert.
+- [x] Neuigkeiten DE/EN/FR auf Stand 16.12.2026 gebracht; erfolgreicher Postfachtest und weiterhin bestehender E-Mail-Kontakt beschrieben.
+- [ ] Mobile Darstellung und Links live prüfen; separate Produktionsübernahme vorbereiten. Postfach, Cloud und Produktionsversion bleiben unverändert. Kein zusätzliches Supabase-Projekt vorgesehen.
+
+
 ## Kontaktpostfach – erfolgreiche Browser- und Datenbanktests (16.12.2026)
 - [x] Cloudflare Turnstile eingerichtet, Site Key im Frontend, Secret ausschließlich in Supabase; nach Korrektur des Secrets bestätigte die Datenbank zwei erfolgreiche Systemtest-Nachrichten.
 - [x] Betreiber bestätigte Anzeige der drei Testnachrichten, Gelesen/Ungelesen, Löschen, Abmelden, erneutes Anmelden und neues Passwort. Datenbank-Verwaltungstest mit Rollback bestanden.
