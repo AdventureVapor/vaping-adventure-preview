@@ -1,5 +1,13 @@
 # Vaping Adventure – Roadmap
 
+## Kontaktpostfach – erfolgreiche Browser- und Datenbanktests (16.12.2026)
+- [x] Cloudflare Turnstile eingerichtet, Site Key im Frontend, Secret ausschließlich in Supabase; nach Korrektur des Secrets bestätigte die Datenbank zwei erfolgreiche Systemtest-Nachrichten.
+- [x] Betreiber bestätigte Anzeige der drei Testnachrichten, Gelesen/Ungelesen, Löschen, Abmelden, erneutes Anmelden und neues Passwort. Datenbank-Verwaltungstest mit Rollback bestanden.
+- [x] Vollständiges Kontaktformular DE/EN/FR in Preview für synthetische Nachrichten bereitgestellt; Betreiber bestätigte erfolgreichen Versand, anschließendes Löschen und Wiederanmeldung. Testdatenbank anschließend leer.
+- [x] Datenschutzerklärung, Impressum, AGB-Anbieterreferenz und Datensicherheitsblatt als Arbeitsentwürfe aktualisiert. Testdatenbankregion eu-north-1 bestätigt; Datenschutzquellen aktualisiert.
+- [ ] Echtbetrieb: getrennte Datenhaltung ohne Änderung des Tagebuchprojekts festlegen; Auftragsverarbeitung, Drittlandgarantien und Löschkonzept dokumentieren; reale Nachrichten erst danach freigeben. Negativtests und Freigabe der direkten Kontaktmöglichkeit abschließen.
+- [ ] Info-Seite samt geprüften rechtlichen Inhalten und Kontaktformular separat in Production übernehmen; keine Preview-Tagebuchfunktionen oder Testdaten übertragen.
+
 ## Kontaktpostfach – isolierter Teststand (15.12.2026)
 - [x] Statt externer Mailzustellung internes Supabase-Postfach vorbereitet; vorhandene Nachrichtentabelle mit RLS, ohne direkte Leserechte für anon/authenticated, geprüft. Eine künstliche Testnachricht gespeichert.
 - [x] Preview: Passwortanmeldung, Magic Link und Passwort-Wiederherstellung implementiert (`e7f0169`, `7961c39`); Serverprotokoll bestätigt einen erfolgreichen Postfachzugriff. E-Mail-Versandlimit blockierte weitere Tests; verständlichere Fehlermeldungen ergänzt (`ee51f4d`, `5b6dc65`).
