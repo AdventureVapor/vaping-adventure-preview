@@ -20,9 +20,12 @@ function render(rows){
   const card=node("article","");card.className="imprint-card";card.append(node("h2",(r.read_at?"":"● ")+r.subject),node("p",new Date(r.created_at).toLocaleString("de-DE")),node("p",r.name+" · "+r.email));
   const body=node("p",r.message);body.style.whiteSpace="pre-wrap";card.append(body);
   const mark=node("button",r.read_at?"Als ungelesen markieren":"Als gelesen markieren");mark.onclick=()=>mutate(r.read_at?"unread":"read",r.id);
-  const del=node("button","Löschen");del.onclick=()=>{if(confirm("Nachricht endgültig löschen?"))mutate("delete",r.id);};
+  const complete=node("button",r.completed_at?"Bearbeitung erneut öffnen":"Bearbeitung abschließen");complete.onclick=()=>mutate(r.completed_at?"reopen":"complete",r.id);
+  const hold=node("button",r.retention_hold?"Löschsperre aufheben":"Löschsperre setzen");hold.onclick=()=>{if(confirm(r.retention_hold?"Löschsperre aufheben?":"Nur bei erforderlicher weiterer Aufbewahrung eine Löschsperre setzen."))mutate(r.retention_hold?"release_hold":"hold",r.id);};
+  card.append(node("p",r.completed_at?"Abgeschlossen am "+new Date(r.completed_at).toLocaleDateString("de-DE")+" · "+(r.retention_hold?"Löschsperre aktiv":"Reguläre Löschfrist: 90 Tage nach Abschluss"):"Bearbeitung offen"+(r.retention_hold?" · Löschsperre aktiv":"")));
+  const del=node("button","Löschen");del.disabled=Boolean(r.retention_hold);del.onclick=()=>{if(confirm("Nachricht endgültig löschen?"))mutate("delete",r.id);};
   const reply=node("a","Per E-Mail antworten");if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email))reply.href="mailto:"+encodeURIComponent(r.email)+"?subject="+encodeURIComponent("Re: "+r.subject);
-  card.append(mark,document.createTextNode(" "),del,document.createTextNode(" "),reply);parent.append(card);
+  card.append(mark,document.createTextNode(" "),complete,document.createTextNode(" "),hold,document.createTextNode(" "),del,document.createTextNode(" "),reply);parent.append(card);
  }
 }
 async function load(){const g=generation;try{const data=await api("list");if(g!==generation)return;if(!Array.isArray(data.messages))throw Error("invalid");render(data.messages);el("login").hidden=true;el("inbox").hidden=false;status(data.messages.length?"Postfach geladen.":"Anmeldung erfolgreich. Das Testpostfach ist leer.");}catch{if(g===generation)status("Postfach konnte nicht geladen werden.");}}
