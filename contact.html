@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kontakt · My Vaping Adventure</title><link rel="stylesheet" href="info.css"></head>
+<body><main class="imprint-main"><a href="info.html">← My Vaping Adventure</a><h1 id="heading">Kontakt</h1>
+<label for="language">DE / EN / FR</label><select id="language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select>
+<p id="testNotice"><strong>Preview-Systemtest · Bitte ausschließlich erfundene Daten verwenden.</strong> Beispiel: test@example.invalid, Betreff: [TEST] Kontakt, keine persönlichen Angaben. Für echte Anfragen nutze die E-Mail-Adresse unten.</p><p id="notice" role="status" aria-live="polite"></p><form id="contact"><p><label for="name" id="nameLabel"></label><br><input id="name" maxlength="100" autocomplete="off" placeholder="MVA Test"></p>
+<p><label for="email" id="emailLabel"></label><br><input id="email" type="email" required maxlength="254" autocomplete="off" placeholder="test@example.invalid"></p>
+<p><label for="subject" id="subjectLabel"></label><br><input id="subject" required maxlength="150" placeholder="[TEST] Kontakt"></p>
+<p><label for="message" id="messageLabel"></label><br><textarea id="message" required maxlength="4000" rows="8"></textarea></p>
+<div id="captcha"></div><p id="privacyText"></p><p><a id="privacyLink" href="datenschutz.html"></a></p><button id="send" type="submit" disabled></button></form>
+<p><a href="mailto:myvapingadventure@gmail.com">myvapingadventure@gmail.com</a></p></main>
+<script src="contact-config.js?v=20261216-preview-test"></script><script>
+const translations={
+de:["Kontakt","Der direkte Versand ist noch nicht freigeschaltet. Bitte nutze vorerst die E-Mail-Adresse unten.","Name (optional)","E-Mail-Adresse","Betreff","Nachricht","Bitte keine Gesundheitsdaten, Passwörter oder Tagebucheinträge übermitteln.","Datenschutz","Nachricht senden"],
+en:["Contact","Direct sending is not enabled yet. Please use the email address below for now.","Name (optional)","Email address","Subject","Message","Please do not submit health data, passwords or diary entries.","Privacy policy","Send message"],
+fr:["Contact","L’envoi direct n’est pas encore activé. Veuillez utiliser l’adresse e-mail ci-dessous.","Nom (facultatif)","Adresse e-mail","Objet","Message","Veuillez ne pas transmettre de données de santé, de mots de passe ni de notes de journal.","Confidentialité","Envoyer le message"]};
+const ids=["heading","notice","nameLabel","emailLabel","subjectLabel","messageLabel","privacyText","privacyLink","send"];
+const language=document.getElementById("language");function render(){document.documentElement.lang=language.value;ids.forEach((id,i)=>document.getElementById(id).textContent=translations[language.value][i]);}
+language.value=(navigator.language||"de").slice(0,2);if(!translations[language.value])language.value="de";language.addEventListener("change",render);render();const cfg=window.MVA_CONTACT||{}, button=document.getElementById("send"), notice=document.getElementById("notice"), form=document.getElementById("contact");
+const messages={de:["Bitte bestätige den Spamschutz.","Nachricht wird gesendet …","Nachricht wurde im MVA-Kontaktpostfach gespeichert.","Versand nicht bestätigt. Bitte nutze gegebenenfalls die E-Mail-Adresse."],en:["Please complete the spam check.","Sending …","Message saved in the MVA contact inbox.","Delivery not confirmed. Please use email if necessary."],fr:["Veuillez valider la protection antispam.","Envoi en cours…","Message enregistré dans la boîte de contact MVA.","Envoi non confirmé. Utilisez l’e-mail si nécessaire."]};
+let token="",widget,busy=false;
+function status(i){notice.textContent=messages[language.value][i];}
+function enable(){button.disabled=!token||busy||!cfg.enabled;}
+const testText={de:"Preview-Systemtest: ausschließlich erfundene Daten. E-Mail: test@example.invalid, Betreff: [TEST] Kontakt. Für echte Anfragen nutze die E-Mail-Adresse unten.",en:"Preview system test: synthetic data only. Email: test@example.invalid; subject: [TEST] Contact. For real inquiries use the email address below.",fr:"Test de la préversion : données fictives uniquement. E-mail : test@example.invalid ; objet : [TEST] Contact. Pour une vraie demande, utilisez l’adresse ci-dessous."};
+function renderTest(){document.getElementById("testNotice").textContent=testText[language.value];}language.addEventListener("change",renderTest);renderTest();
+if(cfg.enabled&&cfg.siteKey&&cfg.url&&cfg.apiKey){
+ const script=document.createElement("script");script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";script.async=true;script.onload=()=>{widget=turnstile.render("#captcha",{sitekey:cfg.siteKey,action:"mva_contact",callback:t=>{token=t;enable();},"expired-callback":()=>{token="";enable();},"error-callback":()=>{token="";enable();status(3);}});status(0);};script.onerror=()=>status(3);document.head.append(script);
+}
+language.addEventListener("change",()=>{if(cfg.enabled&&!busy)status(token?0:0);});
+form.addEventListener("submit",async e=>{e.preventDefault();if(!cfg.enabled||!token||busy)return;busy=true;enable();status(1);try{
+ const body=Object.fromEntries(["name","email","subject","message"].map(id=>[id,document.getElementById(id).value]));if(!body.email.toLowerCase().endsWith("@example.invalid")||!body.subject.startsWith("[TEST]")){notice.textContent=testText[language.value];return;}body.token=token;
+ const response=await fetch(cfg.url+"/functions/v1/mva-contact-inbox",{method:"POST",headers:{"Content-Type":"application/json","apikey":cfg.apiKey},body:JSON.stringify(body),signal:AbortSignal.timeout(25000)});
+ const result=await response.json();if(!response.ok||result.code!=="accepted")throw Error("unconfirmed");form.reset();language.value=document.documentElement.lang;status(2);
+ }catch{status(3);}finally{token="";busy=false;if(widget!==undefined)turnstile.reset(widget);enable();}
+});
+</script></body></html>
