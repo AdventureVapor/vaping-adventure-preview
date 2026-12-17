@@ -1,5 +1,13 @@
 # Vaping Adventure – Roadmap
 
+## Kontaktpostfach – Datenschutz und Löschroutine (17.12.2026)
+- [x] Produktionsdatenbank: RLS aktiv, keine direkten Tabellenrechte für anon/authenticated; Quota-RPC nur für service_role ausführbar. Betreiberprüfung im Admin-Servercode bestätigt.
+- [x] Primäre Datenbankregionen bestätigt: Produktion eu-west-1 (Irland), Test eu-north-1 (Stockholm).
+- [x] Betreiber hat pg_cron 1.6.4 aktiviert und Job 1 (mva-contact-retention-cleanup, täglich 03:00 UTC vorgesehen) eingerichtet; aktiv laut SQL-Ergebnis.
+- [x] Sechs synthetische Löschbedingungen erfolgreich simuliert: nur seit über 90 Tagen abgeschlossene Nachrichten ohne Aufbewahrungssperre sind löschbar; keine echten Nachrichten im Simulationstest gelöscht.
+- [x] Datenschutzerklärung und Datensicherheitsblatt in Main und Preview aktualisiert.
+- [ ] Ersten tatsächlichen Cron-Lauf und dessen Status prüfen; Backupfristen, Auftragsverarbeitung, Drittlandgarantien und praktische Schnittstellen-Negativtests offen.
+
 ## Rechtstexte – Kontaktintegration (17.12.2026)
 - [x] Impressum, AGB, Datenschutz und Datensicherheitsblatt in Main und Preview an Produktionskontakt angepasst; E-Mail bleibt erhalten.
 - [x] Info-Seiten aktualisiert; Preview-Info verweist auf eigenständiges Produktionsformular.
