@@ -1851,3 +1851,15 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Einführung Freizeit genießen vor bestehender Freizeitliste eingefügt.
 - [x] Alle 40 Aktivitäten mit Checkboxen und gemeinsamem Speichern der Auswahl und vier eigenen Aktivitäten ergänzt; DE/EN/FR.
 - [ ] Browser-, Design- und Cloud-Persistenztest sowie Veröffentlichung prüfen.
+
+
+## Live-Wiederanlauftest Test2 (17.12.2026)
+- [x] Serverseitig nur lesend bestätigt: Runtime aktiviert, Legacy-Schreibzugriffe blockiert, 7/7 Datengruppen.
+- [x] Ausgangsbestand laut Nutzer: 13 Tagebucheinträge, 23 Geräte, 4 Sorten, 1 Foto; JSON-Backup erstellt.
+- [x] Medienprüfung vor und nach kurzer Netzunterbrechung: 1/1 bytegenau, keine Abweichungen.
+- [x] Offline-Speicherversuch meldet fehlende Bestätigung; nach Wiederherstellung der Verbindung und manuellem erneutem Speichern Erfolg.
+- [x] Nutzer bestätigt nach erneuter Anmeldung genau 14 Einträge einschließlich des technischen Testeintrags; keine zusätzliche Dublette im Gesamtbestand.
+- [ ] Löschung des technischen Testeintrags und Rückkehr zum Ausgangsbestand bestätigen.
+- [ ] Automatischen Wiederanlauf im tatsächlichen Offline-Schreibpfad untersuchen; sichere Wiederholung ohne doppelte Einträge und ohne Überschreiben konkurrierender Änderungen testen.
+
+Die manuelle Wiederholung ist live bestätigt; eine automatische Wiederholung ist damit nicht nachgewiesen. Keine serverseitigen Datenänderungen durch die Prüfqueries.
