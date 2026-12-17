@@ -1,17 +1,27 @@
 # Vaping Adventure – Roadmap
 
+## Kontaktbereich – praktische Sicherheitsprüfung (17.12.2026)
+- [x] Betreiber bestätigt: privates Browserfenster zeigt ausschließlich Anmeldung; falsches Passwort abgelehnt; korrektes Betreiberkonto funktioniert.
+- [x] Direkter GET auf Admin-API ohne Authentifizierung: UNAUTHORIZED_NO_AUTH_HEADER; direkter GET auf Kontakt-API: forbidden (kein isolierter Methodentest).
+- [x] POST mit ungültigem Turnstile-Token: HTTP 400 captcha_invalid-input-response; ohne Token: HTTP 400 invalid.
+- [x] Betreiber bestätigt leeres Postfach nach beiden abgelehnten Anfragen.
+- [x] Normales Produktionsbenutzerkonto ohne Betreiberrechte: Zugriff auf Postfach verweigert.
+- [x] Quota-Funktion read-only geprüft: global 20 pro Stundenfenster; fünf simulierte Zählerstände 0, 1, 19, 20, 21 entsprechen der Grenzlogik. Keine tatsächlichen Quota-Aufrufe oder Lasttests; keine Produktionsdaten verändert.
+- [ ] Praktischer Quota-End-to-End-Test in isolierter Testumgebung, weitere Fehlerfälle und erster tatsächlicher Cron-Lauf offen.
+- [ ] Globales Limit bei wachsender Nutzung erneut bewerten (Risiko der Ausschöpfung durch einzelne Nutzer); keine vollständige Sicherheitsgarantie.
+
 ## Kontaktpostfach – Datenschutz und Löschroutine (17.12.2026)
 - [x] Produktionsdatenbank: RLS aktiv, keine direkten Tabellenrechte für anon/authenticated; Quota-RPC nur für service_role ausführbar. Betreiberprüfung im Admin-Servercode bestätigt.
 - [x] Primäre Datenbankregionen bestätigt: Produktion eu-west-1 (Irland), Test eu-north-1 (Stockholm).
 - [x] Betreiber hat pg_cron 1.6.4 aktiviert und Job 1 (mva-contact-retention-cleanup, täglich 03:00 UTC vorgesehen) eingerichtet; aktiv laut SQL-Ergebnis.
 - [x] Sechs synthetische Löschbedingungen erfolgreich simuliert: nur seit über 90 Tagen abgeschlossene Nachrichten ohne Aufbewahrungssperre sind löschbar; keine echten Nachrichten im Simulationstest gelöscht.
 - [x] Datenschutzerklärung und Datensicherheitsblatt in Main und Preview aktualisiert.
-- [ ] Ersten tatsächlichen Cron-Lauf und dessen Status prüfen; Backupfristen, Auftragsverarbeitung, Drittlandgarantien und praktische Schnittstellen-Negativtests offen.
+- [ ] Ersten tatsächlichen Cron-Lauf und dessen Status prüfen; Backupfristen, Auftragsverarbeitung, Drittlandgarantien und verbleibende Schnittstellentests offen.
 
 ## Rechtstexte – Kontaktintegration (17.12.2026)
 - [x] Impressum, AGB, Datenschutz und Datensicherheitsblatt in Main und Preview an Produktionskontakt angepasst; E-Mail bleibt erhalten.
 - [x] Info-Seiten aktualisiert; Preview-Info verweist auf eigenständiges Produktionsformular.
-- [ ] Rechtliche Abschlussprüfung, Übersetzungen, produktive Löschroutine, Region, Verträge und Sicherheits-Negativtests offen.
+- [ ] Rechtliche Abschlussprüfung, Übersetzungen, erster Cron-Lauf, Verträge und verbleibende Sicherheitstests offen; Löschroutine eingerichtet und primäre Datenbankregionen bestätigt.
 
 ## Kontaktbereich – Produktionsintegration und Betreiber-Abnahme (17.12.2026)
 - [x] Produktionspostfach mit Passwortanmeldung bereitgestellt; Betreiberfreigabe und Nachrichtenannahme über getrennte Edge-Function-Secrets aktiviert.
@@ -20,7 +30,7 @@
 - [x] Betreiber bestätigt erfolgreichen Versand und Empfang je einer Testnachricht aus Preview-App und eigenständiger Info-Kontaktseite, einschließlich Cloudflare-Sicherheitsprüfung.
 - [x] Betreiber bestätigt alle Verwaltungstests in Production: gelesen/ungelesen, erledigt/wieder öffnen, Aufbewahrung aktivieren/aufheben, E-Mail-Antwort öffnen, Testnachrichten löschen, abmelden und erneut anmelden.
 - [x] Test- und Produktionspostfach getrennt; keine Änderungen an Tagebuchdaten oder Cloud-Speicherlogik bei der Kontaktintegration.
-- [ ] Abschließende technische Sicherheitsprüfung (Negativtests, Zugriffsschutz, Quota, Fehlerfälle) und Datenschutz-/Löschkonzept verifizieren; Betreiber-Funktionstests ersetzen diese Prüfung nicht.
+- [ ] Abschließende technische Sicherheitsprüfung: grundlegende Negativtests und Quota-Simulation bestanden; isolierter Quota-End-to-End-Test, weitere Fehlerfälle und Datenschutz-/Löschkonzept noch abschließend verifizieren.
 - [ ] Eigenständige Kontaktseite visuell und mobil prüfen, DE/EN/FR vervollständigen; bei Preview-Übernahme Produktionskontaktseite und Postfach erhalten.
 - [ ] Info-Seite finalisieren; danach Cloud-Speicherung Alpha 1.4.1 weiterführen.
 
