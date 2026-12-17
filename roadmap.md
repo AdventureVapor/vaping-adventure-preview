@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Rechtstexte – Kontaktintegration (17.12.2026)
+- [x] Impressum, AGB, Datenschutz und Datensicherheitsblatt in Main und Preview an Produktionskontakt angepasst; E-Mail bleibt erhalten.
+- [x] Info-Seiten aktualisiert; Preview-Info verweist auf eigenständiges Produktionsformular.
+- [ ] Rechtliche Abschlussprüfung, Übersetzungen, produktive Löschroutine, Region, Verträge und Sicherheits-Negativtests offen.
+
 ## Kontaktbereich – Produktionsintegration und Betreiber-Abnahme (17.12.2026)
 - [x] Produktionspostfach mit Passwortanmeldung bereitgestellt; Betreiberfreigabe und Nachrichtenannahme über getrennte Edge-Function-Secrets aktiviert.
 - [x] Bestehendes integriertes Preview-Kontaktformular an Produktionspostfach angebunden (DE/EN/FR-Versandtexte, Themenauswahl, Turnstile, Versandstatus); Commit d08e026.
