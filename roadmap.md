@@ -1859,7 +1859,8 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Medienprüfung vor und nach kurzer Netzunterbrechung: 1/1 bytegenau, keine Abweichungen.
 - [x] Offline-Speicherversuch meldet fehlende Bestätigung; nach Wiederherstellung der Verbindung und manuellem erneutem Speichern Erfolg.
 - [x] Nutzer bestätigt nach erneuter Anmeldung genau 14 Einträge einschließlich des technischen Testeintrags; keine zusätzliche Dublette im Gesamtbestand.
-- [ ] Löschung des technischen Testeintrags und Rückkehr zum Ausgangsbestand bestätigen.
+- [x] Löschung des technischen Testeintrags durch Nutzer bestätigt.
+- [ ] Rückkehr zum Ausgangsbestand (13 Einträge) nach erneutem Laden separat bestätigen.
 - [ ] Automatischen Wiederanlauf im tatsächlichen Offline-Schreibpfad untersuchen; sichere Wiederholung ohne doppelte Einträge und ohne Überschreiben konkurrierender Änderungen testen.
 
 Die manuelle Wiederholung ist live bestätigt; eine automatische Wiederholung ist damit nicht nachgewiesen. Keine serverseitigen Datenänderungen durch die Prüfqueries.
