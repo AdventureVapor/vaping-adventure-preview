@@ -1,5 +1,16 @@
 # Vaping Adventure – Roadmap
 
+## Kontaktbereich – Produktionsintegration und Betreiber-Abnahme (17.12.2026)
+- [x] Produktionspostfach mit Passwortanmeldung bereitgestellt; Betreiberfreigabe und Nachrichtenannahme über getrennte Edge-Function-Secrets aktiviert.
+- [x] Bestehendes integriertes Preview-Kontaktformular an Produktionspostfach angebunden (DE/EN/FR-Versandtexte, Themenauswahl, Turnstile, Versandstatus); Commit d08e026.
+- [x] Eigenständiges Kontaktformular in Production erstellt und auf Info-Seite sowie Haupt-App verlinkt; beide Kontaktwege nutzen dasselbe Produktionspostfach.
+- [x] Betreiber bestätigt erfolgreichen Versand und Empfang je einer Testnachricht aus Preview-App und eigenständiger Info-Kontaktseite, einschließlich Cloudflare-Sicherheitsprüfung.
+- [x] Betreiber bestätigt alle Verwaltungstests in Production: gelesen/ungelesen, erledigt/wieder öffnen, Aufbewahrung aktivieren/aufheben, E-Mail-Antwort öffnen, Testnachrichten löschen, abmelden und erneut anmelden.
+- [x] Test- und Produktionspostfach getrennt; keine Änderungen an Tagebuchdaten oder Cloud-Speicherlogik bei der Kontaktintegration.
+- [ ] Abschließende technische Sicherheitsprüfung (Negativtests, Zugriffsschutz, Quota, Fehlerfälle) und Datenschutz-/Löschkonzept verifizieren; Betreiber-Funktionstests ersetzen diese Prüfung nicht.
+- [ ] Eigenständige Kontaktseite visuell und mobil prüfen, DE/EN/FR vervollständigen; bei Preview-Übernahme Produktionskontaktseite und Postfach erhalten.
+- [ ] Info-Seite finalisieren; danach Cloud-Speicherung Alpha 1.4.1 weiterführen.
+
 ## Infoseite – Aktualisierung (16.12.2026)
 - [x] Impressum, AGB, Datenschutz und Datensicherheitsblatt zentral verlinkt; AGB in Fußzeile; Rechtshinweise DE/EN/FR aktualisiert.
 - [x] Neuigkeiten DE/EN/FR auf Stand 16.12.2026 gebracht; erfolgreicher Postfachtest und weiterhin bestehender E-Mail-Kontakt beschrieben.
