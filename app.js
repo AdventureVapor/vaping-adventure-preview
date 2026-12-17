@@ -1300,6 +1300,9 @@ async function guestbook(v){
 }
 function contact(v){
  const t=localeText;
+ const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
+ const w=({de:{send:'Nachricht senden',notice:'Deine Angaben werden zur Bearbeitung deiner Anfrage an das Produktionspostfach übermittelt. Bitte keine sensiblen Gesundheitsdaten oder Passwörter senden.',privacy:'Datenschutz',wait:'Spamschutz wird geladen …',captcha:'Bitte Spamschutz abschließen.',sending:'Nachricht wird gesendet …',ok:'Nachricht erfolgreich übermittelt.',error:'Übermittlung nicht bestätigt. Bitte später erneut versuchen oder E-Mail nutzen.'},en:{send:'Send message',notice:'Your details are sent to the production inbox to handle your enquiry. Do not send sensitive health data or passwords.',privacy:'Privacy',wait:'Loading spam protection …',captcha:'Please complete spam protection.',sending:'Sending …',ok:'Message successfully submitted.',error:'Submission not confirmed. Try later or use email.'},fr:{send:'Envoyer le message',notice:'Vos données sont transmises à la boîte de réception de production pour traiter votre demande. Ne transmettez pas de données de santé sensibles ni de mots de passe.',privacy:'Confidentialité',wait:'Chargement de la protection antispam …',captcha:'Veuillez terminer la vérification antispam.',sending:'Envoi …',ok:'Message transmis.',error:'Envoi non confirmé. Réessayez plus tard ou utilisez le courriel.'}})[lang]||null;
+ const words=w||{send:'Nachricht senden',notice:'Bitte keine sensiblen Daten senden.',privacy:'Datenschutz',wait:'Spamschutz wird geladen …',captcha:'Bitte Spamschutz abschließen.',sending:'Nachricht wird gesendet …',ok:'Nachricht übermittelt.',error:'Übermittlung nicht bestätigt.'};
  v.innerHTML=`${header(t('contact.eyebrow'),t('contact.title'),t('contact.subtitle'),'<button class="btn soft" data-page="more">← '+t('mobile.more')+'</button>')}
  <div class="contact-layout">
   <form class="card contact-form" id="contact-form">
@@ -1310,20 +1313,24 @@ function contact(v){
     <div class="formrow full"><label for="contact-subject">${t('contact.subject')}</label><input class="field" id="contact-subject" name="subject" maxlength="120" required placeholder="${t('contact.subjectPlaceholder')}"></div>
     <div class="formrow full"><label for="contact-message">${t('contact.message')}</label><textarea class="field" id="contact-message" name="message" rows="7" minlength="10" maxlength="3000" required placeholder="${t('contact.messagePlaceholder')}"></textarea></div>
    </div>
-   <div class="contact-actions"><button class="btn primary" type="submit">${t('contact.prepare')}</button><a class="contact-direct" href="mailto:myvapingadventure@gmail.com">myvapingadventure@gmail.com</a></div>
-   <p class="contact-note">${t('contact.notice')}</p>
+   <div id="contact-captcha"></div><p id="contact-status" role="status" aria-live="polite"></p><div class="contact-actions"><button class="btn primary" type="submit">${words.send}</button><a class="contact-direct" href="mailto:myvapingadventure@gmail.com">myvapingadventure@gmail.com</a></div>
+   <p class="contact-note">${words.notice} <a href="datenschutz.html">${words.privacy}</a> · Cloudflare Turnstile</p>
   </form>
   <aside class="card contact-aside"><span class="more-icon">✉</span><h3>My Vaping Adventure</h3><p class="subheading">${t('contact.aside')}</p><a href="mailto:myvapingadventure@gmail.com">myvapingadventure@gmail.com</a></aside>
  </div>`;
- const form=$('#contact-form');
- form?.addEventListener('submit',e=>{
-  e.preventDefault();
-  if(!form.reportValidity())return;
-  const name=$('#contact-name').value.trim(),email=$('#contact-email').value.trim(),topic=$('#contact-topic').value,subject=$('#contact-subject').value.trim(),message=$('#contact-message').value.trim();
-  const body=[message,'','---',t('contact.name')+': '+name,t('contact.email')+': '+email,t('contact.topic')+': '+topic].join('\n');
-  const url='mailto:myvapingadventure@gmail.com?subject='+encodeURIComponent('[My Vaping Adventure] '+subject)+'&body='+encodeURIComponent(body);
-  window.location.href=url;
-  toast(t('contact.opening'));
+ const form=$('#contact-form'), status=$('#contact-status'), button=form.querySelector('button[type="submit"]');
+ let widget=null;
+ status.textContent=words.wait;
+ const mount=()=>{if(!form.isConnected||!window.turnstile||widget!==null)return;widget=window.turnstile.render(form.querySelector('#contact-captcha'),{sitekey:'0x4AAAAAAGylHne63S10FQ2l',action:'mva_contact',callback:()=>{status.textContent='';}});};
+ if(window.turnstile)mount();else{let script=document.querySelector('script[data-mva-turnstile]');if(!script){script=document.createElement('script');script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';script.async=true;script.dataset.mvaTurnstile='1';document.head.append(script);}script.addEventListener('load',mount,{once:true});script.addEventListener('error',()=>{status.textContent=words.error;},{once:true});}
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();if(button.disabled||!form.reportValidity())return;
+  const token=widget!==null?window.turnstile.getResponse(widget):'';
+  if(!token){status.textContent=words.captcha;return;}
+  const data=new FormData(form);
+  const body={name:String(data.get('name')).trim(),email:String(data.get('email')).trim(),subject:String(data.get('subject')).trim(),message:String(data.get('topic'))+'\\n\\n'+String(data.get('message')).trim(),token};
+  button.disabled=true;status.textContent=words.sending;
+  try{const response=await fetch('https://ujdygsdljidczyfkudox.supabase.co/functions/v1/mva-contact-inbox',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(30000)});const result=await response.json();if(!response.ok||result.code!=='accepted')throw Error('send');form.reset();status.textContent=words.ok;}catch{status.textContent=words.error;}finally{button.disabled=false;if(form.isConnected&&widget!==null)window.turnstile.reset(widget);}
  });
 }
 
