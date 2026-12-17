@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      "nav.about":"About MVA","nav.contact":"Contact","nav.privacy":"Privacy","nav.security":"Data security",
       "page.skip":"Skip to content",
       "brand.aria":"My Vaping Adventure — information page",
       "brand.logoAlt":"My Vaping Adventure logo",
@@ -140,6 +141,7 @@
       "footer.text":"A project for information, documentation and reflection."
     },
     fr: {
+      "nav.about":"À propos de MVA","nav.contact":"Contact","nav.privacy":"Confidentialité","nav.security":"Sécurité des données",
       "page.skip":"Aller au contenu",
       "brand.aria":"My Vaping Adventure — page d’information",
       "brand.logoAlt":"Logo My Vaping Adventure",
