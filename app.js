@@ -1482,7 +1482,8 @@ function linksPage(v){
  ['Cannabisfakten','https://cannabisfakten.de/',['Informationsangebot des DHV','Information portal by DHV','Portail d’information du DHV']],
  ['Deutsche Hauptstelle für Suchtfragen (DHS)','https://www.dhs.de/',['Suchtprävention, Fachinformationen und Suchthilfe','Prevention, professional information and addiction support','Prévention, informations spécialisées et aide en addictologie']],
  ['My Brain My Choice','https://mybrainmychoice.de/',['Drogenpolitik und Antistigmatisierung','Drug policy and anti-stigma advocacy','Politique des drogues et lutte contre la stigmatisation']],
- ['Land der Träume','https://www.land-der-traeume.de/',['Community und persönliche Erfahrungsberichte','Community and personal experiences','Communauté et témoignages personnels']]
+ ['Land der Träume','https://www.land-der-traeume.de/',['Community und persönliche Erfahrungsberichte','Community and personal experiences','Communauté et témoignages personnels']],
+ ['Storz & Bickel','https://www.storz-bickel.com/',['Deutscher Verdampferhersteller mit Sitz in Tuttlingen','German vaporizer manufacturer based in Tuttlingen','Fabricant allemand de vaporisateurs basé à Tuttlingen']]
  ];
  const i=lang==='en'?1:lang==='fr'?2:0;
  v.innerHTML=header('MVA',c[0],c[1],'')+'<div class="grid cards2">'+items.map(([name,url,desc])=>'<section class="card"><h2>'+esc(name)+'</h2><p>'+esc(desc[i])+'</p><p class="muted" style="overflow-wrap:anywhere">'+esc(url)+'</p><a class="btn soft" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(c[2])+' ↗</a></section>').join('')+'</div><p class="muted">'+esc(c[3])+'</p>';
