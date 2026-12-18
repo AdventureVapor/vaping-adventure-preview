@@ -1806,6 +1806,84 @@ function educationApplyAttempt(game,attempt,reward){
  const aggregate={...previous,passed:Boolean(previous?.passed||attempt.passed),score:Math.max(Number(previous?.score)||0,attempt.score),date:previous?.passed?previous.date:attempt.examDate,...(earned?{coins:reward.coins}:{})};
  return {...game,xp:(Number(game.xp)||0)+saved.xpAwarded,coins:(Number(game.coins)||0)+saved.coinsAwarded,courses:{...game.courses,[attempt.courseId]:aggregate},education:{...game.education,attempts:[...attempts,saved],bookings:{...bookings,[key]:{...booking,status:attempt.passed?'done':booking.status==='open'?'progress':booking.status}}}};
 }
+// Certificates are issued only from a passed, versioned attempt. Names are confirmed by the learner.
+const educationCertificateCopy=()=>{
+ const all={
+ de:{tab:'Meine Zertifikate',title:'Zertifikat',intro:'Deine persönlichen Lernnachweise für bestandene Kursprüfungen.',empty:'Noch keine versionsgebundene Prüfung bestanden.',name:'Vor- und Nachname für die Urkunde',issue:'Zertifikat erstellen',view:'Urkunde anzeigen',print:'Drucken / als PDF sichern',certifies:'Hiermit wird bestätigt, dass',completed:'den folgenden Kurs erfolgreich abgeschlossen hat:',version:'Kursversion',exam:'Prüfungsdatum',result:'Prüfungsergebnis',number:'Zertifikatsnummer',issued:'Ausgestellt am',content:'Kursinhalt',disclaimer:'Projektinterner, selbst angegebener Lernnachweis. App-interner Wissenstest; nicht extern verifiziert und kein staatlich anerkannter Abschluss.',hint:'Der bestätigte Name und die Prüfungsdaten werden bei Ausstellung dauerhaft gespeichert. In der Druckansicht kannst du als PDF sichern.',invalid:'Bitte einen Namen eingeben.',error:'Drucken ist in diesem Browser nicht verfügbar.',source:'Kursquelle'},
+ en:{tab:'My certificates',title:'Certificate',intro:'Your personal learning records for passed course exams.',empty:'No versioned exam passed yet.',name:'Full name for the certificate',issue:'Create certificate',view:'View certificate',print:'Print / save as PDF',certifies:'This certifies that',completed:'has successfully completed the following course:',version:'Course version',exam:'Exam date',result:'Exam result',number:'Certificate number',issued:'Issued on',content:'Course content',disclaimer:'Internal, self-reported learning record. In-app knowledge test; not externally verified or a state-recognised qualification.',hint:'Your confirmed name and exam details are retained on issue. Save as PDF using the print dialog.',invalid:'Please enter a name.',error:'Printing is unavailable in this browser.',source:'Course source'},
+ fr:{tab:'Mes certificats',title:'Certificat',intro:'Vos attestations personnelles pour les examens réussis.',empty:'Aucun examen versionné réussi.',name:'Nom et prénom sur le certificat',issue:'Créer le certificat',view:'Afficher le certificat',print:'Imprimer / enregistrer en PDF',certifies:'Il est attesté que',completed:'a réussi le cours suivant :',version:'Version du cours',exam:'Date de l’examen',result:'Résultat',number:'Numéro du certificat',issued:'Délivré le',content:'Contenu du cours',disclaimer:'Attestation interne et déclarative. Test dans l’application, non vérifié par un tiers et sans reconnaissance officielle.',hint:'Le nom confirmé et les données de l’examen sont conservés à la délivrance. Enregistrez en PDF depuis la fenêtre d’impression.',invalid:'Saisissez un nom.',error:'Impression indisponible dans ce navigateur.',source:'Source du cours'}
+ };return all[window.MVA_LOCALES?.getLanguage?.()]||all.de;
+};
+const educationCertificates=()=>Array.isArray(db.game?.education?.certificates)?db.game.education.certificates.filter(c=>c&&typeof c==='object'):[];
+function educationEligibleAttempts(attempts){
+ const eligible=new Map();
+ for(const a of attempts){if(!a||!a.passed||!a.version||!a.courseId||!a.id||!a.sourceRevision)continue;
+ const key=a.courseId+'@'+a.version;if(!eligible.has(key))eligible.set(key,a);}
+ return [...eligible.values()];
+}
+function educationIssueRecord(game,attemptId,name,issuedAt){
+ const e=game.education||{},certs=Array.isArray(e.certificates)?e.certificates:[];
+ const a=educationEligibleAttempts(Array.isArray(e.attempts)?e.attempts:[]).find(x=>x.id===attemptId);
+ if(!a||typeof name!=='string'||!name.trim()||name.trim().length>180)return game;
+ if(certs.some(c=>c?.courseId===a.courseId&&c?.version===a.version))return game;
+ const cert={id:'MVA-EDU-'+a.id,attemptId:a.id,courseId:a.courseId,version:a.version,sourceRevision:a.sourceRevision,name:name.trim(),title:a.title,description:a.description||'',examDate:a.examDate,submittedAt:a.submittedAt,issuedAt,score:a.score,correct:a.correct,total:a.total,validation:'client'};
+ return {...game,education:{...e,certificates:[...certs,cert]}};
+}
+function educationNavMarkup(active){
+ const t=educationCopy(),c=educationCertificateCopy();
+ return '<div class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0">'+[['catalog',t.catalog],['mine',t.mine+' ('+Object.keys(educationBookings()).length+')'],['certificates',c.tab+' ('+educationCertificates().length+')']].map(([key,label])=>'<button type="button" class="btn '+(active===key?'primary':'soft')+'" data-edu-tab="'+key+'" '+(active===key?'aria-current="page"':'')+'>'+esc(label)+'</button>').join('')+'</div>';
+}
+function educationCertificateMarkup(c){
+ const t=educationCertificateCopy();
+ const safeSource=/^[a-f0-9]{40}$/.test(c.sourceRevision||'')?c.sourceRevision:'';
+ const date=String(c.issuedAt||'').slice(0,10);
+ return '<article class="mva-certificate" style="box-sizing:border-box;background:#fffdf5;color:#16422c;border:5px double #b6984b;padding:clamp(16px,5vw,36px);text-align:center;overflow-wrap:anywhere;font-family:Georgia,serif">'+
+ '<img data-edu-logo src="Bilder/mva-education-logo.png" alt="MVA Education" style="width:160px;max-width:45%;height:auto;max-height:120px;object-fit:contain;display:block;margin:0 auto 10px">'+
+ '<p style="font:700 12px Arial,sans-serif;letter-spacing:2px">MY VAPING ADVENTURE · EDUCATION</p><h1 style="font-size:clamp(28px,6vw,42px);margin:12px 0;color:#16422c">'+esc(t.title)+'</h1>'+
+ '<p>'+esc(t.certifies)+'</p><h2 style="font-size:clamp(22px,5vw,32px);border-bottom:1px solid #b6984b;padding:8px 0;color:#16422c">'+esc(c.name)+'</h2><p>'+esc(t.completed)+'</p>'+
+ '<h2 style="color:#16422c;font-size:23px">'+esc(c.title)+'</h2><p><strong>'+esc(t.version)+' '+esc(c.version)+'</strong></p>'+
+ (c.description?'<p style="font-size:14px">'+esc(t.content)+': '+esc(c.description)+'</p>':'')+
+ '<p>'+esc(t.exam)+': '+esc(c.examDate)+' &nbsp; · &nbsp; '+esc(t.result)+': '+esc(c.score)+'% ('+esc(c.correct)+'/'+esc(c.total)+')</p>'+
+ '<p style="font-size:13px">'+esc(t.issued)+': '+esc(date)+'<br>'+esc(t.number)+': '+esc(c.id)+'</p>'+
+ (safeSource?'<p style="font:10px monospace">'+esc(t.source)+': '+esc(safeSource)+'</p>':'')+
+ '<p style="font:11px/1.4 Arial,sans-serif;color:#555">'+esc(t.disclaimer)+'</p></article>';
+}
+function educationBindLogo(root){
+ root.querySelectorAll('[data-edu-logo]').forEach(img=>{
+  const fallback=()=>{if(img.dataset.fallback){img.remove();return;}img.dataset.fallback='1';img.src='Bilder/logo.png'};
+  img.addEventListener('error',fallback);
+  if(img.complete&&!img.naturalWidth)fallback();
+ });
+}
+function educationPrintCertificate(c){
+ const t=educationCertificateCopy(),report=document.createElement('section');report.id='mva-edu-print-report';
+ report.innerHTML=educationCertificateMarkup(c);
+ const style=document.createElement('style');style.textContent='#mva-edu-print-report{display:none}@media print{@page{size:A4 landscape;margin:12mm}html,body{height:auto!important;overflow:visible!important;background:white!important;color:black!important}body>*:not(#mva-edu-print-report){display:none!important}#mva-edu-print-report{display:block!important;position:static!important}#mva-edu-print-report .mva-certificate{box-sizing:border-box;width:100%;padding:12mm!important;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}#mva-edu-print-report h1{font-size:32pt!important}#mva-edu-print-report h2{font-size:20pt!important}}';
+ report.appendChild(style);document.getElementById(report.id)?.remove();document.body.appendChild(report);
+ educationBindLogo(report);
+ const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup);
+ const print=()=>{try{window.print()}catch(e){cleanup();toast(t.error)}};
+ const image=report.querySelector('img');if(image&&!image.complete){image.addEventListener('load',print,{once:true});image.addEventListener('error',()=>{setTimeout(print,200)},{once:true})}else print();
+}
+function renderEducationCertificates(v){
+ const t=educationCertificateCopy(),certs=educationCertificates(),eligible=educationEligibleAttempts(educationAttempts()),pending=eligible.filter(a=>!certs.some(c=>c.courseId===a.courseId&&c.version===a.version));
+ const reg=storageMode==='cloud'?cloudSession?.registrationData:null;
+ const defaultName=[reg?.firstName,reg?.lastName].filter(Boolean).join(' ');
+ v.innerHTML=header(localeText('page.learn.eyebrow'),t.tab,t.intro,'')+educationNavMarkup('certificates')+
+ '<p class="tagline">'+esc(t.hint)+'</p>'+
+ (pending.length?'<div class="grid cards2">'+pending.map(a=>'<article class="card"><h3>'+esc(a.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(a.version)+' · '+esc(a.examDate)+' · '+esc(a.score)+'%</p><form data-edu-issue="'+esc(a.id)+'"><label class="field-label">'+esc(t.name)+'<input class="field" name="name" required maxlength="180" value="'+esc(defaultName)+'"></label><button class="btn primary" type="submit">'+esc(t.issue)+'</button></form></article>').join('')+'</div>':'')+
+ (certs.length?'<div class="grid cards2">'+certs.map(c=>'<div class="card"><h3>'+esc(c.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(c.version)+' · '+esc(c.name)+' · '+esc(c.examDate)+'</p><button class="btn soft" type="button" data-edu-cert="'+esc(c.id)+'">'+esc(t.view)+'</button> <button class="btn primary" type="button" data-edu-print="'+esc(c.id)+'">'+esc(t.print)+'</button></div>').join('')+'</div>':'')+
+ (!pending.length&&!certs.length?'<div class="card">'+esc(t.empty)+'</div>':'')+'<div id="edu-certificate-preview" style="margin-top:20px"></div>';
+ bindGlobal();bindEducationTabs(v);
+ v.querySelectorAll('[data-edu-issue]').forEach(form=>form.onsubmit=e=>{
+ e.preventDefault();const name=String(new FormData(form).get('name')||'').trim();
+ const next=educationIssueRecord(db.game,form.dataset.eduIssue,name,new Date().toISOString());
+ if(next===db.game){toast(t.invalid);return}db.game=next;put();render();
+ });
+ v.querySelectorAll('[data-edu-cert]').forEach(b=>b.onclick=()=>{const c=educationCertificates().find(x=>x.id===b.dataset.eduCert);if(!c)return;const target=v.querySelector('#edu-certificate-preview');target.innerHTML=educationCertificateMarkup(c);educationBindLogo(target);target.scrollIntoView({block:'start'});});
+ v.querySelectorAll('[data-edu-print]').forEach(b=>b.onclick=()=>{const c=educationCertificates().find(x=>x.id===b.dataset.eduPrint);if(c)educationPrintCertificate(c)});
+}
 let educationView='catalog';
 function educationWrite(key,record){
  const old=db.game.education;
@@ -1816,7 +1894,7 @@ function renderMyCourses(v){
  const t=educationCopy(),bookings=educationBookings(),items=Object.entries(bookings).filter(([,r])=>r&&typeof r==='object'&&typeof r.courseId==='string'&&typeof r.version==='string');
  const statuses=['open','progress','paused','done'];
  v.innerHTML=header(localeText('page.learn.eyebrow'),t.mine,t.hint,'')+
- '<div class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0"><button class="btn soft" data-edu-tab="catalog">'+esc(t.catalog)+'</button><button class="btn primary" data-edu-tab="mine" aria-current="page">'+esc(t.mine)+' ('+items.length+')</button></div>'+
+ educationNavMarkup('mine')+
  '<p class="tagline">'+esc(t.localTime)+'</p>'+
  (items.length?'<div class="grid cards2">'+items.map(([key,r])=>{
  const c=courses.find(x=>x.id===r.courseId&&educationCourseVersion(x)===r.version);
@@ -1847,7 +1925,7 @@ function bindEducationTabs(v){
 function decorateEducationCatalogue(v){
  const t=educationCopy(),bookings=educationBookings();
  const nav=document.createElement('div');nav.className='row';nav.style.cssText='gap:8px;flex-wrap:wrap;margin:16px 0';
- nav.innerHTML='<button class="btn primary" data-edu-tab="catalog" aria-current="page">'+esc(t.catalog)+'</button><button class="btn soft" data-edu-tab="mine">'+esc(t.mine)+' ('+Object.keys(bookings).length+')</button>';
+ nav.innerHTML=educationNavMarkup('catalog');
  const first=v.querySelector('.card');if(first)first.before(nav);else v.prepend(nav);
  v.querySelectorAll('[data-course]').forEach(b=>{
  const c=courses.find(x=>x.id===b.dataset.course);if(!c)return;
@@ -1861,7 +1939,7 @@ function decorateEducationCatalogue(v){
  bindEducationTabs(v);
 }
 
-function learn(v){if(educationView==='mine'){renderMyCourses(v);return;}let done=courses.filter(c=>educationResult(c)?.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=educationResult(c),lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal();decorateEducationCatalogue(v)}
+function learn(v){if(educationView==='certificates'){renderEducationCertificates(v);return;}if(educationView==='mine'){renderMyCourses(v);return;}let done=courses.filter(c=>educationResult(c)?.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=educationResult(c),lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal();decorateEducationCatalogue(v)}
 function courseView(c){
  if(c.liquidBoards&&window.MVA_LIQUID_LEARNING){
   const view=$('#view');
@@ -1894,7 +1972,7 @@ function saveCourseScore(c,score,total){
  const version=educationCourseVersion(c),source=educationVersionSource[version];
  if(!source||!Number.isInteger(total)||total<=0||!Number.isInteger(score)||score<0||score>total)return toast(educationExamCopy().invalid);
  const submittedAt=new Date().toISOString(),pct=Math.round(score/total*100),passed=score*100>=80*total;
- const description=c.descriptionKey?localeText(c.descriptionKey):c.description||'';
+ const description=c.descriptionKey?localeText(c.descriptionKey):c.description||courseLessons(c).slice(0,3).join(' · ').slice(0,450);
  const attempt={id:id(),courseId:c.id,version,sourceRevision:source,title:courseTitle(c),description,language:window.MVA_LOCALES?.getLanguage?.()||'de',examDate:now(),submittedAt,correct:score,total,score:pct,passed,passThreshold:80,validation:'client'};
  db.game=educationApplyAttempt(db.game,attempt,{xp:Number(c.xp)||0,coins:Number(c.coins)||0});
  educationView='mine';put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
