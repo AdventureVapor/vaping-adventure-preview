@@ -1882,3 +1882,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - **18.12.2026 – Rückmeldung zum ersten praktischen Test der Erweiterung:** Nutzer meldet weiterhin „Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.“ Automatischer Wiederanlauf damit nicht bestätigt. Laufzeit der Versuche, geladene Script-Versionen und Ergebnis der manuellen Wiederholung noch zu klären. Keine Freigabe für Main.
 
 - **Weitere Live-Rückmeldung:** Testeintrag nach Fehlermeldung gespeichert; Fehlerdialog erschien laut Nutzer bereits nach ca. 20 Sekunden. Das passt nicht zur vorgesehenen Retry-Wartezeit von 92 Sekunden. Geladene Script-Versionen sowie tatsächlicher Wiederholungsablauf noch nicht nachgewiesen; keine automatische Erfolgsbestätigung. Vor neuem Test Anzahl und technischen Eintrag kontrollieren.
+
+- [x] Zweiter Live-Test: Nutzer bestätigt nach dem Speichern 14 Einträge (keine zusätzliche Dublette im Gesamtbestand), nach Löschen des technischen Eintrags wieder 13. Automatischer Wiederanlauf bleibt offen.
