@@ -1,5 +1,15 @@
 # Vaping Adventure – Roadmap
 
+## Education – Meine Kurse und Zertifikate (18.12.2026)
+- [x] Konzept für kostenlose Buchung, Lernplanung, versionsgebundene Prüfungen, Zertifikate und Adventure-Belohnungen.
+- [x] Preview: Kursangebot / Meine Kurse, Buchung pro Kurs-ID und Version, optionales Lernziel und Prüfungstermin mit Uhrzeit, frei wählbarer Lernstatus, DE/EN/FR-Bedienoberfläche (Commit 7edf688).
+- [x] Initiale Katalog-Versionskennzeichnung 0.1; persönliche Planungsdaten in bestehender game-Datengruppe, keine neue Datenbanktabelle.
+- [ ] Browser- und Speicher-Abnahme im Lokal- und Cloud-Testkonto; Kontentrennung und JSON-Backup prüfen.
+- [ ] Unveränderliche veröffentlichte Kursfassungen und Versionshistorie (inkl. Prüfungsfragen); Altversionen verfügbar halten; Versionsänderungen erzwingen.
+- [ ] Versionsgebundene Prüfungshistorie, Bestehensgrenze, Zertifikat mit Name, Kursinhalt, Prüfungsdatum und eindeutiger ID; PDF/Druck.
+- [ ] XP/Coins einmalig nach bestandener Prüfung; alte Ergebnisse nicht rückwirkend versionieren; zusätzliche Education-Auszeichnungen.
+- [ ] Erinnerungen, Lernfortschritt und abschließende Tests vor Preview-Release. Keine Produktionsübernahme vor Abnahme.
+
 ## Kontaktbereich – praktische Sicherheitsprüfung (17.12.2026)
 - [x] Betreiber bestätigt: privates Browserfenster zeigt ausschließlich Anmeldung; falsches Passwort abgelehnt; korrektes Betreiberkonto funktioniert.
 - [x] Direkter GET auf Admin-API ohne Authentifizierung: UNAUTHORIZED_NO_AUTH_HEADER; direkter GET auf Kontakt-API: forbidden (kein isolierter Methodentest).
