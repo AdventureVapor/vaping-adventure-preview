@@ -1,6 +1,10 @@
 # Vaping Adventure – Roadmap
 
 ## Education – Meine Kurse und Zertifikate (18.12.2026)
+- [x] Versionsgebundene Prüfungsversuche (Datum, Uhrzeit, Version, Sprache, Quelle, Ergebnis, Bestehensgrenze), Prüfungshistorie unter Meine Kurse; alle vorhandenen Testpfade vereinheitlicht (Commit 649414c).
+- [x] Erste Kursquellen als unveränderliche Git-Revision dd90e5d85a83c631353d9beee054acec0d9b6a46 referenziert; Link in Meine Kurse. Bestehende XP/Coins-Regel pro Kurs beibehalten, Altresultate ohne Version nicht rückwirkend zertifizieren.
+- [x] Fünf isolierte Logiktests bestanden (Nichtbestehen, Erstbestehen, neue Version ohne Doppelbelohnung, doppelte Versuch-ID, Altresultat).
+- [ ] Vollständige historische Kurswiedergabe in der App, versionsspezifische Freigabekontrolle und serverseitige Prüfung/Belohnungen offen; aktuelle Prüfungen sind clientseitig und nicht manipulationssicher.
 - [x] Konzept für kostenlose Buchung, Lernplanung, versionsgebundene Prüfungen, Zertifikate und Adventure-Belohnungen.
 - [x] Preview: Kursangebot / Meine Kurse, Buchung pro Kurs-ID und Version, optionales Lernziel und Prüfungstermin mit Uhrzeit, frei wählbarer Lernstatus, DE/EN/FR-Bedienoberfläche (Commit 7edf688).
 - [x] Initiale Katalog-Versionskennzeichnung 0.1; persönliche Planungsdaten in bestehender game-Datengruppe, keine neue Datenbanktabelle.
