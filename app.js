@@ -1838,7 +1838,7 @@ function educationCertificateMarkup(c){
  const safeSource=/^[a-f0-9]{40}$/.test(c.sourceRevision||'')?c.sourceRevision:'';
  const date=String(c.issuedAt||'').slice(0,10);
  return '<article class="mva-certificate" style="box-sizing:border-box;background:#fffdf5;color:#16422c;border:5px double #b6984b;padding:clamp(16px,5vw,36px);text-align:center;overflow-wrap:anywhere;font-family:Georgia,serif">'+
- '<img data-edu-logo src="Bilder/mva-education-logo.png" alt="MVA Education" style="width:160px;max-width:45%;height:auto;max-height:120px;object-fit:contain;display:block;margin:0 auto 10px">'+
+ '<div class="mva-certificate-logos" style="display:flex;align-items:center;justify-content:center;gap:24px;margin:0 auto 8px;max-width:100%"><img data-edu-logo="main" src="https://raw.githubusercontent.com/AdventureVapor/vaping-adventure/main/Bilder/logo.png" alt="My Vaping Adventure" style="width:112px;max-width:35%;height:auto;max-height:66px;object-fit:contain;display:block"><img data-edu-logo="education" src="Bilder/mva-education-logo.webp" alt="MVA Education" style="width:160px;max-width:48%;height:auto;max-height:110px;object-fit:contain;display:block"></div>'+
  '<p style="font:700 12px Arial,sans-serif;letter-spacing:2px">MY VAPING ADVENTURE · EDUCATION</p><h1 style="font-size:clamp(28px,6vw,42px);margin:12px 0;color:#16422c">'+esc(t.title)+'</h1>'+
  '<p>'+esc(t.certifies)+'</p><h2 style="font-size:clamp(22px,5vw,32px);border-bottom:1px solid #b6984b;padding:8px 0;color:#16422c">'+esc(c.name)+'</h2><p>'+esc(t.completed)+'</p>'+
  '<h2 style="color:#16422c;font-size:23px">'+esc(c.title)+'</h2><p><strong>'+esc(t.version)+' '+esc(c.version)+'</strong></p>'+
@@ -1850,9 +1850,8 @@ function educationCertificateMarkup(c){
 }
 function educationBindLogo(root){
  root.querySelectorAll('[data-edu-logo]').forEach(img=>{
-  const fallback=()=>{if(img.dataset.fallback){img.remove();return;}img.dataset.fallback='1';img.src='Bilder/logo.png'};
-  img.addEventListener('error',fallback);
-  if(img.complete&&!img.naturalWidth)fallback();
+  const fallback=()=>{const text=document.createElement('span');text.textContent=img.alt;text.style.cssText='font:bold 12px Arial,sans-serif;max-width:45%;color:#16422c';img.replaceWith(text)};
+  img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();
  });
 }
 function educationPrintCertificate(c){
@@ -1864,7 +1863,7 @@ function educationPrintCertificate(c){
  const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
  window.addEventListener('afterprint',cleanup);
  const print=()=>{try{window.print()}catch(e){cleanup();toast(t.error)}};
- const image=report.querySelector('img');if(image&&!image.complete){image.addEventListener('load',print,{once:true});image.addEventListener('error',()=>{setTimeout(print,200)},{once:true})}else print();
+ const images=[...report.querySelectorAll('img')];let printed=false;const ready=()=>{if(printed)return;printed=true;print()};const pending=images.filter(img=>!img.complete);if(!pending.length)ready();else {Promise.all(pending.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});if(img.complete)resolve()}))).then(ready);setTimeout(ready,2500);}
 }
 function renderEducationCertificates(v){
  const t=educationCertificateCopy(),certs=educationCertificates(),eligible=educationEligibleAttempts(educationAttempts()),pending=eligible.filter(a=>!certs.some(c=>c.courseId===a.courseId&&c.version===a.version));
