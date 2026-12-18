@@ -1889,3 +1889,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 
 - [x] Erneuter Live-Wiederanlauftest mit aktualisierten Browser-Skripten: Nutzer bestätigt die Statusmeldung „Verbindung unterbrochen. Automatischer Wiederholungsversuch – bitte Seite geöffnet lassen.“ und erfolgreiche Speicherung nach Wiederherstellung der Internetverbindung. Automatischer Wiederanlauf in diesem Test erfolgreich; Dauer nicht separat gemessen.
 - [ ] Abschließender Read-back nach Ab-/Anmeldung, 14 Einträge einschließlich des technischen Testeintrags ohne zusätzliche Dublette bestätigen, Testeintrag löschen und Ausgangsbestand von 13 bestätigen.
+
+- [x] Abschließende Nutzer-Rückmeldung nach Aufforderung zur erneuten Anmeldung: technischer Testeintrag vorhanden. Gesamtanzahl und anschließende Bereinigung noch separat bestätigen.
