@@ -1884,3 +1884,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - **Weitere Live-Rückmeldung:** Testeintrag nach Fehlermeldung gespeichert; Fehlerdialog erschien laut Nutzer bereits nach ca. 20 Sekunden. Das passt nicht zur vorgesehenen Retry-Wartezeit von 92 Sekunden. Geladene Script-Versionen sowie tatsächlicher Wiederholungsablauf noch nicht nachgewiesen; keine automatische Erfolgsbestätigung. Vor neuem Test Anzahl und technischen Eintrag kontrollieren.
 
 - [x] Zweiter Live-Test: Nutzer bestätigt nach dem Speichern 14 Einträge (keine zusätzliche Dublette im Gesamtbestand), nach Löschen des technischen Eintrags wieder 13. Automatischer Wiederanlauf bleibt offen.
+
+- [x] Browserprüfung nach Neuladen: Nutzer zeigt `App: true, Speicheradapter: true` für die Abfrage auf `retryDelays` in beiden geladenen Funktionen. Aktuelle Retry-Erweiterung damit im Browser vorhanden; erneuter kontrollierter Lauf mit Zeitmessung und Statusbeobachtung erforderlich. Dies belegt nicht rückwirkend die beim vorherigen Test geladene Version.
