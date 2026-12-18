@@ -1860,7 +1860,21 @@ Hinweis: Ein erfolgreicher Medienupload allein ändert weder den Legacy-Spielsta
 - [x] Offline-Speicherversuch meldet fehlende Bestätigung; nach Wiederherstellung der Verbindung und manuellem erneutem Speichern Erfolg.
 - [x] Nutzer bestätigt nach erneuter Anmeldung genau 14 Einträge einschließlich des technischen Testeintrags; keine zusätzliche Dublette im Gesamtbestand.
 - [x] Löschung des technischen Testeintrags durch Nutzer bestätigt.
-- [ ] Rückkehr zum Ausgangsbestand (13 Einträge) nach erneutem Laden separat bestätigen.
+- [x] Rückkehr zum Ausgangsbestand (13 Einträge) durch Nutzer bestätigt.
 - [ ] Automatischen Wiederanlauf im tatsächlichen Offline-Schreibpfad untersuchen; sichere Wiederholung ohne doppelte Einträge und ohne Überschreiben konkurrierender Änderungen testen.
 
 Die manuelle Wiederholung ist live bestätigt; eine automatische Wiederholung ist damit nicht nachgewiesen. Keine serverseitigen Datenänderungen durch die Prüfqueries.
+
+
+## 18.12.2026 – Automatischer Wiederanlauf in der Preview
+- [x] Ursache: bisher vier Versuche mit insgesamt 12 Sekunden eingeplanter Wartezeit.
+- [x] Preview-Runtime erweitert: 12 Versuche mit insgesamt 92 Sekunden eingeplanter Wartezeit (zuzüglich Request-Laufzeiten), Statusmeldung DE/EN/FR, Sitzungskontrolle bei Wiederholung.
+- [x] Verschlüsselte IndexedDB-Recovery-Kopie bei geändertem Stand vor dem ersten Netzwerkzugriff; Legacy-Validierung weiterhin vor einem Schreibvorgang; atomare Revisionserwartung und Read-back beibehalten.
+- [x] Script-Cache-Versionen aktualisiert.
+- [ ] Automatisierte Regressionstests und Live-Test mit Test2, 60 Sekunden offline, ohne erneuten Speicherklick; anschließend erneute Anmeldung, Anzahl prüfen, technischen Eintrag löschen und Ausgangsbestand bestätigen.
+- [ ] Verhalten bei längerem Ausfall, Sitzungswechsel und konkurrierenden Änderungen prüfen. Kein unbegrenzter Hintergrundsync; Seite muss geöffnet bleiben.
+
+Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe für Main.
+
+### Links (18.12.2026)
+- [x] Storz & Bickel als sechste Link-Karte mit neutraler Herstellerbeschreibung DE/EN/FR ergänzt.
