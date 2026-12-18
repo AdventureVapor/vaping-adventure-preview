@@ -138,7 +138,7 @@
     }
     // Isolated runtime adapter: baseline is captured at load, never refreshed
     // silently before a write. No legacy fallback and no implicit activation.
-    async function openRuntime({assertSession=()=>{},prepareSnapshot=async value=>value,saveRecovery}={}){
+    async function openRuntime({assertSession=()=>{},prepareSnapshot=async value=>value,saveRecovery,validateLegacy=null,onRetry=()=>{},retryDelays=[1000,3000,8000]}={}){
       if(typeof saveRecovery!=="function")throw Error("Recovery callback required.");
       const codec=window.MVACloudMigrationCodec;
       if(!codec)throw Error("Migration codec missing.");
@@ -159,13 +159,21 @@
         const matches=(records,values)=>TYPES.every(type=>records[type]?.exists===true&&sameData(records[type].data,values[type]));
         const matchesBaseline=records=>TYPES.every(type=>records[type]?.revision===baseline[type].revision&&sameData(records[type].data,baseline[type].data));
         try{
-          for(let attempt=0;attempt<4;attempt++){
+          // In the offline-capable app the recovery callback is local-only.
+          // Persist changed data before the first network request; legacy validation remains mandatory before a write.
+          if(validateLegacy && !matches(baseline,rawGroups)){
+            assertSession();
+            await saveRecovery(desired,codec.join(baseline));
+            assertSession();
+            recoverySaved=true;
+          }
+          for(let attempt=0;attempt<=retryDelays.length;attempt++){
             try{
               assertSession();
               const current=await readAll();
               assertSession();
               validate(current);
-              if(matches(current,rawGroups)){
+              if(matches(current,rawGroups)||(groups&&matches(current,groups))){
                 baseline=current;
                 return {changed:[],snapshot:codec.join(baseline),recovered:true};
               }
@@ -180,6 +188,7 @@
                 recoverySaved=true;
               }
               assertSession();
+              if(validateLegacy){await validateLegacy();assertSession();}
               if(!groups){
                 const prepared=await prepareSnapshot(desired);
                 assertSession();
@@ -224,8 +233,11 @@
                 throw error;
               }
               if(!retryableNetworkError(error))throw error;
-              if(attempt===3)throw Error("Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.",{cause:error});
-              await new Promise(resolve=>setTimeout(resolve,[1000,3000,8000][attempt]));
+              if(attempt===retryDelays.length)throw Error("Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.",{cause:error});
+              assertSession();
+              onRetry({attempt:attempt+1,delay:retryDelays[attempt]});
+              await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+              assertSession();
             }
           }
         }finally{busy=false}
