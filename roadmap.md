@@ -1891,3 +1891,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [ ] Abschließender Read-back nach Ab-/Anmeldung, 14 Einträge einschließlich des technischen Testeintrags ohne zusätzliche Dublette bestätigen, Testeintrag löschen und Ausgangsbestand von 13 bestätigen.
 
 - [x] Abschließende Nutzer-Rückmeldung nach Aufforderung zur erneuten Anmeldung: technischer Testeintrag vorhanden. Gesamtanzahl und anschließende Bereinigung noch separat bestätigen.
+
+- [x] Nutzer bestätigt Löschung des technischen Testeintrags nach erfolgreichem automatischem Wiederanlauf. Gesamtzahl von 13 nach Bereinigung noch zu bestätigen; Gesamtzahl von 14 vor Löschung in diesem Lauf nicht separat bestätigt.
