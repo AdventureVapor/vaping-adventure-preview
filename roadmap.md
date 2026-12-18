@@ -1,6 +1,9 @@
 # Vaping Adventure – Roadmap
 
 ## Education – Meine Kurse und Zertifikate (18.12.2026)
+- [x] Zertifikatsbereich DE/EN/FR: Ausgabe aus erstem bestandenen versionsgebundenen Versuch; bestätigter Name, unveränderlicher Datenstand, eindeutige ID, Kursquelle, Datum und Ergebnis; keine Mehrfachausstellung pro Version (Commit 83ee593).
+- [x] DIN-A4-Druckansicht (Querformat), PDF über Browser-Druckdialog; fünf isolierte Ausstellungslogiktests bestanden. App-interne, nicht extern verifizierte Lernnachweise.
+- [ ] Freigegebenes MVA-Education-PNG nach Bilder/mva-education-logo.png hochladen; bis dahin Hauptlogo als Fallback. Druck/PDF mobil und Cloud-/Lokal-Abnahme noch offen.
 - [x] Versionsgebundene Prüfungsversuche (Datum, Uhrzeit, Version, Sprache, Quelle, Ergebnis, Bestehensgrenze), Prüfungshistorie unter Meine Kurse; alle vorhandenen Testpfade vereinheitlicht (Commit 649414c).
 - [x] Erste Kursquellen als unveränderliche Git-Revision dd90e5d85a83c631353d9beee054acec0d9b6a46 referenziert; Link in Meine Kurse. Bestehende XP/Coins-Regel pro Kurs beibehalten, Altresultate ohne Version nicht rückwirkend zertifizieren.
 - [x] Fünf isolierte Logiktests bestanden (Nichtbestehen, Erstbestehen, neue Version ohne Doppelbelohnung, doppelte Versuch-ID, Altresultat).
