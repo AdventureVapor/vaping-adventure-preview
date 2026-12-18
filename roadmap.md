@@ -1878,3 +1878,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 
 ### Links (18.12.2026)
 - [x] Storz & Bickel als sechste Link-Karte mit neutraler Herstellerbeschreibung DE/EN/FR ergänzt.
+
+- **18.12.2026 – Rückmeldung zum ersten praktischen Test der Erweiterung:** Nutzer meldet weiterhin „Cloud-Verbindung unterbrochen oder nicht erreichbar. Speicherung nicht bestätigt. Bitte Internetverbindung prüfen und erneut speichern.“ Automatischer Wiederanlauf damit nicht bestätigt. Laufzeit der Versuche, geladene Script-Versionen und Ergebnis der manuellen Wiederholung noch zu klären. Keine Freigabe für Main.
