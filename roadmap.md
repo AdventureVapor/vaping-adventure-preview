@@ -1886,3 +1886,6 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Zweiter Live-Test: Nutzer bestätigt nach dem Speichern 14 Einträge (keine zusätzliche Dublette im Gesamtbestand), nach Löschen des technischen Eintrags wieder 13. Automatischer Wiederanlauf bleibt offen.
 
 - [x] Browserprüfung nach Neuladen: Nutzer zeigt `App: true, Speicheradapter: true` für die Abfrage auf `retryDelays` in beiden geladenen Funktionen. Aktuelle Retry-Erweiterung damit im Browser vorhanden; erneuter kontrollierter Lauf mit Zeitmessung und Statusbeobachtung erforderlich. Dies belegt nicht rückwirkend die beim vorherigen Test geladene Version.
+
+- [x] Erneuter Live-Wiederanlauftest mit aktualisierten Browser-Skripten: Nutzer bestätigt die Statusmeldung „Verbindung unterbrochen. Automatischer Wiederholungsversuch – bitte Seite geöffnet lassen.“ und erfolgreiche Speicherung nach Wiederherstellung der Internetverbindung. Automatischer Wiederanlauf in diesem Test erfolgreich; Dauer nicht separat gemessen.
+- [ ] Abschließender Read-back nach Ab-/Anmeldung, 14 Einträge einschließlich des technischen Testeintrags ohne zusätzliche Dublette bestätigen, Testeintrag löschen und Ausgangsbestand von 13 bestätigen.
