@@ -1751,7 +1751,82 @@ function courseTitle(c){return c.titleKey?localeText(c.titleKey):c.title}
 function courseLevel(c){return c.levelKey?localeText(c.levelKey):c.level}
 function courseLessons(c){return c.lessonsKey?c.lessonsKey.map(k=>localeText(k)):c.lessons}
 function courseQuestions(c){return c.questionsKey?c.questionsKey.map(q=>[localeText(q[0]),q[1].map(k=>localeText(k)),q[2]]):c.questions}
-function learn(v){let done=Object.values(db.game.courses).filter(c=>c.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=db.game.courses[c.id],lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal()}
+
+/* MVA Education: personal planning, stored with the existing per-profile game data.
+ * Initial catalogue baseline 0.1; future versions must be published explicitly.
+ * Legacy quiz results are not retroactively assigned a version.
+ */
+const educationInitialVersion='0.1';
+const educationCourseVersion=c=>String(c.version||educationInitialVersion);
+const educationBookingKey=c=>c.id+'@'+educationCourseVersion(c);
+const educationBookings=()=>{
+ const value=db.game?.education?.bookings;
+ return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+};
+const educationCopy=()=>{
+ const translations={
+ de:{catalog:'Kursangebot',mine:'Meine Kurse',book:'Kurs buchen',booked:'Gebucht',version:'Kursversion',empty:'Du hast noch keine Kurse gebucht.',hint:'Plane deine Kurse und Prüfungstermine. Der Lernstatus ist kein Nachweis einer bestandenen Prüfung.',status:'Lernstatus',open:'Offen',progress:'In Bearbeitung',paused:'Pausiert',done:'Lernstoff abgeschlossen',goal:'Fertigstellen bis (optional)',exam:'Prüfungstermin (optional)',time:'Uhrzeit (optional)',save:'Plan speichern',start:'Kurs öffnen',updated:'Plan aktualisiert',invalid:'Bitte zuerst ein Prüfungsdatum auswählen.',unavailable:'Diese Kursversion ist aktuell nicht im Angebot.',legacy:'Früheres Testergebnis ohne Versionsnachweis',localTime:'Termine gelten in deiner lokalen Uhrzeit.'},
+ en:{catalog:'Course catalogue',mine:'My courses',book:'Book course',booked:'Booked',version:'Course version',empty:'You have not booked any courses yet.',hint:'Plan your courses and exams. Learning status is not proof of passing an exam.',status:'Learning status',open:'Open',progress:'In progress',paused:'Paused',done:'Learning material completed',goal:'Complete by (optional)',exam:'Exam date (optional)',time:'Time (optional)',save:'Save plan',start:'Open course',updated:'Plan updated',invalid:'Please choose an exam date first.',unavailable:'This course version is not currently available.',legacy:'Earlier test result without version evidence',localTime:'Dates and times use your local time.'},
+ fr:{catalog:'Catalogue des cours',mine:'Mes cours',book:'Réserver le cours',booked:'Réservé',version:'Version du cours',empty:'Vous n’avez pas encore réservé de cours.',hint:'Planifiez vos cours et examens. Le statut d’apprentissage ne prouve pas la réussite à un examen.',status:'Statut du cours',open:'À faire',progress:'En cours',paused:'En pause',done:'Contenu étudié',goal:'Terminer avant le (facultatif)',exam:'Date de l’examen (facultatif)',time:'Heure (facultatif)',save:'Enregistrer',start:'Ouvrir le cours',updated:'Plan actualisé',invalid:'Choisissez d’abord une date d’examen.',unavailable:'Cette version du cours n’est pas disponible actuellement.',legacy:'Ancien résultat sans preuve de version',localTime:'Les dates et heures utilisent votre heure locale.'}
+ };
+ return translations[window.MVA_LOCALES?.getLanguage?.()]||translations.de;
+};
+let educationView='catalog';
+function educationWrite(key,record){
+ const old=db.game.education;
+ db.game.education={...(old&&typeof old==='object'&&!Array.isArray(old)?old:{}),bookings:{...educationBookings(),[key]:record}};
+ put();
+}
+function renderMyCourses(v){
+ const t=educationCopy(),bookings=educationBookings(),items=Object.entries(bookings).filter(([,r])=>r&&typeof r==='object'&&typeof r.courseId==='string'&&typeof r.version==='string');
+ const statuses=['open','progress','paused','done'];
+ v.innerHTML=header(localeText('page.learn.eyebrow'),t.mine,t.hint,'')+
+ '<div class="row" style="gap:8px;flex-wrap:wrap;margin:16px 0"><button class="btn soft" data-edu-tab="catalog">'+esc(t.catalog)+'</button><button class="btn primary" data-edu-tab="mine" aria-current="page">'+esc(t.mine)+' ('+items.length+')</button></div>'+
+ '<p class="tagline">'+esc(t.localTime)+'</p>'+
+ (items.length?'<div class="grid cards2">'+items.map(([key,r])=>{
+ const c=courses.find(x=>x.id===r.courseId&&educationCourseVersion(x)===r.version);
+ const status=statuses.includes(r.status)?r.status:'open';
+ return '<article class="card course"><h3>'+esc(c?courseTitle(c):r.title||r.courseId)+'</h3><span class="pill">'+esc(t.version)+' '+esc(r.version)+'</span>'+
+ '<form data-edu-plan="'+esc(key)+'"><div class="formrow"><label>'+esc(t.status)+'<select class="field" name="status">'+statuses.map(x=>'<option value="'+x+'" '+(x===status?'selected':'')+'>'+esc(t[x])+'</option>').join('')+'</select></label></div>'+
+ '<div class="formrow"><label>'+esc(t.goal)+'<input class="field" type="date" name="goal" value="'+esc(r.goal||'')+'"></label></div>'+
+ '<div class="formrow"><label>'+esc(t.exam)+'<input class="field" type="date" name="exam" value="'+esc(r.exam||'')+'"></label></div>'+
+ '<div class="formrow"><label>'+esc(t.time)+'<input class="field" type="time" name="time" value="'+esc(r.time||'')+'"></label></div>'+
+ '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="submit" class="btn primary">'+esc(t.save)+'</button>'+
+ (c?'<button type="button" class="btn soft" data-course="'+esc(c.id)+'">'+esc(t.start)+'</button>':'<p class="tagline">'+esc(t.unavailable)+'</p>')+'</div></form>'+
+ (db.game.courses?.[r.courseId]?.passed?'<p class="tagline">'+esc(t.legacy)+'</p>':'')+'</article>';
+ }).join('')+'</div>':'<div class="card">'+esc(t.empty)+'</div>');
+ bindGlobal();
+ bindEducationTabs(v);
+ v.querySelectorAll('[data-edu-plan]').forEach(form=>form.onsubmit=e=>{
+ e.preventDefault();
+ const key=form.dataset.eduPlan,record=educationBookings()[key];if(!record)return;
+ const data=new FormData(form),status=String(data.get('status')||''),goal=String(data.get('goal')||''),exam=String(data.get('exam')||''),time=String(data.get('time')||'');
+ if(!statuses.includes(status))return;
+ if(time&&!exam){toast(t.invalid);return;}
+ educationWrite(key,{...record,status,goal,exam,time});toast(t.updated);render();
+ });
+}
+function bindEducationTabs(v){
+ v.querySelectorAll('[data-edu-tab]').forEach(b=>b.onclick=()=>{educationView=b.dataset.eduTab;render()});
+}
+function decorateEducationCatalogue(v){
+ const t=educationCopy(),bookings=educationBookings();
+ const nav=document.createElement('div');nav.className='row';nav.style.cssText='gap:8px;flex-wrap:wrap;margin:16px 0';
+ nav.innerHTML='<button class="btn primary" data-edu-tab="catalog" aria-current="page">'+esc(t.catalog)+'</button><button class="btn soft" data-edu-tab="mine">'+esc(t.mine)+' ('+Object.keys(bookings).length+')</button>';
+ const first=v.querySelector('.card');if(first)first.before(nav);else v.prepend(nav);
+ v.querySelectorAll('[data-course]').forEach(b=>{
+ const c=courses.find(x=>x.id===b.dataset.course);if(!c)return;
+ const key=educationBookingKey(c),card=b.closest('article');if(!card)return;
+ const version=document.createElement('p');version.className='tagline';version.textContent=t.version+' '+educationCourseVersion(c);card.insertBefore(version,b);
+ const book=document.createElement('button');book.type='button';book.className='btn soft';book.style.margin='6px 6px 0 0';
+ book.textContent=bookings[key]?t.booked+' · '+t.mine:t.book;
+ book.onclick=()=>{if(!educationBookings()[key])educationWrite(key,{courseId:c.id,version:educationCourseVersion(c),title:courseTitle(c),status:'open',goal:'',exam:'',time:'',bookedAt:new Date().toISOString()});educationView='mine';render()};
+ b.after(book);
+ });
+ bindEducationTabs(v);
+}
+
+function learn(v){if(educationView==='mine'){renderMyCourses(v);return;}let done=Object.values(db.game.courses).filter(c=>c.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=db.game.courses[c.id],lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal();decorateEducationCatalogue(v)}
 function courseView(c){
  if(c.liquidBoards&&window.MVA_LIQUID_LEARNING){
   const view=$('#view');
