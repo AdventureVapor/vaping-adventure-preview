@@ -1771,6 +1771,41 @@ const educationCopy=()=>{
  };
  return translations[window.MVA_LOCALES?.getLanguage?.()]||translations.de;
 };
+// Immutable source baseline for the initial course catalogue, including translations and assets.
+// Future published versions require their own explicit source revision.
+const educationVersionSource={'0.1':'dd90e5d85a83c631353d9beee054acec0d9b6a46'};
+const educationAttempts=()=>Array.isArray(db.game?.education?.attempts)?db.game.education.attempts.filter(a=>a&&typeof a==='object'):[];
+const educationResult=c=>educationAttempts().filter(a=>a.courseId===c.id&&a.version===educationCourseVersion(c)).reduce((best,a)=>!best||(a.passed&&!best.passed)||a.passed===best.passed&&Number(a.score)>Number(best.score)?a:best,null);
+const educationExamCopy=()=>{
+ const all={
+ de:{history:'Prüfungshistorie',passed:'Bestanden',failed:'Nicht bestanden',archive:'Archivierte Kursquelle (GitHub)',noExam:'Noch keine Prüfung für diese Version',invalid:'Prüfung konnte nicht ausgewertet werden.',legacy:'Früheres Ergebnis ohne Versionsnachweis',self:'App-interner Wissenstest'},
+ en:{history:'Exam history',passed:'Passed',failed:'Not passed',archive:'Archived course source (GitHub)',noExam:'No exam for this version yet',invalid:'Exam could not be graded.',legacy:'Earlier result without version evidence',self:'In-app knowledge test'},
+ fr:{history:'Historique des examens',passed:'Réussi',failed:'Non réussi',archive:'Source du cours archivée (GitHub)',noExam:'Aucun examen pour cette version',invalid:'Impossible d’évaluer le test.',legacy:'Ancien résultat sans preuve de version',self:'Test de connaissances dans l’application'}
+ };return all[window.MVA_LOCALES?.getLanguage?.()]||all.de;
+};
+function educationHistoryMarkup(r){
+ const t=educationExamCopy(),results=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
+ const source=educationVersionSource[r.version];
+ return '<section style="margin-top:16px"><h4>'+esc(t.history)+'</h4><p class="tagline">'+esc(t.self)+'</p>'+
+ (results.length?'<ul>'+results.slice().reverse().map(a=>'<li>'+esc(a.examDate)+' · '+esc(a.score)+'% · '+esc(a.passed?t.passed:t.failed)+'</li>').join('')+'</ul>':'<p class="tagline">'+esc(t.noExam)+'</p>')+
+ (db.game.courses?.[r.courseId]?.passed&&!educationAttempts().some(a=>a.courseId===r.courseId&&a.passed)?'<p class="tagline">'+esc(t.legacy)+'</p>':'')+
+ (source?'<a class="tagline" target="_blank" rel="noopener noreferrer" href="https://github.com/AdventureVapor/vaping-adventure-preview/tree/'+source+'">'+esc(t.archive)+'</a>':'')+'</section>';
+}
+// Pure transition: grade exactly (no rounding up to the pass threshold).
+// Existing legacy rewards remain untouched; new attempts never re-award a course.
+function educationApplyAttempt(game,attempt,reward){
+ const previous=game.courses?.[attempt.courseId];
+ const attempts=Array.isArray(game.education?.attempts)?game.education.attempts:[];
+ if(attempts.some(a=>a?.id===attempt.id))return game;
+ const key=attempt.courseId+'@'+attempt.version;
+ const bookings=game.education?.bookings||{};
+ const already=previous?.passed||attempts.some(a=>a?.courseId===attempt.courseId&&a.passed);
+ const earned=attempt.passed&&!already;
+ const saved={...attempt,xpAwarded:earned?reward.xp:0,coinsAwarded:earned?reward.coins:0};
+ const booking=bookings[key]||{courseId:attempt.courseId,version:attempt.version,title:attempt.title,goal:'',exam:'',time:'',bookedAt:attempt.submittedAt,status:'open'};
+ const aggregate={...previous,passed:Boolean(previous?.passed||attempt.passed),score:Math.max(Number(previous?.score)||0,attempt.score),date:previous?.passed?previous.date:attempt.examDate,...(earned?{coins:reward.coins}:{})};
+ return {...game,xp:(Number(game.xp)||0)+saved.xpAwarded,coins:(Number(game.coins)||0)+saved.coinsAwarded,courses:{...game.courses,[attempt.courseId]:aggregate},education:{...game.education,attempts:[...attempts,saved],bookings:{...bookings,[key]:{...booking,status:attempt.passed?'done':booking.status==='open'?'progress':booking.status}}}};
+}
 let educationView='catalog';
 function educationWrite(key,record){
  const old=db.game.education;
@@ -1793,7 +1828,7 @@ function renderMyCourses(v){
  '<div class="formrow"><label>'+esc(t.time)+'<input class="field" type="time" name="time" value="'+esc(r.time||'')+'"></label></div>'+
  '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="submit" class="btn primary">'+esc(t.save)+'</button>'+
  (c?'<button type="button" class="btn soft" data-course="'+esc(c.id)+'">'+esc(t.start)+'</button>':'<p class="tagline">'+esc(t.unavailable)+'</p>')+'</div></form>'+
- (db.game.courses?.[r.courseId]?.passed?'<p class="tagline">'+esc(t.legacy)+'</p>':'')+'</article>';
+ educationHistoryMarkup(r)+'</article>';
  }).join('')+'</div>':'<div class="card">'+esc(t.empty)+'</div>');
  bindGlobal();
  bindEducationTabs(v);
@@ -1826,7 +1861,7 @@ function decorateEducationCatalogue(v){
  bindEducationTabs(v);
 }
 
-function learn(v){if(educationView==='mine'){renderMyCourses(v);return;}let done=Object.values(db.game.courses).filter(c=>c.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=db.game.courses[c.id],lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal();decorateEducationCatalogue(v)}
+function learn(v){if(educationView==='mine'){renderMyCourses(v);return;}let done=courses.filter(c=>educationResult(c)?.passed).length;v.innerHTML=`${header(localeText('page.learn.eyebrow'),localeText('page.learn.title'),localeText('page.learn.description'),'')}<div class="card" style="margin:20px 0"><div class="row"><div><span class="eyebrow">${localeText('learn.progress')}</span><h3 style="font:700 16px Manrope;margin:8px 0">${localeText('learn.passed',{done,total:courses.length})}</h3></div><span class="pill">${db.game.coins||0} COINS</span></div><div class="progress"><i style="width:${done/courses.length*100}%"></i></div></div><div class="grid cards2">${courses.map(c=>{let r=educationResult(c),lessons=courseLessons(c);return `<article class="card course"><span class="pill">${courseLevel(c).toUpperCase()} · ${lessons.length} ${localeText('learn.lessons')}</span><h3 style="font:700 17px Manrope;margin:13px 0 6px">${esc(courseTitle(c))}</h3><p class="subheading">${c.descriptionKey?localeText(c.descriptionKey):c.liquidBoards?esc(c.description):localeText('learn.learnBasics')}</p><div class="tagline" style="margin:12px 0">${r?.passed?localeText('learn.passedLabel',{score:r.score}):localeText('learn.reward',{xp:c.xp,coins:c.coins})}</div><button class="btn soft" data-course="${c.id}">${r?.passed?localeText('learn.viewResult'):localeText('learn.openCourse')} →</button></article>`}).join('')}</div><p class="tagline" style="margin-top:20px">${localeText('learn.disclaimer')}</p>`;bindGlobal();decorateEducationCatalogue(v)}
 function courseView(c){
  if(c.liquidBoards&&window.MVA_LIQUID_LEARNING){
   const view=$('#view');
@@ -1838,7 +1873,7 @@ function courseView(c){
  if(c.id==='cannabis-teillegalisierung'){renderCannabisCourse(c,0);return}
  if(c.id==='mva-first-steps'&&c.richLessons?.length){renderMvaHowtoCourse(c,0);return}
  if(c.id==='nicotine-knowledge'&&courseLessons(c).length===12){renderNicotineCourse(c,0);$('#nicotine-heading')?.focus();return;}
- const old=db.game.courses[c.id],lessons=courseLessons(c),questions=courseQuestions(c);
+ const old=educationResult(c),lessons=courseLessons(c),questions=courseQuestions(c);
  const lessonMarkup=c.richLessons
   ? c.richLessons.map((lesson,i)=>`<section class="edu-lesson"><div class="edu-lesson-head"><span class="edu-lesson-number">0${i+1}</span><h3>${esc(lesson.title)}</h3></div><div class="edu-lesson-content">${lesson.html}</div></section>`).join('')
   : `<h3>${localeText('course.lessonHeading')}</h3><ol class="course-lessons">${lessons.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`;
@@ -1856,11 +1891,13 @@ function courseView(c){
  });
 }
 function saveCourseScore(c,score,total){
- const old=db.game.courses[c.id],pct=Math.round(score/total*100),passed=pct>=80,was=old?.passed;
- if(passed&&!was){db.game.xp=(Number(db.game.xp)||0)+c.xp;db.game.coins=(Number(db.game.coins)||0)+c.coins}
- const bestScore=Math.max(Number(old?.score)||0,pct);
- db.game.courses[c.id]={passed:passed||was,score:bestScore,date:now(),...(old?.passed?{coins:old.coins}:passed?{coins:c.coins}:{})};
- put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
+ const version=educationCourseVersion(c),source=educationVersionSource[version];
+ if(!source||!Number.isInteger(total)||total<=0||!Number.isInteger(score)||score<0||score>total)return toast(educationExamCopy().invalid);
+ const submittedAt=new Date().toISOString(),pct=Math.round(score/total*100),passed=score*100>=80*total;
+ const description=c.descriptionKey?localeText(c.descriptionKey):c.description||'';
+ const attempt={id:id(),courseId:c.id,version,sourceRevision:source,title:courseTitle(c),description,language:window.MVA_LOCALES?.getLanguage?.()||'de',examDate:now(),submittedAt,correct:score,total,score:pct,passed,passThreshold:80,validation:'client'};
+ db.game=educationApplyAttempt(db.game,attempt,{xp:Number(c.xp)||0,coins:Number(c.coins)||0});
+ educationView='mine';put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
 }
 
 const nicotineIllustrations=[
@@ -1888,7 +1925,7 @@ function renderMvaHowtoCourse(c,step){
  const x=copy[lang]||copy.de,lessons=courseLessons(c),questions=courseQuestions(c),total=lessons.length;
  if(!total)return;
  step=Math.max(0,Math.min(step,total));
- const old=db.game.courses[c.id],isQuiz=step===total;
+ const old=educationResult(c),isQuiz=step===total;
  const current=isQuiz?x.quiz:x.lesson+' '+(step+1)+' / '+total;
  const toolbar='<div class="cang-course-toolbar"><button type="button" class="btn soft" id="mva-howto-overview">'+x.overview+'</button><span class="pill">'+current+'</span></div>';
  const progress='<div class="cang-progress" aria-hidden="true"><span style="width:'+((isQuiz?1:(step+1)/total)*100)+'%"></span></div>';
@@ -1951,7 +1988,7 @@ function renderNicotineCourse(c,step){
 const cannabisPanelCache={};
 async function renderCannabisCourse(c,step){
  const v=$('#view');if(!v)return;
- const total=18,questions=courseQuestions(c),old=db.game.courses[c.id],title=courseTitle(c),isQuiz=step===total;
+ const total=18,questions=courseQuestions(c),title=courseTitle(c),isQuiz=step===total;
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const pdfLabels={de:'Originalfolien herunterladen (PDF) · 19 Seiten · 4,8 MB',en:'Download original slides (PDF) · 19 pages · 4.8 MB',fr:'Télécharger les diapositives originales (PDF) · 19 pages · 4,8 Mo'};
  const pdfCredit={de:'Originalausstellung: Oberkircher Hanfmarkt · 25. Oktober 2026',en:'Original exhibition: Oberkircher Hanfmarkt · 25 October 2026',fr:'Exposition originale : Oberkircher Hanfmarkt · 25 octobre 2026'};
@@ -1965,11 +2002,7 @@ async function renderCannabisCourse(c,step){
   $('#cang-quiz-form').onsubmit=e=>{
    e.preventDefault();let score=0;
    for(let i=0;i<questions.length;i++){const a=$('[name="cq'+i+'"]:checked');if(!a)return toast(localeText('course.answerAll'));if(+a.value===questions[i][2])score++}
-   const pct=Math.round(score/questions.length*100),passed=pct>=80,was=old?.passed;
-   if(passed&&!was){db.game.xp=(Number(db.game.xp)||0)+c.xp;db.game.coins=(Number(db.game.coins)||0)+c.coins}
-   const bestScore=Math.max(Number(old?.score)||0,pct);
-   db.game.courses[c.id]={passed:passed||was,score:bestScore,date:now(),...(old?.passed?{coins:old.coins}:passed?{coins:c.coins}:{})};
-   put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
+   saveCourseScore(c,score,questions.length);
   };
   return;
  }
