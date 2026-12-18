@@ -1893,3 +1893,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Abschließende Nutzer-Rückmeldung nach Aufforderung zur erneuten Anmeldung: technischer Testeintrag vorhanden. Gesamtanzahl und anschließende Bereinigung noch separat bestätigen.
 
 - [x] Nutzer bestätigt Löschung des technischen Testeintrags nach erfolgreichem automatischem Wiederanlauf. Gesamtzahl von 13 nach Bereinigung noch zu bestätigen; Gesamtzahl von 14 vor Löschung in diesem Lauf nicht separat bestätigt.
+
+- [x] Abschließende Bestandskontrolle: Nutzer bestätigt nach Löschung wieder 13 Tagebucheinträge. Live-Wiederanlauf einschließlich erneuter Anmeldung und Bereinigung erfolgreich abgeschlossen; kein zusätzlicher Eintrag im abschließenden Bestand. Die Zwischenanzahl 14 wurde für diesen Lauf nicht separat bestätigt. Weitere Tests zu längeren Ausfällen, Sitzungswechseln und konkurrierenden Änderungen bleiben offen.
