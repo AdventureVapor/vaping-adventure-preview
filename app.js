@@ -427,8 +427,17 @@ async function openPreviewCloudRuntime(legacyPayload){
  };
  const adapter=await createCloudDataAccess().openRuntime({
   assertSession,
-  async saveRecovery(desired,previous){
+  retryDelays:[1000,3000,8000,...Array(8).fill(10000)],
+  onRetry(){
+   assertSession();
+   const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
+   setCloudStatus(lang==='en'?'Connection interrupted. Retrying automatically; keep this page open.':lang==='fr'?'Connexion interrompue. Nouvelle tentative automatique ; gardez cette page ouverte.':'Verbindung unterbrochen. Automatischer Wiederholungsversuch – bitte Seite geöffnet lassen.');
+  },
+  async validateLegacy(){
    if(!cloudSnapshotsEqual(await cloudRead(session),legacyPayload))throw Error('Der bisherige Cloud-Spielstand wurde in einer anderen App geändert.');
+   assertSession();
+  },
+  async saveRecovery(desired,previous){
    assertSession();
    const [legacySnapshot,targetSnapshot]=await Promise.all([encryptCloud(previous),encryptCloud(desired)]);
    assertSession();
