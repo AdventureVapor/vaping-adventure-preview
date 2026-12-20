@@ -1919,5 +1919,5 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Vorhandene Kursbuchung, Termine, Lernstatus, versionierte Prüfungen und beide Logo-Pfade im Preview-Quellcode überprüft. Archivierte Kursdateien und Kurskatalog entsprechen Version 0.1.
 - [x] Direkter Zugang zum passenden Zertifikat aus der Prüfungshistorie; nach Namensbestätigung wird die Urkunde unmittelbar angezeigt.
 - [x] Synthetischer Node-Regressionstest: exakte Bestehensgrenze, einmalige XP-/Coins-Vergabe, Schutz alter Belohnungen, Version/Prüfungsdatum/Zertifikatsnummer, Cloud-Codec-Roundtrip und unveränderte Tagebuchdaten.
-- [ ] Mobiler End-to-End-Test, lokales Neuladen und Druckdialog in GitHub CI überprüfen. Lokaler Chromium-Browser in der Entwicklungsumgebung nicht ausführbar.
+- [x] GitHub CI (Run 50629595133): mobiler End-to-End-Test mit Kursbuchung, Prüfung, direktem Zertifikat, simuliertem Druckaufruf und lokalem Neuladen sowie alle bisherigen Mock-/Regressionstests bestanden. Der echte PDF-Druck und die Live-Cloud-Bestätigung sind damit noch nicht nachgewiesen. PR #204 in die Preview übernommen.
 - [ ] Live-Test mit separatem Preview-Testkonto (Cloud-Speichern, Ab-/Anmelden, PDF mit beiden Logos). Keine Produktivdaten verändert.
