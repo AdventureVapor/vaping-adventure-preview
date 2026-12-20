@@ -1,5 +1,20 @@
 # Vaping Adventure – Roadmap
 
+## Community – Kontakte, Nachrichten und späterer Chat (20.12.2026)
+
+**Releaseziel:** Persönliches Nachrichtenpostfach vor dem Release in Preview integrieren und abnehmen; eigenständiger MVA-Chat erst in einem späteren Release (voraussichtlich 1.6 oder 1.7). Produktion und die bestehende Cloud-Speicherung bleiben unverändert.
+
+- [x] Konzept für Kontakte und klassisches Nachrichtenpostfach (Betreff, Eingang/Ausgang, Kontaktanfragen mit gegenseitiger Bestätigung, Sperren, Meldungen, Privatsphäre, offizielle MVA-Nachrichten) vom Projektverantwortlichen freigegeben.
+- [x] Architektur-Vorprüfung: Preview und Hauptversion nutzen dasselbe Supabase-Projekt. Entwicklung und Sicherheitsprüfungen daher zunächst isoliert; Betreiber-Kontaktpostfach strikt getrennt halten.
+- [x] [Freigegebenes Funktionskonzept und technische Umsetzungsschritte](docs/community-nachrichten-konzept.md) dokumentiert.
+- [ ] Separates, versionsgebundenes Datenbankschema, serverseitige Zustandsübergänge und Zugriffsschutz erstellen; keine direkten Schreibrechte auf private Nachrichten. Synthetische Zwei-/Drei-Konten-Tests im isolierten Testprojekt einschließlich Negativtests durchführen.
+- [ ] Kontaktanfrage-Einstellung (Ja/Nein, standardmäßig Nein bis zur ausdrücklichen Wahl), Nickname-Suche, klickbarer Forum-Nickname, beidseitige Kontaktverwaltung, Posteingang/Postausgang und ungelesene Zähler in DE/EN/FR sowie mobil integrieren.
+- [ ] Offizielle MVA-Mitteilungen auch ohne Kontakt oder bei gesperrten Kontaktanfragen empfangen; geschützte Betreiberverwaltung, individuelle/ausgewählte/alle Empfänger, optionale Antwortfreigabe. Keine echten Rundsendungen im Test.
+- [ ] Lesebestätigung optional, E-Mail-Benachrichtigungen freiwillig (Standard aus), Löschung/Blockierung/Meldungen, Ratenlimits, Datenschutz und Aufbewahrung abschließend prüfen. Dateianhänge erst später.
+- [ ] Abnahme in Preview mit unabhängigen Testkonten, Logout/Kontowechsel, Lokalmode, Offlinefehlern und direktem Zugriff; erst danach Produktionsübernahme.
+- [ ] **MVA Chat (1.6/1.7):** eigener Chat für registrierte MVA-Benutzer in der App, getrennt vom asynchronen Postfach. Eigenes Konzept für Echtzeit, private Chats und ggf. Community-Räume, Berechtigungen, Moderation und Datenschutz vor Umsetzung abstimmen.
+
+
 ## Education – Meine Kurse und Zertifikate (18.12.2026)
 - [x] Zertifikatsbereich DE/EN/FR: Ausgabe aus erstem bestandenen versionsgebundenen Versuch; bestätigter Name, unveränderlicher Datenstand, eindeutige ID, Kursquelle, Datum und Ergebnis; keine Mehrfachausstellung pro Version (Commit 83ee593).
 - [x] DIN-A4-Druckansicht (Querformat), PDF über Browser-Druckdialog; fünf isolierte Ausstellungslogiktests bestanden. App-interne, nicht extern verifizierte Lernnachweise.
