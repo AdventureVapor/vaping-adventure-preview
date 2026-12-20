@@ -328,7 +328,7 @@ async function cloudFetch(path,options={},retry=true){
  }
  let body=await res.text(),data=null;
  if(body){try{data=JSON.parse(body)}catch{data={message:body.slice(0,500)}}}
- if(!res.ok)throw Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${res.status})`);
+ if(!res.ok){const error=Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${res.status})`);error.status=res.status;throw error}
  return data;
 }
 // Bindet Datengruppen und Token-Erneuerung an die beim Öffnen aktive Sitzung.
@@ -1048,17 +1048,20 @@ async function flushCloudSave(){
 }
 async function switchLocal(){
  if(storageMode==='local')return true;
- const userId=cloudSession?.userId, key=cloudKey;
- const sameCloudSession=()=>storageMode==='cloud'&&cloudSession?.userId===userId&&cloudKey===key;
+ if(mvaCommunityExit)return false;
+ const session=cloudSession,userId=session?.userId,key=cloudKey;
+ const transition=mvaCommunityBeginExit(session);
+ try{
+ const sameCloudSession=()=>storageMode==='cloud'&&cloudSession===session&&cloudSession?.userId===userId&&cloudKey===key;
  const saved=await flushCloudSave();
  if(!saved)return false;
  // Keep the currently loaded cloud data when switching to local mode.
  // The previous implementation restored the stale localDb object here,
  // which could make newer cloud entries disappear from the active session.
- let localSnapshot, serializedSnapshot, localSaveStage='Vorbereitung der lokalen Sicherung';
+ let localSnapshot, serializedSnapshot, sourceSnapshotForExit, localSaveStage='Vorbereitung der lokalen Sicherung';
  try{
   if(!sameCloudSession())throw Error('Die Cloud-Sitzung hat sich geändert.');
-  const sourceSnapshot=JSON.stringify(db);
+  const sourceSnapshot=JSON.stringify(db);sourceSnapshotForExit=sourceSnapshot;
   const requireCurrentSnapshot=()=>{
    if(!sameCloudSession()||JSON.stringify(db)!==sourceSnapshot)throw Error('Der Cloud-Spielstand hat sich geändert. Bitte den Speicherwechsel erneut starten.');
   };
@@ -1087,13 +1090,21 @@ async function switchLocal(){
   toast('Wechsel zum lokalen Speicher abgebrochen. Schritt: '+localSaveStage+'. '+reason+sizeInfo+(sameCloudSession()?' Du bleibst angemeldet.':''));
   return false;
  }
+ // Local copy has already been written and verified. Do not lose that copy if remote logout fails.
+ if(transition){
+  localDb=localSnapshot;
+  const result=await mvaCommunityConfirmExit(transition);
+  if(result==='cancel'||!sameCloudSession()){toast(mvaCommunitySessionCopy().uncertain);return false}
+  if(JSON.stringify(db)!==sourceSnapshotForExit||cloudSavedRevision<cloudSaveRevision){toast(mvaCommunitySessionCopy().saveChanged);return false}
+ }
  localDb=localSnapshot;
  db=localDb;
  storageMode='local';
  cloudRuntime=null;
  clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudEnvelope=null;cloudPassword='';
- setCloudStatus('Nur auf diesem Gerät');render();toast('Cloud-Spielstand lokal gesichert und aktiviert');
+ setCloudStatus('Nur auf diesem Gerät');render();toast(transition?.result==='local'?mvaCommunitySessionCopy().localOnly:'Cloud-Spielstand lokal gesichert und aktiviert');
  return true;
+ }finally{mvaCommunityFinishExit(transition)}
 }
 function updateNav(){document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));document.querySelector('#diary-count').textContent=db.entries.length;setCloudStatus(storageMode==='cloud'?`Verschlüsselte Cloud · ${cloudSession?.email||''}`:'Nur auf diesem Gerät');updateProfile();mvaCommunityNavigation()}
 function updateProfile(){
@@ -1109,11 +1120,19 @@ function updateProfile(){
   : `<h3 class="profile-title">Dein Profil</h3><div class="profile-name">Gastmodus</div><div class="profile-email">Du bist aktuell nicht mit einem Cloud-Konto angemeldet.</div><div class="profile-state"><i></i> Nur auf diesem Gerät gespeichert</div><div class="profile-actions"><button class="btn primary" data-profile-action="settings">⚙ Einstellungen öffnen</button><button class="btn soft" data-profile-action="backup">Cloud-Konto verbinden →</button></div>`;
 }
 async function logoutProfile(){
+ if(mvaCommunityExit)return;
+ const session=cloudSession,key=cloudKey;
+ const transition=storageMode==='cloud'?mvaCommunityBeginExit(session):null;
+ try{
  if(storageMode==='cloud'){
-  const session=cloudSession,key=cloudKey;
   if(!await flushCloudSave())return;
   if(storageMode!=='cloud'||cloudSession!==session||cloudKey!==key)return;
   if(cloudSavedRevision<cloudSaveRevision){toast('Abmeldung abgebrochen: Änderungen noch nicht bestätigt.');return}
+  if(transition){
+   const snapshot=JSON.stringify(db),result=await mvaCommunityConfirmExit(transition);
+   if(result==='cancel'||storageMode!=='cloud'||cloudSession!==session||cloudKey!==key){toast(mvaCommunitySessionCopy().uncertain);return}
+   if(JSON.stringify(db)!==snapshot||cloudSavedRevision<cloudSaveRevision){toast(mvaCommunitySessionCopy().saveChanged);return}
+  }
   clearTimeout(cloudTimer);cloudTimer=null;
   cloudRuntime=null;cloudEnvelope=null;
   storageMode='local';db=localDb;
@@ -1121,7 +1140,8 @@ async function logoutProfile(){
  }
  clearCloudMediaAccess();cloudSession=null;cloudKey=null;cloudSalt=null;cloudPassword='';
  const menu=$('#profile-menu'),trigger=$('#profile-trigger');if(menu)menu.hidden=true;if(trigger)trigger.setAttribute('aria-expanded','false');
- render();toast('Du wurdest abgemeldet.');
+ render();toast(transition?.result==='confirmed'?mvaCommunitySessionCopy().confirmed:transition?.result==='local'?mvaCommunitySessionCopy().localOnly:'Du wurdest abgemeldet.');
+ }finally{mvaCommunityFinishExit(transition)}
 }
 function go(p){if(p==='communityPrivacy'){mvaCommunityStartTab='privacy';p='community'}page=p;updateNav();render();window.scrollTo(0,0)}
 function getAppSettings(){
