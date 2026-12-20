@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(300)
  print('INITIAL',p.locator('#view h1').inner_text(),p.locator('#diary-count').inner_text(),flush=True)
  def nav(page):
-  p.locator('.sidebar button.nav[data-page="'+page+'"]').first.click(); p.wait_for_timeout(100); p.evaluate('window.scrollTo(0,0)')
+  p.locator('.sidebar [data-page="'+page+'"]').click(); p.wait_for_timeout(100); p.evaluate('window.scrollTo(0,0)')
  def shot(name, selector=None, maxheight=None):
   p.wait_for_timeout(100)
   dest=str(out/(name+'.jpg'))
@@ -50,19 +50,15 @@ with sync_playwright() as pw:
     p.locator(sel).first.click(); return
   p.keyboard.press('Escape')
  nav('home')
- button=p.locator('.home-vaping-stats button[data-home-detail]:visible').filter(has_text=re.compile(r'^\s*1\s*
- if not button.count(): button=p.locator('.home-vaping-stats button[data-home-detail]:visible').first
- button.click();shot('15-druck-pdf','#modal-root .modal');close()
- p.locator('#open-help').click();print('HELP',p.locator('body').inner_text()[-1600:],flush=True)
- shot('16-hilfe','.help-library')
- print('PAGE ERRORS',errors,flush=True)
- browser.close()
-server.shutdown()
-)).first
- if not button.count(): button=p.locator('.home-vaping-stats button.home-vaping-num').first
- button.click();shot('15-druck-pdf','#modal-root .modal');close()
- p.locator('#open-help').click();print('HELP',p.locator('body').inner_text()[-1600:],flush=True)
- shot('16-hilfe','.help-library')
+ try:
+  button=p.locator('button[data-home-detail]:visible').filter(has_text=re.compile('^1$')).first
+  if not button.count(): button=p.locator('button[data-home-detail]:visible').first
+  button.click();shot('15-druck-pdf','#modal-root .modal');close()
+ except Exception as e: print('PRINT ERROR',e,flush=True)
+ try:
+  p.locator('#open-help').click()
+  shot('16-hilfe',None)
+ except Exception as e: print('HELP ERROR',e,flush=True)
  print('PAGE ERRORS',errors,flush=True)
  browser.close()
 server.shutdown()
