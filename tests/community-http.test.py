@@ -210,6 +210,15 @@ def run():
     # Supabase access JWTs can remain valid until expiry; release must address policy.
     print(f"RESULT: {passed} HTTP/Auth checks passed before strict session gate", flush=True)
     check("revoked access token denied immediately after logout", code in (401, 403))
+    revoked_token = tokens["C"]["access_token"]
+    # A fresh login must restore access without resurrecting the old JWT.
+    actor, (code, body) = login("C")
+    check("fresh login after logout works", code == 200 and body.get("user", {}).get("id") == uid("C"))
+    tokens[actor] = body
+    check("fresh session can use community", isinstance(rpc("C", "counts"), dict))
+    code, body = http("/rest/v1/rpc/mva_community", {"p_action": "counts", "p_payload": {}}, revoked_token)
+    check("old token stays rejected after fresh login", code in (401, 403) and body.get("message") == "MVA_AUTH_REQUIRED")
+    check("other authenticated user stays authorized", isinstance(rpc("B", "counts"), dict))
     print(f"RESULT: {passed} HTTP/Auth checks passed including strict session gate", flush=True)
 
 
