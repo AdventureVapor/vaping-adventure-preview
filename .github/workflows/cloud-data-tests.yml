@@ -128,6 +128,8 @@ jobs:
         run: |
           node tests/community-model.test.js
           node tests/community-ui.test.js
+          node tests/community-session-ui.test.js
+          node tests/community-session-browser.test.js
 
       - name: Run Education booking, versioned exam and certificate regression tests
         run: |
