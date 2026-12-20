@@ -121,7 +121,8 @@ function mvaCommunityForumAuthorLabel(row,postType){
  return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
 async function mvaCommunityForumDisplayName(){
- if(!mvaCommunityLiveSigned())return forumAuthor();
+ if(!MVA_COMMUNITY_LIVE_ENABLED)return forumAuthor();
+ if(!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
  const p=await mvaCommunityRpc(cloudSession)('profile');
  if(!p?.nickname)throw Error('MVA_PROFILE_REQUIRED');
  return p.nickname;
