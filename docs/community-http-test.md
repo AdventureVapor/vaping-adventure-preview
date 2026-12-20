@@ -1,5 +1,7 @@
 # MVA Community – echte Auth-/HTTP-Prüfung
 
+> **Nachtrag 20.12.2026:** Die Abmeldelücke auf Datenbankseite wurde im isolierten Testprojekt durch die aktive Sitzungsbindung behoben. Der gezielte echte HTTP-Test mit zwei Sessions (lokaler Auth-Logout) ist erfolgreich; der alte Token wird mit HTTP 403 abgewiesen. Aktuelle Details und verbleibende App-Freigabesperre: [Sitzungsbindung 0.2](community-session-security.md). Die nachfolgende Dokumentation beschreibt den ursprünglichen Befund vor dem Fix.
+
 **20.12.2026 · ausschließlich MVA Migration Test.** Nicht für die gemeinsam verwendete Produktionsdatenbank ausführen. Der Live-Schalter der öffentlichen Preview bleibt aus. Die vorhandene Demo bleibt unverändert.
 
 ## Verfahren
