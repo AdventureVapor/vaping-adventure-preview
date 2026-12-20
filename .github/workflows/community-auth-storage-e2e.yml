@@ -57,6 +57,7 @@ jobs:
             -f supabase/community-drafts/20261220153013_mva_community_foundation.sql \
             -f supabase/community-drafts/20261220182055_mva_community_active_session.sql \
             -f supabase/community-drafts/20261220185500_mva_community_forum_author.sql \
+            -f supabase/community-drafts/forum-identity-guard-draft.sql \
             -c "NOTIFY pgrst, 'reload schema';"
       - name: Install Chromium and start local web server
         run: |

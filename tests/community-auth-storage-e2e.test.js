@@ -107,7 +107,7 @@ async function mobileLayout(p){
 }
 async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_community',{token,method:'POST',body:{p_action:action,p_payload:payload}})}
 (async()=>{
- const A=await user('Browser-Test-A'),B=await user('Browser-Test-B');
+ const A=await user('Browser-Test-A'),B=await user('Browser-Test-B'),C=await user('Browser-Test-C');
  const browser=await chromium.launch({headless:true});const a=await context(browser),b=await context(browser,true),guest=await context(browser,true),p=a.page,q=b.page,g=guest.page;
  try{
   await Promise.all([p.goto(origin+'/index.html?page=backup'),q.goto(origin+'/index.html?page=backup')]);
@@ -137,6 +137,22 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   await q.locator('.mobile-nav [data-page="more"]').click();await q.locator('#view [data-page="community"]').click();await settled(q);
   ok(await mobileLayout(q),'390px mobile navigation and mailbox fit; tab touch targets at least 44px');
   await privacy(p,A,false);await privacy(q,B,true);
+  // Direct API clients cannot choose a false nick, reassign authorship or self-approve.
+  const forgedTitle='Synthetic direct API '+randomUUID();
+  await required('/rest/v1/mva_forum_topics',{token:bToken,method:'POST',body:{author_id:B.id,display_name:'MVA System',category:'general',title:forgedTitle,body:'Synthetic forged name test',status:'pending'}});
+  const forgedRows=await required('/rest/v1/mva_forum_topics?select=id,author_id,status,display_name,body&author_id=eq.'+B.id,{token:bToken});
+  const forged=forgedRows[0];
+  ok(forgedRows.length===1&&forged.author_id===B.id&&forged.display_name===B.name&&forged.status==='pending','server replaces a forged direct-API topic nickname with the verified profile nickname');
+  const foreignAuthor=await request('/rest/v1/mva_forum_topics',{token:bToken,method:'POST',body:{author_id:A.id,display_name:A.name,category:'general',title:'Synthetic foreign author',body:'Synthetic',status:'pending'}});
+  ok(!foreignAuthor.ok,'direct API cannot submit a topic as another account');
+  const forgedPatch=await request('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:bToken,method:'PATCH',body:{display_name:A.name}});
+  const reassignment=await request('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:bToken,method:'PATCH',body:{author_id:A.id}});
+  ok(!forgedPatch.ok&&!reassignment.ok,'direct API cannot overwrite a topic nickname or author_id');
+  const selfApprove=await request('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:bToken,method:'PATCH',body:{status:'approved'}});
+  ok(!selfApprove.ok,'ordinary author cannot self-approve a pending forum topic');
+  await required('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:bToken,method:'PATCH',body:{body:'Updated pending synthetic content'}});
+  const edited=await required('/rest/v1/mva_forum_topics?select=id,body,display_name,status&id=eq.'+forged.id,{token:bToken});
+  ok(edited[0].body==='Updated pending synthetic content'&&edited[0].display_name===B.name&&edited[0].status==='pending','legitimate edit keeps original verified nickname and moderation state');
   // Real forum creation under the verified Community nickname; moderation stays separate.
   await forumList(p);await p.locator('#forum-new-topic').click();
   const forumTitle='Synthetic forum '+randomUUID();
@@ -156,6 +172,11 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const anonymous=await rpc(anon,'forum_author',{post_type:'topic',post_id:topic.id});
   ok(!malformed.ok&&!anonymous.ok,'malformed and anonymous direct lookups rejected');
   await required('/rest/v1/mva_forum_topics?id=eq.'+topic.id,{method:'PATCH',body:{status:'approved'}});
+  const publicRead=await required('/rest/v1/mva_forum_topics?select=id,display_name,status&id=eq.'+topic.id,{token:anon});
+  const privateCol=await request('/rest/v1/mva_forum_topics?select=id,author_id&id=eq.'+topic.id,{token:anon});
+  const wildcard=await request('/rest/v1/mva_forum_topics?select=*&id=eq.'+topic.id,{token:anon});
+  const authorFilter=await request('/rest/v1/mva_forum_topics?select=id&author_id=eq.'+A.id,{token:anon});
+  ok(publicRead.length===1&&!Object.hasOwn(publicRead[0],'author_id')&&!privateCol.ok&&!wildcard.ok&&!authorFilter.ok,'public approved posts readable by explicit fields; guests cannot read or filter by Auth author UUID');
   await openTopic(q,topic.id);
   const topicLink=q.locator('.forum-topic-detail [data-community-forum-post]');
   ok(await topicLink.textContent()===A.name&&(await topicLink.getAttribute('data-community-forum-post'))===topic.id,'mobile forum links published post, not Auth user ID');
@@ -163,6 +184,14 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   ok(await root(q).locator('.mva-community-person strong').textContent()===A.name&&await act(q,'request').count()===0,'forum author opt-out disables incoming request');
   ok(await mobileLayout(q),'mobile contact view fits without horizontal overflow');
   await openTopic(q,topic.id);
+  await required('/rest/v1/mva_forum_replies',{token:bToken,method:'POST',body:{author_id:B.id,display_name:'MVA System',topic_id:topic.id,body:'Synthetic direct reply nickname test',status:'pending'}});
+  const forgedReplies=await required('/rest/v1/mva_forum_replies?select=id,display_name,author_id,status&topic_id=eq.'+topic.id,{token:bToken});
+  const forgedReply=forgedReplies[0];
+  ok(forgedReplies.length===1&&forgedReply.display_name===B.name&&forgedReply.author_id===B.id,'server replaces forged direct-API reply nickname');
+  const replyPatch=await request('/rest/v1/mva_forum_replies?id=eq.'+forgedReply.id,{token:bToken,method:'PATCH',body:{display_name:A.name}});
+  const replyAuthor=await request('/rest/v1/mva_forum_replies?id=eq.'+forgedReply.id,{token:bToken,method:'PATCH',body:{author_id:A.id}});
+  ok(!replyPatch.ok&&!replyAuthor.ok,'reply authorship and display name cannot be changed through API');
+  await required('/rest/v1/mva_forum_replies?id=eq.'+forgedReply.id,{method:'DELETE'});
   await q.locator('#forum-reply-body').fill('Synthetic reply for contact integration');await q.locator('#forum-reply-form button[type=submit]').click();
   await q.waitForFunction(()=>document.querySelector('#forum-reply-feedback')?.textContent.includes('Freigabe'));
   const replies=await required('/rest/v1/mva_forum_replies?select=id,author_id,status,display_name&topic_id=eq.'+topic.id);
@@ -182,6 +211,29 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   await g.goto(origin+'/index.html?page=forum');await g.locator('.forum-category-section').first().waitFor();
   await openTopic(g,topic.id);
   ok(await g.locator('[data-community-forum-post]').count()===0,'guest has no Forum contact links');
+  const publicReplies=await required('/rest/v1/mva_forum_replies?select=id,display_name,body&topic_id=eq.'+topic.id,{token:anon});
+  const replyPrivate=await request('/rest/v1/mva_forum_replies?select=author_id&id=eq.'+reply.id,{token:anon});
+  ok(publicReplies.length===1&&publicReplies[0].id===reply.id&&!replyPrivate.ok,'guest can read approved reply text but not its internal author UUID');
+  // New registered users without a Community profile are guided to choose their nickname.
+  await login(g,C,{fresh:true});const cToken=await g.evaluate(()=>cloudSession.token);await openTopic(g,topic.id);
+  ok(await g.locator('#forum-profile-setup').isVisible()&&await g.locator('#forum-new-topic').count()===0&&await g.locator('#forum-reply-form').count()===0,'registered user without a profile sees nickname setup instead of posting forms');
+  const missingProfile=await request('/rest/v1/mva_forum_topics',{token:cToken,method:'POST',body:{author_id:C.id,display_name:'Made up name',category:'general',title:'No profile',body:'Synthetic',status:'pending'}});
+  ok(!missingProfile.ok&&String(missingProfile.data?.message||'').includes('MVA_PROFILE_REQUIRED'),'direct forum submission without verified profile is denied');
+  await g.locator('#forum-profile-setup').click();await settled(g);
+  ok(await root(g).locator('#mva-community-privacy').isVisible(),'nickname setup opens actual Community privacy form');
+  await privacy(g,C,false);
+  // A stale moderator JWT must not grant privileges after server-side role removal.
+  await required('/auth/v1/admin/users/'+C.id,{method:'PUT',body:{app_metadata:{forum_role:'moderator'}}});
+  const mod=await required('/auth/v1/token?grant_type=password',{token:anon,method:'POST',body:{email:C.email,password:C.password}});
+  await required('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:mod.access_token,method:'PATCH',body:{status:'approved'}});
+  const moderated=await required('/rest/v1/mva_forum_topics?select=status,display_name&id=eq.'+forged.id,{token:mod.access_token});
+  ok(moderated[0].status==='approved'&&moderated[0].display_name==='Browser-Test-B','current moderator can approve without changing the historical author nickname');
+  await required('/auth/v1/admin/users/'+C.id,{method:'PUT',body:{app_metadata:{forum_role:null}}});
+  const revokedMod=await request('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{token:mod.access_token,method:'PATCH',body:{status:'rejected'}});
+  ok(!revokedMod.ok&&String(revokedMod.data?.message||'').includes('MVA_FORUM_MODERATION_REQUIRED'),'stale moderator role in a valid JWT cannot moderate after server-side role removal');
+  await required('/auth/v1/logout?scope=local',{token:mod.access_token,method:'POST',body:{}});
+  await required('/rest/v1/mva_forum_topics?id=eq.'+forged.id,{method:'DELETE'});
+  await logout(g);
   await act(p,'request').click();await settled(p);
   ok(await act(p,'withdraw').count()===1&&await act(p,'compose-to').count()===0,'forum view refresh keeps the exact pending contact after rename');
   await tab(p,'outgoing').click();await settled(p);
@@ -256,6 +308,8 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   ok(!(await rpc(oldB,'counts')).ok,'synthetic unconfirmed session is actually revoked in cleanup');
   // Further negative direct lookups after an actual revoked session.
   ok(!(await rpc(oldB,'forum_author',{post_type:'topic',post_id:topic.id})).ok,'forum author RPC rejects revoked JWT');
+  const revokedWrite=await request('/rest/v1/mva_forum_topics',{token:oldB,method:'POST',body:{author_id:B.id,display_name:B.name,category:'general',title:'Revoked',body:'Synthetic',status:'pending'}});
+  ok(!revokedWrite.ok&&String(revokedWrite.data?.message||'').includes('MVA_AUTH_REQUIRED'),'revoked but not yet expired Auth JWT cannot write to Forum');
   console.log('RESULT: '+checks+' true Auth / encrypted storage / Community / Forum / offline browser checks passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exit(1)});
