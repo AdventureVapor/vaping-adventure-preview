@@ -1785,11 +1785,13 @@ const educationExamCopy=()=>{
 };
 function educationHistoryMarkup(r){
  const t=educationExamCopy(),results=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
- const source=educationVersionSource[r.version];
+ const source=educationVersionSource[r.version],cert=educationCertificates().find(c=>c.courseId===r.courseId&&c.version===r.version);
+ const eligible=educationEligibleAttempts(results).length>0,ct=educationCertificateCopy();
+ const certificateAction=cert||eligible?'<div style="margin-top:12px"><button type="button" class="btn primary" data-edu-certificate-course="'+esc(r.courseId+'@'+r.version)+'">'+esc(cert?ct.view:ct.issue)+'</button></div>':'';
  return '<section style="margin-top:16px"><h4>'+esc(t.history)+'</h4><p class="tagline">'+esc(t.self)+'</p>'+
  (results.length?'<ul>'+results.slice().reverse().map(a=>'<li>'+esc(a.examDate)+' · '+esc(a.score)+'% · '+esc(a.passed?t.passed:t.failed)+'</li>').join('')+'</ul>':'<p class="tagline">'+esc(t.noExam)+'</p>')+
  (db.game.courses?.[r.courseId]?.passed&&!educationAttempts().some(a=>a.courseId===r.courseId&&a.passed)?'<p class="tagline">'+esc(t.legacy)+'</p>':'')+
- (source?'<a class="tagline" target="_blank" rel="noopener noreferrer" href="https://github.com/AdventureVapor/vaping-adventure-preview/tree/'+source+'">'+esc(t.archive)+'</a>':'')+'</section>';
+ (source?'<a class="tagline" target="_blank" rel="noopener noreferrer" href="https://github.com/AdventureVapor/vaping-adventure-preview/tree/'+source+'">'+esc(t.archive)+'</a>':'')+certificateAction+'</section>';
 }
 // Pure transition: grade exactly (no rounding up to the pass threshold).
 // Existing legacy rewards remain untouched; new attempts never re-award a course.
@@ -1865,23 +1867,40 @@ function educationPrintCertificate(c){
  const print=()=>{try{window.print()}catch(e){cleanup();toast(t.error)}};
  const images=[...report.querySelectorAll('img')];let printed=false;const ready=()=>{if(printed)return;printed=true;print()};const pending=images.filter(img=>!img.complete);if(!pending.length)ready();else {Promise.all(pending.map(img=>new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});if(img.complete)resolve()}))).then(ready);setTimeout(ready,2500);}
 }
+let educationCertificateFocusKey='';
+function showEducationCertificate(v,c){
+ const target=v.querySelector('#edu-certificate-preview');if(!target)return;
+ target.innerHTML=educationCertificateMarkup(c);educationBindLogo(target);target.scrollIntoView({block:'start'});
+}
 function renderEducationCertificates(v){
  const t=educationCertificateCopy(),certs=educationCertificates(),eligible=educationEligibleAttempts(educationAttempts()),pending=eligible.filter(a=>!certs.some(c=>c.courseId===a.courseId&&c.version===a.version));
  const reg=storageMode==='cloud'?cloudSession?.registrationData:null;
  const defaultName=[reg?.firstName,reg?.lastName].filter(Boolean).join(' ');
  v.innerHTML=header(localeText('page.learn.eyebrow'),t.tab,t.intro,'')+educationNavMarkup('certificates')+
  '<p class="tagline">'+esc(t.hint)+'</p>'+
- (pending.length?'<div class="grid cards2">'+pending.map(a=>'<article class="card"><h3>'+esc(a.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(a.version)+' · '+esc(a.examDate)+' · '+esc(a.score)+'%</p><form data-edu-issue="'+esc(a.id)+'"><label class="field-label">'+esc(t.name)+'<input class="field" name="name" required maxlength="180" value="'+esc(defaultName)+'"></label><button class="btn primary" type="submit">'+esc(t.issue)+'</button></form></article>').join('')+'</div>':'')+
- (certs.length?'<div class="grid cards2">'+certs.map(c=>'<div class="card"><h3>'+esc(c.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(c.version)+' · '+esc(c.name)+' · '+esc(c.examDate)+'</p><button class="btn soft" type="button" data-edu-cert="'+esc(c.id)+'">'+esc(t.view)+'</button> <button class="btn primary" type="button" data-edu-print="'+esc(c.id)+'">'+esc(t.print)+'</button></div>').join('')+'</div>':'')+
+ (pending.length?'<div class="grid cards2">'+pending.map(a=>'<article class="card" data-edu-certificate-key="'+esc(a.courseId+'@'+a.version)+'"><h3>'+esc(a.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(a.version)+' · '+esc(a.examDate)+' · '+esc(a.score)+'%</p><form data-edu-issue="'+esc(a.id)+'"><label class="field-label">'+esc(t.name)+'<input class="field" name="name" required maxlength="180" value="'+esc(defaultName)+'"></label><button class="btn primary" type="submit">'+esc(t.issue)+'</button></form></article>').join('')+'</div>':'')+
+ (certs.length?'<div class="grid cards2">'+certs.map(c=>'<div class="card" data-edu-certificate-key="'+esc(c.courseId+'@'+c.version)+'"><h3>'+esc(c.title)+'</h3><p class="tagline">'+esc(t.version)+' '+esc(c.version)+' · '+esc(c.name)+' · '+esc(c.examDate)+'</p><button class="btn soft" type="button" data-edu-cert="'+esc(c.id)+'">'+esc(t.view)+'</button> <button class="btn primary" type="button" data-edu-print="'+esc(c.id)+'">'+esc(t.print)+'</button></div>').join('')+'</div>':'')+
  (!pending.length&&!certs.length?'<div class="card">'+esc(t.empty)+'</div>':'')+'<div id="edu-certificate-preview" style="margin-top:20px"></div>';
  bindGlobal();bindEducationTabs(v);
  v.querySelectorAll('[data-edu-issue]').forEach(form=>form.onsubmit=e=>{
  e.preventDefault();const name=String(new FormData(form).get('name')||'').trim();
  const next=educationIssueRecord(db.game,form.dataset.eduIssue,name,new Date().toISOString());
- if(next===db.game){toast(t.invalid);return}db.game=next;put();render();
+ if(next===db.game){toast(t.invalid);return}
+  const issued=next.education.certificates.find(c=>c.attemptId===form.dataset.eduIssue);
+  educationCertificateFocusKey=issued?issued.courseId+'@'+issued.version:'';
+  db.game=next;put();render();
  });
- v.querySelectorAll('[data-edu-cert]').forEach(b=>b.onclick=()=>{const c=educationCertificates().find(x=>x.id===b.dataset.eduCert);if(!c)return;const target=v.querySelector('#edu-certificate-preview');target.innerHTML=educationCertificateMarkup(c);educationBindLogo(target);target.scrollIntoView({block:'start'});});
+ v.querySelectorAll('[data-edu-cert]').forEach(b=>b.onclick=()=>{const c=educationCertificates().find(x=>x.id===b.dataset.eduCert);if(c)showEducationCertificate(v,c);});
  v.querySelectorAll('[data-edu-print]').forEach(b=>b.onclick=()=>{const c=educationCertificates().find(x=>x.id===b.dataset.eduPrint);if(c)educationPrintCertificate(c)});
+ const focusKey=educationCertificateFocusKey;educationCertificateFocusKey='';
+ if(focusKey){
+  const cert=certs.find(c=>c.courseId+'@'+c.version===focusKey);
+  if(cert)showEducationCertificate(v,cert);
+  else{
+   const card=[...v.querySelectorAll('[data-edu-certificate-key]')].find(x=>x.dataset.eduCertificateKey===focusKey);
+   if(card){card.scrollIntoView({block:'start'});card.querySelector('input[name="name"]')?.focus({preventScroll:true});}
+  }
+ }
 }
 let educationView='catalog';
 function educationWrite(key,record){
@@ -1909,6 +1928,7 @@ function renderMyCourses(v){
  }).join('')+'</div>':'<div class="card">'+esc(t.empty)+'</div>');
  bindGlobal();
  bindEducationTabs(v);
+ v.querySelectorAll('[data-edu-certificate-course]').forEach(b=>b.onclick=()=>{educationCertificateFocusKey=b.dataset.eduCertificateCourse;educationView='certificates';render()});
  v.querySelectorAll('[data-edu-plan]').forEach(form=>form.onsubmit=e=>{
  e.preventDefault();
  const key=form.dataset.eduPlan,record=educationBookings()[key];if(!record)return;
@@ -1930,7 +1950,7 @@ function decorateEducationCatalogue(v){
  const c=courses.find(x=>x.id===b.dataset.course);if(!c)return;
  const key=educationBookingKey(c),card=b.closest('article');if(!card)return;
  const version=document.createElement('p');version.className='tagline';version.textContent=t.version+' '+educationCourseVersion(c);card.insertBefore(version,b);
- const book=document.createElement('button');book.type='button';book.className='btn soft';book.style.margin='6px 6px 0 0';
+ const book=document.createElement('button');book.type='button';book.dataset.eduBook=key;book.className='btn soft';book.style.margin='6px 6px 0 0';
  book.textContent=bookings[key]?t.booked+' · '+t.mine:t.book;
  book.onclick=()=>{if(!educationBookings()[key])educationWrite(key,{courseId:c.id,version:educationCourseVersion(c),title:courseTitle(c),status:'open',goal:'',exam:'',time:'',bookedAt:new Date().toISOString()});educationView='mine';render()};
  b.after(book);

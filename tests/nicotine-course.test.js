@@ -39,7 +39,7 @@ const { chromium } = require('playwright');
     }
     await page.locator('#nicotine-quiz button[type="submit"]').click();
     await course.waitFor();
-    assert.match(await course.locator('..').textContent(), /100\s*%/);
+    assert.match(await course.locator('xpath=ancestor::article[1]').textContent(), /100\s*%/);
     await course.click();
     await page.locator('#nicotine-overview').click();
     assert(await course.isVisible());

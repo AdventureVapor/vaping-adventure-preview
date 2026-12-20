@@ -1913,3 +1913,11 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Nutzer bestätigt Löschung des technischen Testeintrags nach erfolgreichem automatischem Wiederanlauf. Gesamtzahl von 13 nach Bereinigung noch zu bestätigen; Gesamtzahl von 14 vor Löschung in diesem Lauf nicht separat bestätigt.
 
 - [x] Abschließende Bestandskontrolle: Nutzer bestätigt nach Löschung wieder 13 Tagebucheinträge. Live-Wiederanlauf einschließlich erneuter Anmeldung und Bereinigung erfolgreich abgeschlossen; kein zusätzlicher Eintrag im abschließenden Bestand. Die Zwischenanzahl 14 wurde für diesen Lauf nicht separat bestätigt. Weitere Tests zu längeren Ausfällen, Sitzungswechseln und konkurrierenden Änderungen bleiben offen.
+
+
+## 20.12.2026 – MVA Education: Abschlussprüfung und Zertifikat
+- [x] Vorhandene Kursbuchung, Termine, Lernstatus, versionierte Prüfungen und beide Logo-Pfade im Preview-Quellcode überprüft. Archivierte Kursdateien und Kurskatalog entsprechen Version 0.1.
+- [x] Direkter Zugang zum passenden Zertifikat aus der Prüfungshistorie; nach Namensbestätigung wird die Urkunde unmittelbar angezeigt.
+- [x] Synthetischer Node-Regressionstest: exakte Bestehensgrenze, einmalige XP-/Coins-Vergabe, Schutz alter Belohnungen, Version/Prüfungsdatum/Zertifikatsnummer, Cloud-Codec-Roundtrip und unveränderte Tagebuchdaten.
+- [ ] Mobiler End-to-End-Test, lokales Neuladen und Druckdialog in GitHub CI überprüfen. Lokaler Chromium-Browser in der Entwicklungsumgebung nicht ausführbar.
+- [ ] Live-Test mit separatem Preview-Testkonto (Cloud-Speichern, Ab-/Anmelden, PDF mit beiden Logos). Keine Produktivdaten verändert.
