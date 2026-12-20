@@ -28,7 +28,8 @@ jobs:
           node-version: 20
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
+          github-token: ${{ github.token }}
       - name: Start disposable local Supabase (no remote project)
         run: |
           mkdir -p "$RUNNER_TEMP/mva-ci-stack"
