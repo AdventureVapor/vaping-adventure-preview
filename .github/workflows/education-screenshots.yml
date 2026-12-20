@@ -1,0 +1,29 @@
+name: Education screenshot fixture
+on:
+  push:
+    branches: [education-screenshots-20261220]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.52.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Fetch public MVA logo
+        run: curl -fsSL https://raw.githubusercontent.com/AdventureVapor/vaping-adventure/main/Bilder/logo.png -o Bilder/logo.png
+      - run: python tests/capture-education-screenshots.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: education-screenshots
+          path: Bilder/education-howto/*.jpg
+          if-no-files-found: error
+          retention-days: 7
