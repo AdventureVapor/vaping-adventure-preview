@@ -1,11 +1,13 @@
 # MVA Community – Datenbankgrundlage 0.1
 
+> **Nachtrag 20.12.2026:** Die zweite Migration zur aktiven Sitzungsprüfung ist im getrennten Testprojekt angewendet. Das aktualisierte SQL-Testskript setzt beide Migrationen voraus und enthält 100 statt 89 Prüfungen. [Aktueller Sitzungsstand und Freigabesperre](community-session-security.md). Die nachfolgende Beschreibung dokumentiert die ursprüngliche Datenbankgrundlage 0.1.
+
 **Stand 20.12.2026 – im isolierten Projekt MVA Migration Test angewendet und SQL-geprüft. Nicht für reguläre Benutzer freigegeben.** Das Hauptprojekt und die Datenbank der laufenden Preview wurden nicht verändert. Das Betreiber-Kontaktpostfach bleibt separat.
 
 ## Dateien
 
 - [Geprüfte SQL-Grundlage](../supabase/community-drafts/20261220153013_mva_community_foundation.sql) – entspricht der im Testprojekt angewendeten Migration `20261220153013` / `mva_community_foundation`. Absichtlich außerhalb des automatisch erkennbaren Verzeichnisses `supabase/migrations`, um eine versehentliche produktive Ausführung zu vermeiden.
-- [89 reproduzierbare SQL-Sicherheitsprüfungen](../tests/sql/mva-community-foundation.test.sql) – ausschließlich im isolierten Testprojekt oder einem lokalen, passenden Test-Supabase mit Auth-Rollen ausführen. Transaktion mit Rollback; synthetische Auth-Konten und Nachrichten werden nicht dauerhaft angelegt.
+- [Aktuelles SQL-Sicherheitsprüfskript (100 Checks; ursprünglich 89)](../tests/sql/mva-community-foundation.test.sql) – ausschließlich im isolierten Testprojekt oder einem lokalen, passenden Test-Supabase mit Auth-Rollen ausführen. Transaktion mit Rollback; synthetische Auth-Konten und Nachrichten werden nicht dauerhaft angelegt.
 - [Freigegebenes Konzept 0.3](community-nachrichten-konzept.md).
 - [Roadmap](../roadmap.md).
 
