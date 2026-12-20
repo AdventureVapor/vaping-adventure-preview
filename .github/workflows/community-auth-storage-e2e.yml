@@ -1,0 +1,69 @@
+name: Community real Auth and encrypted storage browser test
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/community-auth-storage-e2e.yml'
+      - 'tests/community-auth-storage-e2e.test.js'
+      - 'tests/sql/mva-community-ci-storage.sql'
+      - 'supabase/community-drafts/**'
+      - 'supabase/migrations/**'
+      - 'cloud-*.js'
+      - 'community*.js'
+      - 'app.js'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-real-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable local Supabase (no remote project)
+        run: |
+          mkdir -p "$RUNNER_TEMP/mva-ci-stack"
+          cd "$RUNNER_TEMP/mva-ci-stack"
+          supabase init
+          supabase start -x studio,edge-runtime,storage-api,realtime,imgproxy,logflare,vector,supavisor,postgres-meta,mailpit
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Load only isolated fixtures and reviewed migrations
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/mva-ci-stack"
+          eval "$(supabase status -o env)"
+          [[ "$API_URL" == "http://127.0.0.1:54321" ]]
+          [[ "$DB_URL" == *"@127.0.0.1:54322/postgres" ]]
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          printf 'MVA_CI_ANON=%s\nMVA_CI_SERVICE=%s\n' "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 \
+            -f tests/sql/mva-community-ci-storage.sql \
+            -f supabase/migrations/202612030001_guard_mva_legacy_writes.sql \
+            -f supabase/community-drafts/20261220153013_mva_community_foundation.sql \
+            -f supabase/community-drafts/20261220182055_mva_community_active_session.sql \
+            -c "NOTIFY pgrst, 'reload schema';"
+      - name: Install Chromium and start local web server
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/mva-ci-static.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/index.html >/dev/null && break; sleep 1; done
+      - name: Run real Auth + encrypted diary + Community checks
+        run: node tests/community-auth-storage-e2e.test.js
+      - name: Stop and discard disposable backend
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/mva-ci-stack/supabase" ]; then
+            cd "$RUNNER_TEMP/mva-ci-stack"
+            supabase stop --no-backup
+          fi
