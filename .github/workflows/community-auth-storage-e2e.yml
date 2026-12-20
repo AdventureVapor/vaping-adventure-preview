@@ -9,6 +9,7 @@ on:
       - 'supabase/community-drafts/**'
       - 'supabase/forum_schema.sql'
       - 'community.css'
+      - 'style.css'
       - 'supabase/migrations/**'
       - 'cloud-*.js'
       - 'community*.js'
