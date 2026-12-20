@@ -124,12 +124,12 @@ jobs:
           node tests/liquid-learning.test.js
           node tests/liquid-course-ui.test.js
 
-      - name: Run Education booking, versioned exam and certificate regression tests
-        run: |
-          node tests/education-model.test.js
-          node tests/education-ui.test.js
-
       - name: Run Community demo model and browser regression tests
         run: |
           node tests/community-model.test.js
           node tests/community-ui.test.js
+
+      - name: Run Education booking, versioned exam and certificate regression tests
+        run: |
+          node tests/education-model.test.js
+          node tests/education-ui.test.js

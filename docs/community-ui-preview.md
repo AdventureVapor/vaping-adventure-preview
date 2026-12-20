@@ -27,7 +27,7 @@
 
 - JavaScript-Syntax für alle geänderten Module und `app.js` lokal geprüft.
 - 39/39 isolierte Demo-Modelltests bestanden (`tests/community-model.test.js`).
-- Lokaler Chromium-Launcher war vorhanden, jedoch fehlte der eigentliche Browser-Binary. Daher ergänzter Browser-Regressionslauf im bestehenden GitHub Actions Workflow: Desktop/Mobil, deutsch/englisch/französisch, offizielle Nachrichten, Kontaktstatus, Privatsphäre, HTML-Escaping und keine Cloud-/Backup-Speicherung der Demo. Ergebnis separat nach CI dokumentieren.
+- Lokaler Chromium-Launcher war vorhanden, jedoch fehlte der eigentliche Browser-Binary. Daher ergänzter Browser-Regressionslauf im bestehenden GitHub Actions Workflow: Desktop/Mobil, deutsch/englisch/französisch, offizielle Nachrichten, Kontaktstatus, Privatsphäre, HTML-Escaping und keine Cloud-/Backup-Speicherung der Demo. Der erste CI-Lauf meldete einen veralteten Education-Testwert (0.2 inzwischen veröffentlicht); die Education-Implementierung war bytegleich. Nur der Testwert wurde auf eine unveröffentlichte Version 99.99 geändert; erneuter CI-Lauf ausstehend.
 - Datenbankgrundlage 89/89 SQL-Prüfungen im getrennten Testprojekt (siehe [Datenbankstand](community-datenbank-stand.md)); das ist keine Prüfung des realen HTTP-Frontends.
 
 **Nächster Schritt:** Browser-Demo abnehmen; echte Auth-/REST-Anbindung mit dedizierten Konten im Testprojekt erproben, ohne das gemeinsam genutzte Produktivprojekt zu verändern. Erst nach erfolgreicher Sicherheitsabnahme den Live-Schalter kontrolliert aktivieren.

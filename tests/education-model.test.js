@@ -69,9 +69,9 @@ run('db.game.courses.legacy={passed:true,score:100}; saveCourseScore({id:"legacy
 assert.equal(context.db.game.xp, 35);
 assert.equal(context.db.game.coins, 28);
 assert.equal(run('educationEligibleAttempts(educationAttempts()).length'), 2);
-// Unknown version must not be assigned the archived 0.1 source or rewarded.
+// An unpublished version must not be assigned an archived source or rewarded. Version 0.2 is now published.
 const prior = JSON.stringify(context.db.game);
-run('saveCourseScore({...testCourse,version:"0.2"},1,1)');
+run('saveCourseScore({...testCourse,version:"99.99"},1,1)');
 assert.equal(JSON.stringify(context.db.game), prior);
 assert.equal(context.db.entries[0].id, 'unchanged-entry');
 assert.deepEqual(context.db.game.quests, ['unchanged-quest']);
