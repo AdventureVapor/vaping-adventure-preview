@@ -1921,3 +1921,12 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Synthetischer Node-Regressionstest: exakte Bestehensgrenze, einmalige XP-/Coins-Vergabe, Schutz alter Belohnungen, Version/Prüfungsdatum/Zertifikatsnummer, Cloud-Codec-Roundtrip und unveränderte Tagebuchdaten.
 - [x] GitHub CI (Run 50629595133): mobiler End-to-End-Test mit Kursbuchung, Prüfung, direktem Zertifikat, simuliertem Druckaufruf und lokalem Neuladen sowie alle bisherigen Mock-/Regressionstests bestanden. Der echte PDF-Druck und die Live-Cloud-Bestätigung sind damit noch nicht nachgewiesen. PR #204 in die Preview übernommen.
 - [ ] Live-Test mit separatem Preview-Testkonto (Cloud-Speichern, Ab-/Anmelden, PDF mit beiden Logos). Keine Produktivdaten verändert.
+
+
+## 20.12.2026 – Education „Meine Kurse“: Tabelle und Lernfortschritt
+- [x] Bearbeitbare Tabelle mit den fünf Spalten Kurs, Fortschritt, Kurs fertigstellen bis, Prüfungstermin, Notizen; mobil horizontal scrollbar.
+- [x] Anklicken der Felder öffnet den Editor; Termine inklusive Uhrzeit und Notizen nachträglich änderbar. Lernstatus, Prüfungshistorie und Urkundenzugang bleiben beim Kurs erhalten.
+- [x] Inhaltsangabe aus den tatsächlich vorhandenen Lektionen/Tafeln; jede Lektion einzeln als bearbeitet markierbar. Fortschritt = bearbeitete Kapitel / Kapitel gesamt × 100, Anzeige maximal eine Nachkommastelle. Prüfungsergebnis ist kein Lernfortschritt.
+- [x] Kapitelübersicht pro gebuchter Kursversion gespeichert; bei unterschiedlichen Sprachfassungen bleibt die ursprünglich erfasste Gliederung maßgeblich. Bestehende Buchungen ohne Kapitelstatus starten ohne erfundene Häkchen; vorhandene Termine, Zertifikate und Belohnungen bleiben erhalten.
+- [x] Synthetischer Modelltest inkl. Formel, Abhaken/Rücknahme, getrenntem Prüfungsergebnis, Versionsbindung, Cloud-Codec-Roundtrip und unveränderten Tagebuchdaten bestanden.
+- [ ] GitHub CI: mobiler Tabellen-/Editor-/Persistenztest sowie übrige Regressionstests; anschließend Preview veröffentlichen. Live-Test mit separatem Testkonto bleibt offen.

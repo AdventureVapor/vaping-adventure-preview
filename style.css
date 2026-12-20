@@ -1113,3 +1113,51 @@ body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position
  body[data-theme] .more-link .more-icon.more-mountain[data-art="links"]{background-position:32% 50%!important}
  body[data-theme] .more-link .more-icon.more-mountain[data-art="backup"]{background-position:100% 50%!important}
 }
+
+/* MVA Education – personal course planner. Keep the requested table on small screens. */
+.edu-course-table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:var(--shadow);-webkit-overflow-scrolling:touch}
+.edu-course-table{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;table-layout:fixed;color:var(--ink);font-size:13px;text-align:left}
+.edu-course-table thead th{padding:14px 12px;background:var(--lime);color:var(--ink);font-weight:750;border-bottom:1px solid var(--line);line-height:1.35;vertical-align:bottom}
+.edu-course-table thead th:nth-child(1){width:27%}
+.edu-course-table thead th:nth-child(2){width:18%}
+.edu-course-table thead th:nth-child(3){width:17%}
+.edu-course-table thead th:nth-child(4){width:17%}
+.edu-course-table thead th:nth-child(5){width:21%}
+.edu-course-table tbody th,.edu-course-table tbody td{padding:12px 10px;vertical-align:top;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--paper)}
+.edu-course-table tbody tr:last-child>*{border-bottom:0}
+.edu-course-table tbody tr>*:last-child{border-right:0}
+.edu-course-table tbody th{font-weight:400}
+.edu-course-title{font-size:14px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.edu-course-link{border:0;background:transparent;color:var(--green);font:inherit;text-align:left;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.edu-course-version{display:block;color:var(--muted);margin:4px 0 7px;font-size:11px}
+.edu-cell-action{background:var(--paper);border:1px solid var(--line);border-radius:8px;color:var(--ink);text-align:left;width:100%;min-height:44px;padding:10px;font:inherit;line-height:1.4;cursor:pointer;overflow-wrap:anywhere}
+.edu-cell-action:hover,.edu-cell-action:focus-visible,.edu-course-link:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.edu-cell-action.edu-cell-empty{color:var(--muted);border-style:dashed}
+.edu-cell-action small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.edu-course-table th .edu-cell-action[data-edu-field="status"]{min-height:32px;padding:5px 8px}
+.edu-course-table th .edu-cell-action[data-edu-field="status"] small{margin:0}
+.edu-percent{font-weight:850;font-size:19px;color:var(--green)}
+.edu-cell-action .progress{height:7px;margin:6px 0}
+.edu-note-preview{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.edu-exam-result{margin:9px 0 5px;font-size:12px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.edu-cert-action{margin:5px 0;width:100%;white-space:normal}
+.edu-exam-history{margin-top:7px;color:var(--muted);font-size:11px}
+.edu-exam-history summary{cursor:pointer;color:var(--green);font-weight:650}
+.edu-exam-history section{overflow-wrap:anywhere}
+.edu-exam-history h4{display:none}
+.edu-exam-history ul{padding-left:16px}
+.edu-progress-summary{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:13px;margin:12px 0;color:var(--ink)}
+.edu-progress-summary .progress{height:10px;margin-top:8px}
+.edu-chapter-list{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.edu-chapter-list li{border-bottom:1px solid var(--line)}
+.edu-chapter-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 4px;line-height:1.5;color:var(--ink);font:inherit;cursor:pointer}
+.edu-chapter-item>span:first-child{min-width:0;overflow-wrap:anywhere}
+.edu-chapter-no{color:var(--green)}
+.edu-chapter-check{flex:0 0 80px;display:grid;justify-items:center;gap:4px;color:var(--muted);font-size:11px}
+.edu-chapter-check input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);margin:0;cursor:pointer}
+.edu-field-dialog{display:grid;gap:14px}
+.edu-field-dialog .field{display:block;width:100%;margin-top:6px;min-height:44px}
+.edu-field-dialog textarea.field{resize:vertical;min-height:140px}
+.edu-table-scroll-hint{margin:6px 0 10px}
+@media(min-width:1200px){.edu-table-scroll-hint{display:none}}
+.edu-cell-action .edu-progress-track{display:block}

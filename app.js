@@ -1771,6 +1771,46 @@ const educationCopy=()=>{
  };
  return translations[window.MVA_LOCALES?.getLanguage?.()]||translations.de;
 };
+// Progress is a personal, version-bound checklist, not an exam result.
+const educationTableCopy=()=>{
+ const all={
+ de:{course:'Kurs',progress:'Fortschritt',goal:'Kurs fertigstellen bis',exam:'Prüfungstermin',notes:'Notizen',enter:'Eintragen',edit:'Bearbeiten',contents:'Inhaltsangabe',done:'Bearbeitet',chapters:'Kapitel bearbeitet',save:'Speichern',noChapters:'Keine Kapitelübersicht für diese Version verfügbar.',language:'Sprache der Kapitelübersicht bei Anlage',hint:'Tippe auf ein Feld zum Bearbeiten. Der Fortschritt ergibt sich aus den abgehakten Kapiteln; das Prüfungsergebnis ist separat.',scroll:'Tabelle bei Bedarf seitlich wischen.',history:'Prüfungshistorie',examResult:'Prüfung',changedProfile:'Der Spielstand hat gewechselt. Bitte öffne das Feld erneut.'},
+ en:{course:'Course',progress:'Progress',goal:'Complete course by',exam:'Exam date',notes:'Notes',enter:'Enter',edit:'Edit',contents:'Course contents',done:'Completed',chapters:'chapters completed',save:'Save',noChapters:'No chapter outline available for this version.',language:'Outline language when created',hint:'Select a field to edit it. Progress is based on checked chapters; the exam result is separate.',scroll:'Swipe sideways to see the full table.',history:'Exam history',examResult:'Exam',changedProfile:'The profile changed. Please open the field again.'},
+ fr:{course:'Cours',progress:'Progression',goal:'Terminer le cours avant le',exam:'Date de l’examen',notes:'Notes',enter:'Saisir',edit:'Modifier',contents:'Sommaire du cours',done:'Terminé',chapters:'chapitres terminés',save:'Enregistrer',noChapters:'Aucun sommaire disponible pour cette version.',language:'Langue du sommaire à sa création',hint:'Sélectionnez un champ pour le modifier. La progression dépend des chapitres cochés ; le résultat de l’examen est distinct.',scroll:'Faites glisser le tableau horizontalement si nécessaire.',history:'Historique des examens',examResult:'Examen',changedProfile:'Le profil a changé. Ouvrez à nouveau le champ.'}
+ };return all[window.MVA_LOCALES?.getLanguage?.()]||all.de;
+};
+const educationStatuses=['open','progress','paused','done'];
+const educationLanguage=()=>window.MVA_LOCALES?.getLanguage?.()||'de';
+function educationChapterOutline(c){
+ if(!c)return null;
+ const lessons=courseLessons(c)||[];
+ const titles=Array.isArray(c.richLessons)&&c.richLessons.length
+  ?c.richLessons.map(x=>String(x.title||''))
+  :lessons.map(text=>{
+   const value=String(text||'');
+   // The illustrated board courses already contain a title before their body.
+   if(c.liquidBoards||(c.id==='nicotine-knowledge'&&lessons.length===12))return value.split(' – ')[0];
+   return value.length>180?value.slice(0,177).trimEnd()+'…':value;
+  });
+ return {version:educationCourseVersion(c),language:educationLanguage(),titles};
+}
+function educationOutlineForRecord(record,c){
+ const saved=record?.chapterOutline;
+ if(saved?.version===record.version&&Array.isArray(saved.titles)&&saved.titles.every(x=>typeof x==='string'))return saved;
+ if(!c||educationCourseVersion(c)!==record?.version||c.id!==record?.courseId)return null;
+ return educationChapterOutline(c);
+}
+function educationProgress(record,outline){
+ const total=Array.isArray(outline?.titles)?outline.titles.length:0;
+ const completed=[...new Set((Array.isArray(record?.completedChapters)?record.completedChapters:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<total))].sort((a,b)=>a-b);
+ return {total,count:completed.length,completed,percent:total?completed.length/total*100:0};
+}
+function educationPercentText(value){
+ try{return new Intl.NumberFormat(educationLanguage(),{maximumFractionDigits:1}).format(value)+' %'}catch{return String(Math.round(value*10)/10)+' %'}
+}
+function educationNewBooking(c,bookedAt=new Date().toISOString()){
+ return {courseId:c.id,version:educationCourseVersion(c),title:courseTitle(c),status:'open',goal:'',exam:'',time:'',notes:'',chapterOutline:educationChapterOutline(c),completedChapters:[],bookedAt};
+}
 // Immutable source baseline for the initial course catalogue, including translations and assets.
 // Future published versions require their own explicit source revision.
 const educationVersionSource={'0.1':'dd90e5d85a83c631353d9beee054acec0d9b6a46'};
@@ -1783,11 +1823,15 @@ const educationExamCopy=()=>{
  fr:{history:'Historique des examens',passed:'Réussi',failed:'Non réussi',archive:'Source du cours archivée (GitHub)',noExam:'Aucun examen pour cette version',invalid:'Impossible d’évaluer le test.',legacy:'Ancien résultat sans preuve de version',self:'Test de connaissances dans l’application'}
  };return all[window.MVA_LOCALES?.getLanguage?.()]||all.de;
 };
-function educationHistoryMarkup(r){
- const t=educationExamCopy(),results=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
- const source=educationVersionSource[r.version],cert=educationCertificates().find(c=>c.courseId===r.courseId&&c.version===r.version);
+function educationCertificateAction(r){
+ const results=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
+ const cert=educationCertificates().find(c=>c.courseId===r.courseId&&c.version===r.version);
  const eligible=educationEligibleAttempts(results).length>0,ct=educationCertificateCopy();
- const certificateAction=cert||eligible?'<div style="margin-top:12px"><button type="button" class="btn primary" data-edu-certificate-course="'+esc(r.courseId+'@'+r.version)+'">'+esc(cert?ct.view:ct.issue)+'</button></div>':'';
+ return cert||eligible?'<button type="button" class="btn small soft edu-cert-action" data-edu-certificate-course="'+esc(r.courseId+'@'+r.version)+'">'+esc(cert?ct.view:ct.issue)+'</button>':'';
+}
+function educationHistoryMarkup(r,includeAction=true){
+ const t=educationExamCopy(),results=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
+ const source=educationVersionSource[r.version],certificateAction=includeAction?educationCertificateAction(r):'';
  return '<section style="margin-top:16px"><h4>'+esc(t.history)+'</h4><p class="tagline">'+esc(t.self)+'</p>'+
  (results.length?'<ul>'+results.slice().reverse().map(a=>'<li>'+esc(a.examDate)+' · '+esc(a.score)+'% · '+esc(a.passed?t.passed:t.failed)+'</li>').join('')+'</ul>':'<p class="tagline">'+esc(t.noExam)+'</p>')+
  (db.game.courses?.[r.courseId]?.passed&&!educationAttempts().some(a=>a.courseId===r.courseId&&a.passed)?'<p class="tagline">'+esc(t.legacy)+'</p>':'')+
@@ -1795,7 +1839,7 @@ function educationHistoryMarkup(r){
 }
 // Pure transition: grade exactly (no rounding up to the pass threshold).
 // Existing legacy rewards remain untouched; new attempts never re-award a course.
-function educationApplyAttempt(game,attempt,reward){
+function educationApplyAttempt(game,attempt,reward,defaultBooking){
  const previous=game.courses?.[attempt.courseId];
  const attempts=Array.isArray(game.education?.attempts)?game.education.attempts:[];
  if(attempts.some(a=>a?.id===attempt.id))return game;
@@ -1804,9 +1848,9 @@ function educationApplyAttempt(game,attempt,reward){
  const already=previous?.passed||attempts.some(a=>a?.courseId===attempt.courseId&&a.passed);
  const earned=attempt.passed&&!already;
  const saved={...attempt,xpAwarded:earned?reward.xp:0,coinsAwarded:earned?reward.coins:0};
- const booking=bookings[key]||{courseId:attempt.courseId,version:attempt.version,title:attempt.title,goal:'',exam:'',time:'',bookedAt:attempt.submittedAt,status:'open'};
+ const booking={...(defaultBooking||{courseId:attempt.courseId,version:attempt.version,title:attempt.title,goal:'',exam:'',time:'',bookedAt:attempt.submittedAt,status:'open'}),...bookings[key]};
  const aggregate={...previous,passed:Boolean(previous?.passed||attempt.passed),score:Math.max(Number(previous?.score)||0,attempt.score),date:previous?.passed?previous.date:attempt.examDate,...(earned?{coins:reward.coins}:{})};
- return {...game,xp:(Number(game.xp)||0)+saved.xpAwarded,coins:(Number(game.coins)||0)+saved.coinsAwarded,courses:{...game.courses,[attempt.courseId]:aggregate},education:{...game.education,attempts:[...attempts,saved],bookings:{...bookings,[key]:{...booking,status:attempt.passed?'done':booking.status==='open'?'progress':booking.status}}}};
+ return {...game,xp:(Number(game.xp)||0)+saved.xpAwarded,coins:(Number(game.coins)||0)+saved.coinsAwarded,courses:{...game.courses,[attempt.courseId]:aggregate},education:{...game.education,attempts:[...attempts,saved],bookings:{...bookings,[key]:booking}}};
 }
 // Certificates are issued only from a passed, versioned attempt. Names are confirmed by the learner.
 const educationCertificateCopy=()=>{
@@ -1908,35 +1952,102 @@ function educationWrite(key,record){
  db.game.education={...(old&&typeof old==='object'&&!Array.isArray(old)?old:{}),bookings:{...educationBookings(),[key]:record}};
  put();
 }
-function renderMyCourses(v){
- const t=educationCopy(),bookings=educationBookings(),items=Object.entries(bookings).filter(([,r])=>r&&typeof r==='object'&&typeof r.courseId==='string'&&typeof r.version==='string');
- const statuses=['open','progress','paused','done'];
- v.innerHTML=header(localeText('page.learn.eyebrow'),t.mine,t.hint,'')+
- educationNavMarkup('mine')+
- '<p class="tagline">'+esc(t.localTime)+'</p>'+
- (items.length?'<div class="grid cards2">'+items.map(([key,r])=>{
- const c=courses.find(x=>x.id===r.courseId&&educationCourseVersion(x)===r.version);
- const status=statuses.includes(r.status)?r.status:'open';
- return '<article class="card course"><h3>'+esc(c?courseTitle(c):r.title||r.courseId)+'</h3><span class="pill">'+esc(t.version)+' '+esc(r.version)+'</span>'+
- '<form data-edu-plan="'+esc(key)+'"><div class="formrow"><label>'+esc(t.status)+'<select class="field" name="status">'+statuses.map(x=>'<option value="'+x+'" '+(x===status?'selected':'')+'>'+esc(t[x])+'</option>').join('')+'</select></label></div>'+
- '<div class="formrow"><label>'+esc(t.goal)+'<input class="field" type="date" name="goal" value="'+esc(r.goal||'')+'"></label></div>'+
- '<div class="formrow"><label>'+esc(t.exam)+'<input class="field" type="date" name="exam" value="'+esc(r.exam||'')+'"></label></div>'+
- '<div class="formrow"><label>'+esc(t.time)+'<input class="field" type="time" name="time" value="'+esc(r.time||'')+'"></label></div>'+
- '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="submit" class="btn primary">'+esc(t.save)+'</button>'+
- (c?'<button type="button" class="btn soft" data-course="'+esc(c.id)+'">'+esc(t.start)+'</button>':'<p class="tagline">'+esc(t.unavailable)+'</p>')+'</div></form>'+
- educationHistoryMarkup(r)+'</article>';
- }).join('')+'</div>':'<div class="card">'+esc(t.empty)+'</div>');
- bindGlobal();
- bindEducationTabs(v);
- v.querySelectorAll('[data-edu-certificate-course]').forEach(b=>b.onclick=()=>{educationCertificateFocusKey=b.dataset.eduCertificateCourse;educationView='certificates';render()});
- v.querySelectorAll('[data-edu-plan]').forEach(form=>form.onsubmit=e=>{
- e.preventDefault();
- const key=form.dataset.eduPlan,record=educationBookings()[key];if(!record)return;
- const data=new FormData(form),status=String(data.get('status')||''),goal=String(data.get('goal')||''),exam=String(data.get('exam')||''),time=String(data.get('time')||'');
- if(!statuses.includes(status))return;
- if(time&&!exam){toast(t.invalid);return;}
- educationWrite(key,{...record,status,goal,exam,time});toast(t.updated);render();
+function educationCourseForRecord(r){
+ return courses.find(c=>c.id===r.courseId&&educationCourseVersion(c)===r.version);
+}
+function educationDisplayDate(value){
+ if(!value)return '';
+ const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+ if(!match)return String(value);
+ try{return new Intl.DateTimeFormat(educationLanguage(),{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'))}catch{return String(value)}
+}
+function educationEditValue(key,field,owner,patch,outline){
+ const current=educationBookings()[key];
+ if(db!==owner||!current){toast(educationTableCopy().changedProfile);return false;}
+ educationWrite(key,{...current,...patch,...(!current.chapterOutline&&outline?{chapterOutline:outline}:{})});
+ return true;
+}
+function educationFinishEdit(key,field,owner,patch,outline){
+ if(!educationEditValue(key,field,owner,patch,outline))return;
+ const left=$('.edu-course-table-wrap')?.scrollLeft||0;
+ $('#modal-root').innerHTML='';render();toast(educationCopy().updated);
+ const table=$('.edu-course-table-wrap');if(table)table.scrollLeft=left;
+ [...document.querySelectorAll('[data-edu-field]')].find(el=>el.dataset.eduKey===key&&el.dataset.eduField===field)?.focus({preventScroll:true});
+}
+function educationOpenField(key,field){
+ const r=educationBookings()[key];if(!r)return;
+ const owner=db,c=educationCourseForRecord(r),t=educationCopy(),u=educationTableCopy(),outline=educationOutlineForRecord(r,c);
+ const title=c?courseTitle(c):r.title||r.courseId;
+ const head=field==='status'?t.status:u[field];
+ if(field==='progress'){
+  const state=educationProgress(r,outline);
+  if(!state.total){toast(u.noChapters);return;}
+  const caption=n=>educationPercentText(n.percent)+' · '+n.count+'/'+n.total+' '+u.chapters;
+  const note=outline.language&&outline.language!==educationLanguage()?'<p class="tagline">'+esc(u.language)+': '+esc(String(outline.language).toUpperCase())+'</p>':'';
+  openModal(esc(u.contents+' – '+title),'<p class="tagline">'+esc(t.version+' '+r.version)+'</p>'+note+
+   '<div class="edu-progress-summary" aria-live="polite"><strong id="edu-progress-preview">'+esc(caption(state))+'</strong><div class="progress"><i id="edu-progress-fill" style="width:'+state.percent+'%"></i></div></div>'+
+   '<ol class="edu-chapter-list">'+outline.titles.map((label,i)=>'<li><label class="edu-chapter-item"><span><strong class="edu-chapter-no">'+(i+1)+'.</strong> '+esc(label)+'</span><span class="edu-chapter-check"><input type="checkbox" data-edu-chapter="'+i+'" '+(state.completed.includes(i)?'checked':'')+'><span>'+esc(u.done)+'</span></span></label></li>').join('')+'</ol>',u.save,()=>{
+    const checked=[...document.querySelectorAll('#modal-root [data-edu-chapter]:checked')].map(el=>Number(el.dataset.eduChapter));
+    const next=educationProgress({completedChapters:checked},outline);
+    educationFinishEdit(key,field,owner,{chapterOutline:outline,completedChapters:next.completed},outline);
+   });
+  document.querySelectorAll('#modal-root [data-edu-chapter]').forEach(box=>box.onchange=()=>{
+   const checked=[...document.querySelectorAll('#modal-root [data-edu-chapter]:checked')].map(el=>Number(el.dataset.eduChapter));
+   const next=educationProgress({completedChapters:checked},outline);
+   $('#edu-progress-preview').textContent=caption(next);$('#edu-progress-fill').style.width=next.percent+'%';
+  });
+  return;
+ }
+ const status=educationStatuses.includes(r.status)?r.status:'open';
+ const fields={
+  goal:'<label class="field-label">'+esc(t.goal)+'<input class="field" id="edu-edit-goal" name="goal" type="date" value="'+esc(r.goal||'')+'"></label>',
+  exam:'<label class="field-label">'+esc(t.exam)+'<input class="field" id="edu-edit-exam" name="exam" type="date" value="'+esc(r.exam||'')+'"></label><label class="field-label">'+esc(t.time)+'<input class="field" id="edu-edit-time" name="time" type="time" value="'+esc(r.time||'')+'"></label>',
+  notes:'<label class="field-label">'+esc(u.notes)+'<textarea class="field" id="edu-edit-notes" name="notes" rows="6">'+esc(r.notes||'')+'</textarea></label>',
+  status:'<label class="field-label">'+esc(t.status)+'<select class="field" id="edu-edit-status" name="status">'+educationStatuses.map(x=>'<option value="'+x+'" '+(x===status?'selected':'')+'>'+esc(t[x])+'</option>').join('')+'</select></label>'
+ };
+ if(!fields[field])return;
+ openModal(esc(head+' – '+title),'<div class="edu-field-dialog">'+fields[field]+'</div>',u.save,()=>{
+  let patch;
+  if(field==='goal')patch={goal:$('#edu-edit-goal').value};
+  if(field==='exam'){
+   const exam=$('#edu-edit-exam').value,time=$('#edu-edit-time').value;
+   if(time&&!exam){toast(t.invalid);return;}
+   patch={exam,time};
+  }
+  if(field==='notes')patch={notes:$('#edu-edit-notes').value};
+  if(field==='status'){const value=$('#edu-edit-status').value;if(!educationStatuses.includes(value))return;patch={status:value};}
+  if(patch)educationFinishEdit(key,field,owner,patch,outline);
  });
+ $('#modal-root .edu-field-dialog .field')?.focus({preventScroll:true});
+}
+function renderMyCourses(v){
+ const t=educationCopy(),u=educationTableCopy(),et=educationExamCopy(),bookings=educationBookings();
+ const items=Object.entries(bookings).filter(([,r])=>r&&typeof r==='object'&&typeof r.courseId==='string'&&typeof r.version==='string');
+ const cell=(key,field,content,title,empty=false)=>'<button type="button" class="edu-cell-action'+(empty?' edu-cell-empty':'')+'" data-edu-key="'+esc(key)+'" data-edu-field="'+esc(field)+'" aria-label="'+esc(u.edit+' '+title)+'">'+content+'</button>';
+ v.innerHTML=header(localeText('page.learn.eyebrow'),t.mine,u.hint,'')+educationNavMarkup('mine')+
+ '<p class="tagline edu-table-scroll-hint">'+esc(u.scroll)+'</p>'+
+ (items.length?'<div class="edu-course-table-wrap" role="region" aria-label="'+esc(t.mine)+'" tabindex="0"><table class="edu-course-table"><thead><tr>'+[u.course,u.progress,u.goal,u.exam,u.notes].map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+items.map(([key,r])=>{
+  const c=educationCourseForRecord(r),title=c?courseTitle(c):r.title||r.courseId;
+  const status=educationStatuses.includes(r.status)?r.status:'open';
+  const outline=educationOutlineForRecord(r,c),progress=educationProgress(r,outline);
+  const attempts=educationAttempts().filter(a=>a.courseId===r.courseId&&a.version===r.version);
+  const best=attempts.reduce((a,b)=>!a||(b.passed&&!a.passed)||(Boolean(b.passed)===Boolean(a.passed)&&Number(b.score)>Number(a.score))?b:a,null);
+  const examText=best?'<p class="edu-exam-result">'+esc(u.examResult)+': '+esc(best.score)+'% · '+esc(best.passed?et.passed:et.failed)+'</p>':'';
+  const progressMarkup=progress.total?'<strong class="edu-percent">'+esc(educationPercentText(progress.percent))+'</strong><span class="progress edu-progress-track" aria-hidden="true"><i style="width:'+progress.percent+'%"></i></span><small>'+progress.count+'/'+progress.total+' '+esc(u.chapters)+'</small>':'<small>'+esc(u.noChapters)+'</small>';
+  const date=educationDisplayDate(r.goal),exam=educationDisplayDate(r.exam),notes=String(r.notes||'');
+  return '<tr data-edu-row="'+esc(key)+'"><th scope="row"><div class="edu-course-title">'+(c?'<button class="edu-course-link" type="button" data-course="'+esc(c.id)+'">'+esc(title)+'</button>':'<strong>'+esc(title)+'</strong>')+'</div><small class="edu-course-version">'+esc(t.version)+' '+esc(r.version)+'</small>'+
+   (!c?'<small>'+esc(t.unavailable)+'</small>':'')+
+   cell(key,'status','<small>'+esc(t[status])+'</small>',t.status+' – '+title)+examText+educationCertificateAction(r)+
+   '<details class="edu-exam-history"><summary>'+esc(u.history)+'</summary>'+educationHistoryMarkup(r,false)+'</details></th>'+
+   '<td>'+cell(key,'progress',progressMarkup,u.progress+' – '+title,!progress.total)+'</td>'+
+   '<td>'+cell(key,'goal',esc(date||u.enter),u.goal+' – '+title,!date)+'</td>'+
+   '<td>'+cell(key,'exam',exam?esc(exam)+(r.time?'<small>'+esc(r.time)+'</small>':''):esc(u.enter),u.exam+' – '+title,!exam)+'</td>'+
+   '<td>'+cell(key,'notes','<span class="edu-note-preview">'+esc(notes||u.enter)+'</span>',u.notes+' – '+title,!notes)+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<div class="card">'+esc(t.empty)+'</div>')+
+ '<p class="tagline" style="margin-top:10px">'+esc(t.localTime)+'</p>';
+ bindGlobal();bindEducationTabs(v);
+ v.querySelectorAll('[data-edu-field]').forEach(b=>b.onclick=()=>educationOpenField(b.dataset.eduKey,b.dataset.eduField));
+ v.querySelectorAll('[data-edu-certificate-course]').forEach(b=>b.onclick=()=>{educationCertificateFocusKey=b.dataset.eduCertificateCourse;educationView='certificates';render()});
 }
 function bindEducationTabs(v){
  v.querySelectorAll('[data-edu-tab]').forEach(b=>b.onclick=()=>{educationView=b.dataset.eduTab;render()});
@@ -1952,7 +2063,7 @@ function decorateEducationCatalogue(v){
  const version=document.createElement('p');version.className='tagline';version.textContent=t.version+' '+educationCourseVersion(c);card.insertBefore(version,b);
  const book=document.createElement('button');book.type='button';book.dataset.eduBook=key;book.className='btn soft';book.style.margin='6px 6px 0 0';
  book.textContent=bookings[key]?t.booked+' · '+t.mine:t.book;
- book.onclick=()=>{if(!educationBookings()[key])educationWrite(key,{courseId:c.id,version:educationCourseVersion(c),title:courseTitle(c),status:'open',goal:'',exam:'',time:'',bookedAt:new Date().toISOString()});educationView='mine';render()};
+ book.onclick=()=>{if(!educationBookings()[key])educationWrite(key,educationNewBooking(c));educationView='mine';render()};
  b.after(book);
  });
  bindEducationTabs(v);
@@ -1993,7 +2104,7 @@ function saveCourseScore(c,score,total){
  const submittedAt=new Date().toISOString(),pct=Math.round(score/total*100),passed=score*100>=80*total;
  const description=c.descriptionKey?localeText(c.descriptionKey):c.description||courseLessons(c).slice(0,3).join(' · ').slice(0,450);
  const attempt={id:id(),courseId:c.id,version,sourceRevision:source,title:courseTitle(c),description,language:window.MVA_LOCALES?.getLanguage?.()||'de',examDate:now(),submittedAt,correct:score,total,score:pct,passed,passThreshold:80,validation:'client'};
- db.game=educationApplyAttempt(db.game,attempt,{xp:Number(c.xp)||0,coins:Number(c.coins)||0});
+ db.game=educationApplyAttempt(db.game,attempt,{xp:Number(c.xp)||0,coins:Number(c.coins)||0},educationNewBooking(c,submittedAt));
  educationView='mine';put();render();toast((passed?localeText('course.passed'):localeText('course.notPassed'))+' · '+pct+'%');
 }
 

@@ -54,7 +54,7 @@ const { chromium } = require('playwright');
     for (const [i,answer] of answers.entries()) await choice(i,answer).check();
     await quiz.locator('[type="submit"]').click();
     await course.waitFor();
-    assert.match(await course.locator('xpath=ancestor::article[1]').textContent(), /100\s*%/);
+    assert.match(await course.locator('xpath=ancestor::tr[1]').textContent(), /100\s*%/);
     assert.deepEqual(errors,[]);
     console.log('Mobile Liquid course: 12 boards, both calculator modes, offline operation and 15-question quiz passed.');
   } finally { await browser.close(); }

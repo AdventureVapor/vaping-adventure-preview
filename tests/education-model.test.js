@@ -76,10 +76,36 @@ assert.equal(JSON.stringify(context.db.game), prior);
 assert.equal(context.db.entries[0].id, 'unchanged-entry');
 assert.deepEqual(context.db.game.quests, ['unchanged-quest']);
 
+// Version-bound chapter checklist, including empty legacy data, exact fractions, and invalid/duplicate indexes.
+run(`const progressCourse={id:'planner',title:'Kursplanung',lessons:['Erstes Kapitel','Zweites Kapitel','Drittes Kapitel','Viertes Kapitel'],xp:10,coins:5};
+const planner=educationNewBooking(progressCourse,'2026-12-20');
+educationWrite(educationBookingKey(progressCourse),planner);`);
+assert.equal(run('educationProgress(planner,planner.chapterOutline).percent'),0);
+assert.deepEqual(json(run('educationProgress({completedChapters:[0,1,1,-1,4,0.5,"2"]},planner.chapterOutline)')),{total:4,count:2,completed:[0,1],percent:50});
+assert.equal(run('educationProgress({completedChapters:[0]}, {titles:["A","B","C"]}).percent'),1/3*100);
+assert.equal(run('educationProgress({completedChapters:[0,1,2,3]},planner.chapterOutline).percent'),100);
+assert.equal(run('educationProgress({},null).percent'),0);
+assert.equal(run('educationOutlineForRecord({courseId:"planner",version:"0.2"},progressCourse)'),null);
+assert.equal(run('educationOutlineForRecord({courseId:"planner",version:"0.1"},progressCourse).titles.length'),4);
+assert.equal(run('educationOutlineForRecord(planner,{...progressCourse,lessons:["different"]}).titles.length'),4,'Keep the booked outline even if a translated edition has another length');
+assert.equal(run('educationChapterOutline({...progressCourse,richLessons:[{title:"Rich A"},{title:"Rich B"}]}).titles.length'),2);
+assert.equal(run('educationChapterOutline({id:"liquid-calculator",liquidBoards:true,lessons:["Tafel – Text"]}).titles[0]'),'Tafel');
+run('educationEditValue("planner@0.1","notes",db,{notes:"Lernnotiz",goal:"2027-02-01"},planner.chapterOutline)');
+run('educationEditValue("planner@0.1","progress",db,{completedChapters:[0,2]},planner.chapterOutline)');
+assert.equal(run('educationEditValue("planner@0.1","notes",{},{notes:"falscher Nutzer"},planner.chapterOutline)'),false);
+assert.equal(run('educationProgress(educationBookings()["planner@0.1"],planner.chapterOutline).percent'),50);
+run('saveCourseScore(progressCourse,1,1)');
+assert.equal(run('educationProgress(educationBookings()["planner@0.1"],planner.chapterOutline).percent'),50,'Passing the exam must not mark chapters complete');
+assert.equal(run('educationBookings()["planner@0.1"].notes'),'Lernnotiz');
+assert.equal(run('educationBookings()["planner@0.1"].goal'),'2027-02-01');
+assert.equal(run('educationBookings()["planner@0.1"].status'),'open');
+assert.equal(run('educationCertificates()[0].name'),'Test <Person>');
+assert.equal(context.db.entries[0].id,'unchanged-entry');
+
 // The existing seven-group storage codec must carry bookings, attempts, certificates intact.
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'), context);
 const roundtrip = json(run('window.MVACloudMigrationCodec.join(window.MVACloudMigrationCodec.split(db))'));
 assert.deepEqual(roundtrip.game, json(context.db.game));
 assert.deepEqual(roundtrip.entries, context.db.entries);
-assert.equal(renderCount, 5);
+assert.equal(renderCount, 6);
 console.log('Education: booking, exact pass threshold, XP/coins, legacy protection, certificate identity, archive, escaping, and cloud codec roundtrip passed.');
