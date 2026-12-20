@@ -1,5 +1,6 @@
 -- MVA Community security integration test. Isolated TEST Supabase project only.
--- Synthetic auth rows, test messages and claims live inside one transaction; no email is sent.
+-- Synthetic auth rows, sessions, test messages and claims live inside one transaction; no email is sent.
+-- Requires both community foundation and active-session migration.
 BEGIN;
 CREATE TEMP TABLE community_test_results(label text PRIMARY KEY);
 CREATE TEMP TABLE community_test_values(name text PRIMARY KEY,value text);
@@ -24,7 +25,7 @@ END $$;
 CREATE FUNCTION pg_temp.actor(p_id uuid) RETURNS void LANGUAGE plpgsql SECURITY INVOKER AS $$
 BEGIN
  PERFORM set_config('request.jwt.claim.sub',coalesce(p_id::text,''),true);
- PERFORM set_config('request.jwt.claims',CASE WHEN p_id IS NULL THEN '{}' ELSE jsonb_build_object('sub',p_id,'role','authenticated')::text END,true);
+ PERFORM set_config('request.jwt.claims',CASE WHEN p_id IS NULL THEN '{}' ELSE jsonb_build_object('sub',p_id,'role','authenticated','session_id',replace(p_id::text,'ca110000','ca140000'))::text END,true);
 END $$;
 GRANT EXECUTE ON FUNCTION pg_temp.ok(text,boolean),pg_temp.expect_error(text,text,text,text),pg_temp.actor(uuid) TO anon,authenticated,service_role;
 
@@ -37,6 +38,17 @@ VALUES
  ('ca110000-0000-4000-8000-000000000004','mva-community-d@example.invalid',now(),'authenticated','authenticated',false,now(),now()),
  ('ca110000-0000-4000-8000-000000000005','mva-community-anon@example.invalid',now(),'authenticated','authenticated',true,now(),now()),
  ('ca110000-0000-4000-8000-000000000006','mva-community-unconfirmed@example.invalid',NULL,'authenticated','authenticated',false,now(),now());
+-- Session fixtures are restricted to the six synthetic user IDs.
+INSERT INTO auth.sessions(id,user_id,created_at,updated_at,not_after)
+SELECT replace(id::text,'ca110000','ca140000')::uuid,id,now(),now(),now()+interval '1 hour'
+FROM auth.users WHERE id in (
+ 'ca110000-0000-4000-8000-000000000001','ca110000-0000-4000-8000-000000000002',
+ 'ca110000-0000-4000-8000-000000000003','ca110000-0000-4000-8000-000000000004',
+ 'ca110000-0000-4000-8000-000000000005','ca110000-0000-4000-8000-000000000006');
+INSERT INTO auth.sessions(id,user_id,created_at,updated_at,not_after)
+VALUES ('ca140000-0000-4000-8000-000000000007','ca110000-0000-4000-8000-000000000004',now(),now(),now()-interval '1 second'),
+ ('ca140000-0000-4000-8000-000000000008','ca110000-0000-4000-8000-000000000004',now(),now(),NULL);
+
 
 SET LOCAL ROLE anon;
 SELECT pg_temp.expect_error('01 guest RPC denied', $$SELECT public.mva_community('counts')$$,'42501');
@@ -195,6 +207,36 @@ SELECT pg_temp.expect_error('88 official retry cannot change content', $$SELECT 
 SELECT pg_temp.expect_error('89 unconfirmed official target rejected', $$SELECT public.mva_community_official_send('ca130000-0000-4000-8000-000000000008',ARRAY['ca110000-0000-4000-8000-000000000006'::uuid],'system','test','test')$$,'22023','MVA_INVALID_OFFICIAL_MESSAGE');
 RESET ROLE;
 
--- All results must pass; explicit rollback removes auth rows, messages, profiles, quotas and reports.
+
+-- Additional regression cases for the strict server-side session binding.
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.actor('ca110000-0000-4000-8000-000000000004');
+SELECT set_config('request.jwt.claims', (auth.jwt()-'session_id')::text,true);
+SELECT pg_temp.expect_error('90 no session claim denied', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"not-a-uuid"')::text,true);
+SELECT pg_temp.expect_error('91 malformed session claim denied', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"ca140000-0000-4000-8000-000000000002"')::text,true);
+SELECT pg_temp.expect_error('92 another user session denied', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"ca140000-0000-4000-8000-000000000099"')::text,true);
+SELECT pg_temp.expect_error('93 nonexistent session denied', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT pg_temp.expect_error('94 direct dispatch also requires active session', $$SELECT mva_community_private.dispatch('counts','{}')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"ca140000-0000-4000-8000-000000000007"')::text,true);
+SELECT pg_temp.expect_error('95 expired session denied', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"ca140000-0000-4000-8000-000000000008"')::text,true);
+SELECT pg_temp.ok('96 own second session without not_after allowed',jsonb_typeof(public.mva_community('counts'))='object');
+RESET ROLE;
+-- Simulate logout with exact fixture session ID (not any existing user session).
+DELETE FROM auth.sessions WHERE id='ca140000-0000-4000-8000-000000000004' AND user_id='ca110000-0000-4000-8000-000000000004';
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.actor('ca110000-0000-4000-8000-000000000004');
+SELECT pg_temp.expect_error('97 revoked primary session denies counts', $$SELECT public.mva_community('counts')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT pg_temp.expect_error('98 revoked session also denies message mutation', $$SELECT public.mva_community('profile_set','{"nickname":"ShouldNotChange"}')$$,'42501','MVA_AUTH_REQUIRED');
+SELECT set_config('request.jwt.claims', jsonb_set(auth.jwt(),'{session_id}','"ca140000-0000-4000-8000-000000000008"')::text,true);
+SELECT pg_temp.ok('99 other active own session remains usable',jsonb_typeof(public.mva_community('counts'))='object');
+SELECT pg_temp.actor('ca110000-0000-4000-8000-000000000002');
+SELECT pg_temp.ok('100 other user session remains usable',jsonb_typeof(public.mva_community('counts'))='object');
+RESET ROLE;
+
+-- All results must pass; explicit rollback removes auth rows, sessions, messages, profiles, quotas and reports.
 SELECT count(*) AS passed, array_agg(label ORDER BY label) AS tests FROM community_test_results;
 ROLLBACK;
