@@ -111,7 +111,7 @@ function locked(root,{lang='de',onDemo,onSignIn,signed=false}={}){
 function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initialTarget=null,initialProfile=null,onCounts,onExit}={}){
  if(typeof rpc!=='function')throw Error('Missing community RPC');
  const t=labels(lang),demo=mode==='demo',me=demo?'demo-me':userId,limit=25;
- let active=true,seq=0,busy=false,loading=false,error='',notice='',tab=tabs.includes(initialTab)?initialTab:'inbox',offset=0,rows=[],counts={unread:0,incoming:0},profile=null,query='',searched=false,detail=null,draft=null,report=null,related=null,rawLength=0,contactOptions=[];
+ let active=true,seq=0,busy=false,loading=false,error='',notice='',tab=tabs.includes(initialTab)?initialTab:'inbox',offset=0,rows=[],counts={unread:0,incoming:0},profile=null,query='',searched=false,detail=null,draft=null,report=null,related=null,rawLength=0,contactOptions=[],forumTarget=null;
  const live=()=>active&&root.isConnected;
  const call=async(a,p={})=>{const data=await rpc(a,p);if(!live())throw Error('MVA_VIEW_CLOSED');return data};
  const setCounts=async()=>{try{counts=await call('counts');if(!demo)onCounts?.(counts)}catch(e){if(!live())return;/* primary operation status is shown independently */}};
@@ -175,7 +175,10 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
    if(!live())return;const ticket=++seq;tab=next;offset=newOffset;detail=draft=report=related=null;error='';if(!keepNotice)notice='';loading=true;rows=[];rawLength=0;render();
    try{
      if(tab==='privacy')profile=await call('profile');
-     else if(tab==='search'){if(searched&&query)rows=await call('search',{nickname:query})}
+     else if(tab==='search'){
+       if(forumTarget){rows=await call('forum_author',forumTarget);if(rows[0]?.nickname)query=rows[0].nickname}
+       else if(searched&&query)rows=await call('search',{nickname:query})
+     }
      else if(tab==='inbox'||tab==='sent'||tab==='blocks'){const res=await call(tab,{limit,offset});rows=Array.isArray(res)?res:[];rawLength=rows.length;if(tab==='blocks')rows=rows.map(p=>({...p,status:'blocked'}))}
      else{const res=await call('contacts',{limit,offset});rawLength=res.length;rows=res.filter(x=>x.status===(tab==='contacts'?'accepted':tab))}
      await setCounts();
@@ -199,7 +202,7 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
  const confirmAction=key=>global.confirm(t[key]);
  async function doAction(a,id){
    if(a==='exit'){onExit?.();return}
-   if(a==='tab'){if(tabs.includes(id)){searched=false;query='';await load(id,0)}return}
+   if(a==='tab'){if(tabs.includes(id)){searched=false;query='';forumTarget=null;await load(id,0)}return}
    if(a==='next'||a==='prev'){await load(tab,Math.max(0,offset+(a==='next'?limit:-limit)));return}
    if(a==='refresh'||a==='back'||a==='cancel'){await load(tab,offset);return}
    if(a==='cancel-report'){report=null;render();return}
@@ -228,7 +231,7 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
    const f=event.target;if(!['mva-community-search','mva-community-privacy','mva-community-compose','mva-community-report'].includes(f.id))return;
    event.preventDefault();if(busy||loading||!f.reportValidity())return;
    const data=new FormData(f);
-   if(f.id==='mva-community-search'){query=String(data.get('nickname')||'').trim();searched=true;run(()=>load('search',0));return}
+   if(f.id==='mva-community-search'){forumTarget=null;query=String(data.get('nickname')||'').trim();searched=true;run(()=>load('search',0));return}
    if(f.id==='mva-community-privacy'){
      const p={nickname:String(data.get('nickname')||'').trim(),accept_requests:data.get('accept_requests')==='true',read_receipts:data.has('read_receipts')};
      // Preserve the form data after validation errors; never change email delivery until it is implemented.
@@ -245,11 +248,10 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
  root.addEventListener('click',click);root.addEventListener('submit',submit);
  render();
  const ready=(async()=>{
-   if(initialTarget?.user_id&&initialTarget?.nickname){
-     // Only match a forum author's verified account ID, never blindly use a display name.
-     tab='search';query=initialTarget.nickname;searched=true;loading=true;render();
-     try{rows=(await call('search',{nickname:query})).filter(p=>p.user_id===initialTarget.user_id);await setCounts()}catch(e){if(live())error=errText(t,e)}
-     if(live()){loading=false;render()}
+   if(!demo&&initialTarget?.post_id&&['topic','reply'].includes(initialTarget.post_type)){
+     // The server resolves the published post to its current eligible author.
+     forumTarget={post_id:initialTarget.post_id,post_type:initialTarget.post_type};
+     query=initialTarget.nickname||'';searched=true;await load('search',0);
    }else await load(tab,0);
  })();
  return {ready,destroy(){active=false;seq++;root.removeEventListener('click',click);root.removeEventListener('submit',submit);root.replaceChildren();rows=[];detail=draft=report=profile=related=null;contactOptions=[]}};

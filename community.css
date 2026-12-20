@@ -89,11 +89,8 @@
  .mva-community-table td{display:grid;grid-template-columns:minmax(70px,29%) minmax(0,1fr);align-items:center;gap:8px;border:0;padding:5px 0;white-space:normal}
  .mva-community-table td::before{content:attr(data-label);font-size:11px;color:var(--muted);font-weight:600}
  .mva-community-table td>span{justify-self:start}
- .mva-community-subject{min-height:34px}
+ .mva-community-subject,.mva-community-forum-user{min-height:44px}
  .mva-community-actions>.btn{min-height:44px}
  .mva-community-search{display:grid;grid-template-columns:1fr}
  .mva-community-search>.btn{justify-self:start}
 }
-
-/* Registration is taller with its planned privacy choice; keep its overlay above the sticky MVA header. */
-body>#modal-root:has(#reg-preview-form){position:fixed!important;inset:0!important;z-index:1000!important}

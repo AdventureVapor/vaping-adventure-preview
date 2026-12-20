@@ -7,6 +7,9 @@ on:
       - 'tests/community-auth-storage-e2e.test.js'
       - 'tests/sql/mva-community-ci-storage.sql'
       - 'supabase/community-drafts/**'
+      - 'supabase/forum_schema.sql'
+      - 'community.css'
+      - 'style.css'
       - 'supabase/migrations/**'
       - 'cloud-*.js'
       - 'community*.js'
@@ -26,7 +29,8 @@ jobs:
           node-version: 20
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.7.0
+          github-token: ${{ github.token }}
       - name: Start disposable local Supabase (no remote project)
         run: |
           mkdir -p "$RUNNER_TEMP/mva-ci-stack"
@@ -49,8 +53,10 @@ jobs:
           psql "$DB_URL" -v ON_ERROR_STOP=1 \
             -f tests/sql/mva-community-ci-storage.sql \
             -f supabase/migrations/202612030001_guard_mva_legacy_writes.sql \
+            -f supabase/forum_schema.sql \
             -f supabase/community-drafts/20261220153013_mva_community_foundation.sql \
             -f supabase/community-drafts/20261220182055_mva_community_active_session.sql \
+            -f supabase/community-drafts/20261220185500_mva_community_forum_author.sql \
             -c "NOTIFY pgrst, 'reload schema';"
       - name: Install Chromium and start local web server
         run: |
