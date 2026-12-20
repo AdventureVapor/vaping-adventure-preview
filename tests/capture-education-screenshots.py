@@ -49,27 +49,16 @@ with sync_playwright() as pw:
    if p.locator(sel).count() and p.locator(sel).first.is_visible():
     p.locator(sel).first.click(); return
   p.keyboard.press('Escape')
- shot('01-orientierung',None)
- nav('settings')
- shot('02-anmeldung-einstellungen','.settings-card:has(button[data-page="backup"])')
- nav('backup')
- shot('02-anmeldung-formular','.card:has(#cloud-email)')
- shot('03-speicherort','#view .grid.cards2 > .card')
- nav('diary');p.locator('#view [data-action=new]').first.click();shot('04-neuer-eintrag','#modal-root .modal');close()
- shot('05-eintrag-bearbeiten',None)
- nav('home');shot('06-wochenuebersicht','.home-vaping-stats')
- # select a real occupied cell, otherwise the first week button
- print('WEEK BUTTONS',p.locator('.home-vaping-stats button').count(),flush=True)
- nav('devices');p.locator('#view [data-action=new-device]').first.click();shot('07-geraet','#modal-root .modal');close()
- nav('strains');shot('08-sammlung',None);p.locator('#view [data-action=new-strain]').first.click();shot('08-sammlung-formular','#modal-root .modal');close()
- nav('gallery');p.locator('#view [data-action=new-photo]').first.click();shot('09-fotogalerie','#modal-root .modal');close()
- nav('controlledVaping');shot('10-kontrolliert',None)
- nav('learn');shot('11-education',None)
- nav('home');shot('12-adventure','.hero')
- nav('settings');shot('13-kategorien','.settings-card:has([data-vaping-category])');shot('13-sprache-design','.settings-card:has(#settings-language)');shot('13-design','.settings-card:has([data-theme-picker])')
- nav('backup');shot('14-json-export','.card:has([data-action=export-json])');shot('14-json-import','.card:has([data-action=import-json])')
  nav('home')
- button=p.locator('.home-vaping-stats button.home-vaping-num').filter(has_text=re.compile('^1$')).first
+ button=p.locator('.home-vaping-stats button[data-home-detail]:visible').filter(has_text=re.compile(r'^\s*1\s*
+ if not button.count(): button=p.locator('.home-vaping-stats button[data-home-detail]:visible').first
+ button.click();shot('15-druck-pdf','#modal-root .modal');close()
+ p.locator('#open-help').click();print('HELP',p.locator('body').inner_text()[-1600:],flush=True)
+ shot('16-hilfe','.help-library')
+ print('PAGE ERRORS',errors,flush=True)
+ browser.close()
+server.shutdown()
+)).first
  if not button.count(): button=p.locator('.home-vaping-stats button.home-vaping-num').first
  button.click();shot('15-druck-pdf','#modal-root .modal');close()
  p.locator('#open-help').click();print('HELP',p.locator('body').inner_text()[-1600:],flush=True)
