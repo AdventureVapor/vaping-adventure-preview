@@ -1,0 +1,85 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const app = fs.readFileSync(path.join(__dirname, '../app.js'), 'utf8');
+const block = app.slice(app.indexOf('/* MVA Education:'), app.indexOf('const nicotineIllustrations='));
+assert(block.startsWith('/* MVA Education:') && block.includes('function saveCourseScore'));
+let sequence = 0, writes = 0, renderCount = 0;
+const context = vm.createContext({
+  window: { MVA_LOCALES: {getLanguage: () => 'de'} },
+  db: { entries: [{id: 'unchanged-entry'}], devices: [], photos: [], strains: [],
+    game: {xp: 5, coins: 3, quests: ['unchanged-quest'], courses: {}} },
+  localeText: x => x, courseTitle: c => c.title, courseLessons: c => c.lessons,
+  esc: x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
+  now: () => '2026-12-20', id: () => 'test-attempt-'+(++sequence),
+  toast: () => {}, put: () => writes++, render: () => renderCount++
+});
+vm.runInContext(block, context);
+const run = code => vm.runInContext(code, context);
+const json = x => JSON.parse(JSON.stringify(x));
+run(`const testCourse={id:'battery',title:'Akkusicherheit',lessons:['Sicherheit'],xp:30,coins:25};
+educationWrite(educationBookingKey(testCourse),{courseId:'battery',version:'0.1',title:testCourse.title,goal:'2027-01-05',exam:'2027-01-04',time:'10:30',status:'done'});`);
+assert.equal(writes, 1);
+assert.equal(run('educationEligibleAttempts(educationAttempts()).length'), 0, 'Manual learning completion is not an exam');
+assert.doesNotMatch(run('educationHistoryMarkup(educationBookings()["battery@0.1"])'), /data-edu-certificate-course/);
+run('saveCourseScore(testCourse, 79, 100)');
+assert.equal(run('educationResult(testCourse).passed'), false);
+assert.equal(context.db.game.xp, 5);
+assert.equal(context.db.game.coins, 3);
+assert.equal(run('educationEligibleAttempts(educationAttempts()).length'), 0);
+run('saveCourseScore(testCourse, 159, 200)'); // 79.5% rounds to 80%, but must not pass.
+assert.equal(run('educationResult(testCourse).passed'), false);
+assert.equal(run('educationAttempts().at(-1).score'), 80);
+run('saveCourseScore(testCourse, 4, 5)');
+assert.equal(run('educationResult(testCourse).passed'), true);
+assert.equal(context.db.game.xp, 35);
+assert.equal(context.db.game.coins, 28);
+assert.equal(run('educationBookings()["battery@0.1"].exam'), '2027-01-04');
+assert.equal(run('educationBookings()["battery@0.1"].time'), '10:30');
+assert.match(run('educationHistoryMarkup(educationBookings()["battery@0.1"])'), /Zertifikat erstellen/);
+run('saveCourseScore(testCourse, 5, 5)');
+assert.equal(context.db.game.xp, 35);
+assert.equal(context.db.game.coins, 28);
+assert.equal(run('educationResult(testCourse).score'), 100);
+assert.equal(run('educationEligibleAttempts(educationAttempts()).length'), 1);
+assert.equal(run('educationIssueRecord(db.game,educationAttempts()[0].id,"Test Person","2026-12-20")===db.game'), true);
+assert.equal(run('educationIssueRecord(db.game,educationEligibleAttempts(educationAttempts())[0].id,"   ","2026-12-20")===db.game'), true);
+run('db.game=educationIssueRecord(db.game,educationEligibleAttempts(educationAttempts())[0].id," Test <Person> ","2026-12-20T12:00:00Z")');
+const cert = json(run('educationCertificates()[0]'));
+assert.equal(cert.name, 'Test <Person>');
+assert.equal(cert.version, '0.1');
+assert.equal(cert.examDate, '2026-12-20');
+assert.equal(cert.sourceRevision, 'dd90e5d85a83c631353d9beee054acec0d9b6a46');
+assert.equal(cert.description, 'Sicherheit');
+assert.equal(cert.score, 80); // first passed attempt, not a later retake
+assert.equal(run('educationIssueRecord(db.game,educationEligibleAttempts(educationAttempts())[0].id,"Andere Person","2026-12-20")===db.game'), true);
+assert.match(run('educationHistoryMarkup(educationBookings()["battery@0.1"])'), /Urkunde anzeigen/);
+const markup = run('educationCertificateMarkup(educationCertificates()[0])');
+assert.match(markup, /data-edu-logo="main"/);
+assert.match(markup, /data-edu-logo="education"/);
+assert.match(markup, /Test &lt;Person&gt;/);
+assert.doesNotMatch(markup, /Test <Person>/);
+assert.equal(run('educationIssueRecord(db.game,educationAttempts().at(-1).id,"Test Person","2026-12-20")===db.game'), true);
+assert.equal(run('educationApplyAttempt(db.game,educationAttempts()[0],{xp:30,coins:25})===db.game'), true);
+
+// A previously rewarded legacy course is not rewarded again, but a real new test permits a versioned record.
+run('db.game.courses.legacy={passed:true,score:100}; saveCourseScore({id:"legacy",title:"Legacy",lessons:[],xp:99,coins:99},1,1)');
+assert.equal(context.db.game.xp, 35);
+assert.equal(context.db.game.coins, 28);
+assert.equal(run('educationEligibleAttempts(educationAttempts()).length'), 2);
+// Unknown version must not be assigned the archived 0.1 source or rewarded.
+const prior = JSON.stringify(context.db.game);
+run('saveCourseScore({...testCourse,version:"0.2"},1,1)');
+assert.equal(JSON.stringify(context.db.game), prior);
+assert.equal(context.db.entries[0].id, 'unchanged-entry');
+assert.deepEqual(context.db.game.quests, ['unchanged-quest']);
+
+// The existing seven-group storage codec must carry bookings, attempts, certificates intact.
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'), context);
+const roundtrip = json(run('window.MVACloudMigrationCodec.join(window.MVACloudMigrationCodec.split(db))'));
+assert.deepEqual(roundtrip.game, json(context.db.game));
+assert.deepEqual(roundtrip.entries, context.db.entries);
+assert.equal(renderCount, 5);
+console.log('Education: booking, exact pass threshold, XP/coins, legacy protection, certificate identity, archive, escaping, and cloud codec roundtrip passed.');
