@@ -7,6 +7,8 @@ on:
       - 'tests/community-auth-storage-e2e.test.js'
       - 'tests/sql/mva-community-ci-storage.sql'
       - 'supabase/community-drafts/**'
+      - 'supabase/staging-only/**'
+      - 'tests/community-staging-gate.test.js'
       - 'supabase/forum_schema.sql'
       - 'community.css'
       - 'style.css'
@@ -67,6 +69,16 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8080/index.html >/dev/null && break; sleep 1; done
       - name: Run real Auth + encrypted diary + Community checks
         run: node tests/community-auth-storage-e2e.test.js
+      - name: Install staging-only access gates in the disposable stack
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/mva-ci-stack"
+          eval "$(supabase status -o env)"
+          [[ "$DB_URL" == *"@127.0.0.1:54322/postgres" ]]
+          cd "$GITHUB_WORKSPACE"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/staging-only/community-staging-gate.sql -c "NOTIFY pgrst, 'reload schema';"
+      - name: Check invited-account gate against real Auth, REST and RLS
+        run: node tests/community-staging-gate.test.js
       - name: Stop and discard disposable backend
         if: always()
         run: |
