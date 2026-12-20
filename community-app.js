@@ -2,7 +2,7 @@
    Neither a query string, the demo, nor localStorage can activate live messaging. */
 'use strict';
 const MVA_COMMUNITY_LIVE_ENABLED=false;
-const MVA_COMMUNITY_ACTIONS=new Set(['profile','profile_set','search','request','accept','decline','withdraw','remove','block','unblock','send','contacts','blocks','counts','inbox','sent','message','flag','reply_official','report_message','report_user']);
+const MVA_COMMUNITY_ACTIONS=new Set(['profile','profile_set','search','forum_author','request','accept','decline','withdraw','remove','block','unblock','send','contacts','blocks','counts','inbox','sent','message','flag','reply_official','report_message','report_user']);
 let mvaCommunityController=null,mvaCommunityStartTab='inbox',mvaCommunityForumTarget=null,mvaCommunityViewGeneration=0,mvaCommunityBadgeSession=null,mvaCommunityBadgeAt=0;
 // Session objects are not persisted; refusal/exit state is bound to the exact object.
 const mvaCommunityBlockedSessions=new WeakMap();
@@ -116,9 +116,9 @@ function mvaCommunityMoreCard(){
  const t=mvaCommunityWords();return '<button class="card more-link" type="button" data-page="community"><span class="more-icon" aria-hidden="true">✉</span><b>'+esc(t.title)+'</b><small>'+esc(t.subtitle)+'</small><span class="more-arrow">'+esc(localeText('more.open'))+'</span></button>';
 }
 function mvaCommunityRegistrationChoice(){return window.MVACommunity.registrationChoice(mvaCommunityLanguage(),MVA_COMMUNITY_LIVE_ENABLED)}
-function mvaCommunityForumAuthorLabel(row){
- if(!mvaCommunityLiveSigned()||!row?.author_id||row.author_id===cloudSession.userId)return esc(row?.display_name||'');
- return '<button class="mva-community-forum-user" type="button" data-community-forum-id="'+esc(row.author_id)+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
+function mvaCommunityForumAuthorLabel(row,postType){
+ if(!mvaCommunityLiveSigned()||!row?.id||!row.author_id||row.author_id===cloudSession.userId||!['topic','reply'].includes(postType))return esc(row?.display_name||'');
+ return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
 async function mvaCommunityForumDisplayName(){
  if(!mvaCommunityLiveSigned())return forumAuthor();
@@ -127,9 +127,9 @@ async function mvaCommunityForumDisplayName(){
  return p.nickname;
 }
 document.addEventListener('click',event=>{
- const target=event.target.closest('[data-community-forum-id]');if(!target||!mvaCommunityLiveSigned())return;
+ const target=event.target.closest('[data-community-forum-post]');if(!target||!mvaCommunityLiveSigned())return;
  event.preventDefault();
- mvaCommunityForumTarget={user_id:target.dataset.communityForumId,nickname:target.dataset.communityForumName};go('community');
+ mvaCommunityForumTarget={post_id:target.dataset.communityForumPost,post_type:target.dataset.communityForumType,nickname:target.dataset.communityForumName};go('community');
 });
 function communityPage(v){
  const lang=mvaCommunityLanguage(),t=mvaCommunityWords(),startTab=mvaCommunityStartTab,target=mvaCommunityForumTarget;
