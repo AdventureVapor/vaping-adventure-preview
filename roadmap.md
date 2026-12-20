@@ -1936,4 +1936,4 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 ### 20.12.2026 – Education: Termin-Countdown in „Meine Kurse“
 - [x] Unter Lernziel und Prüfungstermin dynamische verbleibende Kalendertage, heute und vergangene Termine anzeigen; Einzahl/Mehrzahl DE/EN/FR. Kein Countdown bei leerem Datum. Zeitanzeige der Prüfung bleibt unverändert.
 - [x] Modelltest inkl. Schaltjahr, Zeitumstellung, Jahreswechsel und ungültigem Datum bestanden; Anzeige aktualisiert sich beim Öffnen, Bearbeiten und minütlich bei geöffneter Tabelle. Keine neuen personenbezogenen Daten oder Datenbankschema-Änderungen.
-- [ ] Browser-Regression und Preview-Veröffentlichung bestätigen.
+- [x] GitHub CI (Run 50632219549): Countdown-Anzeige bei Eintragen und Ändern der Termine, heute und vergangene Termine sowie alle bisherigen Regressionstests bestanden; PR #206 in die Preview übernommen.
