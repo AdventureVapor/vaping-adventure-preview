@@ -94,3 +94,6 @@
  .mva-community-search{display:grid;grid-template-columns:1fr}
  .mva-community-search>.btn{justify-self:start}
 }
+
+/* Registration is taller with its planned privacy choice; keep its overlay above the sticky MVA header. */
+body>#modal-root:has(#reg-preview-form){position:fixed!important;inset:0!important;z-index:1000!important}
