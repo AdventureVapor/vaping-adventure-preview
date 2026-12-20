@@ -1813,7 +1813,7 @@ function educationNewBooking(c,bookedAt=new Date().toISOString()){
 }
 // Immutable source baseline for the initial course catalogue, including translations and assets.
 // Future published versions require their own explicit source revision.
-const educationVersionSource={'0.1':'dd90e5d85a83c631353d9beee054acec0d9b6a46'};
+const educationVersionSource={'0.1':'dd90e5d85a83c631353d9beee054acec0d9b6a46','0.2':'3f41308d63c83844efeaea9cf2dbe9a5d11dd36c'};
 const educationAttempts=()=>Array.isArray(db.game?.education?.attempts)?db.game.education.attempts.filter(a=>a&&typeof a==='object'):[];
 const educationResult=c=>educationAttempts().filter(a=>a.courseId===c.id&&a.version===educationCourseVersion(c)).reduce((best,a)=>!best||(a.passed&&!best.passed)||a.passed===best.passed&&Number(a.score)>Number(best.score)?a:best,null);
 const educationExamCopy=()=>{
