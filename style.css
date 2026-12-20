@@ -1162,3 +1162,10 @@ body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position
 @media(min-width:1200px){.edu-table-scroll-hint{display:none}}
 .edu-cell-action .edu-progress-track{display:block}
 .edu-cell-action small.edu-countdown{display:block;color:var(--green);font-size:11px;font-weight:700;line-height:1.35;margin-top:8px;white-space:normal}
+/* MVA Education: genuine screenshots for the first-steps guide. */
+.mva-howto-screenshot{margin:18px 0 22px;max-width:100%;min-width:0}
+.mva-howto-screenshot a{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);line-height:0}
+.mva-howto-screenshot a:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.mva-howto-screenshot img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto}
+.mva-howto-screenshot figcaption{font-size:.875rem;line-height:1.55;padding:9px 2px;color:var(--muted)}
+.mva-howto-screenshot figcaption strong{color:var(--ink)}
