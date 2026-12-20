@@ -1961,6 +1961,45 @@ function educationDisplayDate(value){
  if(!match)return String(value);
  try{return new Intl.DateTimeFormat(educationLanguage(),{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'))}catch{return String(value)}
 }
+// Compare local calendar dates via UTC day numbers, not elapsed hours (DST-safe).
+function educationCalendarDay(value){
+ if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return null;
+ const ms=Date.parse(value+'T00:00:00Z');
+ if(!Number.isFinite(ms)||new Date(ms).toISOString().slice(0,10)!==value)return null;
+ return ms/86400000;
+}
+function educationCountdownText(kind,date,today=now(),language=educationLanguage()){
+ const target=educationCalendarDay(date),current=educationCalendarDay(today);
+ if(target===null||current===null||!['goal','exam'].includes(kind))return '';
+ const days=target-current,n=Math.abs(days),exam=kind==='exam';
+ if(language==='en'){
+  if(!days)return exam?'Exam today':'Learning goal today';
+  if(days>0)return n+' '+(n===1?'day':'days')+(exam?' until the exam':' left to study');
+  return (exam?'Exam date ':'Learning goal ')+n+' '+(n===1?'day':'days')+' ago';
+ }
+ if(language==='fr'){
+  if(!days)return exam?'Examen aujourd’hui':'Objectif aujourd’hui';
+  if(days>0)return 'Encore '+n+' '+(n===1?'jour':'jours')+(exam?' avant l’examen':' pour apprendre');
+  return (exam?'Date de l’examen : il y a ':'Objectif : il y a ')+n+' '+(n===1?'jour':'jours');
+ }
+ if(!days)return exam?'Prüfung heute':'Lernziel heute';
+ if(days>0)return 'Noch '+n+' '+(n===1?'Tag':'Tage')+(exam?' bis zur Prüfung':' zum Lernen');
+ return (exam?'Prüfungstermin vor ':'Lernziel vor ')+n+' '+(n===1?'Tag':'Tagen');
+}
+function educationCountdownMarkup(kind,date){
+ const text=educationCountdownText(kind,date);
+ return text?'<small class="edu-countdown" data-edu-countdown="'+esc(kind)+'" data-edu-date="'+esc(date)+'">'+esc(text)+'</small>':'';
+}
+let educationCountdownTimer=null;
+function educationRefreshCountdowns(){
+ clearTimeout(educationCountdownTimer);
+ const items=document.querySelectorAll('[data-edu-countdown]');
+ if(!items.length)return;
+ const today=now();
+ items.forEach(el=>{el.textContent=educationCountdownText(el.dataset.eduCountdown,el.dataset.eduDate,today)});
+ // Update after date rollover even if the course table stays open.
+ educationCountdownTimer=setTimeout(educationRefreshCountdowns,60000);
+}
 function educationEditValue(key,field,owner,patch,outline){
  const current=educationBookings()[key];
  if(db!==owner||!current){toast(educationTableCopy().changedProfile);return false;}
@@ -2040,12 +2079,12 @@ function renderMyCourses(v){
    cell(key,'status','<small>'+esc(t[status])+'</small>',t.status+' – '+title)+examText+educationCertificateAction(r)+
    '<details class="edu-exam-history"><summary>'+esc(u.history)+'</summary>'+educationHistoryMarkup(r,false)+'</details></th>'+
    '<td>'+cell(key,'progress',progressMarkup,u.progress+' – '+title,!progress.total)+'</td>'+
-   '<td>'+cell(key,'goal',esc(date||u.enter),u.goal+' – '+title,!date)+'</td>'+
-   '<td>'+cell(key,'exam',exam?esc(exam)+(r.time?'<small>'+esc(r.time)+'</small>':''):esc(u.enter),u.exam+' – '+title,!exam)+'</td>'+
+   '<td>'+cell(key,'goal',esc(date||u.enter)+educationCountdownMarkup('goal',r.goal),u.goal+' – '+title,!date)+'</td>'+
+   '<td>'+cell(key,'exam',exam?esc(exam)+(r.time?'<small>'+esc(r.time)+'</small>':'')+educationCountdownMarkup('exam',r.exam):esc(u.enter),u.exam+' – '+title,!exam)+'</td>'+
    '<td>'+cell(key,'notes','<span class="edu-note-preview">'+esc(notes||u.enter)+'</span>',u.notes+' – '+title,!notes)+'</td></tr>';
  }).join('')+'</tbody></table></div>':'<div class="card">'+esc(t.empty)+'</div>')+
  '<p class="tagline" style="margin-top:10px">'+esc(t.localTime)+'</p>';
- bindGlobal();bindEducationTabs(v);
+ bindGlobal();bindEducationTabs(v);educationRefreshCountdowns();
  v.querySelectorAll('[data-edu-field]').forEach(b=>b.onclick=()=>educationOpenField(b.dataset.eduKey,b.dataset.eduField));
  v.querySelectorAll('[data-edu-certificate-course]').forEach(b=>b.onclick=()=>{educationCertificateFocusKey=b.dataset.eduCertificateCourse;educationView='certificates';render()});
 }

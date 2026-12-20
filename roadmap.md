@@ -1931,3 +1931,9 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Synthetischer Modelltest inkl. Formel, Abhaken/Rücknahme, getrenntem Prüfungsergebnis, Versionsbindung, Cloud-Codec-Roundtrip und unveränderten Tagebuchdaten bestanden.
 - [x] GitHub CI (Run 50631213655): mobiler Tabellen-/Editor-/Persistenztest inklusive An- und Abhaken, Prozentberechnung, nachträglich geänderter Termine/Notizen, alter Buchung und Prüfung/Zertifikat sowie alle übrigen Regressionstests bestanden. PR #205 in Preview übernommen.
 - [ ] Live-Test mit separatem Preview-Testkonto: tatsächlicher Cloud-Read-back nach An-/Abmeldung und visueller Check auf Patricks Geräten.
+
+
+### 20.12.2026 – Education: Termin-Countdown in „Meine Kurse“
+- [x] Unter Lernziel und Prüfungstermin dynamische verbleibende Kalendertage, heute und vergangene Termine anzeigen; Einzahl/Mehrzahl DE/EN/FR. Kein Countdown bei leerem Datum. Zeitanzeige der Prüfung bleibt unverändert.
+- [x] Modelltest inkl. Schaltjahr, Zeitumstellung, Jahreswechsel und ungültigem Datum bestanden; Anzeige aktualisiert sich beim Öffnen, Bearbeiten und minütlich bei geöffneter Tabelle. Keine neuen personenbezogenen Daten oder Datenbankschema-Änderungen.
+- [ ] Browser-Regression und Preview-Veröffentlichung bestätigen.

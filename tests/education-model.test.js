@@ -102,6 +102,23 @@ assert.equal(run('educationBookings()["planner@0.1"].status'),'open');
 assert.equal(run('educationCertificates()[0].name'),'Test <Person>');
 assert.equal(context.db.entries[0].id,'unchanged-entry');
 
+// Date-only calendar countdowns (even on DST changes and year boundaries).
+assert.equal(run('educationCountdownText("goal","2026-12-21")'),'Noch 1 Tag zum Lernen');
+assert.equal(run('educationCountdownText("goal","2026-12-23")'),'Noch 3 Tage zum Lernen');
+assert.equal(run('educationCountdownText("exam","2026-12-22")'),'Noch 2 Tage bis zur Prüfung');
+assert.equal(run('educationCountdownText("exam","2026-12-20")'),'Prüfung heute');
+assert.equal(run('educationCountdownText("goal","2026-12-20")'),'Lernziel heute');
+assert.equal(run('educationCountdownText("goal","2026-12-19")'),'Lernziel vor 1 Tag');
+assert.equal(run('educationCountdownText("exam","2026-12-18")'),'Prüfungstermin vor 2 Tagen');
+assert.equal(run('educationCountdownText("exam","2027-01-01","2026-12-31")'),'Noch 1 Tag bis zur Prüfung');
+assert.equal(run('educationCountdownText("exam","2027-03-29","2027-03-28")'),'Noch 1 Tag bis zur Prüfung');
+assert.equal(run('educationCountdownText("exam","2028-03-01","2028-02-28")'),'Noch 2 Tage bis zur Prüfung');
+assert.equal(run('educationCountdownText("exam","2027-02-30")'),'');
+assert.equal(run('educationCountdownText("goal","")'),'');
+assert.equal(run('educationCountdownText("goal","2026-12-22","2026-12-20","en")'),'2 days left to study');
+assert.equal(run('educationCountdownText("exam","2026-12-21","2026-12-20","fr")'),'Encore 1 jour avant l’examen');
+assert.match(run('educationCountdownMarkup("exam","2026-12-22")'),/Noch 2 Tage bis zur Prüfung/);
+
 // The existing seven-group storage codec must carry bookings, attempts, certificates intact.
 vm.runInContext(fs.readFileSync(path.join(__dirname,'../cloud-migration-codec.js'),'utf8'), context);
 const roundtrip = json(run('window.MVACloudMigrationCodec.join(window.MVACloudMigrationCodec.split(db))'));
