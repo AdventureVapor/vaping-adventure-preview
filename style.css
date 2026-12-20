@@ -1161,3 +1161,4 @@ body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position
 .edu-table-scroll-hint{margin:6px 0 10px}
 @media(min-width:1200px){.edu-table-scroll-hint{display:none}}
 .edu-cell-action .edu-progress-track{display:block}
+.edu-cell-action small.edu-countdown{display:block;color:var(--green);font-size:11px;font-weight:700;line-height:1.35;margin-top:8px;white-space:normal}
