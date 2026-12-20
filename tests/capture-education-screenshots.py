@@ -30,7 +30,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(300)
  print('INITIAL',p.locator('#view h1').inner_text(),p.locator('#diary-count').inner_text(),flush=True)
  def nav(page):
-  p.locator('.sidebar [data-page="'+page+'"]').click(); p.wait_for_timeout(100); p.evaluate('window.scrollTo(0,0)')
+  p.locator('.sidebar button.nav[data-page="'+page+'"]').first.click(); p.wait_for_timeout(100); p.evaluate('window.scrollTo(0,0)')
  def shot(name, selector=None, maxheight=None):
   p.wait_for_timeout(100)
   dest=str(out/(name+'.jpg'))
@@ -55,14 +55,14 @@ with sync_playwright() as pw:
  nav('backup')
  shot('02-anmeldung-formular','.card:has(#cloud-email)')
  shot('03-speicherort','#view .grid.cards2 > .card')
- nav('diary');p.locator('#view [data-action=new]').click();shot('04-neuer-eintrag','#modal-root .modal');close()
+ nav('diary');p.locator('#view [data-action=new]').first.click();shot('04-neuer-eintrag','#modal-root .modal');close()
  shot('05-eintrag-bearbeiten',None)
  nav('home');shot('06-wochenuebersicht','.home-vaping-stats')
  # select a real occupied cell, otherwise the first week button
  print('WEEK BUTTONS',p.locator('.home-vaping-stats button').count(),flush=True)
- nav('devices');p.locator('#view [data-action=new-device]').click();shot('07-geraet','#modal-root .modal');close()
- nav('strains');shot('08-sammlung',None);p.locator('#view [data-action=new-strain]').click();shot('08-sammlung-formular','#modal-root .modal');close()
- nav('gallery');p.locator('#view [data-action=new-photo]').click();shot('09-fotogalerie','#modal-root .modal');close()
+ nav('devices');p.locator('#view [data-action=new-device]').first.click();shot('07-geraet','#modal-root .modal');close()
+ nav('strains');shot('08-sammlung',None);p.locator('#view [data-action=new-strain]').first.click();shot('08-sammlung-formular','#modal-root .modal');close()
+ nav('gallery');p.locator('#view [data-action=new-photo]').first.click();shot('09-fotogalerie','#modal-root .modal');close()
  nav('controlledVaping');shot('10-kontrolliert',None)
  nav('learn');shot('11-education',None)
  nav('home');shot('12-adventure','.hero')
