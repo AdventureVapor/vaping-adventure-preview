@@ -1,0 +1,29 @@
+name: App overview counter
+on:
+  push:
+    branches: [main]
+    paths: ['app-overview-counter.js', 'app-overview-counter.css', 'app.js', 'index.html', 'tests/app-overview-counter.test.cjs', '.github/workflows/app-overview-counter.yml']
+  pull_request:
+    branches: [main]
+    paths: ['app-overview-counter.js', 'app-overview-counter.css', 'app.js', 'index.html', 'tests/app-overview-counter.test.cjs', '.github/workflows/app-overview-counter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node --check app.js
+          node --check app-overview-counter.js
+          npm install --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8080 >/tmp/app-counter-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/index.html >/dev/null && break; sleep 1; done
+          node tests/app-overview-counter.test.cjs
