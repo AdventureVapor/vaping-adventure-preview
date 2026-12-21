@@ -20,7 +20,7 @@ function mount(root,ctx){
   const n=el(tag,"field");if(tag==="select"){categories.forEach((v,i)=>{const o=el("option","",t.cats[i]);o.value=v;n.append(o)})}
   Object.assign(n,options);n.value=value;wrap.append(n);parent.append(wrap);return n;
  };
- const host=el("section","private-reports");root.replaceChildren(host);
+ const host=el("section","private-reports");host.dataset.userContent="";root.replaceChildren(host);
  const title=el("h1","heading",t.title);host.append(title,el("p","subheading",t.sub));
  const notice=el("div","card pr-notice");notice.append(el("strong","",ctx.mode==="cloud"?t.cloud:t.local),el("p","",t.backup));host.append(notice);
  const toolbar=el("div","pr-toolbar");toolbar.append(el("h2","",t.private));host.append(toolbar);

@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
   await page.goto('http://127.0.0.1:8080/index.html?page=privateReports');
   await view.getByRole('heading',{name:'Erfahrungsberichte',exact:true}).waitFor();
   assert.match(await view.innerText(),/Lokale Daten sind nicht verschlüsselt/);
-  const title='Synthetic private title',body='Synthetic sensitive data <script>alert(1)</script>\nOnly a test.';
+  const title='Synthetic private title',body='Synthetic sensitive data: Datum Daten Geräte <script>alert(1)</script>\nOnly a test.';
   await btn('Neuer Bericht').click();
   await view.getByLabel('Titel',{exact:true}).fill(title);
   await view.getByLabel('Meine Erfahrung',{exact:true}).fill(body);
