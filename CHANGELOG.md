@@ -3,7 +3,7 @@
 Alle relevanten Änderungen für My Vaping Adventure werden hier nachvollziehbar festgehalten.
 
 ## Preview – Community-Staging (21.12.2026)
-- Separates Postfach-Testfrontend programmiert, fest an MVA Migration Test gebunden. Einladung serverseitig geprüft; keine dauerhafte Browserspeicherung und kein Tagebuch-/Medienzugriff. DE/EN/FR. CI, Deployment und Praxistest noch offen; öffentlicher Live-Schalter bleibt aus.
+- Separates Postfach-Testfrontend programmiert und in Preview veröffentlicht (PR #213). Fest an MVA Migration Test gebunden; Einladung serverseitig geprüft, keine dauerhafte Browserspeicherung und kein Tagebuch-/Medienzugriff. DE/EN/FR. Browser-Mock und Regressionen erfolgreich, Live-Anmeldeseite geprüft; echte Testkonten und Praxistest noch offen. Öffentlicher Live-Schalter bleibt aus.
 
 ## Preview – Vorbereitung 1.4.2 (in Entwicklung, PR #85)
 
