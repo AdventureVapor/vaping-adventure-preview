@@ -338,14 +338,14 @@
     const title = document.querySelector("[data-info-title]");
     if (title) {
       if (!originalText.has(title)) originalText.set(title,title.textContent);
-      title.textContent = language === "de" ? originalText.get(title) : (language === "en" ? "About MVA — My Vaping Adventure" : "À propos de MVA — My Vaping Adventure");
+      title.textContent = language === "de" ? originalText.get(title) : (language === "en" ? "My Vaping Adventure — Vaping Diary & Education" : "My Vaping Adventure — Journal de consommation et éducation");
     }
     const description = document.querySelector("[data-info-description]");
     if (description) {
       const original = originalAttr(description,"content");
       const values = {
-        en:"My Vaping Adventure: a personal diary and learning space that informs without judging.",
-        fr:"My Vaping Adventure : un journal personnel et un espace d’apprentissage pour s’informer sans juger."
+        en:"Free personal consumption diary for adults: record vaping and smoking, reflect on habits and explore factual learning materials.",
+        fr:"Journal de consommation gratuit pour adultes : documenter le vapotage et le tabagisme, réfléchir à ses habitudes et découvrir des ressources éducatives."
       };
       description.setAttribute("content",language === "de" ? original : values[language]);
     }

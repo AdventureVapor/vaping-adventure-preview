@@ -1,5 +1,11 @@
 # Vaping Adventure – Roadmap
 
+## Weihnachtsrelease Alpha 1.4.1 – SEO-Grundausstattung (21.12.2026)
+- Ziel: 24.12.2026, Reservetage 25.–26.12.; ab 23.12. keine neuen Features, nur QA und Fehlerkorrektur. Cloud-Sicherheit, Rückweg und ausdrückliche Produktionsfreigabe bleiben Pflicht.
+- [x] Bestandsaufnahme und technische SEO-Grundausstattung in Preview vorbereitet: Meta-Robots auf statischen HTML-Seiten, Info-Titel und Beschreibungen DE/EN/FR, Canonical, Social-Metadaten und WebSite-JSON-LD. Quelltext geprüft; Live-QA und Indexierung offen.
+- [ ] Produktionsbezogene Sitemap, URL-/Canonical-Anpassung, Live-Test und Webmaster-Verifizierung nach Freigabe; nur freigegebene öffentliche Info-Seite indexieren. Hostwurzel-robots.txt gesondert prüfen. Kein noindex als Ersatz für Zugriffsschutz.
+- [ ] Weiterführende mehrsprachige URLs/hreflang, Messung und redaktionelle SEO bleiben in 1.7. [Technischer Releaseplan](docs/seo-release-1.4.1.md).
+
 ## Persönliche Erfahrungsberichte (21.12.2026)
 - [x] Freigegebenes Konzept: persönlichen, ausdrücklich subjektiven Bericht nach Vaping-Kategorie schreiben, lesen und nach Hilfreichkeit bewerten, Freigabe und Meldemöglichkeit. Ziel: vor Weihnachtsrelease.
 - [x] Isolierte Staging-Migration `20261221105202_mva_experience_reports_staging` im Projekt MVA Migration Test. 38 SQL-Prüfungen (Entwurf, Einreichen, Moderation, Freigabe, Bewertungen, Meldungen, Fremdzugriff, Sitzungsprüfung, Rollback) erfolgreich; vier Tabellen danach nachweislich leer. Sicherheitsadvisor-Hinweise „RLS ohne Policies“ sind beabsichtigt (keine direkten Clientzugriffe).
@@ -370,7 +376,7 @@ Diese Roadmap dokumentiert umgesetzte und vom Nutzer bestätigte Funktionen sowi
 | **1.4.2** | In Entwicklung | Kontrolliert Vapen, Vape-Akademie, PWA, weitere Einstellungen sowie sichere Cloud-Datengruppen-/Medienmigration. Umfangreiche Live- und Regressionstests sind offen. |
 | **1.5** | Geplant | Google-Anmeldung, erweiterte Benutzerprofile und Kontoverknüpfung. |
 | **1.6** | Teilweise in Preview umgesetzt | Forum-Grundlage mit Themen, moderierten Antworten und mehrsprachiger Oberfläche ist vorhanden; Moderation, Sichtbarkeitstests und weitere Community-Funktionen sind offen. |
-| **1.7** | Geplant | SEO, öffentliche Projektseiten, mehrsprachige Auffindbarkeit und technische Indexierungssteuerung. |
+| **1.7** | Geplant | Erweiterte SEO, öffentliche Projektseiten und mehrsprachige Auffindbarkeit; SEO-Grundausstattung auf 1.4.1 vorgezogen. |
 
 **Wichtig:** „Umgesetzt“ bedeutet nicht automatisch „produktionsreif“. Alle Änderungen bleiben in Preview, bis die jeweilige QA abgeschlossen und die Produktionsübernahme ausdrücklich freigegeben wurde.
 
@@ -1076,7 +1082,9 @@ Die Entwicklung von Version 1.4 erfolgt ausschließlich im Preview-Projekt. Die 
 - [ ] Berechtigungen und Sichtbarkeit mit Gastzugriff sowie mehreren angemeldeten Testkonten umfassend testen
 - [ ] Forum auf Desktop und iPhone responsiv gestalten
 
-## Version 1.7 – Suchmaschinenoptimierung (SEO) und Auffindbarkeit
+## Version 1.4.1 / 1.7 – Suchmaschinenoptimierung (SEO) und Auffindbarkeit
+
+Grundausstattung für 1.4.1 vorgezogen; vertiefte Optimierung und laufende Messung in 1.7.
 
 **Ziel:** Die öffentlich zugänglichen Informationen zu My Vaping Adventure technisch und inhaltlich so aufbereiten, dass Suchmaschinen das Projekt korrekt verstehen und interessierte Erwachsene die App über sachliche Suchanfragen finden können. Private Konten und persönliche Daten bleiben vollständig ausgeschlossen.
 
