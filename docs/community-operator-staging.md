@@ -36,3 +36,5 @@ Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß
 
 ## Praxisabnahme · 21.12.2026
 - Betreiberanmeldung mit neuem Konto erfolgreich (Nutzerbestätigung). Read-only-Abgleich: vorgesehene Betreiberberechtigung und aktive Auth-Sitzung bestätigt. Einzel-/Gruppen-/Alle-Versand, Antwort und Meldung noch praktisch zu prüfen.
+
+- Praktischer Einzelversand bestätigt; Datenbankabgleich: Modus `single`, Bereich `system`, genau Test-A als einziger Empfänger, Antwort erlaubt, eine offizielle Nachricht gespeichert. Empfang und Antwort ausstehend; keine Nachrichtentexte gelesen.
