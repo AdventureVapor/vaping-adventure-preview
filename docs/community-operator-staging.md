@@ -33,3 +33,6 @@ Separat bestätigtes synthetisches Konto im Testprojekt gezielt über serververw
 
 ## Kontoübertragung · 21.12.2026
 Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß den Zugriff. Anschließende Loginversuche meldeten serverseitig `invalid_credentials`. Auf Betreiberwunsch wurde ausschließlich im Testprojekt die Betreiberrolle auf das neu bestätigte Konto `community-admin@example.invalid` übertragen; die Rolle des bisherigen Kontos wurde entzogen, das Konto selbst nicht gelöscht. Read-only-Nachprüfung: exakt ein vorgesehenes Betreiberkonto, altes Konto erhalten, zwei normale Einladungen, keine Doppelrolle. Erneute Live-Anmeldung steht aus.
+
+## Praxisabnahme · 21.12.2026
+- Betreiberanmeldung mit neuem Konto erfolgreich (Nutzerbestätigung). Read-only-Abgleich: vorgesehene Betreiberberechtigung und aktive Auth-Sitzung bestätigt. Einzel-/Gruppen-/Alle-Versand, Antwort und Meldung noch praktisch zu prüfen.
