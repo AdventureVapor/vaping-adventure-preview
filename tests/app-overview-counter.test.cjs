@@ -22,6 +22,12 @@ const themes=["classic","forest","ocean","sunset","midnight","sakura","graphite"
  try{
   await page.goto(base+"index.html");await counter.waitFor();await waitText("Seitenaufrufe: 1.234");
   assert.equal(await page.locator(".app-counter-since").textContent(),"seit 21.12.2026");assert.equal(calls,1);
+  // Counter is the final content of the legal footer, not part of the content above it.
+  const footerPlacement=async()=>await counter.evaluate(el=>{
+    const foot=el.closest(".legal-footer"), nav=foot?.querySelector("nav"), slot=el.closest("#app-overview-counter-footer");
+    return !!(foot&&nav&&slot&&foot.lastElementChild===slot&&el.getBoundingClientRect().top>=nav.getBoundingClientRect().bottom)
+  });
+  assert.equal(await footerPlacement(),true);
   const colors=[];
   for(const theme of themes){
    await page.evaluate(t=>{localStorage.setItem("mva_theme",t);applyTheme();render()},theme);
@@ -41,7 +47,8 @@ const themes=["classic","forest","ocean","sunset","midnight","sakura","graphite"
   await page.evaluate(()=>{window.MVA_LOCALES.setLanguage("de");render()});await waitText("Seitenaufrufe: 1.234");
   await page.locator('button.nav[data-page="diary"]').click();assert.equal(await counter.count(),0);
   await page.locator('button.nav[data-page="home"]').click();await waitText("Seitenaufrufe: 1.234");assert.equal(calls,1);
-  await page.setViewportSize({width:390,height:844});assert.ok(await counter.evaluate(e=>e.getBoundingClientRect().width<=200&&e.scrollWidth<=e.clientWidth+1));
+  await page.setViewportSize({width:390,height:844});assert.ok(await counter.evaluate(e=>e.getBoundingClientRect().width<=200&&e.scrollWidth<=e.clientWidth+1));assert.equal(await footerPlacement(),true);
+  await page.locator("#home-vaping-prev").click();await waitText("Seitenaufrufe: 1.234");assert.equal(await footerPlacement(),true);assert.equal(calls,1);
   await page.reload();await waitText("Seitenaufrufe: 1.235");assert.equal(calls,2);
   fail=true;await page.reload();await waitText("Seitenaufrufe: zurzeit nicht verfügbar");assert.equal(calls,3);
   assert.deepEqual(errors,[]);
