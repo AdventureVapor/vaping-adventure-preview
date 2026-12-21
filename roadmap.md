@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Weihnachtsrelease – Speicher-QA (22.12.2026)
+- [x] Aktuellen Preview-Stand `781bcfb` und Produktions-Kryptocode (app.js blob `5f107c0`) lesend geprüft. Zwei vorhandene Node-Tests erneut mit ausschließlich künstlichen Daten ausgeführt: sechs Rückweg-Szenarien erfolgreich; v1/v2-Daten, Passwort-Wrapping, AES-GCM-Medien, verschlüsselter Legacy-Snapshot und Manipulationserkennung einschließlich Entschlüsselung durch aktuelle Hauptversion erfolgreich.
+- [x] Vorherige CI-Nachweise vom 21.12. verifiziert: [Cloud-Mock-/SQL-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981214) und [isolierte Auth-/Cloud-/Community-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981205) erfolgreich (damaliger PR-Stand, nicht neuester Commit).
+- [ ] Erneuter Browser-Gesamttest auf dem aktuellen Stand: lokal nicht ausführbar (Chromium-Binärdatei fehlt). Praxisabnahme mit bestehendem separatem Preview-Testkonto: Backup, Bestandszahlen, technischer Eintrag, Reload, Ab-/Anmeldung, Netzwerkunterbrechung/Wiederanlauf, Löschung des Testeintrags, mobile Abnahme. Tatsächlicher Rückweg und Konfliktprüfung auf isoliertem Backend bleiben Release-Gates. Keine Produktionsdaten oder Konten geändert; Registrierung bleibt bis ausdrücklicher Freigabe gesperrt.
+
 ## Community – freiwillige Profilbilder (21.12.2026)
 - [x] Isoliertes MVA Migration Test-Projekt: eigener privater Bildspeicher (JPEG-Vorschaubild, Größenlimit, Zugriff nur über sitzungs- und einladungsgeprüfte RPC). RLS aktiv; direkte Tabellenzugriffe und anonyme RPC-Aufrufe gesperrt.
 - [x] Geschützter Community-Testbereich: Bild hochladen, entfernen, Sichtbarkeit nur ich/bestätigte Kontakte/Community, Standardinitiale, Anzeige in Kontaktlisten und Nachrichten. DE/EN/FR. Quelltextsyntax geprüft.
