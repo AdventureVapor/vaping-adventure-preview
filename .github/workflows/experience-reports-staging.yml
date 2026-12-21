@@ -1,0 +1,34 @@
+name: Experience reports staging UI
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reports-staging/**'
+      - 'tests/experience-reports-ui.test.cjs'
+      - '.github/workflows/experience-reports-staging.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'reports-staging/**'
+      - 'tests/experience-reports-ui.test.cjs'
+      - '.github/workflows/experience-reports-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate scripts and install pinned browser test runner
+        run: |
+          node --check reports-staging/staging.js
+          node --check reports-staging/reports.js
+          npm install --no-save playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run isolated browser test with synthetic API only
+        run: node tests/experience-reports-ui.test.cjs

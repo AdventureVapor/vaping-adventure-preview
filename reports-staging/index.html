@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gnnikcsnqhbuvfjowlmo.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>MVA Erfahrungsberichte – geschützter Test</title>
+<link rel="stylesheet" href="../community-staging/staging.css">
+<link rel="stylesheet" href="reports.css">
+<script defer src="reports.js"></script>
+<script defer src="staging.js"></script>
+</head>
+<body>
+<header class="staging-header"><div class="brand"><span class="brand-mark" aria-hidden="true">MVA</span><div><strong>My Vaping Adventure</strong><small>Erfahrungsberichte · Staging</small></div></div><label class="language"><span data-copy="language">Sprache</span><select id="language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label></header>
+<main>
+<h1 data-copy="title">Persönliche Erfahrungsberichte</h1>
+<p class="intro" data-copy="intro">Geschützter Testbereich für Erfahrungsberichte und Moderation · nutze ausschließlich eingeladene Community- oder Betreiber-Testkonten und erfundene Inhalte.</p>
+<p id="status" role="status" aria-live="polite" hidden></p>
+<section class="card login" id="login-panel">
+<h2 data-copy="login">Testkonto anmelden</h2>
+<p data-copy="hint">Nur eingeladene Community- oder Betreiber-Testkonten aus „MVA Migration Test“ erhalten Zugriff. Keine öffentliche Registrierung.</p>
+<form id="login-form">
+<label data-field><span data-copy="email">E-Mail des Testkontos</span><input id="email" type="email" autocomplete="off" required maxlength="254"></label>
+<label data-field><span data-copy="password">Testpasswort</span><input id="password" type="password" autocomplete="off" required maxlength="1024"></label>
+<button class="btn primary" type="submit" data-copy="login">Testkonto anmelden</button>
+</form>
+</section>
+<section id="session-panel" hidden>
+<div class="session-bar"><span id="account"></span><button type="button" class="btn soft" id="logout" data-copy="logout">Abmelden</button></div>
+<div id="mailbox" class="mva-community-root" hidden></div>
+<button type="button" class="btn soft" id="forget" data-copy="forget" hidden>Nur lokal abmelden</button>
+</section>
+<p class="footnote" data-copy="footnote">Keine Produktivdatenbank, kein Tagebuchzugriff, keine lokale Speicherung. Testberichte bleiben in der isolierten Testdatenbank. Nach dem Test bitte abmelden.</p>
+</main>
+</body></html>

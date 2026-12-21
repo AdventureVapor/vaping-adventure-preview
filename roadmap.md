@@ -1,5 +1,11 @@
 # Vaping Adventure – Roadmap
 
+## Persönliche Erfahrungsberichte (21.12.2026)
+- [x] Freigegebenes Konzept: persönlichen, ausdrücklich subjektiven Bericht nach Vaping-Kategorie schreiben, lesen und nach Hilfreichkeit bewerten, Freigabe und Meldemöglichkeit. Ziel: vor Weihnachtsrelease.
+- [x] Isolierte Staging-Migration `20261221105202_mva_experience_reports_staging` im Projekt MVA Migration Test. 38 SQL-Prüfungen (Entwurf, Einreichen, Moderation, Freigabe, Bewertungen, Meldungen, Fremdzugriff, Sitzungsprüfung, Rollback) erfolgreich; vier Tabellen danach nachweislich leer. Sicherheitsadvisor-Hinweise „RLS ohne Policies“ sind beabsichtigt (keine direkten Clientzugriffe).
+- [x] Geschützte Testoberfläche DE/EN/FR mit bestehender Testkonto-/Betreiberanmeldung, Kategorienfilter, Suche, Entwürfen, Veröffentlichung nach Moderation, Bewertung und Meldung; lokale JS-Syntaxprüfungen erfolgreich. Keine Produktionsdatenbank- oder App-Cloud-Änderung. [Konzept, technische Architektur und Prüfplan](docs/experience-reports-staging.md).
+- [ ] Browser-CI mit simulierten API-Aufrufen und echte gehostete Praxisabnahme mit eingeladenen Testkonten; offene Datenschutz-/Moderationsregeln und endgültige App-Integration vor Freigabe klären. Keine Produktivmigration oder Aktivierung ohne separate Freigabe.
+
 ## Seitenaufrufzähler (21.12.2026)
 - [x] Preview-Info-Startseite: separater Text-Counter im Footer, DE/EN/FR, ohne Konto, Tracking-Cookies oder dauerhafte Besucherkennung; zählt Aufrufe und keine eindeutigen Personen. Backend ausschließlich im Projekt MVA Migration Test. RLS und Rollenrechte geprüft; SQL-Test für Erhöhung und aggregierte Ratenbegrenzung (60 pro Minute) erfolgreich, zurückgerollt und Startwert 0 bestätigt. Datenschutz-Arbeitsfassung technisch ergänzt.
 - [x] [GitHub-Pages-Deployment](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50780028681) erfolgreich. Live-Chrome-Test: echter Aufruf = 1, Sprachwechsel DE/EN/FR unverändert, Neuladen = 2, Rückwechsel nach Deutsch unverändert; Datenbank-Read-back exakt 2. Footer auf Desktop visuell geprüft. Separater lokaler JS-Test: Mehrfachinitialisierung verhindert, Sprachwechsel und Netzwerkfehler ohne erfundene Zahl korrekt.

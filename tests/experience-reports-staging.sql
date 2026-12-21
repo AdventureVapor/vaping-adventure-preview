@@ -1,0 +1,71 @@
+BEGIN;
+DO $$
+DECLARE
+ ca text; cb text; co text; r jsonb; sid uuid; v integer; checks int:=0;
+BEGIN
+ SELECT jsonb_build_object('sub',u.id,'session_id',s.id,'role','authenticated')::text INTO ca
+ FROM auth.users u JOIN auth.sessions s ON s.user_id=u.id WHERE u.raw_app_meta_data->'mva_community_staging'='true'::jsonb AND (s.not_after IS NULL OR s.not_after>now()) AND EXISTS(SELECT 1 FROM mva_community_private.profiles p WHERE p.user_id=u.id) ORDER BY u.id,s.created_at DESC LIMIT 1;
+ SELECT jsonb_build_object('sub',u.id,'session_id',s.id,'role','authenticated')::text INTO cb
+ FROM auth.users u JOIN auth.sessions s ON s.user_id=u.id WHERE u.raw_app_meta_data->'mva_community_staging'='true'::jsonb AND u.id<>(ca::jsonb->>'sub')::uuid AND (s.not_after IS NULL OR s.not_after>now()) AND EXISTS(SELECT 1 FROM mva_community_private.profiles p WHERE p.user_id=u.id) ORDER BY u.id,s.created_at DESC LIMIT 1;
+ SELECT jsonb_build_object('sub',u.id,'session_id',s.id,'role','authenticated')::text INTO co
+ FROM auth.users u JOIN auth.sessions s ON s.user_id=u.id WHERE u.raw_app_meta_data->'mva_community_staging_operator'='true'::jsonb AND u.raw_app_meta_data->'mva_community_staging' IS DISTINCT FROM 'true'::jsonb AND (s.not_after IS NULL OR s.not_after>now()) ORDER BY s.created_at DESC LIMIT 1;
+ IF ca IS NULL OR cb IS NULL OR co IS NULL THEN RAISE EXCEPTION 'Missing isolated test sessions'; END IF;
+ IF has_function_privilege('anon','public.mva_reports(text,jsonb)','EXECUTE') OR has_table_privilege('authenticated','mva_reports_private.stories','SELECT') OR has_table_privilege('authenticated','mva_reports_private.ratings','INSERT') OR has_table_privilege('authenticated','mva_reports_private.flags','SELECT') THEN RAISE EXCEPTION 'grants'; END IF;
+ checks:=checks+4;
+ SET LOCAL ROLE authenticated;
+ PERFORM set_config('request.jwt.claims',ca,true);
+ IF public.mva_reports('status','{}')->>'role'<>'member' THEN RAISE EXCEPTION 'member'; END IF; checks:=checks+1;
+ r:=public.mva_reports('create',jsonb_build_object('category','vaporizer','title','Synthetic story test','body','This is a fictional example for testing a moderated report, without private or real health information.'));
+ sid:=(r->>'id')::uuid; v:=(r->>'revision')::int;
+ IF r->>'status'<>'draft' OR v<>1 THEN RAISE EXCEPTION 'draft'; END IF; checks:=checks+1;
+ IF jsonb_array_length(public.mva_reports('mine','{}'))<>1 THEN RAISE EXCEPTION 'mine'; END IF; checks:=checks+1;
+ BEGIN PERFORM public.mva_reports('submit',jsonb_build_object('id',sid,'revision',v)); RAISE EXCEPTION 'missing consent allowed' USING ERRCODE='XX000'; EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',cb,true);
+ IF public.mva_reports('list','{}')<>'[]'::jsonb OR public.mva_reports('mine','{}')<>'[]'::jsonb THEN RAISE EXCEPTION 'draft leak'; END IF; checks:=checks+2;
+ BEGIN PERFORM public.mva_reports('delete',jsonb_build_object('id',sid,'revision',v)); RAISE EXCEPTION 'foreign delete' USING ERRCODE='XX000'; EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END; checks:=checks+1;
+ BEGIN PERFORM public.mva_reports('moderate',jsonb_build_object('id',sid,'revision',v,'decision','published')); RAISE EXCEPTION 'privilege' USING ERRCODE='XX000'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',co,true);
+ IF public.mva_reports('queue','{}')<>'[]'::jsonb OR public.mva_reports('status','{}')->>'role'<>'operator' THEN RAISE EXCEPTION 'operator drafts'; END IF; checks:=checks+2;
+ PERFORM set_config('request.jwt.claims',ca,true);
+ r:=public.mva_reports('submit',jsonb_build_object('id',sid,'revision',v,'consent',true)); v:=(r->>'revision')::int;
+ IF r->>'status'<>'pending' THEN RAISE EXCEPTION 'pending'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',cb,true);
+ IF public.mva_reports('list','{}')<>'[]'::jsonb THEN RAISE EXCEPTION 'pending leak'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',co,true);
+ IF public.mva_reports('queue','{}')->0->>'status'<>'pending' THEN RAISE EXCEPTION 'queue'; END IF; checks:=checks+1;
+ BEGIN PERFORM public.mva_reports('moderate',jsonb_build_object('id',sid,'revision',v-1,'decision','published')); RAISE EXCEPTION 'stale approval' USING ERRCODE='XX000'; EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END; checks:=checks+1;
+ r:=public.mva_reports('moderate',jsonb_build_object('id',sid,'revision',v,'decision','published')); v:=(r->>'revision')::int;
+ IF r->>'status'<>'published' THEN RAISE EXCEPTION 'approve'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',ca,true);
+ BEGIN PERFORM public.mva_reports('rate',jsonb_build_object('id',sid,'revision',v,'score',5)); RAISE EXCEPTION 'own rating' USING ERRCODE='XX000'; EXCEPTION WHEN SQLSTATE 'P0001' THEN NULL; END; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',cb,true);
+ r:=public.mva_reports('list',jsonb_build_object('category','vaporizer','search','Synthetic'));
+ IF jsonb_array_length(r)<>1 OR (r->0 ? 'author_id') OR (r->0 ? 'actor_id') THEN RAISE EXCEPTION 'published payload'; END IF; checks:=checks+3;
+ IF public.mva_reports('list',jsonb_build_object('category','bong'))<>'[]'::jsonb THEN RAISE EXCEPTION 'filter'; END IF; checks:=checks+1;
+ PERFORM public.mva_reports('rate',jsonb_build_object('id',sid,'revision',v,'score',4));
+ PERFORM public.mva_reports('rate',jsonb_build_object('id',sid,'revision',v,'score',5));
+ r:=public.mva_reports('list','{}')->0;
+ IF r->>'rating_count'<>'1' OR (r->>'rating_avg')::numeric<>5 OR r->>'my_rating'<>'5' THEN RAISE EXCEPTION 'rating'; END IF; checks:=checks+3;
+ PERFORM public.mva_reports('flag',jsonb_build_object('id',sid,'revision',v,'reason','other'));
+ PERFORM public.mva_reports('flag',jsonb_build_object('id',sid,'revision',v,'reason','other'));
+ IF public.mva_reports('list','{}')->0->>'flagged'<>'true' THEN RAISE EXCEPTION 'flag'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',co,true);
+ IF public.mva_reports('queue','{}')->0->'open_flags'->>'other'<>'1' THEN RAISE EXCEPTION 'flag count'; END IF; checks:=checks+1;
+ PERFORM public.mva_reports('close_flags',jsonb_build_object('id',sid,'revision',v));
+ IF public.mva_reports('queue','{}')->0->'open_flags'<>'{}'::jsonb THEN RAISE EXCEPTION 'flag closure'; END IF; checks:=checks+1;
+ r:=public.mva_reports('moderate',jsonb_build_object('id',sid,'revision',v,'decision','hidden')); v:=(r->>'revision')::int; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',cb,true);
+ IF public.mva_reports('list','{}')<>'[]'::jsonb THEN RAISE EXCEPTION 'hidden leak'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',ca,true);
+ r:=public.mva_reports('edit',jsonb_build_object('id',sid,'revision',v,'category','bong','title','Synthetic revised story','body','This fictional text was revised to verify the protected draft and moderation workflow.')); v:=(r->>'revision')::int;
+ IF r->>'status'<>'draft' THEN RAISE EXCEPTION 'edited text not draft'; END IF; checks:=checks+1;
+ PERFORM public.mva_reports('delete',jsonb_build_object('id',sid,'revision',v));
+ IF public.mva_reports('mine','{}')<>'[]'::jsonb THEN RAISE EXCEPTION 'delete'; END IF; checks:=checks+1;
+ PERFORM set_config('request.jwt.claims',jsonb_set(ca::jsonb,'{session_id}',to_jsonb(gen_random_uuid()))::text,true);
+ BEGIN PERFORM public.mva_reports('status','{}'); RAISE EXCEPTION 'invalid session' USING ERRCODE='XX000'; EXCEPTION WHEN insufficient_privilege THEN NULL; END; checks:=checks+1;
+ RESET ROLE;
+ IF (SELECT count(*) FROM mva_reports_private.stories)<>0 OR (SELECT count(*) FROM mva_reports_private.ratings)<>0 OR (SELECT count(*) FROM mva_reports_private.flags)<>0 THEN RAISE EXCEPTION 'cleanup'; END IF; checks:=checks+3;
+ PERFORM set_config('mva.reports_test_checks',checks::text,true);
+END $$;
+SELECT current_setting('mva.reports_test_checks') AS passed_checks;
+ROLLBACK;
