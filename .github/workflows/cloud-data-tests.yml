@@ -135,3 +135,6 @@ jobs:
         run: |
           node tests/education-model.test.js
           node tests/education-ui.test.js
+
+      - name: Run Controlled Vaping step 9 worksheet integration test
+        run: node tests/controlled-vaping-step9.test.js

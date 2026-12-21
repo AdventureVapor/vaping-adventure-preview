@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Kontrolliert Vapen – Schritt 9: Belastungen erkennen (21.12.2026)
+- [x] Inhalt und Arbeitsblatt nach bereitgestellter Vorlage programmiert: 9.1 Freitext, 9.2 sieben Lebensbereiche mit freiwilliger fünfstufiger Einzelbewertung und Freitext, Beschreibung der größten Belastung, fünf mögliche Ursachen, vier Empfehlungen. DE/EN/FR, responsive, Druck-/PDF-Ansicht.
+- [x] Separate Ablage unter `controlledVaping.step9Stressors` im bestehenden privaten Spielstand; vorhandene Schritte und Speicherschnittstelle unverändert. Lokale JavaScript-Syntax- und Modell-/Renderprüfungen erfolgreich (keine realen Konten oder Daten). Kein Datenbankschema- oder Produktionszugriff.
+- [ ] Browser-Integrationstest (Speichern/Neuladen, vorhandene Schritte, Sprachwechsel, 390/768/1365 px, Druck) und bestehende CI abwarten; nach Erfolg in Preview veröffentlichen. Praktische Abnahme noch offen.
+
 ## Community – Kontakte, Nachrichten und späterer Chat (20.12.2026)
 
 **Releaseziel:** Persönliches Nachrichtenpostfach vor dem Release in Preview integrieren und abnehmen; eigenständiger MVA-Chat erst in einem späteren Release (voraussichtlich 1.6 oder 1.7). Produktion und die bestehende Cloud-Speicherung bleiben unverändert.
