@@ -21,4 +21,4 @@ Separater Betreiberbereich für offizielle System-, Education- und Adventure-Mit
 5. Praktische Tests mittels A/B: Einzelmitteilung mit Antwort, Gruppe, alle eingeladenen Testkonten, Statuswechsel einer ausdrücklich synthetischen Meldung, PC/Chrome und iPhone/Safari. Keine echte Produktion, keine echte Massenmitteilung.
 
 ## Status
-Code implementiert und JavaScript-Syntax lokal geprüft. CI, Datenbankinstallation, Deployment, Betreiberkonto und Live-Abnahme stehen noch aus. Bestehende persönliche Community-Testseite und deren Live-Abnahme bleiben erhalten.
+Code implementiert und JavaScript-Syntax lokal geprüft. Erster [CI-Lauf](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50707871506): 23/23 echte Auth-/REST-Prüfungen erfolgreich, Browser-Test blieb an der exakten Beschriftung der Empfängerauswahl hängen. Explizite zugängliche Feldnamen ergänzt; erneute CI, Datenbankinstallation, Deployment, Betreiberkonto und Live-Abnahme stehen noch aus. Bestehende persönliche Community-Testseite und deren Live-Abnahme bleiben erhalten.

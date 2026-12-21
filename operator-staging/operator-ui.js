@@ -7,7 +7,7 @@ fr:{compose:'Créer une communication',sent:'Historique des envois',replies:'Ré
 };
 const el=(tag,attrs={},children=[])=>{const x=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')x.className=v;else if(k==='text')x.textContent=v;else if(k==='on')Object.entries(v).forEach(([ev,fn])=>x.addEventListener(ev,fn));else if(k in x)x[k]=v;else x.setAttribute(k,v)}for(const c of children)x.append(c);return x};
 const btn=(text,action,primary=false,disabled=false)=>el('button',{type:'button',class:'btn '+(primary?'primary':'soft'),text,disabled,on:{click:action}});
-const field=(label,control)=>el('label',{},[el('span',{text:label}),control]);
+const field=(label,control)=>{control.setAttribute('aria-label',label);return el('label',{},[el('span',{text:label}),control])};
 const text=(tag,value,cls)=>el(tag,{text:String(value??''),...(cls?{class:cls}:{})});
 function mount(root,{lang='de',rpc}){
  const t=words[lang]||words.de,limit=25;
