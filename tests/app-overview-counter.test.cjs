@@ -18,7 +18,7 @@ const themes=["classic","forest","ocean","sunset","midnight","sakura","graphite"
  });
  const counter=page.locator(".app-overview-counter");
  const input=()=>page.locator(".app-counter-value").textContent();
- const waitText=async(txt)=>{await page.waitForFunction(t=>document.querySelector(".app-counter-value")?.textContent===t,txt)};
+ const waitText=async(txt)=>{try{await page.waitForFunction(t=>document.querySelector(".app-counter-value")?.textContent===t,txt,{timeout:10000})}catch(e){throw Error("Expected "+txt+", observed "+await counter.textContent()+", calls="+calls+": "+e.message)}};
  try{
   await page.goto(base+"index.html");await counter.waitFor();await waitText("Seitenaufrufe: 1.234");
   assert.equal(await page.locator(".app-counter-since").textContent(),"seit 21.12.2026");assert.equal(calls,1);

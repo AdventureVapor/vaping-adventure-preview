@@ -9,7 +9,7 @@
   let total = null, failed = false, started = false, current = null;
   function render() {
     if (!current?.isConnected) return;
-    const lang = document.documentElement.lang.split("-")[0];
+    const lang = window.MVA_LOCALES?.getLanguage?.() || document.documentElement.lang.split("-")[0];
     const label = labels[lang] || labels.de;
     current.querySelector(".app-counter-value").textContent = label[0] + ": " +
       (total === null ? label[failed ? 2 : 1] : new Intl.NumberFormat(lang in labels ? lang : "de").format(BigInt(total)));
