@@ -46,3 +46,5 @@ Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß
 - Praktischer Rundversand positiv bestätigt. Read-only-Abgleich: `all`, Bereich `education`, genau die beiden vorgesehenen Testempfänger A/B, zwei offizielle Nachrichten, Antwortrecht deaktiviert. Sichtprüfung in beiden persönlichen Postfächern noch ausstehend; keine Produktionsrundsendung.
 
 - Praktischer Rundmitteilungsempfang und deaktivierte Antwortfunktion in beiden persönlichen Testpostfächern bestätigt. Beide Education-Nachrichten laut Datenbank gelesen und ohne Antwortrecht; genau A/B, keine Inhalte gelesen.
+
+- Praktischer Gruppenversand mit ausdrücklicher Empfängerauswahl positiv bestätigt. Read-only-Abgleich: `selected`, Bereich `adventure`, genau A/B ausgewählt, zwei offizielle Nachrichten, keine Antwortfreigabe. Kein Produktionszugriff.
