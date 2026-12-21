@@ -2555,6 +2555,9 @@ function controlledVapingStep(v,n){
   balance+='<section class="card cv-step-card cv-step4-goals"><h2>'+esc(rulesCopy.title)+'</h2><p>'+esc(rulesCopy.intro)+'</p>'+rulesCopy.items.map(([key,title,description])=>ruleField(key,title,description,4)).join('')+'<p>'+esc(rulesCopy.reminder)+'</p><p><strong>'+esc(rulesCopy.plan)+'</strong></p>'+ruleField('notes',rulesCopy.notes,'',9)+'<div class="row" style="justify-content:flex-end"><button type="button" class="btn primary" id="cv4-rules-save">'+fourLang.save+'</button></div><p class="muted">'+fourLang.hint+'</p></section>';
 
  }
+ if(n===9){
+  balance=window.MVAControlledVapingStep9.render(db.controlledVaping?.step9Stressors,lang);
+ }
  if(n===11){
   const saved11=db.controlledVaping?.step11Social||{};
   const field11=(key,label,rows)=>'<label class="cv-reflection-field" style="display:block;margin:16px 0"><strong>'+esc(label)+'</strong><textarea class="field" style="width:100%;box-sizing:border-box" rows="'+rows+'" maxlength="10000" data-cv11-field="'+key+'">'+esc(saved11[key]||'')+'</textarea></label>';
@@ -2706,6 +2709,13 @@ function controlledVapingStep(v,n){
   v.querySelector('#cv8-week-select')?.addEventListener('change',event=>{
    captureWeekPlan();db.controlledVaping.step8SelectedWeek=event.target.value||cvIsoWeekKey();put();render();
   });
+ }
+ if(n===9){
+  window.MVAControlledVapingStep9.bind(v,{lang,onSave:answers=>{
+   db.controlledVaping ||= {};
+   db.controlledVaping.step9Stressors={...(db.controlledVaping.step9Stressors||{}),...answers};
+   put();
+  },notify:toast});
  }
  if(n===11){
   v.querySelector('#cv11-save')?.addEventListener('click',()=>{
