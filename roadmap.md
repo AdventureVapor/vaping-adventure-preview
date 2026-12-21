@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Seitenaufrufzähler (21.12.2026)
+- [x] Preview-Info-Startseite: separater Text-Counter im Footer, DE/EN/FR, ohne Konto, Tracking-Cookies oder dauerhafte Besucherkennung; zählt Aufrufe und keine eindeutigen Personen. Backend ausschließlich im Projekt MVA Migration Test. RLS und Rollenrechte geprüft; SQL-Test für Erhöhung und aggregierte Ratenbegrenzung (60 pro Minute) erfolgreich, zurückgerollt und Startwert 0 bestätigt. Datenschutz-Arbeitsfassung technisch ergänzt.
+- [ ] Live-/Betreiberabnahme: Anzeige, Neuladen, Sprachwechsel, Fehlerzustand und iPhone/Safari prüfen; danach eigene Produktionsinstanz und getrennten Produktionszähler nach ausdrücklicher Freigabe umsetzen. Öffentlich aufrufbarer Counter ist nicht bot-sicher; technische Anbieterprotokolle und Datenschutzprüfung bleiben offen.
+- [ ] Separater App-Startseiten-Counter und später geschützte Betreiberstatistik (heute/gesamt und Tages-/Wochen-/Monats-/Jahresübersichten).
+
 ## Kontrolliert Vapen – Schritt 9: Belastungen erkennen (21.12.2026)
 - [x] Inhalt und Arbeitsblatt nach bereitgestellter Vorlage programmiert: 9.1 Freitext, 9.2 sieben Lebensbereiche mit freiwilliger fünfstufiger Einzelbewertung und Freitext, Beschreibung der größten Belastung, fünf mögliche Ursachen, vier Empfehlungen. DE/EN/FR, responsive, Druck-/PDF-Ansicht.
 - [x] Separate Ablage unter `controlledVaping.step9Stressors` im bestehenden privaten Spielstand; vorhandene Schritte und Speicherschnittstelle unverändert. Lokale JavaScript-Syntax- und Modell-/Renderprüfungen erfolgreich (keine realen Konten oder Daten). Kein Datenbankschema- oder Produktionszugriff.
