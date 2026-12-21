@@ -40,3 +40,5 @@ Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß
 - Praktischer Einzelversand bestätigt; Datenbankabgleich: Modus `single`, Bereich `system`, genau Test-A als einziger Empfänger, Antwort erlaubt, eine offizielle Nachricht gespeichert. Empfang und Antwort ausstehend; keine Nachrichtentexte gelesen.
 
 - Praktischer Empfang, Antwort und Anzeige im Betreiberpostfach per Betreiber-Screenshot bestätigt. Read-only-Abgleich: eine korrekt zugeordnete `official_reply` vom vorgesehenen Empfänger, keine Statusänderung; Bearbeitung noch zu prüfen.
+
+- Praktische Statusverwaltung der offiziellen Antwort positiv bestätigt. Read-only-Abgleich: exakt die Übergänge `pending → reviewed → closed`, beide durch das richtige Betreiberkonto, Audit-Ereignisse vorhanden.
