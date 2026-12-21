@@ -479,7 +479,9 @@
     const ordered = targetLanguage === "en" ? keys : targetLanguage === "fr" ? Object.keys(frPairs).sort((a,b)=>b.length-a.length) : reverseKeys;
     let output = value;
     for (const source of ordered) {
-      if (output.includes(source)) output = output.split(source).join(dictionary[source]);
+      // Reverse translation must not turn German Datenschutz/Daten into Datumnschutz/Datumn.
+      if(targetLanguage==="de" && source==="Date") output=output.replace(/(^|[^\p{L}\p{N}_])Date(?=$|[^\p{L}\p{N}_])/gu,(_,prefix)=>prefix+dictionary[source]);
+      else if (output.includes(source)) output = output.split(source).join(dictionary[source]);
     }
     return output;
   }
