@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="de">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gnnikcsnqhbuvfjowlmo.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>MVA-Betreiberpostfach – Staging</title>
+<link rel="stylesheet" href="../community.css"><link rel="stylesheet" href="../community-staging/staging.css"><link rel="stylesheet" href="operator.css">
+<script defer src="operator-ui.js"></script><script defer src="staging.js"></script></head>
+<body><header class="staging-header"><div class="brand"><span class="brand-mark" aria-hidden="true">MVA</span><div><strong>My Vaping Adventure</strong><small>Community · Betreiber · Staging</small></div></div><label class="language"><span data-copy="language">Sprache</span><select id="language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label></header>
+<main><h1 data-copy="title">MVA-Betreiberpostfach</h1><p class="intro" data-copy="intro">Nur Testbetrieb. Offizielle Mitteilungen und Moderation – ausschließlich mit ausdrücklich berechtigtem Betreiber-Testkonto.</p>
+<p id="status" role="status" aria-live="polite" hidden></p>
+<section class="card login" id="login-panel"><h2 data-copy="login">Betreiber-Testkonto anmelden</h2><p data-copy="hint">Nur ein separat autorisiertes Betreiberkonto aus „MVA Migration Test“ erhält Zugriff. Normale Community-Konten sind ausgeschlossen.</p>
+<form id="login-form"><label><span data-copy="email">E-Mail des Betreiber-Testkontos</span><input id="email" type="email" autocomplete="off" required maxlength="254"></label>
+<label><span data-copy="password">Testpasswort</span><input id="password" type="password" autocomplete="off" required maxlength="1024"></label><button class="btn primary" type="submit" data-copy="login">Betreiber-Testkonto anmelden</button></form></section>
+<section id="session-panel" hidden><div class="session-bar"><span id="account"></span><button type="button" class="btn soft" id="logout" data-copy="logout">Abmelden</button></div><div id="mailbox" class="mva-community-root" hidden></div><button type="button" class="btn soft" id="forget" data-copy="forget" hidden>Nur lokal abmelden</button></section>
+<p class="footnote" data-copy="footnote">Keine Produktionsdatenbank, kein Tagebuch, kein Zugriff auf private Postfächer. Nur ausdrücklich gemeldete Inhalte und offizielle Antworten. Nach dem Test abmelden.</p></main></body></html>
