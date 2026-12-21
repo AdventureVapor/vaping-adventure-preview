@@ -24,4 +24,6 @@ JavaScript-Syntax lokal geprüft; lokaler Chromium-Binary fehlt. [Browser-Isolat
 
 ### Praktischer Test – 21.12.2026
 
-Betreiber bestätigt Kontaktanfrage und Nachrichtenversand. Read-only-Abgleich ausschließlich der beiden synthetischen Testkonten: 2 Community-Profile, 1 bestätigte Kontaktbeziehung, 1 Nachricht von B an A, 0 Nachrichten von A an B; zu diesem Zeitpunkt noch ungelesen. Keine Betreffzeile oder Nachrichtentexte gelesen, keine Testdaten verändert. Echte Anmeldung, Kontaktbestätigung und erste Zustellung in der Datenbank damit bestätigt. Öffnen/Antwort, Lesestatus, erneute Anmeldung, Privatsphäre/Moderation und iPhone-/Safari-Abnahme stehen noch aus.
+Betreiber bestätigt Kontaktanfrage und Nachrichtenversand. Read-only-Abgleich ausschließlich der beiden synthetischen Testkonten: 2 Community-Profile, 1 bestätigte Kontaktbeziehung, 1 Nachricht von B an A, 0 Nachrichten von A an B; zu diesem Zeitpunkt noch ungelesen. Keine Betreffzeile oder Nachrichtentexte gelesen, keine Testdaten verändert. Echte Anmeldung, Kontaktbestätigung und erste Zustellung in der Datenbank damit bestätigt. Zum damaligen Zeitpunkt waren Öffnen/Antwort, Lesestatus, erneute Anmeldung, Privatsphäre/Moderation und iPhone-/Safari-Abnahme noch offen.
+
+- Folgetest: Betreiber bestätigt erfolgreichen Empfang und Antwort. Read-only-Abgleich: je 1 Nachricht A→B und B→A; beide mit gesetztem Lesedatum. Kein Betreff oder Inhalt gelesen. Abmeldung, Erneutanmeldung, Privatsphären-/Blockierprüfung und Safari-Abnahme bleiben offen.
