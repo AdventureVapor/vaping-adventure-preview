@@ -3,7 +3,9 @@
 ## Kontrolliert Vapen – Schritt 9: Belastungen erkennen (21.12.2026)
 - [x] Inhalt und Arbeitsblatt nach bereitgestellter Vorlage programmiert: 9.1 Freitext, 9.2 sieben Lebensbereiche mit freiwilliger fünfstufiger Einzelbewertung und Freitext, Beschreibung der größten Belastung, fünf mögliche Ursachen, vier Empfehlungen. DE/EN/FR, responsive, Druck-/PDF-Ansicht.
 - [x] Separate Ablage unter `controlledVaping.step9Stressors` im bestehenden privaten Spielstand; vorhandene Schritte und Speicherschnittstelle unverändert. Lokale JavaScript-Syntax- und Modell-/Renderprüfungen erfolgreich (keine realen Konten oder Daten). Kein Datenbankschema- oder Produktionszugriff.
-- [ ] Browser-Integrationstest (Speichern/Neuladen, vorhandene Schritte, Sprachwechsel, 390/768/1365 px, Druck) und bestehende CI abwarten; nach Erfolg in Preview veröffentlichen. Praktische Abnahme noch offen.
+- [x] Browser-Integrationstest und gesamte [Cloud-/App-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981214) erfolgreich: sieben optionale Skalen, sichere Textdarstellung, Speichern/Neuladen, unveränderte andere Schritte, Sprachwechsel DE/EN/FR, Druckbericht und 390/768/1365 px ohne Überlauf. [Echte isolierte Auth-/Cloud-/Community-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981205) ebenfalls erfolgreich.
+- [x] PR #215 in Preview gemergt (`bc362f8`); [GitHub-Pages-Deployment](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50715264667) erfolgreich. Kein produktiver Datenbankzugriff, keine Änderung der Hauptversion.
+- [ ] Praktische Abnahme durch Betreiber, insbesondere reale Geräte-/Safari-Darstellung und tatsächlicher Druck/PDF-Export; Cloud-Speichern von Schritt 9 in dediziertem Testkonto separat prüfen, keine privaten Angaben in Testkonten verwenden.
 
 ## Community – Kontakte, Nachrichten und späterer Chat (20.12.2026)
 
