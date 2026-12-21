@@ -1,0 +1,23 @@
+# MVA Community – separate Postfach-Testoberfläche
+Stand: 21.12.2026 · **Nur MVA Migration Test, keine Produktionsfreigabe.**
+
+## Konzept und Umsetzung
+
+- Separater Einstieg `community-staging/` im Preview-Repository, ohne Navigation zur öffentlichen App. Die statische Anmeldeseite ist technisch öffentlich erreichbar; die tatsächlichen Postfachdaten sind ausschließlich für individuell eingeladene Testkonten serverseitig verfügbar. Keine Geheimhaltung durch URL.
+- Fest verdrahtete Testprojekt-URL `https://gnnikcsnqhbuvfjowlmo.supabase.co` und ausschließlich öffentlicher publishable API-Key. Strikte CSP beschränkt Netzverbindungen auf dieses Projekt; keine Produktions-Cloud-Konfiguration, keine App-, Tagebuch-, Backup- oder Medienadapter und keine Fremdskripte eingebunden. Keine Browser-Persistenz der Sitzung oder Nachrichten; gleiches GitHub-Pages-Origin wie die bestehende Preview, also keine eigene Origin-Sicherheitsgrenze. Testzugangsdaten niemals auf Produktion verwenden.
+- Nach Passwort-Login ist immer ein erfolgreicher serverseitiger `mva_community('profile', {})`-Aufruf nötig; dieser prüft aktuell gespeicherte Einladung und aktive Sitzung. Gäste, nicht eingeladene und entzogene Konten bleiben ausgeschlossen. Keine öffentliche Registrierungsfunktion auf der Seite. Während der Nutzung erneute Prüfung bei Fokuswechsel und alle 30 Sekunden, bei Auth-Fehler sofort sperren. Nur explizit erlaubte persönliche Community-RPCs, kein Betreiber-Versand.
+- Wiederverwendung des bestehenden Postfachs in DE/EN/FR auf Smartphone, Tablet und Desktop. Kein Tagebuch, keine Forum-Navigation und keine Dateianhänge im separaten Testbereich; die Forum-Autor-RPC bleibt in der vorhandenen App getestet.
+- Abmeldung blendet sämtliche Nachrichten vor dem Serveraufruf aus. Nur bestätigter lokaler Auth-Logout, sonst Wiederholungsoption und klar gekennzeichnete lokale Abmeldung. Bei Reload oder Verlassen werden Sitzung/Daten im Browser verworfen; dies bestätigt **nicht** das Ende der serverseitigen Sitzung. Bitte vor Verlassen aktiv abmelden.
+- Read-only-Verifikation im Testprojekt: Staging-Guard vorhanden; zum Prüfzeitpunkt 0 eingeladene Konten, 0 Storage-Buckets und 0 Storage-Objekt-Policies. Testseite ruft keine Storage-Endpunkte auf. Für eine spätere volle Test-App müssen Storage-Zugriffsregeln, API-Schema-Exposition und Registrierung separat geprüft werden.
+
+## Testablauf
+
+1. Zwei neue synthetische, bestätigte Auth-Testkonten im Dashboard von **MVA Migration Test** anlegen. Keine bestehenden Konten oder Produktivdaten ändern. Betreiber erteilt für exakt diese beiden IDs serverseitig `app_metadata.mva_community_staging=true`. Nicht mit `user_metadata` verwechseln.
+2. Postfachseite in getrennten Browserprofilen aufrufen und mit den jeweiligen Testkonten anmelden. Unter Privatsphäre eindeutige Testnicknames vergeben und Anfragen aktivieren.
+3. Konto A sucht B, sendet Anfrage. B öffnet empfangene Anfragen, bestätigt; A aktualisiert und schreibt eine rein synthetische Nachricht mit Betreff. B öffnet und beantwortet sie. Eingang, Ausgang, ungelesen und Lesestatus prüfen.
+4. Nicht eingeladenes Konto separat ablehnen lassen; falsches Passwort, Logout/Kontowechsel, blockierte Kontakte, deaktivierte Anfragen und Wiederanmeldung prüfen. Auf iPhone/Safari überprüfen.
+5. Nur nach dokumentierter Zustimmung Testkonten/Testdaten bereinigen oder Einladungen entziehen. Kein allgemeiner Community-Live-Schalter und keine Produktionsmigration.
+
+## Prüfstatus
+
+JavaScript-Syntax lokal geprüft; lokaler Chromium-Binary fehlt. Browser-Regressionsworkflow simuliert Auth/RPC, ohne Zugriff auf gehostete Daten. **CI-Ergebnis, Deployment, echte Testkonten, Live-Praxistest und Safari-Abnahme stehen noch aus.** Bisherige Datenbanktests siehe [Forum/Identität/Staging](community-forum-identity-staging.md).

@@ -1,0 +1,29 @@
+name: Community staging page isolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'community-staging/**'
+      - 'community.js'
+      - 'community.css'
+      - 'tests/community-staging-page.test.js'
+      - '.github/workflows/community-staging-page.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript and install browser
+        run: |
+          node --check community-staging/staging.js
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Check standalone page with simulated test API only
+        run: node tests/community-staging-page.test.js
