@@ -37,3 +37,5 @@ Betreiber bestätigt Kontaktanfrage und Nachrichtenversand. Read-only-Abgleich a
 - Offizielle Testmitteilung: Betreiber deaktiviert Kontaktanfragen für Test-A, serverseitig bestätigt. Eine eindeutig gekennzeichnete synthetische Systemnachricht mit Antwortfreigabe über offiziellen serverseitigen Versand im Testprojekt gezielt an Test-A geliefert. Read-back: 1 korrekte Zustellung, 0 unerwartete Empfänger. Sichtprüfung im Browser und optionale Antwort noch offen. Kein Produktionszugriff, keine Rundsendung.
 
 - Offizielle Testmitteilung im Folgecheck: 1 offizielle Mitteilung, 1 gelesen markierte Mitteilung, 1 korrekt zugeordnete offizielle Antwort von Test-A; Kontaktanfragen weiterhin deaktiviert. Betreiber bestätigt den Test; sichtbare Kennzeichnung als offiziell nicht gesondert ausdrücklich bestätigt. Keine Inhalte gelesen oder Produktion verändert. Betreiber-Verwaltungsoberfläche und Safari-Abnahme stehen noch aus.
+
+**Manuelle Testumgebung:** PC, Google Chrome (vom Betreiber bestätigt). Reale iPhone-/Safari-Prüfung nicht erfolgt. Keine weiteren Datenbankänderungen.
