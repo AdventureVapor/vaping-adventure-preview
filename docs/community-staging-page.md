@@ -39,3 +39,5 @@ Betreiber bestätigt Kontaktanfrage und Nachrichtenversand. Read-only-Abgleich a
 - Offizielle Testmitteilung im Folgecheck: 1 offizielle Mitteilung, 1 gelesen markierte Mitteilung, 1 korrekt zugeordnete offizielle Antwort von Test-A; Kontaktanfragen weiterhin deaktiviert. Betreiber bestätigt den Test; sichtbare Kennzeichnung als offiziell nicht gesondert ausdrücklich bestätigt. Keine Inhalte gelesen oder Produktion verändert. Betreiber-Verwaltungsoberfläche und Safari-Abnahme stehen noch aus.
 
 **Manuelle Testumgebung:** PC, Google Chrome (vom Betreiber bestätigt). Reale iPhone-/Safari-Prüfung nicht erfolgt. Keine weiteren Datenbankänderungen.
+
+**Mobile Testumgebung:** Betreiber meldet die unmittelbar anschließende iPhone-/Safari-Prüfung positiv (Anmeldung, Posteingang/-ausgang, Darstellung/Bedienung, Nachricht öffnen, Abmeldung). Kein eigener Gerätezugriff; vollständiger mobiler Kontakt-/Versand-/Moderationstest nicht separat bestätigt. Öffentliche Community weiterhin deaktiviert.
