@@ -9,10 +9,10 @@ de:{language:'Sprache',title:'Persönliches Nachrichtenpostfach',intro:'Geschüt
 en:{language:'Language',title:'Personal mailbox',intro:'Protected test area · invited test accounts only. Do not use production credentials or real personal messages.',login:'Sign in to test account',hint:'Only invited accounts in “MVA Migration Test” may enter. No public registration is available.',email:'Test account email',password:'Test password',logout:'Sign out',forget:'Sign out locally only',footnote:'No production database, no diary access, no local persistence. Test messages remain in the isolated database. Sign out after testing.',checking:'Verifying sign-in and invitation…',denied:'Access denied: no valid Community invitation or session for this account.',failed:'Sign-in failed or connection interrupted. Check your test account.',signed:'Test account signed in',signingOut:'Signing out on server…',ended:'Server sign-out confirmed.',uncertain:'Server sign-out not confirmed. Mailbox locked. Retry sign-out or explicitly sign out locally only.',local:'Signed out locally only; server session termination has not been confirmed.',expired:'Session expired or invitation revoked. Please sign out.',network:'Connection not confirmed. Mailbox locked as a precaution. Please sign out.'},
 fr:{language:'Langue',title:'Messagerie personnelle',intro:'Zone de test protégée · comptes de test invités uniquement. N’utilisez ni identifiants de production ni messages personnels réels.',login:'Connexion au compte de test',hint:'Seuls les comptes invités de « MVA Migration Test » peuvent accéder. Pas d’inscription publique.',email:'E-mail du compte de test',password:'Mot de passe de test',logout:'Se déconnecter',forget:'Déconnexion locale uniquement',footnote:'Pas de base de production, pas d’accès au journal, pas de stockage local. Les messages de test restent dans la base isolée. Déconnectez-vous après le test.',checking:'Vérification de la connexion et de l’invitation…',denied:'Accès refusé : invitation ou session Community non valide.',failed:'Connexion échouée ou interrompue. Vérifiez le compte de test.',signed:'Compte de test connecté',signingOut:'Déconnexion du serveur…',ended:'Déconnexion du serveur confirmée.',uncertain:'Déconnexion du serveur non confirmée. Messagerie verrouillée. Réessayez ou choisissez explicitement la déconnexion locale.',local:'Déconnexion locale uniquement ; la fin de la session serveur n’a pas été confirmée.',expired:'Session expirée ou invitation retirée. Déconnectez-vous.',network:'Connexion non confirmée. Messagerie verrouillée par précaution. Déconnectez-vous.'}
 };
-let lang='de',session=null,controller=null,locked=true,busy=false,epoch=0,statusKey='',statusError=false,checking=false;
+let lang='de',session=null,controller=null,avatarController=null,locked=true,busy=false,epoch=0,statusKey='',statusError=false,checking=false;
 function status(k,error=false){statusKey=k;statusError=error;$('status').hidden=!k;$('status').dataset.error=String(error);$('status').textContent=k?copy[lang][k]:''}
 function updateLabels(){document.documentElement.lang=lang;document.querySelectorAll('[data-copy]').forEach(x=>x.textContent=copy[lang][x.dataset.copy]);status(statusKey,statusError);$('account').textContent=session&&!locked?copy[lang].signed:''}
-function clearView(){controller?.destroy();controller=null;$('mailbox').replaceChildren();$('mailbox').hidden=true;$('account').textContent=''}
+function clearView(){avatarController?.destroy();avatarController=null;controller?.destroy();controller=null;$('mailbox').replaceChildren();$('mailbox').hidden=true;$('account').textContent=''}
 function showLogin(){clearView();$('session-panel').hidden=true;$('login-panel').hidden=false;$('password').value='';$('forget').hidden=true}
 function showSession(){ $('login-panel').hidden=true;$('session-panel').hidden=false;$('forget').hidden=true;$('account').textContent=locked?'':copy[lang].signed; }
 function setBusy(next){busy=next;$('login-form').querySelectorAll('input,button').forEach(x=>x.disabled=next);$('logout').disabled=next;$('forget').disabled=next;$('language').disabled=next;}
@@ -33,15 +33,30 @@ async function rpcRaw(s,action,payload={}){
  const data=await post('/rest/v1/rpc/mva_community',{p_action:action,p_payload:payload},s.token);
  if(!same(s))throw Error('MVA_AUTH_REQUIRED');return data;
 }
+async function avatarRpc(s,action,payload={}){
+ if(!same(s)||locked)throw Error('MVA_AUTH_REQUIRED');
+ try{const data=await post('/rest/v1/rpc/mva_staging_avatar',{p_action:action,p_payload:payload},s.token);if(!same(s)||locked)throw Error('MVA_AUTH_REQUIRED');return data}
+ catch(e){if(same(s)&&denied(e))lock('expired');throw e}
+}
+async function enrichAvatars(s,action,data){
+ if(!['contacts','search','forum_author','inbox','sent','message'].includes(action))return data;
+ const list=Array.isArray(data)?data:[data];const ids=[...new Set(list.flatMap(p=>p?[p.user_id,p.sender_id,p.recipient_id]:[]).filter(x=>typeof x==='string'&&/^[0-9a-f-]{36}$/i.test(x)))];
+ if(!ids.length)return data;const images={};
+ try{for(let i=0;i<ids.length;i+=25)Object.assign(images,await avatarRpc(s,'get',{ids:ids.slice(i,i+25)}))}
+ catch(e){if(locked||!same(s))throw e;return data}
+ for(const p of list){if(!p)continue;p.avatar_enabled=true;p.avatar_jpeg=images[p.user_id];p.sender_avatar_jpeg=images[p.sender_id];p.recipient_avatar_jpeg=images[p.recipient_id]}
+ return data;
+}
 function mount(s,profile){
  if(!same(s)||locked)return;
  clearView();$('mailbox').hidden=false;$('account').textContent=copy[lang].signed;
  const rpc=async(action,payload)=>{
   if(locked||!same(s))throw Error('MVA_AUTH_REQUIRED');
-  try{const data=await rpcRaw(s,action,payload);if(locked||!same(s))throw Error('MVA_AUTH_REQUIRED');return data}
+  try{const data=await rpcRaw(s,action,payload);if(locked||!same(s))throw Error('MVA_AUTH_REQUIRED');return await enrichAvatars(s,action,data)}
   catch(e){if(same(s)&&denied(e))lock('expired');throw e}
  };
  controller=window.MVACommunity.mount($('mailbox'),{lang,rpc,userId:s.userId,initialTab:profile?.nickname?'inbox':'privacy'});
+ avatarController=window.MVAStagingAvatar.mount($('avatar-panel'),{lang,rpc:(action,payload)=>avatarRpc(s,action,payload)});
 }
 async function revoke(s){
  try{await post('/auth/v1/logout?scope=local',{},s.token);return true}

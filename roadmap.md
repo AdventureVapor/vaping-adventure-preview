@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Community – freiwillige Profilbilder (21.12.2026)
+- [x] Isoliertes MVA Migration Test-Projekt: eigener privater Bildspeicher (JPEG-Vorschaubild, Größenlimit, Zugriff nur über sitzungs- und einladungsgeprüfte RPC). RLS aktiv; direkte Tabellenzugriffe und anonyme RPC-Aufrufe gesperrt.
+- [x] Geschützter Community-Testbereich: Bild hochladen, entfernen, Sichtbarkeit nur ich/bestätigte Kontakte/Community, Standardinitiale, Anzeige in Kontaktlisten und Nachrichten. DE/EN/FR. Quelltextsyntax geprüft.
+- [ ] Live-Test mit zwei eingeladenen Testkonten: Speichern, erneute Anmeldung, Sichtbarkeit, Blockade, Entfernen; Forum-Anzeige separat integrieren und testen. Keine Freigabe auf geteilter Produktionsdatenbank vor erfolgreicher Abnahme.
+
 ## Weihnachtsrelease – vorübergehende Registrierungssperre (21.12.2026)
 - [x] Supabase Auth: `Allow new users to sign up` deaktiviert, gespeichert und nach erneutem Laden im Dashboard bestätigt. E-Mail-Anmeldung und E-Mail-Bestätigung unverändert; anonyme Anmeldung bereits deaktiviert. Produktion und Preview verwenden dasselbe Auth-Projekt; bestehende Konten und Daten wurden nicht geändert. Isoliertes MVA Migration Test-Projekt unverändert.
 - [x] Temporärer Registrierungshinweis im App-Frontend DE/EN/FR; serverseitige Sperre ist maßgeblich. Quelltext-/Handler-Test erfolgreich; Live-Test ausstehend.

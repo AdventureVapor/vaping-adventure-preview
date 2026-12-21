@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gnnikcsnqhbuvfjowlmo.supabase.co; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://gnnikcsnqhbuvfjowlmo.supabase.co; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>MVA Community – geschützter Postfachtest</title>
 <link rel="stylesheet" href="../community.css">
 <link rel="stylesheet" href="staging.css">
-<script defer src="../community.js"></script>
-<script defer src="staging.js"></script>
+<script defer src="../community.js?v=avatar-staging-1"></script>
+<link rel="stylesheet" href="avatar.css">
+<script defer src="avatar.js"></script>
+<script defer src="staging.js?v=avatar-staging-1"></script>
 </head>
 <body>
 <header class="staging-header"><div class="brand"><span class="brand-mark" aria-hidden="true">MVA</span><div><strong>My Vaping Adventure</strong><small>Community · Staging</small></div></div><label class="language"><span data-copy="language">Sprache</span><select id="language"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label></header>
@@ -29,6 +31,7 @@
 </section>
 <section id="session-panel" hidden>
 <div class="session-bar"><span id="account"></span><button type="button" class="btn soft" id="logout" data-copy="logout">Abmelden</button></div>
+<div id="avatar-panel" hidden></div>
 <div id="mailbox" class="mva-community-root" hidden></div>
 <button type="button" class="btn soft" id="forget" data-copy="forget" hidden>Nur lokal abmelden</button>
 </section>
