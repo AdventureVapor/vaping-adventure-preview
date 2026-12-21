@@ -44,3 +44,5 @@ Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß
 - Praktische Statusverwaltung der offiziellen Antwort positiv bestätigt. Read-only-Abgleich: exakt die Übergänge `pending → reviewed → closed`, beide durch das richtige Betreiberkonto, Audit-Ereignisse vorhanden.
 
 - Praktischer Rundversand positiv bestätigt. Read-only-Abgleich: `all`, Bereich `education`, genau die beiden vorgesehenen Testempfänger A/B, zwei offizielle Nachrichten, Antwortrecht deaktiviert. Sichtprüfung in beiden persönlichen Postfächern noch ausstehend; keine Produktionsrundsendung.
+
+- Praktischer Rundmitteilungsempfang und deaktivierte Antwortfunktion in beiden persönlichen Testpostfächern bestätigt. Beide Education-Nachrichten laut Datenbank gelesen und ohne Antwortrecht; genau A/B, keine Inhalte gelesen.
