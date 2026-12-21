@@ -1,0 +1,71 @@
+name: Community operator staging isolation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'operator-staging/**'
+      - 'supabase/staging-only/community-operator-staging.sql'
+      - 'tests/community-operator-staging.test.js'
+      - 'tests/community-operator-ui.test.js'
+      - '.github/workflows/community-operator-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  operator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+          github-token: ${{ github.token }}
+      - name: Start disposable localhost Supabase
+        run: |
+          mkdir -p "$RUNNER_TEMP/mva-operator-stack"
+          cd "$RUNNER_TEMP/mva-operator-stack"
+          supabase init
+          supabase start -x studio,edge-runtime,storage-api,realtime,imgproxy,logflare,vector,supavisor,postgres-meta,mailpit
+      - name: Load reviewed isolated migrations
+        shell: bash
+        run: |
+          sudo apt-get update && sudo apt-get install -y postgresql-client
+          cd "$RUNNER_TEMP/mva-operator-stack"
+          eval "$(supabase status -o env)"
+          [[ "$API_URL" == "http://127.0.0.1:54321" ]]
+          [[ "$DB_URL" == *"@127.0.0.1:54322/postgres" ]]
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          printf 'MVA_CI_ANON=%s\nMVA_CI_SERVICE=%s\n' "$ANON_KEY" "$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          cd "$GITHUB_WORKSPACE"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 \
+            -f tests/sql/mva-community-ci-storage.sql \
+            -f supabase/migrations/202612030001_guard_mva_legacy_writes.sql \
+            -f supabase/forum_schema.sql \
+            -f supabase/community-drafts/20261220153013_mva_community_foundation.sql \
+            -f supabase/community-drafts/20261220182055_mva_community_active_session.sql \
+            -f supabase/community-drafts/20261220185500_mva_community_forum_author.sql \
+            -f supabase/community-drafts/forum-identity-guard-draft.sql \
+            -f supabase/staging-only/community-staging-gate.sql \
+            -f supabase/staging-only/community-operator-staging.sql \
+            -c "NOTIFY pgrst, 'reload schema';"
+      - name: Test real Auth and REST authorization
+        run: node tests/community-operator-staging.test.js
+      - name: Install Chromium and validate operator UI
+        run: |
+          node --check operator-staging/staging.js
+          node --check operator-staging/operator-ui.js
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/community-operator-ui.test.js
+      - name: Discard isolated backend
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/mva-operator-stack/supabase" ]; then
+            cd "$RUNNER_TEMP/mva-operator-stack"
+            supabase stop --no-backup
+          fi
