@@ -1,12 +1,13 @@
 (() => {
   "use strict";
   const counter = document.getElementById("mva-info-counter");
+  const since = document.getElementById("mva-info-counter-since");
   if (!counter || counter.dataset.started) return;
   counter.dataset.started = "true";
   const labels = {
-    de: ["Seitenaufrufe (Preview)", "wird geladen …", "zurzeit nicht verfügbar"],
-    en: ["Page views (preview)", "loading …", "currently unavailable"],
-    fr: ["Pages vues (aperçu)", "chargement …", "indisponible actuellement"]
+    de: ["Seitenaufrufe", "wird geladen …", "zurzeit nicht verfügbar", "seit 21.12.2026"],
+    en: ["Page views", "loading …", "currently unavailable", "since 21 Dec 2026"],
+    fr: ["Pages vues", "chargement …", "indisponible actuellement", "depuis le 21/12/2026"]
   };
   let total = null, failed = false;
   function render() {
@@ -14,6 +15,7 @@
     const label = labels[lang] || labels.de;
     const value = total === null ? label[failed ? 2 : 1] : new Intl.NumberFormat(lang in labels ? lang : "de").format(BigInt(total));
     counter.textContent = label[0] + ": " + value;
+    if (since) since.textContent = label[3];
   }
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   render();
