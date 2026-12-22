@@ -25,7 +25,8 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 - [x] 22.12.2026 – Kontodaten in der Preview: Nickname nach Neuladen bestätigt. Straße, PLZ, Wohnort und Website nach Ab- und Wiederanmeldung weiterhin vorhanden. Telefon blieb leer, Newsletter unverändert.
 - [x] Preview: Formularfelder ausgerichtet, „Optionale Angaben“ lokalisiert, Geburtsdatum in der deutschen Übersicht als TT.MM.JJJJ.
 - [x] Bestandskonten: Fehlende oder veraltete Bestätigungen vor dem Laden der Cloud einzeln abfragen. AGB, Datenschutz und Datensicherheit getrennt, ohne Vorauswahl. Versionsstand und Zeitpunkt in bearbeitbaren Kontometadaten (kein revisionssicheres Protokoll). Registrierungsstatus unverändert. Logiktest: `node tests/account-confirmations.test.js`.
-- [ ] Browserprüfung mit Testkonto: Abbruch, ausdrückliche Bestätigung, Anzeige in Einstellungen, erneute Anmeldung ohne Wiederholung. Bei Dokumentänderungen Versionen in accountDocuments aktualisieren.
+- [x] 22.12.2026 – Testkonto 2: Abfrage angezeigt und bestätigt. Erneute Anmeldung und Laden des Cloud-Spielstands ohne erneute Abfrage erfolgreich. Kontodaten zeigen für AGB, Datenschutz und Datensicherheit jeweils „Ja“, Datum und Dokumentversion.
+- [ ] Abbruch im Browser mit einem Bestandskonto ohne aktuelle Bestätigungen testen. Bei Dokumentänderungen Versionen in accountDocuments aktualisieren.
 - [ ] Profilbild in den App-Einstellungen integrieren. Abschließende Release-Abnahme offen.
 - Produktionsversion bleibt Alpha 1.3. Ziel Alpha 1.4.1 am 24.12.2026, Reserve 25.–26.12.; kein automatischer Release und keine Registrierungsfreigabe. Der heutige Preview-Code wurde nicht in Produktion übernommen; nur die separat freigegebenen SEO-Änderungen sind live.
 
