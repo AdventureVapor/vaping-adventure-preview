@@ -18,6 +18,7 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 - [x] Preview-README: Registrierungssperre, getrennte lokale/Cloud-Spielstände bei Reload und Backup-Hinweise verständlich dokumentiert (Commit `5225ef8`); keine Änderung an App-Sitzung, Schlüsseln oder Daten.
 
 ### Noch offen – zuerst technisch / ohne Betreiberaktion
+- [x] 22.12.2026: Vorläufige [Release-Dateiliste / Prüfbasis](docs/release-candidate-1.4.1.md) mit festen Preview-/Produktions-Commits erstellt: 30 direkt eingebundene App-Dateien anhand Blob-SHA erfasst, 24/24 JS-Syntaxprüfungen erfolgreich (nur Parsing, keine Ausführung), 21 indirekte Education-Screenshot-Pfade ermittelt. Cross-Repo-Compare 404; vollständiger Tree-/Asset-Abgleich offen. Blocker: Preview-App-Counter zeigt auf Testprojekt; Cloud-Runtime an Preview-Pfad/Kontometadaten gebunden; Community-Live-Schalter aus, separate Forum-Aufrufe dennoch prüfen. Keine Produktionsübernahme oder Datenbankänderung.
 - [ ] Release-Kandidat und konkrete freizugebende Dateiliste bestimmen; vollständige Regression am exakt selben Commit einschließlich Auth, Speicher, Medien, Backup, Browser und Cache dokumentieren. Frühere grüne CI-Läufe sind kein Nachweis für den finalen Kandidaten.
 - [ ] Gehosteter End-to-End-Rückweg im isolierten Testprojekt (einschließlich Medienübertragung, unabhängiger Read-back und Konflikt-/Rollback-Ablauf); keine Produktionsdaten verwenden.
 - [ ] Gezielte Berechtigungsprüfungen, Registrierungs-/Einwilligungsweg und Rechts-/Datenschutz-Freigabe vorbereiten. Bestehende Konten nicht verändern.
