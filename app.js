@@ -347,17 +347,28 @@ function createCloudDataAccess(){
 }
 // Binärer Storage-Zugriff mit derselben Sitzung wie die übrigen Cloud-Aufrufe.
  // Gibt die rohe Response zurück, damit verschlüsselte Dateien als ArrayBuffer gelesen werden können.
-async function cloudStorageFetch(path,options={},retry=true){
- if(!cloudSession?.token)throw Error('Medien-Cloud: Keine aktive Anmeldung.');
+async function cloudStorageFetch(path,options={},retry=true,session=cloudSession){
+ const assertSession=()=>{
+  if(!session?.token||cloudSession!==session)throw Error('Medien-Cloud: Cloud-Konto gewechselt oder Anmeldung beendet.');
+ };
+ assertSession();
  const c=cloudConfig(),base=c.url.replace(/\/$/,'');
- const headers={apikey:c.apiKey,Authorization:`Bearer ${cloudSession.token}`,...(options.headers||{})};
+ const token=session.token;
+ const headers={...(options.headers||{}),apikey:c.apiKey,Authorization:`Bearer ${token}`};
  const res=await timedCloudFetch(`${base}/storage/v1/object/${path.split('/').map(encodeURIComponent).join('/')}`,{...options,headers},90000);
- if(res.status===401&&retry&&cloudSession.refreshToken){
-  const rr=await timedCloudFetch(`${base}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:cloudSession.refreshToken})},20000);
+ assertSession();
+ if(res.status===401&&retry&&session.refreshToken){
+  if(session.token!==token)return cloudStorageFetch(path,options,false,session);
+  const oldRefreshToken=session.refreshToken;
+  const rr=await timedCloudFetch(`${base}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:oldRefreshToken})},20000);
+  assertSession();
   const rd=await rr.json().catch(()=>({}));
+  assertSession();
+  // Never apply a stale refresh response to a different or already refreshed session.
+  if(session.refreshToken!==oldRefreshToken)return cloudStorageFetch(path,options,false,session);
   if(rr.ok&&rd.access_token&&rd.refresh_token){
-   cloudSession.token=rd.access_token;cloudSession.refreshToken=rd.refresh_token;
-   return cloudStorageFetch(path,options,false);
+   session.token=rd.access_token;session.refreshToken=rd.refresh_token;
+   return cloudStorageFetch(path,options,false,session);
   }
  }
  return res;
@@ -368,15 +379,25 @@ function clearCloudMediaAccess(){
 }
 function createCloudMediaResolver(){
  if(storageMode!=='cloud'||!cloudSession||!cloudKey)throw Error('Medien-Cloud: Bitte zuerst mit dem Cloud-Konto anmelden.');
- if(cloudMediaAccess?.userId===cloudSession.userId)return cloudMediaAccess;
+ const session=cloudSession,key=cloudKey;
+ if(cloudMediaAccess?.session===session&&cloudMediaAccess?.key===key)return cloudMediaAccess;
+ clearCloudMediaAccess();
  if(!window.MVAEncryptedMedia||!window.MVACloudMediaResolver)throw Error('Medienmodule sind nicht geladen.');
  const config=cloudConfig();
+ const assertContext=()=>{
+  if(cloudSession!==session||cloudKey!==key||storageMode!=='cloud')throw Error('Medien-Cloud: Cloud-Konto oder Schlüssel gewechselt.');
+ };
  const media=window.MVAEncryptedMedia.create({
-  url:config.url,apiKey:config.apiKey,userId:cloudSession.userId,key:cloudKey,
-  request:(path,options)=>cloudStorageFetch(path,options)
+  url:config.url,apiKey:config.apiKey,userId:session.userId,key,
+  request:async(path,options)=>{
+   assertContext();
+   const response=await cloudStorageFetch(path,options,true,session);
+   assertContext();
+   return response;
+  }
  });
  const resolver=window.MVACloudMediaResolver.create({media});
- cloudMediaAccess=Object.freeze({media,resolver,userId:cloudSession.userId});
+ cloudMediaAccess=Object.freeze({media,resolver,userId:session.userId,session,key});
  return cloudMediaAccess;
 }
 function isCloudMediaReference(value){return !!value&&typeof value==='object'&&value.v===1&&value.storage==='supabase'&&typeof value.path==='string'}
