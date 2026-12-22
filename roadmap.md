@@ -1,5 +1,33 @@
 # Vaping Adventure – Roadmap
 
+## Weihnachtsrelease Alpha 1.4.1 – kompakte Freigabeübersicht (22.12.2026)
+
+Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Diese Übersicht bündelt die aktuellen Nachweise und noch offenen Prüfungen; sie ersetzt nicht die detaillierten Protokolle unten. Kein Release allein aufgrund des Datums.
+
+### Bereits praktisch bestätigt (bisheriger Preview-Stand)
+- [x] Cloud-Rundlauf, Netzunterbrechung/Wiederanlauf, iPhone-PC-Synchronisierung und Schutz vor veraltetem Überschreiben (Testkonto 2).
+- [x] Privater Testbericht: speichern, erneute Anmeldung, Kontentrennung, Veröffentlichungswarnung, Abbruch und Löschen.
+- [x] Profilbild in Community-Staging: Hochladen, zentrierte Darstellung, Sichtbarkeit nur ich/Community und Entfernen.
+- [x] Isolierte Kryptografie-/Rollback- und Konfliktprüfung; kein vollständiger gehosteter Rückweg.
+- [x] Preview-README: Registrierungssperre, getrennte lokale/Cloud-Spielstände bei Reload und Backup-Hinweise verständlich dokumentiert (Commit `5225ef8`); keine Änderung an App-Sitzung, Schlüsseln oder Daten.
+
+### Noch offen – zuerst technisch / ohne Betreiberaktion
+- [ ] Release-Kandidat und konkrete freizugebende Dateiliste bestimmen; vollständige Regression am exakt selben Commit einschließlich Auth, Speicher, Medien, Backup, Browser und Cache dokumentieren. Frühere grüne CI-Läufe sind kein Nachweis für den finalen Kandidaten.
+- [ ] Gehosteter End-to-End-Rückweg im isolierten Testprojekt (einschließlich Medienübertragung, unabhängiger Read-back und Konflikt-/Rollback-Ablauf); keine Produktionsdaten verwenden.
+- [ ] Gezielte Berechtigungsprüfungen, Registrierungs-/Einwilligungsweg und Rechts-/Datenschutz-Freigabe vorbereiten. Bestehende Konten nicht verändern.
+- [ ] Optionalen Funktionsumfang abgrenzen: Community/Forum und öffentliche Erfahrungsberichte bleiben deaktiviert oder ausschließlich isoliert, solange zugehörige Freigabesperren nicht erfüllt sind. Keine Staging-Dateien oder -Konfigurationen in Produktion übernehmen.
+
+### Spätere Praxisabnahme mit Betreiber (gebündelt)
+- [ ] Testkonto: JSON-Backup sicher exportieren und isoliert wiederherstellen, private Berichte auf zweitem Gerät sowie Fehlerzustände und Kontentrennung prüfen.
+- [ ] Community-Staging: Profilbild nur für bestätigte Kontakte, Blockade und Forum-Anzeige; öffentliche Berichte nur mit künstlichem Inhalt und Moderations-/Rücknahmeprüfung.
+- [ ] iPhone/Desktop: Meine Kurse, Fortschritt, Prüfungsdatum, Zertifikat/Druck, Kontrolliert Vapen Schritt 9, Sprach-/Designwechsel und Übersicht prüfen; nur Testdaten verwenden.
+- [ ] Live-Hinweis zur Registrierungssperre prüfen (kein fremdes Konto anlegen).
+
+### Produktionsfreigabe – gesperrt bis ausdrücklicher Entscheidung
+- [ ] Offene Pflichtprüfungen erfolgreich, ausgeschlossene Funktionen nachweislich deaktiviert, Sicherungs- und Rückwegplan bestätigt, genau ausgewählter Release-Umfang durch Betreiber genehmigt.
+- [ ] Erst dann gezielte Übernahme mit produktionsspezifischer Konfiguration und nachgelagertem Smoke-Test. Bei Konflikten oder unbestätigter Speicherung stoppen; keine Daten ungeprüft überschreiben.
+- [ ] Registrierung erst separat nach Freigabe wieder öffnen und prüfen. SEO/Indexierung ausschließlich gemäß [SEO-Releaseplan](docs/seo-release-1.4.1.md) für freigegebene öffentliche Info-Inhalte.
+
 ## Weihnachtsrelease – Speicher-QA (22.12.2026)
 - [x] Aktuellen Preview-Stand `781bcfb` und Produktions-Kryptocode (app.js blob `5f107c0`) lesend geprüft. Zwei vorhandene Node-Tests erneut mit ausschließlich künstlichen Daten ausgeführt: sechs Rückweg-Szenarien erfolgreich; v1/v2-Daten, Passwort-Wrapping, AES-GCM-Medien, verschlüsselter Legacy-Snapshot und Manipulationserkennung einschließlich Entschlüsselung durch aktuelle Hauptversion erfolgreich.
 - [x] Vorherige CI-Nachweise vom 21.12. verifiziert: [Cloud-Mock-/SQL-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981214) und [isolierte Auth-/Cloud-/Community-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50714981205) erfolgreich (damaliger PR-Stand, nicht neuester Commit).
