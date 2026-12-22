@@ -6,10 +6,10 @@ My Vaping Adventure is a static web app hosted with GitHub Pages. The diary can 
 
 1. Open the published app in a modern browser.
 2. You can start immediately in local mode; no account is required.
-3. To use cloud synchronization, create an account with your email address and password, then confirm your email address using the message sent to you.
+3. To use cloud synchronization, sign in with an existing account. New registrations are temporarily disabled until the Christmas release is explicitly approved. After registration is reopened, new users will need to confirm their email address.
 4. Choose the cloud save in **Speicher & Backup** (Storage & Backup) when you want to work with your synchronized data.
 
-The interface currently supports German and English. The language selector changes the app's interface language; it does not translate diary entries or other personal content.
+The Preview interface supports German, English and French. The language selector changes the app's interface language; it does not translate diary entries or other personal content.
 
 ## Storage modes
 
@@ -25,7 +25,9 @@ The interface currently supports German and English. The language selector chang
 - The browser encrypts the save with AES-GCM before uploading it. The database stores encrypted save data, not readable diary content.
 - The encryption key is protected client-side using a key derived from the account password (PBKDF2 with SHA-256, 600,000 iterations).
 - New-format (v2) saves also protect the encryption key with a one-time recovery code. Store this 48-character code safely and separately; it is needed to regain access to the encrypted save after a password reset. The app displays the code only once.
-- Keep an additional JSON backup. The recovery code is not a substitute for a backup.
+- Keep an additional JSON backup. The recovery code is not a substitute for a backup. JSON backups may contain readable personal data; store them securely.
+- In the current Preview, a full page reload clears the in-memory cloud session and encryption key and opens the separate local save. Sign in again and deliberately load the cloud save to continue with synchronized data. A different local entry count is not by itself evidence that cloud entries were lost.
+- If a version conflict occurs, do not overwrite a newer cloud save. Keep a JSON backup of your current data before reloading, then sign in and check the latest cloud save.
 - Choose the intended save carefully when switching between local and cloud storage. Loading or restoring a backup can replace the active save.
 
 ## Backup and import/export
