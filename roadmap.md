@@ -10,6 +10,17 @@
 
 Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Diese Übersicht bündelt die aktuellen Nachweise und noch offenen Prüfungen; sie ersetzt nicht die detaillierten Protokolle unten. Kein Release allein aufgrund des Datums.
 
+### Tagesabschluss / kumulierte Ergebnisse (22.12.2026)
+- [x] Google-SEO für die öffentliche Produktions-Infoseite: Indexierung bestätigt; Titel, Beschreibung und Texte optimiert und live DE/EN/FR geprüft. Bing-Webmaster-Import und Indexierungsantrag erfolgreich; Bing-Indexierung, Google-Sitemap-Verarbeitung und Rankingdaten noch offen. Nächste Leistungsprüfung ab 23.12. (siehe [Produktions-Roadmap](https://github.com/AdventureVapor/vaping-adventure/blob/main/ROADMAP.md)).
+- [x] Preview: Registrierungsdialog als Gast live geprüft; kein Registrierungsformular und keine Kontoerstellung. Registrierung bleibt serverseitig gesperrt; keine erneute serverseitige Sign-up-Prüfung.
+- [x] Vorläufige Release-Dateiliste: 30 direkt eingebundene Dateien erfasst, 24/24 JS-Syntaxprüfungen erfolgreich; 21 Education-Screenshot-Pfade identifiziert. Vollständiger Dateibaum-/Asset-Abgleich und finaler Integrationscommit offen.
+- [x] App-Counter v1.0.2: Fail-closed-Schutz gegen Aufrufe des Preview-Testendpunkts außerhalb der Preview; acht simulierte Adressfälle und Browser-CI erfolgreich. Eigener Produktions-App-Counter nicht aktiviert; Live-Veröffentlichung dieser Änderung noch zu prüfen.
+- [x] Cloud-Medien-Sitzungsschutz: 10/10 synthetische Tests zu Kontowechsel, verspäteten Antworten, Refresh und Cache bestanden; 16 Kombinationen aus Umgebung/Freigabemarkern dokumentiert. [Cloud-Übernahme-/Rückwegplan](docs/cloud-production-rollout-1.4.1.md) erstellt. Split-Marker-Risiko als Release-Blocker festgehalten; keine Kontomarker abgefragt oder geändert.
+- [x] Am exakten Code-Commit `e5b058b6426c89fe5e6737b9d788fdea51717c84`: [Cloud release session guard](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/51162259751), [App overview counter](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/51162259926) und [Private experience reports](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/51162259818) erfolgreich. Kein Nachweis der vollständigen Release-Regression oder des gehosteten Medien-Rückwegs.
+- [ ] **Nächster technischer Schritt:** Serverseitige atomare Schreibfreigabe gegen paralleles Legacy-/Gruppenschreiben im isolierten Testprojekt konzipieren und prüfen; anschließend vollständigen Rückweg mit künstlichen Medien testen.
+- [ ] **Betreiber-Praxisabnahme bewusst bis zum PC verschoben:** Schritt 12 mit Testkonto 2 speichern (Zufriedenheit 8), Reload, erneut anmelden und Cloud-Spielstand laden; Kontodaten/Profilbild, Backup und Wiederherstellung sowie abschließende Release-Abnahme. Keine Tests mit persönlichen Originaldaten.
+- Produktionsversion bleibt Alpha 1.3. Ziel Alpha 1.4.1 am 24.12.2026, Reserve 25.–26.12.; kein automatischer Release und keine Registrierungsfreigabe. Der heutige Preview-Code wurde nicht in Produktion übernommen; nur die separat freigegebenen SEO-Änderungen sind live.
+
 ### Bereits praktisch bestätigt (bisheriger Preview-Stand)
 - [x] Cloud-Rundlauf, Netzunterbrechung/Wiederanlauf, iPhone-PC-Synchronisierung und Schutz vor veraltetem Überschreiben (Testkonto 2).
 - [x] Privater Testbericht: speichern, erneute Anmeldung, Kontentrennung, Veröffentlichungswarnung, Abbruch und Löschen.
