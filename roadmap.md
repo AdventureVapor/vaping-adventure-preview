@@ -11,6 +11,7 @@
 - [ ] Verständlichen Hinweis auf erneute Anmeldung nach vollständigem Reload erwägen; persistente Sitzung erst separat sicher konzipieren und testen. JSON-Backups wurden angewiesen, aber nicht separat bestätigt. Erneuter vollständiger Browser-CI auf dem aktuellen Stand lokal nicht ausführbar (Chromium-Binärdatei fehlt); gehosteter End-to-End-Rückweg einschließlich tatsächlicher Medienübertragung und Freigabe-/Rollback-Ablauf bleibt offen. Registrierung bleibt bis ausdrücklicher Freigabe gesperrt.
 
 ## Community – freiwillige Profilbilder (21.12.2026)
+- [x] 22.12.2026: Darstellung im Nachrichten-Absender/Empfänger und in Kontaktlisten korrigiert: Inline-Flex-Avatar horizontal und vertikal zentriert, Bildgröße unverändert. Screenshot-Befund; CSS-Quelltext geprüft, visuelle Nachabnahme offen. Nur Staging-Testoberfläche, keine Produktions- oder Datenbankänderungen.
 - [x] Isoliertes MVA Migration Test-Projekt: eigener privater Bildspeicher (JPEG-Vorschaubild, Größenlimit, Zugriff nur über sitzungs- und einladungsgeprüfte RPC). RLS aktiv; direkte Tabellenzugriffe und anonyme RPC-Aufrufe gesperrt.
 - [x] Geschützter Community-Testbereich: Bild hochladen, entfernen, Sichtbarkeit nur ich/bestätigte Kontakte/Community, Standardinitiale, Anzeige in Kontaktlisten und Nachrichten. DE/EN/FR. Quelltextsyntax geprüft.
 - [ ] Live-Test mit zwei eingeladenen Testkonten: Speichern, erneute Anmeldung, Sichtbarkeit, Blockade, Entfernen; Forum-Anzeige separat integrieren und testen. Keine Freigabe auf geteilter Produktionsdatenbank vor erfolgreicher Abnahme.
