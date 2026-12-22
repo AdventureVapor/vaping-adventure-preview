@@ -87,6 +87,11 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 
 ## Community – Kontakte, Nachrichten und späterer Chat (20.12.2026)
 
+**Verbindliche Betreiberanforderung (22.12.2026) – ein zentraler Nickname:**
+- [ ] In der fertigen Community/Nachrichten-App ausschließlich den bereits bei der MVA-Registrierung vergebenen bzw. unter Einstellungen → Kontodaten gepflegten Nickname verwenden. Kein separates Nickname-Eingabefeld und keine zweite unabhängige Benutzernamensverwaltung. Das bisherige Feld bleibt ausschließlich ein Hilfsmittel der isolierten Testseite.
+- [ ] Nickname kontogebunden aus der autorisierten Profilquelle laden und Änderungen aus den Einstellungen übernehmen; stabile interne Benutzer-ID für Nachrichten, Kontakte und Berechtigungen unverändert nutzen. Keine Anzeige von E-Mail-Adresse oder Klarnamen als automatischer Ersatz. Fehlt bei einem Alt-Konto der Nickname, zur Ergänzung in den Einstellungen führen.
+- [ ] Vor Live-Freigabe Registrierung, Änderung in Einstellungen, erneute Anmeldung, Kontowechsel, Namensanzeige in Nachrichten/Kontakten/Forum und Schutz vor unautorisierter Namensänderung prüfen. Noch nicht umgesetzt; keine Produktions- oder Datenbankänderung.
+
 **Releaseziel:** Persönliches Nachrichtenpostfach vor dem Release in Preview integrieren und abnehmen; eigenständiger MVA-Chat erst in einem späteren Release (voraussichtlich 1.6 oder 1.7). Produktion und die bestehende Cloud-Speicherung bleiben unverändert.
 
 - [x] Konzept für Kontakte und klassisches Nachrichtenpostfach (Betreff, Eingang/Ausgang, Kontaktanfragen mit gegenseitiger Bestätigung, Sperren, Meldungen, Privatsphäre, offizielle MVA-Nachrichten) vom Projektverantwortlichen freigegeben.
