@@ -1,0 +1,12 @@
+.account-confirmations{width:min(92vw,32rem);max-height:88dvh;overflow:auto;box-sizing:border-box;border:0;border-radius:20px;padding:24px;color:#20362e;background:#fff;line-height:1.45}
+.account-confirmations::backdrop{background:#10291fcc}
+.account-confirmations h2{margin:0;font-size:1.35rem}
+.account-confirmations form>div{border-top:1px solid #dfe7e2;padding:14px 0}
+.account-confirmations label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+.account-confirmations input[type=checkbox]{appearance:auto;width:20px;height:20px;flex:none;margin:2px 0;accent-color:#265d48}
+.account-confirmations a{display:block;color:#285840;margin:5px 0 0 32px;font-size:.88rem;text-decoration:underline}
+.account-confirmations footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:12px}
+#account-data-form .field-label{display:grid;gap:5px;min-width:0;margin:10px 0}
+#account-data-form .field{display:block;width:100%;min-width:0;box-sizing:border-box}
+#account-data-form .grid.cards2{grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:0 12px}
+#account-data-form summary{cursor:pointer;margin:12px 0}

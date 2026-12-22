@@ -759,9 +759,9 @@ function openRegistrationPreview(){
     website:$('#reg-website').value.trim()
    },
    acknowledgments:{
-    terms:{accepted:$('#reg-terms').checked,version:'preview-draft',acceptedAt},
-    privacy:{accepted:$('#reg-privacy').checked,version:'preview-draft',acceptedAt},
-    dataSecurity:{accepted:$('#reg-security').checked,version:'preview-draft',acceptedAt},
+    terms:{accepted:$('#reg-terms').checked,version:accountDocuments[0][2],acceptedAt},
+    privacy:{accepted:$('#reg-privacy').checked,version:accountDocuments[1][2],acceptedAt},
+    dataSecurity:{accepted:$('#reg-security').checked,version:accountDocuments[2][2],acceptedAt},
     newsletter:{optIn:$('#reg-newsletter').checked,recordedAt:acceptedAt}
    }
   };
@@ -789,6 +789,59 @@ function openRegistrationPreview(){
 function authEmail(){return $('#cloud-email')?.value.trim().toLowerCase()||''}
 function showRecoveryCode(code,isRotation=false){const t=localeText;openModal(t('recovery.title'),`<p class="subheading">${t('recovery.description')}</p><div class="formrow" style="margin:16px 0"><label for="recovery-code-value">${t('recovery.label')}</label><input class="field" id="recovery-code-value" type="text" readonly value="${esc(code)}" style="font-family:monospace;font-size:15px;letter-spacing:.04em"></div><button class="btn soft" type="button" id="copy-recovery-code" style="width:100%">${t('recovery.copy')}</button><p class="tagline" id="recovery-copy-status" aria-live="polite">${t('recovery.once')}</p>`,t('dialog.save'),()=>{$('#modal-root').innerHTML='';if(isRotation)render();else showLoginAnimation()});let input=$('#recovery-code-value'),copy=$('#copy-recovery-code'),status=$('#recovery-copy-status');copy.onclick=async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code)}else{input.focus();input.select();if(!document.execCommand('copy'))throw Error('copy failed')}status.textContent=t('recovery.copied');copy.textContent=t('recovery.copySuccess')}catch{input.focus();input.select();status.textContent=t('recovery.copyHint')}};input.addEventListener('click',()=>input.select())}
 let cloudLoginPending=false;
+// Preview only. Keep acknowledgments separate from editable profile and key metadata.
+const accountDocuments=[
+ ['terms','agb.html','0.1 · 2026-12-16'],
+ ['privacy','datenschutz.html','2026-12-17'],
+ ['dataSecurity','datensicherheit.html','2026-12-17']
+];
+const accountLegalText={
+ de:['Bestätigungen für dein Konto','Bitte prüfe die folgenden Entwürfe. Wir speichern deine Bestätigungen mit Datum und Dokumentversion in deinem Konto.','Ich akzeptiere die AGB.','Ich habe die Datenschutzerklärung zur Kenntnis genommen.','Ich habe die Hinweise zur Datensicherheit zur Kenntnis genommen.','Bestätigen und anmelden','Abbrechen','Noch nicht bestätigt','Anmeldung abgebrochen.','Bestätigungen konnten nicht überprüft werden. Bitte erneut anmelden.','Dokument öffnen'],
+ en:['Account confirmations','Review the following drafts. Your account will store the date and document version for each confirmation.','I accept the terms.','I have read the privacy notice.','I have read the data security information.','Confirm and sign in','Cancel','Not yet confirmed','Sign-in cancelled.','Unable to verify confirmations. Please sign in again.','Open document'],
+ fr:['Confirmations du compte','Consultez ces projets de documents. La date et la version de chaque document seront enregistrées dans votre compte.','J’accepte les CGU.','J’ai pris connaissance de la politique de confidentialité.','J’ai pris connaissance des informations sur la sécurité des données.','Confirmer et se connecter','Annuler','Pas encore confirmé','Connexion annulée.','Vérification impossible. Veuillez vous reconnecter.','Ouvrir le document']
+};
+function currentAccountAck(record,version){
+ return record?.accepted===true&&record.version===version&&typeof record.acceptedAt==='string'&&Number.isFinite(Date.parse(record.acceptedAt));
+}
+function accountConfirmations(metadata){
+ const registration=metadata?.mva_registration?.acknowledgments;
+ const saved=metadata?.mva_legal_v1;
+ return Object.fromEntries(accountDocuments.map(([key,,version])=>[key,[saved?.[key],registration?.[key]].find(r=>currentAccountAck(r,version))]));
+}
+function requestAccountConfirmations(missing,t){
+ const dialog=document.createElement('dialog');
+ dialog.className='account-confirmations';
+ dialog.setAttribute('aria-labelledby','account-legal-title');
+ dialog.innerHTML='<form><h2 id="account-legal-title">'+t[0]+'</h2><p>'+t[1]+'</p>'+
+ missing.map(([key,url,version])=>'<div><label><input type="checkbox" required name="'+key+'"> '+t[2+accountDocuments.findIndex(d=>d[0]===key)]+'</label><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+t[10]+' · '+version+' ↗</a></div>').join('')+
+ '<footer><button type="button" class="btn">'+t[6]+'</button><button type="submit" class="btn primary">'+t[5]+'</button></footer></form>';
+ document.body.append(dialog);
+ return new Promise(resolve=>{
+  const form=dialog.querySelector('form');
+  dialog.addEventListener('close',()=>{dialog.remove();resolve(dialog.returnValue==='confirmed')},{once:true});
+  form.querySelector('button').onclick=()=>dialog.close('cancel');
+  form.onsubmit=e=>{e.preventDefault();if(form.reportValidity())dialog.close('confirmed')};
+  dialog.showModal();
+ });
+}
+async function confirmAccountDocuments(session){
+ const t=accountLegalText[window.MVA_LOCALES?.getLanguage()]||accountLegalText.de;
+ const read=async data=>{
+  const user=await cloudFetch('/auth/v1/user',{session,headers:{Authorization:'Bearer '+session.token},...(data?{method:'PUT',body:JSON.stringify({data:{mva_legal_v1:data}})}:{})});
+  if(session!==cloudSession||!session.userId||user.id!==session.userId)throw Error(t[9]);
+  return accountConfirmations(user.user_metadata);
+ };
+ const existing=await read();
+ const missing=accountDocuments.filter(([key])=>!existing[key]);
+ if(!missing.length)return;
+ if(!await requestAccountConfirmations(missing,t))throw Error(t[8]);
+ if(session!==cloudSession)throw Error(t[9]);
+ const acceptedAt=new Date().toISOString();
+ const next={...existing};
+ for(const [key,,version] of missing)next[key]={accepted:true,version,acceptedAt};
+ const saved=await read(next);
+ if(accountDocuments.some(([key])=>saved[key]?.acceptedAt!==next[key].acceptedAt))throw Error(t[9]);
+}
 async function cloudLogin(signup){
  if(localPrivacyResetRunning||cloudLoginPending||storageMode==='cloud')return;
  let email=authEmail(),password=$('#cloud-pass')?.value;
@@ -804,6 +857,7 @@ async function cloudLogin(signup){
    clearCloudMediaAccess();cloudSession={token:d.session.access_token,refreshToken:d.session.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user)};
   }else{clearCloudMediaAccess();cloudSession=await cloudAuth(email,password);}
   requireCompatibleCloudStorage(cloudSession.legacyWritesBlocked,cloudSession.previewRuntime);
+  await confirmAccountDocuments(cloudSession);
   cloudPassword=password;
   let box=await cloudRead();
   if(cloudSession.previewRuntime){
@@ -1456,7 +1510,7 @@ async function fetchAccountRegistrationData(){
 async function saveGuestbookNickname(nickname){
  if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
  const registration={...(cloudSession.registrationData||{}),nickname:String(nickname||'').trim()};
- const userMetadata={...(cloudSession.userMetadata||{}),mva_registration:registration};
+ const userMetadata={mva_registration:registration};
  const user=await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:`Bearer ${cloudSession.token}`},body:JSON.stringify({data:userMetadata})});
  cloudSession.userMetadata=user.user_metadata||userMetadata;
  cloudSession.registrationData=user.user_metadata?.mva_registration||registration;
@@ -1470,6 +1524,11 @@ function renderAccountDataPanel(panel,account,lang,editing=false,message=''){
  };
  const w=words[lang]||words.de,reg=account?.registration||{},opt=reg.optional||{},ack=reg.acknowledgments||{};
  if(!account){panel.innerHTML='<p class="settings-hint">'+w.signedOut+'</p>';return}
+ const confirmations=accountConfirmations(cloudSession?.userMetadata);
+ const legalRows=accountDocuments.map(([key,url,version],i)=>{
+  const item=confirmations[key],status=item?w.yes+' · '+version+' · '+new Date(item.acceptedAt).toLocaleDateString(lang||'de'):(accountLegalText[lang]||accountLegalText.de)[7];
+  return '<p class="settings-hint"><a target="_blank" rel="noopener noreferrer" href="'+url+'">'+[w.terms,w.privacy,w.security][i]+'</a> · '+esc(status)+'</p>';
+ }).join('');
  if(editing){
   panel.innerHTML=`<form id="account-data-form" class="settings-data-form">
    <label class="field-label">${w.nickname}<input class="field" name="nickname" maxlength="40" required value="${esc(reg.nickname||'')}"></label>
@@ -1477,20 +1536,20 @@ function renderAccountDataPanel(panel,account,lang,editing=false,message=''){
    <label class="field-label">${w.birth}<input class="field" type="date" name="dateOfBirth" required value="${esc(reg.dateOfBirth||'')}" max="${now()}"></label>
    <label class="field-label">${w.email}<input class="field" type="email" name="email" maxlength="254" required value="${esc(account.email||'')}"></label>
    <p class="settings-hint">${w.notice}</p>
-   <details><summary>${words[lang]?.optional||'Optional details'}</summary>
+   <details><summary>${({de:'Optionale Angaben',fr:'Informations facultatives',en:'Optional details'})[lang]||'Optionale Angaben'}</summary>
     <label class="field-label">${w.street}<input class="field" name="street" maxlength="200" value="${esc(opt.street||'')}"></label>
     <div class="grid cards2"><label class="field-label">${w.postal}<input class="field" name="postalCode" maxlength="20" value="${esc(opt.postalCode||'')}"></label><label class="field-label">${w.city}<input class="field" name="city" maxlength="100" value="${esc(opt.city||'')}"></label></div>
     <label class="field-label">${w.phone}<input class="field" type="tel" name="phone" maxlength="40" value="${esc(opt.phone||'')}"></label>
     <label class="field-label">${w.website}<input class="field" type="url" name="website" maxlength="300" value="${esc(opt.website||'')}"></label>
    </details>
    <label class="settings-option"><span><b>${w.newsletter}</b></span><input type="checkbox" name="newsletter" ${ack.newsletter?.optIn?'checked':''}><i></i></label>
-   <p class="settings-hint">${w.terms}: ${ack.terms?.accepted?w.yes:w.no} · ${w.privacy}: ${ack.privacy?.accepted?w.yes:w.no} · ${w.security}: ${ack.dataSecurity?.accepted?w.yes:w.no}</p>
+   ${legalRows}
    <div class="settings-actions"><button class="btn primary" type="submit">${w.save}</button><button class="btn" type="button" data-account-data-cancel>${w.cancel}</button></div><p class="settings-hint" role="status">${esc(message)}</p>
   </form>`;
  }else{
-  const labels=[[w.nickname,reg.nickname],[w.first,reg.firstName],[w.last,reg.lastName],[w.birth,reg.dateOfBirth],[w.email,account.email],[w.street,opt.street],[w.postal,opt.postalCode],[w.city,opt.city],[w.phone,opt.phone],[w.website,opt.website],[w.newsletter,ack.newsletter?.optIn?w.yes:w.no]];
+  const labels=[[w.nickname,reg.nickname],[w.first,reg.firstName],[w.last,reg.lastName],[w.birth,lang==='de'&&/^\d{4}-\d{2}-\d{2}$/.test(reg.dateOfBirth)?reg.dateOfBirth.split('-').reverse().join('.'):reg.dateOfBirth],[w.email,account.email],[w.street,opt.street],[w.postal,opt.postalCode],[w.city,opt.city],[w.phone,opt.phone],[w.website,opt.website],[w.newsletter,ack.newsletter?.optIn?w.yes:w.no]];
   panel.innerHTML=(reg.nickname||reg.firstName||account.email)?'<div class="settings-data-grid">'+labels.filter(([,value])=>value!==undefined&&value!=='').map(([label,value])=>'<div><small>'+esc(label)+'</small><b>'+esc(value)+'</b></div>').join('')+'</div>':'<p class="settings-hint">'+w.empty+'</p>';
-  panel.insertAdjacentHTML('beforeend','<button class="btn soft" type="button" data-account-data-edit>'+w.edit+'</button>');
+  panel.insertAdjacentHTML('beforeend',legalRows+'<button class="btn soft" type="button" data-account-data-edit>'+w.edit+'</button>');
   if(message)panel.insertAdjacentHTML('beforeend','<p class="settings-hint" role="status">'+esc(message)+'</p>');
  }
 }
