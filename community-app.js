@@ -1,7 +1,6 @@
-/* MVA Community app bridge. Intentionally disabled until the shared DB is approved.
-   Neither a query string, the demo, nor localStorage can activate live messaging. */
+/* Community bridge: real RPCs only in the dedicated test build. */
 'use strict';
-const MVA_COMMUNITY_LIVE_ENABLED=false;
+const MVA_COMMUNITY_LIVE_ENABLED=!!window.MVACombined&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&window.location?.pathname==='/vaping-adventure-preview/community-preview.html';
 const MVA_COMMUNITY_ACTIONS=new Set(['profile','profile_set','search','forum_author','request','accept','decline','withdraw','remove','block','unblock','send','contacts','blocks','counts','inbox','sent','message','flag','reply_official','report_message','report_user']);
 let mvaCommunityController=null,mvaCommunityStartTab='inbox',mvaCommunityForumTarget=null,mvaCommunityViewGeneration=0,mvaCommunityBadgeSession=null,mvaCommunityBadgeAt=0;
 // Session objects are not persisted; refusal/exit state is bound to the exact object.
@@ -82,7 +81,7 @@ async function mvaCommunityConfirmExit(handle){
 function mvaCommunityLanguage(){return window.MVA_LOCALES?.getLanguage?.()||'de'}
 function mvaCommunityWords(){return window.MVACommunity.labels(mvaCommunityLanguage())}
 function mvaCommunityLiveSigned(){return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession?.userId&&!!cloudSession?.token&&!mvaCommunityBlockedSessions.has(cloudSession)}
-function mvaCommunityReset(){mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
+function mvaCommunityReset(){window.MVACombined?.reset();mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
 function mvaCommunityRpc(session){
  return async(action,payload={})=>{
   if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityLiveSigned()||session!==cloudSession||!MVA_COMMUNITY_ACTIONS.has(action))throw Error('MVA_AUTH_REQUIRED');
@@ -91,6 +90,10 @@ function mvaCommunityRpc(session){
   catch(error){if((error?.status===401||error?.status===403||String(error?.message||'').includes('MVA_AUTH_REQUIRED'))&&session===cloudSession&&!mvaCommunityBlockedSessions.has(session))mvaCommunityBlockSession(session,'auth');throw error}
 
   if(!mvaCommunityLiveSigned()||cloudSession!==session)throw Error('MVA_AUTH_REQUIRED');
+  if(window.MVACombined){
+   data=await window.MVACombined.enrichAvatars(session,action,data);
+   if(!mvaCommunityLiveSigned()||cloudSession!==session)throw Error('MVA_AUTH_REQUIRED');
+  }
   return data;
  };
 }
@@ -148,7 +151,16 @@ function communityPage(v){
  if(!mvaCommunityLiveSigned()){
   const reason=cloudSession&&mvaCommunityBlockedSessions.get(cloudSession);
   if(MVA_COMMUNITY_LIVE_ENABLED&&reason){const copy=mvaCommunitySessionCopy();root.innerHTML='<section class="card mva-community-locked" role="status"><p>'+esc(reason==='uncertain'?copy.uncertain:copy.blocked)+'</p></section>';return}
-  showLocked();return
+  if(MVA_COMMUNITY_LIVE_ENABLED){
+   root.innerHTML='<section class="card"><p>Community-Test · Melde dich mit deinem eingeladenen Testkonto an.</p><button class="btn primary" data-page="backup">'+esc(t.signIn)+'</button></section>';return
+  }
+  showLocked();
+  if(window.location?.pathname?.startsWith('/vaping-adventure-preview/')){
+   const link=document.createElement('a');link.className='btn soft';link.href='community-preview.html';link.target='_blank';link.rel='noopener noreferrer';
+   link.textContent=lang==='fr'?'Test séparé · Comptes invités uniquement':lang==='en'?'Separate test · Invited accounts only':'Gemeinsame Test-App öffnen · Nur eingeladene Community-Testkonten';
+   root.append(link);
+  }
+  return
  }
 
  const session=cloudSession,rpc=mvaCommunityRpc(session);

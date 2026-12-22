@@ -1,0 +1,40 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8');
+const env=path=>{
+ const ctx={location:{pathname:'/vaping-adventure-preview/'+path,origin:'https://adventurevapor.github.io'},document:{addEventListener(){},querySelector(){return null}},storageMode:'cloud',cloudSession:{userId:'one',token:'test'}};
+ ctx.window=ctx;
+ vm.createContext(ctx);
+ if(path==='community-preview.html')vm.runInContext(read('community-preview.js'),ctx);
+ vm.runInContext(read('community-app.js'),ctx);
+ return ctx;
+};
+(async()=>{
+ const stage=env('community-preview.html'),regular=env('index.html');
+ assert(!regular.mvaCommunityLiveSigned());
+ assert(stage.mvaCommunityLiveSigned());
+ const session=stage.cloudSession,id='12345678-1234-1234-1234-123456789012';
+ const calls=[];
+ stage.cloudFetch=async(path,opt)=>{
+  assert.equal(opt.session,session);assert.equal(opt.headers.Authorization,'Bearer test');
+  const {p_action}=JSON.parse(opt.body);calls.push(p_action);
+  if(p_action==='get')return {[id]:'jpeg'};
+  if(p_action==='profile')return {nickname:'Alpha'};
+  return [{sender_id:id}];
+ };
+ const rpc=stage.mvaCommunityRpc(session);
+ assert.equal((await rpc('inbox'))[0].sender_avatar_jpeg,'jpeg');
+ assert.deepEqual(calls,['inbox','get']);
+ assert.equal((await rpc('profile')).nickname,'Alpha');
+ await assert.rejects(rpc('not_allowed'));
+ stage.cloudFetch=async()=>{stage.cloudSession={userId:'two',token:'new'};return [{sender_id:id}]};
+ await assert.rejects(rpc('inbox'));
+ await assert.rejects(rpc('contacts'));
+ assert(!read('community-preview.html').includes('cloud-config.js'));
+ assert(!read('index.html').includes('community-preview.js'));
+ const app=read('app.js');
+ assert(app.includes("combined_mva_local_store"));
+ assert(app.includes("combined-cloud-recovery"));
+ assert(app.includes('mva_community_staging!==true'));
+ console.log('Combined Preview passed');
+})();
