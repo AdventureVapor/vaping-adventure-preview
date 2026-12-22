@@ -22,7 +22,9 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 - [x] Reparierte JSON-Kopie lokal im Inkognito-Fenster geprüft: 13 Einträge, 23 Geräte, 6 Sorten, 1 Foto. Galerie, Gerätebilder, PDFs und Schritt 12 (8) bestätigt.
 - [x] Leere Gerätenamen beim JSON-Import und im portablen Export ergänzen. Originaldatei lokal mit Importprüfung, Medienaufbereitung und Export getestet. Regressionstest: `node tests/backup-device-names.test.js`.
 - [x] 22.12.2026 – Originalexport nach dem Update im lokalen Inkognito-Fenster ohne Fehlermeldung importiert (Betreiber bestätigt). Bestände und Medien wurden zuvor an der reparierten Kopie geprüft.
-- [ ] Kontodaten in der App und abschließende Release-Abnahme offen.
+- [x] 22.12.2026 – Kontodaten in der Preview: Nickname nach Neuladen bestätigt. Straße, PLZ, Wohnort und Website nach Ab- und Wiederanmeldung weiterhin vorhanden. Telefon blieb leer, Newsletter unverändert.
+- [ ] Kontodaten: Feldbeschriftungen und Eingabefelder ausrichten, „Optionale Angaben“ übersetzen, Geburtsdatum in der deutschen Übersicht als TT.MM.JJJJ anzeigen.
+- [ ] Profilbild in den App-Einstellungen integrieren. Abschließende Release-Abnahme offen.
 - Produktionsversion bleibt Alpha 1.3. Ziel Alpha 1.4.1 am 24.12.2026, Reserve 25.–26.12.; kein automatischer Release und keine Registrierungsfreigabe. Der heutige Preview-Code wurde nicht in Produktion übernommen; nur die separat freigegebenen SEO-Änderungen sind live.
 
 ### Bereits praktisch bestätigt (bisheriger Preview-Stand)
