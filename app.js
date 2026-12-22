@@ -1560,6 +1560,7 @@ function settings(v){
   </section>
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">🗂</span><div><h2>${lang==='en'?'Account data':lang==='fr'?'Données du compte':'Kontodaten'}</h2><p>${lang==='en'?'View and update the details saved during registration.':lang==='fr'?'Consultez et modifiez les informations enregistrées lors de l’inscription.':'Hier siehst und änderst du die bei der Registrierung gespeicherten Angaben.'}</p></div></div>
    <div id="account-data-panel"><p class="settings-hint">${active?(lang==='en'?'Loading account data…':lang==='fr'?'Chargement des données…':'Kontodaten werden geladen …'):(lang==='en'?'Sign in to your cloud account to view and edit your account data.':lang==='fr'?'Connectez-vous à votre compte cloud pour consulter et modifier vos données.':'Melde dich mit deinem Cloud-Konto an, um deine Kontodaten zu sehen und zu bearbeiten.')}</p></div>
+   <div id="account-avatar-panel" hidden></div>
   </section>
   ${mvaCommunitySettingsCard()}
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">＋</span><div><h2>${x.supportTitle}</h2><p>${x.supportBody}</p></div></div>
@@ -1573,6 +1574,7 @@ function settings(v){
  }));
  $('#settings-language').addEventListener('change',event=>setAppLanguage(event.target.value));
  $('#settings-animation').addEventListener('change',event=>{localStorage.setItem('mva_login_animation',event.target.checked?'true':'false');const label=event.target.closest('.settings-option')?.querySelector('b');if(label)label.textContent=event.target.checked?x.on:x.off});
+ mvaCommunityMountAccountAvatar(v.querySelector('#account-avatar-panel'));
  const accountPanel=v.querySelector('#account-data-panel'),accountSession=active?cloudSession:null;let accountData=null,accountMessage='';
  const accountViewCurrent=()=>accountPanel.isConnected&&accountSession===cloudSession&&storageMode==='cloud';
  const showAccountData=(editing=false)=>renderAccountDataPanel(accountPanel,accountData,lang,editing,accountMessage);
