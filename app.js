@@ -2598,6 +2598,9 @@ function controlledVapingStep(v,n){
  if(n===9){
   balance=window.MVAControlledVapingStep9.render(db.controlledVaping?.step9Stressors,lang);
  }
+ if(n===12){
+  balance=window.MVAControlledVapingStep12.render(db.controlledVaping?.step12Achievements,lang,categoryOrder().filter(isCategoryEnabled));
+ }
  if(n===11){
   const saved11=db.controlledVaping?.step11Social||{};
   const field11=(key,label,rows)=>'<label class="cv-reflection-field" style="display:block;margin:16px 0"><strong>'+esc(label)+'</strong><textarea class="field" style="width:100%;box-sizing:border-box" rows="'+rows+'" maxlength="10000" data-cv11-field="'+key+'">'+esc(saved11[key]||'')+'</textarea></label>';
@@ -2754,6 +2757,13 @@ function controlledVapingStep(v,n){
   window.MVAControlledVapingStep9.bind(v,{lang,onSave:answers=>{
    db.controlledVaping ||= {};
    db.controlledVaping.step9Stressors={...(db.controlledVaping.step9Stressors||{}),...answers};
+   put();
+  },notify:toast});
+ }
+ if(n===12){
+  window.MVAControlledVapingStep12.bind(v,{lang,keys:categoryOrder().filter(isCategoryEnabled),previous:db.controlledVaping?.step12Achievements,onSave:answers=>{
+   db.controlledVaping ||= {};
+   db.controlledVaping.step12Achievements={...(db.controlledVaping.step12Achievements||{}),...answers};
    put();
   },notify:toast});
  }

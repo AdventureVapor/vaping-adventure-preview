@@ -1,0 +1,16 @@
+.cv-step12{min-width:0;line-height:1.55}
+.cv12-section{border-top:1px solid var(--line,rgba(127,127,127,.3));margin-top:24px;padding-top:20px}
+.cv12-scale{min-width:0;margin:16px 0;padding:14px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:14px}
+.cv12-scale legend{padding:0 8px;max-width:100%;font-weight:700;color:inherit;white-space:normal}
+.cv12-options{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.cv12-choice{min-height:44px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 2px;border:1px solid var(--line,rgba(127,127,127,.3));border-radius:9px;cursor:pointer;font-weight:650}
+.cv12-choice input{width:17px;height:17px;flex:none;margin:0;accent-color:var(--primary,var(--green,#66895e))}
+.cv12-choice:has(input:checked){outline:2px solid currentColor;outline-offset:-2px;background:rgba(127,127,127,.14)}
+.cv12-choice:focus-within{outline:2px solid currentColor;outline-offset:2px}
+.cv12-endpoints{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;margin-top:8px}
+.cv12-endpoints span:last-child{text-align:right}
+.cv12-reset{margin-top:10px;font-size:.82rem;min-height:36px}
+.cv12-field{display:flex;flex-direction:column;gap:6px;margin:14px 0;min-width:0;font-weight:650}
+.cv12-field .field{box-sizing:border-box;width:100%;min-width:0;resize:vertical;font:inherit;font-weight:400;line-height:1.5;min-height:80px}
+.cv12-actions{justify-content:flex-end;margin-top:16px}
+@media(max-width:620px){.cv12-options{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.cv12-scale{padding:10px}.cv12-choice{min-height:48px}.cv12-endpoints{font-size:.8rem}}
