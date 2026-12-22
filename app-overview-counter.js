@@ -1,5 +1,9 @@
 (() => {
   "use strict";
+  // Fail closed outside the deployed Preview app. Never send Production or local/dev views to the test project.
+  const previewPath = location.pathname;
+  if (location.origin !== "https://adventurevapor.github.io" ||
+      !["/vaping-adventure-preview/", "/vaping-adventure-preview/index.html"].includes(previewPath)) return;
   // A single aggregate overview count per document, independent of user/session and UI redraws.
   const labels = {
     de: ["Seitenaufrufe", "wird geladen …", "zurzeit nicht verfügbar", "seit 21.12.2026"],
