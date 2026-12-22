@@ -21,7 +21,8 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 - [x] PC-Test 22.12. – Schritt 12 (8) nach Neuladen und erneuter Cloud-Anmeldung bestätigt. Profilbild auf der Community-Testseite gespeichert und zentriert.
 - [x] Reparierte JSON-Kopie lokal im Inkognito-Fenster geprüft: 13 Einträge, 23 Geräte, 6 Sorten, 1 Foto. Galerie, Gerätebilder, PDFs und Schritt 12 (8) bestätigt.
 - [x] Leere Gerätenamen beim JSON-Import und im portablen Export ergänzen. Originaldatei lokal mit Importprüfung, Medienaufbereitung und Export getestet. Regressionstest: `node tests/backup-device-names.test.js`.
-- [ ] Unveränderten Originalexport in der aktualisierten Preview im lokalen Modus per Browser prüfen. Kontodaten in der App und abschließende Release-Abnahme offen.
+- [x] 22.12.2026 – Originalexport nach dem Update im lokalen Inkognito-Fenster ohne Fehlermeldung importiert (Betreiber bestätigt). Bestände und Medien wurden zuvor an der reparierten Kopie geprüft.
+- [ ] Kontodaten in der App und abschließende Release-Abnahme offen.
 - Produktionsversion bleibt Alpha 1.3. Ziel Alpha 1.4.1 am 24.12.2026, Reserve 25.–26.12.; kein automatischer Release und keine Registrierungsfreigabe. Der heutige Preview-Code wurde nicht in Produktion übernommen; nur die separat freigegebenen SEO-Änderungen sind live.
 
 ### Bereits praktisch bestätigt (bisheriger Preview-Stand)
