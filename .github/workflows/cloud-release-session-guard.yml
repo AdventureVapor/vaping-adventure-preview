@@ -1,0 +1,23 @@
+name: Cloud release session guard
+on:
+  push:
+    branches: [main]
+    paths: ['app.js', 'index.html', 'tests/cloud-release-session-guard.test.cjs', '.github/workflows/cloud-release-session-guard.yml']
+  pull_request:
+    branches: [main]
+    paths: ['app.js', 'index.html', 'tests/cloud-release-session-guard.test.cjs', '.github/workflows/cloud-release-session-guard.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          node --check app.js
+          node tests/cloud-release-session-guard.test.cjs
