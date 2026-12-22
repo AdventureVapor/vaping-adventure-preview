@@ -3,6 +3,7 @@
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
 - [x] Abschlussarbeitsblatt nach Betreiber-Vorlage (DE/EN/FR): Zufriedenheit 1–10, unabhängige Entscheidungsskala pro aktivierter Kategorie in voreingestellter Reihenfolge (1 eher Abstinenz, 10 eher selbstkontrollierter Konsum), fünf große Felder zur Stabilisierung, fünf Hilfsmittel und Notizen. Freiwillige Eingaben, zurücksetzbare Skalen, privater Spielstand unter `controlledVaping.step12Achievements`; deaktivierte Kategorien behalten gespeicherte Bewertungen. Bestehende Speicherschnittstelle unverändert.
 - [x] JavaScript-Syntax und lokale Modell-/Integrationsprüfungen bestanden. Browser-Test für CI ergänzt; lokal fehlt ausführbarer Chromium. Live-Deployment und praktischer Speichertest noch offen. Keine Datenbank- oder Produktionsänderung.
+- [x] 22.12.2026: Gehostete Preview im Chrome-Browser geöffnet; Schritt 12 ist live sichtbar (vier getrennte Skalen bei drei aktiven Kategorien, elf Textfelder und Speicherbutton). Unabhängige Auswahl 8/3/5/6 und separates Zurücksetzen aller vier Skalen erfolgreich. Vorhandener lokaler Spielstand erkannt, deshalb bewusst kein Speichern und keine Änderung am Tagebuch. Gehosteter Speicher-/Reload-Test mit separatem Testkonto bleibt offen; Produktion unverändert.
 
 
 ## Weihnachtsrelease Alpha 1.4.1 – kompakte Freigabeübersicht (22.12.2026)
