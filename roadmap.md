@@ -27,7 +27,7 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 - [ ] Testkonto: JSON-Backup sicher exportieren und isoliert wiederherstellen, private Berichte auf zweitem Gerät sowie Fehlerzustände und Kontentrennung prüfen.
 - [ ] Community-Staging: Profilbild nur für bestätigte Kontakte, Blockade und Forum-Anzeige; öffentliche Berichte nur mit künstlichem Inhalt und Moderations-/Rücknahmeprüfung.
 - [ ] iPhone/Desktop: Meine Kurse, Fortschritt, Prüfungsdatum, Zertifikat/Druck, Kontrolliert Vapen Schritt 9, Sprach-/Designwechsel und Übersicht prüfen; nur Testdaten verwenden.
-- [ ] Live-Hinweis zur Registrierungssperre prüfen (kein fremdes Konto anlegen).
+- [x] 22.12.2026: Live-Hinweis zur Registrierungssperre in Preview als Gast aufgerufen (Cloud-Konto verbinden → Registrieren): Weihnachtsrelease-Hinweis statt Eingabeformular, keine Kontoerstellung; bestehende Anmeldung bleibt als Option sichtbar. Keine echte Anmeldung oder serverseitige Neuregistrierung versucht.
 
 ### Produktionsfreigabe – gesperrt bis ausdrücklicher Entscheidung
 - [ ] Offene Pflichtprüfungen erfolgreich, ausgeschlossene Funktionen nachweislich deaktiviert, Sicherungs- und Rückwegplan bestätigt, genau ausgewählter Release-Umfang durch Betreiber genehmigt.
@@ -54,7 +54,7 @@ Ziel 24.12.2026, Reserve 25.–26.12.; ab 23.12. nur Stabilisierung und QA. Dies
 
 ## Weihnachtsrelease – vorübergehende Registrierungssperre (21.12.2026)
 - [x] Supabase Auth: `Allow new users to sign up` deaktiviert, gespeichert und nach erneutem Laden im Dashboard bestätigt. E-Mail-Anmeldung und E-Mail-Bestätigung unverändert; anonyme Anmeldung bereits deaktiviert. Produktion und Preview verwenden dasselbe Auth-Projekt; bestehende Konten und Daten wurden nicht geändert. Isoliertes MVA Migration Test-Projekt unverändert.
-- [x] Temporärer Registrierungshinweis im App-Frontend DE/EN/FR; serverseitige Sperre ist maßgeblich. Quelltext-/Handler-Test erfolgreich; Live-Test ausstehend.
+- [x] Temporärer Registrierungshinweis im App-Frontend DE/EN/FR; serverseitige Sperre ist maßgeblich. Quelltext-/Handler-Test erfolgreich; deutscher Live-Hinweis im Gastmodus am 22.12. geprüft: Registrieren öffnet ausschließlich Informationsdialog ohne Formular/Eingabefeld. Anmeldung für bestehende Konten wird weiterhin angeboten; keine Kontoerstellung ausgelöst. EN/FR-Dialoge nur im Quelltext geprüft.
 - [ ] Erst nach expliziter Releasefreigabe Supabase-Registrierung wieder aktivieren, Hinweis-Script aus index.html entfernen, neue Registrierung und bestehende Anmeldung prüfen. Keine automatische Zeitfreigabe.
 
 ## Weihnachtsrelease Alpha 1.4.1 – SEO-Grundausstattung (21.12.2026)
