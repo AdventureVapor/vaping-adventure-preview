@@ -1355,7 +1355,7 @@ async function forumPage(v){
 }
 
 async function guestbook(v){
- const signedIn=!!cloudSession&&storageMode==='cloud',t=localeText;
+ const signedIn=!!cloudSession&&storageMode==='cloud',t=localeText,session=signedIn?cloudSession:null;
  let nickname=String(cloudSession?.registrationData?.nickname||'').trim();
  const nicknameMarkup=value=>value
   ? '<span class="guestbook-profile-nickname"><strong>'+esc(value)+'</strong><input type="hidden" name="display_name" value="'+esc(value)+'"></span>'
@@ -1366,7 +1366,7 @@ async function guestbook(v){
  const profilePromise=signedIn?fetchAccountRegistrationData().catch(()=>({registration:cloudSession?.registrationData||{}})):Promise.resolve(null);
  const entriesPromise=(async()=>{try{if(!cloudReady())throw Error('setup');return {rows:await cloudFetch('/rest/v1/mva_guestbook?select=id,display_name,message,created_at&status=eq.approved&order=created_at.desc&limit=100')}}catch(error){return {error}}})();
  const [account,entries]=await Promise.all([profilePromise,entriesPromise]);
- if(page!=='guestbook'||!v.isConnected)return;
+ if(page!=='guestbook'||!v.isConnected||(signedIn&&(session!==cloudSession||storageMode!=='cloud'))||!list?.isConnected)return;
  if(signedIn){
   nickname=String(account?.registration?.nickname||cloudSession?.registrationData?.nickname||'').trim();
   if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+'</label>'+nicknameMarkup(nickname);
@@ -1376,13 +1376,16 @@ async function guestbook(v){
  else{const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=entries.rows.length?entries.rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}
  if(form)form.addEventListener('submit',async event=>{
   event.preventDefault();
+  if(session!==cloudSession||storageMode!=='cloud'||!form.isConnected)return;
   const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),enteredName=String(data.get('display_name')||'').trim(),message=String(data.get('message')||'').trim(),name=nickname||enteredName;
   if(data.get('website')||!name||!message||name.length>40||message.length>1000)return;
   if(Date.now()-Number(localStorage.getItem('mva_guestbook_last_submit')||0)<60000){feedback.textContent=t('guestbook.limit');return}
   button.disabled=true;button.textContent=t('guestbook.submitting');
   try{
    if(!nickname){await saveGuestbookNickname(name);nickname=name;if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+'</label>'+nicknameMarkup(nickname);}
-   await cloudFetch('/rest/v1/mva_guestbook',{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:cloudSession.userId,display_name:name,message,status:'pending'})});
+   requireAccountProfileSession(session);
+   await cloudFetch('/rest/v1/mva_guestbook',{session,method:'POST',headers:{Authorization:`Bearer ${session.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:session.userId,display_name:name,message,status:'pending'})});
+   requireAccountProfileSession(session);
    localStorage.setItem('mva_guestbook_last_submit',String(Date.now()));form.reset();feedback.textContent=t('guestbook.pending');
   }catch(error){feedback.textContent=t('guestbook.submitError')}
   finally{button.disabled=false;button.textContent=t('guestbook.submit')}
@@ -1424,21 +1427,32 @@ function contact(v){
  });
 }
 
+// Account profile requests must remain bound to the session that opened them.
+function requireAccountProfileSession(session=cloudSession){
+ if(storageMode!=='cloud'||!session||session!==cloudSession||!session.userId||!session.token)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
+ return session;
+}
+function confirmAccountProfileResponse(session,user){
+ requireAccountProfileSession(session);
+ if(user?.id!==session.userId)throw Error('Cloud-Konto konnte nicht bestätigt werden.');
+}
 async function fetchAccountRegistrationData(){
- if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
- const user=await cloudFetch('/auth/v1/user',{headers:{Authorization:`Bearer ${cloudSession.token}`}});
- cloudSession.userMetadata=user.user_metadata||{};
- cloudSession.registrationData=user.user_metadata?.mva_registration||{};
- return {email:user.email||cloudSession.email||'',registration:cloudSession.registrationData};
+ const session=requireAccountProfileSession();
+ const user=await cloudFetch('/auth/v1/user',{session,headers:{Authorization:`Bearer ${session.token}`}});
+ confirmAccountProfileResponse(session,user);
+ session.userMetadata=user.user_metadata||{};
+ session.registrationData=user.user_metadata?.mva_registration||{};
+ return {email:user.email||session.email||'',registration:session.registrationData};
 }
 async function saveGuestbookNickname(nickname){
- if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
- const registration={...(cloudSession.registrationData||{}),nickname:String(nickname||'').trim()};
- const userMetadata={...(cloudSession.userMetadata||{}),mva_registration:registration};
- const user=await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:`Bearer ${cloudSession.token}`},body:JSON.stringify({data:userMetadata})});
- cloudSession.userMetadata=user.user_metadata||userMetadata;
- cloudSession.registrationData=user.user_metadata?.mva_registration||registration;
- return cloudSession.registrationData;
+ const session=requireAccountProfileSession();
+ const registration={...(session.registrationData||{}),nickname:String(nickname||'').trim()};
+ const userMetadata={...(session.userMetadata||{}),mva_registration:registration};
+ const user=await cloudFetch('/auth/v1/user',{session,method:'PUT',headers:{Authorization:`Bearer ${session.token}`},body:JSON.stringify({data:userMetadata})});
+ confirmAccountProfileResponse(session,user);
+ session.userMetadata=user.user_metadata||userMetadata;
+ session.registrationData=user.user_metadata?.mva_registration||registration;
+ return session.registrationData;
 }
 function renderAccountDataPanel(panel,account,lang,editing=false,message=''){
  const words={
@@ -1473,20 +1487,21 @@ function renderAccountDataPanel(panel,account,lang,editing=false,message=''){
  }
 }
 async function saveAccountRegistrationData(form){
- if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
+ const session=requireAccountProfileSession();
  const values=new FormData(form),email=String(values.get('email')||'').trim().toLowerCase();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Bitte eine gültige E-Mail-Adresse eingeben.');
  const birth=String(values.get('dateOfBirth')||''),birthDate=new Date(birth+'T00:00:00Z'),today=new Date();
  if(!Number.isFinite(birthDate.getTime())||birthDate>new Date(today.toISOString().slice(0,10)+'T00:00:00Z'))throw Error('Bitte ein gültiges Geburtsdatum eingeben.');
  let age=today.getUTCFullYear()-birthDate.getUTCFullYear();if(today.getUTCMonth()<birthDate.getUTCMonth()||(today.getUTCMonth()===birthDate.getUTCMonth()&&today.getUTCDate()<birthDate.getUTCDate()))age--;if(age<18)throw Error('Das Konto ist für Personen ab 18 Jahren vorgesehen.');
- const old=cloudSession.registrationData||{},optional=old.optional||{},ack=old.acknowledgments||{},recordedAt=new Date().toISOString();
+ const old=session.registrationData||{},optional=old.optional||{},ack=old.acknowledgments||{},recordedAt=new Date().toISOString();
  const registration={...old,schemaVersion:old.schemaVersion||1,nickname:String(values.get('nickname')||'').trim(),firstName:String(values.get('firstName')||'').trim(),lastName:String(values.get('lastName')||'').trim(),dateOfBirth:birth,optional:{...optional,street:String(values.get('street')||'').trim(),postalCode:String(values.get('postalCode')||'').trim(),city:String(values.get('city')||'').trim(),phone:String(values.get('phone')||'').trim(),website:String(values.get('website')||'').trim()},acknowledgments:{...ack,newsletter:{...(ack.newsletter||{}),optIn:values.get('newsletter')==='on',recordedAt}}};
  if(!registration.nickname||!registration.firstName||!registration.lastName)throw Error('Bitte Nickname, Vorname und Nachname ausfüllen.');
- const previousEmail=String(cloudSession.email||'').toLowerCase();
- const user=await cloudFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:`Bearer ${cloudSession.token}`},body:JSON.stringify({email,data:{mva_registration:registration}})});
+ const previousEmail=String(session.email||'').toLowerCase();
+ const user=await cloudFetch('/auth/v1/user',{session,method:'PUT',headers:{Authorization:`Bearer ${session.token}`},body:JSON.stringify({email,data:{mva_registration:registration}})});
+ confirmAccountProfileResponse(session,user);
  const emailChanged=email!==previousEmail;
- cloudSession.email=user.email||cloudSession.email;cloudSession.userMetadata=user.user_metadata||{};cloudSession.registrationData=user.user_metadata?.mva_registration||registration;
- return {emailChanged,email:cloudSession.email,registration:cloudSession.registrationData};
+ session.email=user.email||session.email;session.userMetadata=user.user_metadata||{};session.registrationData=user.user_metadata?.mva_registration||registration;
+ return {emailChanged,email:session.email,registration:session.registrationData};
 }
 
 function settings(v){
@@ -1545,6 +1560,7 @@ function settings(v){
   </section>
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">🗂</span><div><h2>${lang==='en'?'Account data':lang==='fr'?'Données du compte':'Kontodaten'}</h2><p>${lang==='en'?'View and update the details saved during registration.':lang==='fr'?'Consultez et modifiez les informations enregistrées lors de l’inscription.':'Hier siehst und änderst du die bei der Registrierung gespeicherten Angaben.'}</p></div></div>
    <div id="account-data-panel"><p class="settings-hint">${active?(lang==='en'?'Loading account data…':lang==='fr'?'Chargement des données…':'Kontodaten werden geladen …'):(lang==='en'?'Sign in to your cloud account to view and edit your account data.':lang==='fr'?'Connectez-vous à votre compte cloud pour consulter et modifier vos données.':'Melde dich mit deinem Cloud-Konto an, um deine Kontodaten zu sehen und zu bearbeiten.')}</p></div>
+   <div id="account-avatar-panel" hidden></div>
   </section>
   ${mvaCommunitySettingsCard()}
   <section class="card settings-card"><div class="settings-section-head"><span class="settings-icon">＋</span><div><h2>${x.supportTitle}</h2><p>${x.supportBody}</p></div></div>
@@ -1558,11 +1574,13 @@ function settings(v){
  }));
  $('#settings-language').addEventListener('change',event=>setAppLanguage(event.target.value));
  $('#settings-animation').addEventListener('change',event=>{localStorage.setItem('mva_login_animation',event.target.checked?'true':'false');const label=event.target.closest('.settings-option')?.querySelector('b');if(label)label.textContent=event.target.checked?x.on:x.off});
- const accountPanel=v.querySelector('#account-data-panel');let accountData=null,accountMessage='';
+ mvaCommunityMountAccountAvatar(v.querySelector('#account-avatar-panel'));
+ const accountPanel=v.querySelector('#account-data-panel'),accountSession=active?cloudSession:null;let accountData=null,accountMessage='';
+ const accountViewCurrent=()=>accountPanel.isConnected&&accountSession===cloudSession&&storageMode==='cloud';
  const showAccountData=(editing=false)=>renderAccountDataPanel(accountPanel,accountData,lang,editing,accountMessage);
- if(active)fetchAccountRegistrationData().then(data=>{accountData=data;showAccountData()}).catch(error=>{accountPanel.textContent=error.message||'Kontodaten konnten nicht geladen werden.'});
+ if(active)fetchAccountRegistrationData().then(data=>{if(accountViewCurrent()){accountData=data;showAccountData()}}).catch(error=>{if(accountViewCurrent())accountPanel.textContent=error.message||'Kontodaten konnten nicht geladen werden.'});
  accountPanel.addEventListener('click',event=>{if(event.target.closest('[data-account-data-edit]'))showAccountData(true);if(event.target.closest('[data-account-data-cancel]'))showAccountData()});
- accountPanel.addEventListener('submit',async event=>{if(event.target.id!=='account-data-form')return;event.preventDefault();const save=event.submitter; if(save)save.disabled=true;const status=event.target.querySelector('[role="status"]');if(status)status.textContent=lang==='en'?'Saving…':lang==='fr'?'Enregistrement…':'Speichere …';try{const result=await saveAccountRegistrationData(event.target);accountData={email:result.email,registration:result.registration};accountMessage=result.emailChanged?(lang==='en'?'Saved. Check your inbox to confirm the new email address.':lang==='fr'?'Enregistré. Consultez votre boîte de réception pour confirmer la nouvelle adresse.':'Gespeichert. Prüfe dein Postfach, um die neue E-Mail-Adresse zu bestätigen.'):(lang==='en'?'Account data saved.':lang==='fr'?'Données du compte enregistrées.':'Kontodaten gespeichert.');showAccountData()}catch(error){if(status)status.textContent=error.message||String(error);if(save)save.disabled=false}});
+ accountPanel.addEventListener('submit',async event=>{if(event.target.id!=='account-data-form')return;event.preventDefault();if(!accountViewCurrent())return;const save=event.submitter; if(save)save.disabled=true;const status=event.target.querySelector('[role="status"]');if(status)status.textContent=lang==='en'?'Saving…':lang==='fr'?'Enregistrement…':'Speichere …';try{const result=await saveAccountRegistrationData(event.target);if(!accountViewCurrent())return;accountData={email:result.email,registration:result.registration};accountMessage=result.emailChanged?(lang==='en'?'Saved. Check your inbox to confirm the new email address.':lang==='fr'?'Enregistré. Consultez votre boîte de réception pour confirmer la nouvelle adresse.':'Gespeichert. Prüfe dein Postfach, um die neue E-Mail-Adresse zu bestätigen.'):(lang==='en'?'Account data saved.':lang==='fr'?'Données du compte enregistrées.':'Kontodaten gespeichert.');showAccountData()}catch(error){if(status)status.textContent=error.message||String(error);if(save)save.disabled=false}});
 }
 
 function linksPage(v){
