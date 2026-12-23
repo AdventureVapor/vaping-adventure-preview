@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – Rollen, Sitzungen und Parallelität (23.12.2026)
+- [x] Isolierter Katalogabgleich und [RLS-Fixture-Test](review/cloud-release/owner-session-rls-fixture.sql): 13/13 Szenarien mit echten SQL-Rollen, künstlichen Account-/Sessiondaten, Eigentümerschutz, Einladung/Sitzung und abgelehntem Fremd-/Anonzugriff. Fixture nach Rollback entfernt. Keine echten Konten verändert.
+- [x] Zwei gleichzeitig aktive PostgreSQL-Sitzungen mit transaktionsgebundener Advisory-Sperre nachgewiesen; Sperre nach Ende wieder verfügbar.
+- [ ] Zeilenkonflikt-Paralleltest noch nicht bestätigt: zweimal keine Überschneidung beobachtet, trotz 7/7 synthetischer Gruppen. Beide separates Testschemas entfernt und Abwesenheit verifiziert; keine echten Daten. TRUNCATE/REFERENCES/TRIGGER-Rechte in isoliertem Katalog als Minimalrechte-Prüfpunkt dokumentiert. Echte RPC-/RLS-Integration, Medien-Rückweg und sichere Zeilenkonflikte bleiben Freigabebedingung. Keine Produktionsmigration.
+
 ## Cloud-Freigabe – Transaktionsnachweis mit Testdaten (23.12.2026)
 - [x] [Temporäres PostgreSQL-Testskript](review/cloud-release/atomic-transition-temp-test.sql) für atomare Umschaltung und Rückweg: 9/9 Szenarien bestanden. Abbruch nach 3/7 Gruppen rollt Daten und Marker vollständig zurück; Revisionskonflikt und Abbruch beim Rückweg lassen alten Zustand bestehen; erfolgreiche Aktivierung/Rückweg, Alt-Schreiber gesperrt, vorhandene Gruppen verhindern erneute Blindaktivierung.
 - [ ] Echte parallele Sessions, RPC-Auth/RLS, Verschlüsselung/Medien, Konto-Löschkaskaden und Nachweis auf freigegebenen isolierten Testtabellen. Keine Produktionsmigration. Rollback-Kontrolle: 0 neue öffentliche Funktionen, 0 persistente Testtabellen; alte Trigger unverändert.
