@@ -4,7 +4,8 @@
 - [x] [Isolierte Test-App](https://adventurevapor.github.io/vaping-adventure-preview/community-preview.html) für eingeladene Community-Testkonten. Eine Sitzung für verschlüsseltes Test-Tagebuch, Nachrichten, Kontakte und Einstellungen. Eigene lokale Tagebuch- und Wiederherstellungsspeicher. Normale Preview und Produktion haben keinen Zugriff auf die Testpostfächer.
 - [x] Der bestehende Community-Nickname wird unter Einstellungen verwaltet. Bild, Sichtbarkeit und Löschen über die vorhandene Avatar-Funktion. Die bisherige Postfach-Testseite bleibt bestehen. Simulation mit `node tests/combined-preview.test.js`.
 - [x] 23.12.2026 – Gemeinsamer Browsertest: erste Anmeldung mit rechtlicher Abfrage und Wiederherstellungscode, bestehendes Postfach ohne zweite Anmeldung, Nickname und Bild in Einstellungen bestätigt. Kontaktanfrage und Nachricht zwischen den beiden Community-Testkonten erfolgreich.
-- [ ] Erneute Anmeldung mit Laden des Cloud-Spielstands, offizielle Hinweise, Sperren, Bildsichtbarkeit und Offline-Abmeldung prüfen. Nur synthetische Daten verwenden.
+- [x] 23.12.2026 – Nach erneuter Anmeldung und Laden des Cloud-Spielstands waren der Kontakt und die versendete Nachricht weiterhin vorhanden.
+- [ ] Offizielle Hinweise, Sperren, Bildsichtbarkeit und Offline-Abmeldung prüfen. Nur synthetische Daten verwenden.
 - [ ] Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
