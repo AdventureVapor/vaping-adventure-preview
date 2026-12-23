@@ -473,6 +473,7 @@ body>.shell,body>nav.mobile-nav,body>#modal-root{
   z-index:3!important;
 }
 /* Geöffnete Standarddialoge müssen die sticky Kopfzeile und Navigation überdecken. */
+body>#modal-root:has(>.gallery-lightbox),
 body>#modal-root:has(>.modal-backdrop){position:fixed!important;inset:0!important;z-index:1000!important;}
 .profile-wrap{position:relative;z-index:31}
 .profile-menu{z-index:32!important}
