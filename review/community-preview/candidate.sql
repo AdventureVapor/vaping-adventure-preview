@@ -294,7 +294,7 @@ BEGIN
       IF pref IS DISTINCT FROM true THEN RAISE EXCEPTION 'MVA_CONTACT_UNAVAILABLE' USING ERRCODE='P0001'; END IF;
       IF r.status='pending' AND r.requested_by=me THEN RETURN jsonb_build_object('status','outgoing'); END IF;
       IF r.status IN ('pending','accepted') THEN RAISE EXCEPTION 'MVA_CONTACT_EXISTS' USING ERRCODE='P0001'; END IF;
-      IF r.updated_at>now()-interval '24 hours' THEN RAISE EXCEPTION 'MVA_REQUEST_COOLDOWN' USING ERRCODE='P0001'; END IF;
+      IF r.updated_at>now()-interval '24 hours' THEN RAISE EXCEPTION 'MVA_REQUEST_COOLDOWN:%', ceil(extract(epoch from (r.updated_at + interval '24 hours' - now())))::integer USING ERRCODE='P0001'; END IF;
       PERFORM mva_preview_private.hit(me,'request',20,'day');
       INSERT INTO mva_preview_private.relationships(user_low,user_high,requested_by,status)
       VALUES(lo,hi,me,'pending')

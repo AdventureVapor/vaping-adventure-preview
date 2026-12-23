@@ -16,7 +16,20 @@ const fail=code=>{throw Error(code)};
 const tabs=['inbox','sent','contacts','incoming','outgoing','blocks','search','privacy'];
 const contactState={accepted:'confirmed',incoming:'received',outgoing:'waiting',none:'none',blocked:'blocked',declined:'declined',withdrawn:'withdrawn',removed:'removed'};
 const errors={MVA_AUTH_REQUIRED:'auth',MVA_CONTACT_UNAVAILABLE:'requestError',MVA_CONTACT_EXISTS:'requestError',MVA_NOT_CONTACT:'notContact',MVA_REQUEST_COOLDOWN:'cooldown',MVA_RATE_LIMIT:'rate',MVA_NICKNAME_TAKEN:'nickTaken',MVA_INVALID_NICKNAME:'nickInvalid',MVA_MESSAGE_NOT_FOUND:'missing',MVA_PROFILE_REQUIRED:'profileRequired',MVA_REPLY_NOT_ALLOWED:'officialNoReply',MVA_INVALID_PAYLOAD:'invalid',MVA_INVALID_MESSAGE:'invalid',MVA_INVALID_SETTING:'invalid',MVA_INVALID_SEARCH:'searchHint',MVA_INVALID_REPORT:'invalid'};
-function errText(t,e){const key=Object.keys(errors).find(k=>String(e?.message||'').includes(k));return key?t[errors[key]]:t.error}
+function errText(t,e){
+ const message=String(e?.message||'');
+ const match=/^MVA_REQUEST_COOLDOWN:([1-9]\d{0,4})$/.exec(message);
+ if(match&&Number(match[1])<=86400){
+  const seconds=Number(match[1]),minutes=Math.ceil(seconds/60);
+  const h=Math.floor(minutes/60),m=minutes%60;
+  const duration=seconds<60?seconds+' s':[h?h+' h':'',m?m+' min':''].filter(Boolean).join(' ');
+  if(t===words.en)return 'You can send another request in '+duration+'.';
+  if(t===words.fr)return 'Nouvelle demande possible dans '+duration+'.';
+  return 'Eine erneute Anfrage ist in '+duration+' möglich.';
+ }
+ const key=Object.keys(errors).find(k=>message.includes(k));
+ return key?t[errors[key]]:t.error;
+}
 function dateText(value,lang){const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE',{dateStyle:'short',timeStyle:'short'}):'—'}
 function demoRpc(lang='de'){
  const t=labels(lang),me='demo-me';

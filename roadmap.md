@@ -2175,3 +2175,10 @@ Patrick hat den Praxistest mit QA Alpha und Beta im isolierten Testprojekt best�
 Beide Testkonten haben ihr Postfach aktiviert. Die Einstellungen für Kontaktanfragen blieben nach erneuter Anmeldung mit Konto 2 erhalten. Anfrage, Annahme, Nachrichtenversand und Antwort in Gegenrichtung wurden im Browser bestätigt. Das Profilbild von Konto 2 war für den bestätigten Kontakt sichtbar und nach dem Wechsel auf „Nur ich“ ausgeblendet.
 
 Nach dem Laden der Cloud zeigte Testkonto 2 unverändert 13 Tagebucheinträge, 23 Geräte, 6 Sorten und 1 Galeriefoto. Der Nutzer bestätigte, dass sich Galeriefoto, Gerätebilder und PDF-Anleitungen öffnen ließen. Der gemeinsame Postfach- und Cloud-Praxistest ist damit abgeschlossen. Die Freigabe bleibt auf zwei Konten begrenzt.
+
+### 23.12.2026 – Blockierung und Wartefrist in der regulären Preview
+
+- Praxistest bestätigt. Der blockierte Kontakt verschwand aus der Kontaktliste und erschien in der Blockierliste. Die Gegenseite konnte weder Kontakt aufnehmen noch auf eine Nachricht antworten.
+- Nach dem Entblockieren verschwand der Eintrag aus der Blockierliste. Der Kontakt wurde nicht automatisch wiederhergestellt. Eine erneute Anfrage innerhalb der Wartefrist wurde abgewiesen.
+- Bei einer abgewiesenen Anfrage liefert der Server die Restzeit in Sekunden. Die Oberfläche zeigt den Stand zum Zeitpunkt der Anfrage in Deutsch, Englisch oder Französisch an. Ab einer Minute wird auf volle Minuten aufgerundet. Die Frist bleibt bei 24 Stunden.
+- Offen bleiben die visuelle Kontrolle der neuen Zeitangabe und nach Fristablauf eine neue Anfrage, deren Annahme und das manuelle Entfernen ohne Blockierung.
