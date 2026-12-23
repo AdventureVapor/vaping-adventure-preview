@@ -18,7 +18,8 @@
 - [x] 23.12.2026 – Account QA Alpha: Ohne Bestätigung erschien die Aktivierungsaufforderung nach erneuter Anmeldung wieder. Nach ausdrücklicher Aktivierung öffnete sich das Postfach sofort und auch nach Ab- und Wiederanmeldung ohne erneute Aufforderung.
 - [x] 23.12.2026 – Account QA Beta aktiviert. Alpha fand Beta in der Suche. Nach Annahme der Kontaktanfrage sahen beide Konten einander als bestätigte Kontakte.
 - [x] 23.12.2026 – Einladungstest: Nachricht von Alpha an Beta zugestellt, bei Beta als ungelesen angezeigt und erfolgreich geöffnet und gelesen.
-- [ ] Antwort von Beta an Alpha und Profilbilder im Einladungstest prüfen. Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
+- [x] 23.12.2026 – Einladungstest: Betas Antwort wurde Alpha zugestellt und im Posteingang als ungelesen angezeigt.
+- [ ] Profilbilder im Einladungstest prüfen. Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
 - [x] Abschlussarbeitsblatt nach Betreiber-Vorlage (DE/EN/FR): Zufriedenheit 1–10, unabhängige Entscheidungsskala pro aktivierter Kategorie in voreingestellter Reihenfolge (1 eher Abstinenz, 10 eher selbstkontrollierter Konsum), fünf große Felder zur Stabilisierung, fünf Hilfsmittel und Notizen. Freiwillige Eingaben, zurücksetzbare Skalen, privater Spielstand unter `controlledVaping.step12Achievements`; deaktivierte Kategorien behalten gespeicherte Bewertungen. Bestehende Speicherschnittstelle unverändert.
