@@ -22,6 +22,7 @@
 - [x] 23.12.2026 – Bildfehler mit eingebettetem JPEG-Farbprofil reproduziert. Optionale Metadaten aus der 128×128-Vorschau vor dem Upload entfernt, Bildpunkte unverändert. Speichern mit Kontaktsichtbarkeit, Lesen und Entfernen mit synthetischem Konto im Rollback-Test bestanden.
 - [x] 23.12.2026 – Einladungstest nach JPEG-Korrektur: Alpha konnte das Profilbild speichern. Bei „Meine bestätigten Kontakte“ sah Beta das Bild in der Kontaktliste.
 - [x] 23.12.2026 – Einladungstest: Nach Alphas Wechsel auf „Nur ich“ sah Beta in der aktualisierten Kontaktliste nur noch den Anfangsbuchstaben A.
+- [x] 23.12.2026 – Alpha: Profilbild entfernt, nach erneuter Anmeldung weiterhin ohne Bild. Datenbankprüfung bestätigt ein Profil und keinen zugehörigen Bilddatensatz.
 - [ ] Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
