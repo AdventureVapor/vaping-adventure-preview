@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – Minimalrechte-Review (23.12.2026)
+- [x] Ausschließlich lesende ACL-Prüfung in **MVA Migration Test** für `public.mva_saves` und `public.mva_data`: direkt vergebene und effektive Rechte von anon, authenticated und service_role verglichen. Alle drei Rollen besitzen neben den vorgesehenen DML-Rechten (bzw. ohne DML bei anon/service_role) noch TRUNCATE, REFERENCES, TRIGGER und zusätzlich MAINTAIN; kein PUBLIC-Tabellengrant festgestellt.
+- [x] RPC-Quelltext-Katalog auf Tabellenreferenzen und Wartungsbefehle geprüft: `mva_write_data` und `mva_write_data_batch` sind SECURITY INVOKER, für authenticated ausführbar, für anon nicht; in beiden keine Wartungs-Schlüsselwörter gefunden. Quelltextsuche ist kein vollständiger Abhängigkeitsbeweis.
+- [ ] Kandidat zur isolierten Härtung: nicht benötigte Tabellenrechte gezielt entziehen (TRUNCATE, REFERENCES, TRIGGER, MAINTAIN); danach effektive Rechte, RPC-Schreibpfade, Eigentümer-/Sitzungsschutz und Kaskaden erneut testen. Service-Rolle/administrative Abhängigkeiten gesondert klären. Keine Rechte geändert, keine Spielstände gelesen, keine Produktion abgefragt. Zeilenkonflikt- und Medien-Rückwegtests bleiben offen.
+
 ## Cloud-Freigabe – Rollen, Sitzungen und Parallelität (23.12.2026)
 - [x] Isolierter Katalogabgleich und [RLS-Fixture-Test](review/cloud-release/owner-session-rls-fixture.sql): 13/13 Szenarien mit echten SQL-Rollen, künstlichen Account-/Sessiondaten, Eigentümerschutz, Einladung/Sitzung und abgelehntem Fremd-/Anonzugriff. Fixture nach Rollback entfernt. Keine echten Konten verändert.
 - [x] Zwei gleichzeitig aktive PostgreSQL-Sitzungen mit transaktionsgebundener Advisory-Sperre nachgewiesen; Sperre nach Ende wieder verfügbar.
