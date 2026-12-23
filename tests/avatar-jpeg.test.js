@@ -1,0 +1,15 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ctx={window:{},atob,btoa};
+const source=fs.readFileSync('account-avatar.js','utf8');
+vm.runInNewContext(source.replace('window.MVAAccountAvatar={mount}', 'window.MVAAccountAvatar={mount,cleanCanvasJpeg}'),ctx);
+const clean=ctx.window.MVAAccountAvatar.cleanCanvasJpeg;
+const original='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCACAAIADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAQG/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AnAE7KgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/9k=';
+const bytes=atob(original);
+assert.equal(clean(original),original);
+const tagged=bytes.slice(0,2)+'\xff\xe2\x00\x10ICC_PROFILE\0\x01\x01'+'\xff\xfe\x00\x05abc'+bytes.slice(2);
+assert.equal(clean(btoa(tagged)),original);
+assert.throws(()=>clean(btoa('\xff\xd8\xff\xe2\xff\xff\xff\xd9')));
+assert.throws(()=>clean(btoa(bytes.slice(0,-2))));
+assert.match(source,/cleanCanvasJpeg\(canvas\.toDataURL/);
+console.log('Avatar JPEG normalization passed');

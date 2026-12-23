@@ -2,11 +2,32 @@
 (function(){
 'use strict';
 const strings={
-de:['Profilbild','Freiwillig. Verwende hier nur ein künstliches Testbild ohne persönliche Daten. JPEG, PNG oder WebP bis 5 MB; das Bild wird auf 128 × 128 px verkleinert.','Sichtbarkeit','Nur ich','Meine bestätigten Kontakte','Angemeldete Community-Mitglieder','Bild speichern','Bild entfernen','Kein Profilbild','Profilbild gespeichert.','Profilbild entfernt.','Bild konnte nicht geladen oder gespeichert werden. Prüfe, ob dein Nickname gespeichert ist.','Bild ausgewählt. Zum Übernehmen speichern.','Speichere …','Erneut laden'],
-en:['Profile picture','Optional. Use only a synthetic test image with no personal information. JPEG, PNG or WebP up to 5 MB; resized to 128 × 128 px.','Visibility','Only me','My confirmed contacts','Signed-in community members','Save picture','Remove picture','No profile picture','Profile picture saved.','Profile picture removed.','Could not load or save picture. Check that your nickname is saved.','Picture selected. Save to apply.','Saving…','Reload'],
-fr:['Photo de profil','Facultatif. Utilisez uniquement une image de test fictive sans données personnelles. JPEG, PNG ou WebP, 5 Mo maximum ; redimensionnée à 128 × 128 px.','Visibilité','Moi uniquement','Mes contacts confirmés','Membres connectés','Enregistrer la photo','Supprimer la photo','Aucune photo de profil','Photo enregistrée.','Photo supprimée.','Échec du chargement ou de l’enregistrement. Vérifiez que votre pseudonyme est enregistré.','Image sélectionnée. Enregistrez pour appliquer.','Enregistrement…','Recharger']};
+de:['Profilbild','Freiwillig. Verwende hier nur ein künstliches Testbild ohne persönliche Daten. JPEG, PNG oder WebP bis 5 MB; das Bild wird auf 128 × 128 px verkleinert.','Sichtbarkeit','Nur ich','Meine bestätigten Kontakte','Angemeldete Community-Mitglieder','Bild speichern','Bild entfernen','Kein Profilbild','Profilbild gespeichert.','Profilbild entfernt.','Bild konnte nicht geladen oder gespeichert werden. Bitte erneut versuchen.','Bild ausgewählt. Zum Übernehmen speichern.','Speichere …','Erneut laden'],
+en:['Profile picture','Optional. Use only a synthetic test image with no personal information. JPEG, PNG or WebP up to 5 MB; resized to 128 × 128 px.','Visibility','Only me','My confirmed contacts','Signed-in community members','Save picture','Remove picture','No profile picture','Profile picture saved.','Profile picture removed.','Could not load or save picture. Please try again.','Picture selected. Save to apply.','Saving…','Reload'],
+fr:['Photo de profil','Facultatif. Utilisez uniquement une image de test fictive sans données personnelles. JPEG, PNG ou WebP, 5 Mo maximum ; redimensionnée à 128 × 128 px.','Visibilité','Moi uniquement','Mes contacts confirmés','Membres connectés','Enregistrer la photo','Supprimer la photo','Aucune photo de profil','Photo enregistrée.','Photo supprimée.','Échec du chargement ou de l’enregistrement. Veuillez réessayer.','Image sélectionnée. Enregistrez pour appliquer.','Enregistrement…','Recharger']};
 const visibilityValues=['private','contacts','community'];
 const valid=x=>typeof x==='string'&&x.length<=65536&&/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(x);
+// Only process the new canvas JPEG. Skip optional metadata before the first scan.
+// Preserve frame, quantization and scan bytes exactly, including escaped FF bytes.
+function cleanCanvasJpeg(encoded){
+ const bytes=atob(encoded);
+ if(bytes.slice(0,2)!=='\xff\xd8'||bytes.slice(-2)!=='\xff\xd9')throw Error('invalid thumbnail');
+ let out=bytes.slice(0,2),i=2;
+ while(i<bytes.length-2){
+  const start=i;
+  if(bytes.charCodeAt(i)!==255)throw Error('invalid thumbnail');
+  while(bytes.charCodeAt(i)===255)i++;
+  const marker=bytes.charCodeAt(i++);
+  if(i+2>bytes.length-2)throw Error('invalid thumbnail');
+  const length=bytes.charCodeAt(i)*256+bytes.charCodeAt(i+1);
+  if(length<2||i+length>bytes.length-2)throw Error('invalid thumbnail');
+  if(marker===218)return btoa(out+bytes.slice(start));
+  i+=length;
+  if(marker===254||(marker>=225&&marker<=239&&marker!==238))continue;
+  out+=bytes.slice(start,i);
+ }
+ throw Error('invalid thumbnail');
+}
 async function thumbnail(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw Error('invalid image');
  const bmp=await createImageBitmap(file);
@@ -15,7 +36,7 @@ async function thumbnail(file){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=128;
   const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,128,128);
   const s=Math.min(bmp.width,bmp.height);ctx.drawImage(bmp,(bmp.width-s)/2,(bmp.height-s)/2,s,s,0,0,128,128);
-  const jpeg=canvas.toDataURL('image/jpeg',.80).split(',')[1];
+  const jpeg=cleanCanvasJpeg(canvas.toDataURL('image/jpeg',.80).split(',')[1]);
   if(!valid(jpeg))throw Error('invalid thumbnail');return jpeg;
  }finally{bmp.close()}
 }
@@ -34,7 +55,16 @@ function mount(root,{lang,rpc}){
   if(!data||!visibilityValues.includes(data.visibility)||!(valid(data.jpeg)||(data.jpeg===null&&data.visibility==='private')))throw Error('unconfirmed avatar');
   current=data.jpeg;pending=null;select.value=data.visibility;file.value='';ready=true;render();
  }
- async function run(fn){if(!active||busy)return;busy=true;render();try{await fn()}catch(e){if(active)status.textContent=t[11]}finally{busy=false;render()}}
+ async function run(fn){if(!active||busy)return;busy=true;render();try{await fn()}catch(e){if(active){
+   const code=e?.message;
+   const messages={
+    de:['Bild abgelehnt. Bitte ein anderes JPEG, PNG oder WebP bis 5 MB wählen.','Zu viele Änderungen. Bitte später erneut versuchen.','Speichern wurde nicht bestätigt. Bitte erneut laden.'],
+    en:['Image rejected. Choose another JPEG, PNG or WebP up to 5 MB.','Too many changes. Try again later.','Save not confirmed. Please reload.'],
+    fr:['Image refusée. Choisissez un autre JPEG, PNG ou WebP de 5 Mo maximum.','Trop de modifications. Réessayez plus tard.','Enregistrement non confirmé. Veuillez recharger.']
+   };
+   const idx=code==='MVA_RATE_LIMIT'?1:code==='save not confirmed'?2:['MVA_INVALID_PAYLOAD','invalid thumbnail','invalid image','invalid dimensions'].includes(code)||e?.name==='InvalidStateError'?0:-1;
+   status.textContent=(messages[lang]||messages.de)[idx]||t[11];
+  }}finally{busy=false;render()}}
  file.addEventListener('change',()=>run(async()=>{if(!ready)return;pending=null;const candidate=await thumbnail(file.files[0]);if(active){pending=candidate;status.textContent=t[12]}}));
  form.addEventListener('submit',e=>{e.preventDefault();run(async()=>{if(!ready)return;const jpeg=pending||current,visibility=select.value;if(!valid(jpeg)||!visibilityValues.includes(visibility))throw Error('invalid avatar');status.textContent=t[13];const data=await rpc('set',{jpeg,visibility});if(active){if(data?.jpeg!==jpeg||data?.visibility!==visibility)throw Error('save not confirmed');result(data);status.textContent=t[9]}})});
  remove.addEventListener('click',()=>run(async()=>{if(!ready||!current)return;const data=await rpc('remove');if(active){if(data?.jpeg!==null||data?.visibility!=='private')throw Error('remove not confirmed');result(data);status.textContent=t[10]}}));
