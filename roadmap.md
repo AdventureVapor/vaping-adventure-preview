@@ -2167,6 +2167,11 @@ Patrick hat den Praxistest mit QA Alpha und Beta im isolierten Testprojekt best�
 ### 23.12.2026 – Postfachpilot in der regulären Preview
 
 - Nach Freigabe den geprüften SQL-Entwurf im gemeinsamen Supabase-Projekt installiert. Nur die beiden bestehenden Preview-Testkonten 1 und 2 wurden eingeladen. Keine Übernahme von Testnachrichten oder Profilen.
-- Beide Statusabfragen erfolgreich, beide Profile noch inaktiv. Ein nicht eingeladenes Konto wurde bei Postfach und Bild abgewiesen. Die privaten Tabellen haben RLS und keine direkten Zugriffsrechte für Browserrollen.
+- Beide Statusabfragen erfolgreich, beide Profile zu Beginn noch inaktiv. Ein nicht eingeladenes Konto wurde bei Postfach und Bild abgewiesen. Die privaten Tabellen haben RLS und keine direkten Zugriffsrechte für Browserrollen.
 - Der Haupt-App-Code, das Forum und die Registrierung behalten ihr bisheriges Verhalten. Die gemeinsame Datenbank enthält jetzt die Postfachfunktionen.
-- Offen bleiben Nickname-Auswahl, persönliche Aktivierung und Praxistest mit getrennt gespeicherten Medien in der regulären Preview.
+
+### 23.12.2026 – Postfach und Cloud in der regulären Preview geprüft
+
+Beide Testkonten haben ihr Postfach aktiviert. Die Einstellungen für Kontaktanfragen blieben nach erneuter Anmeldung mit Konto 2 erhalten. Anfrage, Annahme, Nachrichtenversand und Antwort in Gegenrichtung wurden im Browser bestätigt. Das Profilbild von Konto 2 war für den bestätigten Kontakt sichtbar und nach dem Wechsel auf „Nur ich“ ausgeblendet.
+
+Nach dem Laden der Cloud zeigte Testkonto 2 unverändert 13 Tagebucheinträge, 23 Geräte, 6 Sorten und 1 Galeriefoto. Der Nutzer bestätigte, dass sich Galeriefoto, Gerätebilder und PDF-Anleitungen öffnen ließen. Der gemeinsame Postfach- und Cloud-Praxistest ist damit abgeschlossen. Die Freigabe bleibt auf zwei Konten begrenzt.

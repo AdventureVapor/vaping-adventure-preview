@@ -44,7 +44,13 @@ Die Medien lagen eingebettet im verschlüsselten QA-Spielstand. Die reguläre Sp
 
 ## Pilotstand am 23.12.2026
 
-Nach Freigabe wurde die Migration invitation_only_preview_mailbox einmalig im gemeinsamen Projekt installiert. Nicht erneut installieren. Die beiden eingeladenen Konten erhalten erst nach persönlicher Namensbestätigung ein aktives Profil. Das nicht eingeladene Kontrollkonto wurde vor und nach der Einladung abgewiesen. Ausgangsbestand je sieben Datengruppen und zwei bzw. ein Objekt im privaten Medienspeicher. Inhalte wurden nicht ausgelesen. Browserprüfung der getrennten Medien steht noch aus.
+Nach Freigabe wurde die Migration invitation_only_preview_mailbox einmalig im gemeinsamen Projekt installiert. Nicht erneut installieren. Die beiden eingeladenen Konten erhalten erst nach persönlicher Namensbestätigung ein aktives Profil. Das nicht eingeladene Kontrollkonto wurde vor und nach der Einladung abgewiesen. Ausgangsbestand je sieben Datengruppen und zwei bzw. ein Objekt im privaten Medienspeicher. Inhalte wurden nicht ausgelesen. 
+
+### Ergebnis des Browserdurchlaufs
+
+Beide Testkonten haben ihr Postfach aktiviert. Die Einstellungen für Kontaktanfragen blieben nach erneuter Anmeldung mit Konto 2 erhalten. Anfrage, Annahme, Nachrichtenversand und Antwort in Gegenrichtung wurden im Browser bestätigt. Das Profilbild von Konto 2 war für den bestätigten Kontakt sichtbar und nach dem Wechsel auf „Nur ich“ ausgeblendet.
+
+Nach dem Laden der Cloud zeigte Testkonto 2 unverändert 13 Tagebucheinträge, 23 Geräte, 6 Sorten und 1 Galeriefoto. Der Nutzer bestätigte, dass sich Galeriefoto, Gerätebilder und PDF-Anleitungen öffnen ließen. Der gemeinsame Postfach- und Cloud-Praxistest ist damit abgeschlossen. Die Freigabe bleibt auf zwei Konten begrenzt.
 
 ## Ablauf für die erste kleine Testgruppe
 
