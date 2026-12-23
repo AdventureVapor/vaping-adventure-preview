@@ -101,6 +101,8 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 let localDb=get(KEY,{entries:get(OLD.entries,[]),devices:get(OLD.devices,[]),strains:[],photos:[],game:get(OLD.game,{xp:0,coins:0,quests:[],courses:{}})});
 let db=localDb, storageMode="local", cloudSession=null, cloudKey=null, cloudSalt=null, cloudEnvelope=null, cloudTimer=null, cloudWritePromise=null, cloudSaveRevision=0, cloudSavedRevision=0, cloudRecoveryWarningShown=false, cloudMediaAccess=null;
 let cloudRuntime=null;
+// A server-declared transition conflict stops writes until the session is reopened.
+const cloudTransitionStops=new WeakMap();
 const previewPasswordWrapField="mva_preview_password_wrap";
 const previewRecoveryWrapField="mva_preview_recovery_wrap";
 function isPreviewRuntimeAccount(user){
@@ -334,7 +336,7 @@ async function cloudFetch(path,options={},retry=true){
  }
  let body=await res.text(),data=null;
  if(body){try{data=JSON.parse(body)}catch{data={message:body.slice(0,500)}}}
- if(!res.ok){const error=Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${res.status})`);error.status=res.status;throw error}
+ if(!res.ok){const error=Error(data?.msg||data?.message||data?.error_description||data?.hint||`Cloud-Fehler (${res.status})`);error.status=res.status;if(typeof data?.code==='string')error.code=data.code;throw error}
  return data;
 }
 // Bindet Datengruppen und Token-Erneuerung an die beim Öffnen aktive Sitzung.
@@ -485,6 +487,9 @@ async function openPreviewCloudRuntime(legacyPayload){
 async function cloudWrite(){
  if(diaryQA&&qaRotationPending)throw Error('Bitte zuerst die Erstellung des Wiederherstellungscodes abschließen.');
  if(!cloudSession||!cloudKey)return;
+ const writeSession=cloudSession;
+ const existingStop=cloudTransitionStops.get(writeSession);
+ if(existingStop){setCloudStatus(existingStop.message);throw existingStop;}
  cloudSaveRevision++;
  if(cloudWritePromise)return cloudWritePromise;
  cloudWritePromise=(async()=>{
@@ -494,7 +499,11 @@ async function cloudWrite(){
    if(cloudSession.previewRuntime){
     if(!cloudRuntime)throw Error('Preview-Speicher ist noch nicht bereit.');
     setCloudStatus('Preview-Cloud: Datengruppen werden geprüft …');
-    await cloudRuntime.save(snapshot);
+    try{await cloudRuntime.save(snapshot)}catch(error){
+     const stop=window.MVAEncryptedData?.transitionStop?.(error);
+     if(stop){cloudTransitionStops.set(writeSession,stop);if(cloudSession===writeSession)setCloudStatus(stop.message);throw stop;}
+     throw error;
+    }
     cloudSavedRevision=revision;
     setCloudStatus('Preview-Cloud gespeichert');
     continue;
@@ -527,6 +536,8 @@ async function cloudWrite(){
      lastError=null;
      break;
     }catch(error){
+     const stop=window.MVAEncryptedData?.transitionStop?.(error);
+     if(stop){cloudTransitionStops.set(writeSession,stop);if(cloudSession===writeSession)setCloudStatus(stop.message);throw stop;}
      lastError=error;
      setCloudStatus(`Cloud-Sicherung: Versuch ${attempt+1} von 4 fehlgeschlagen – erneuter Versuch folgt …`);
      if(attempt<3)await new Promise(resolve=>setTimeout(resolve,[1000,3000,8000][attempt]));
@@ -545,8 +556,9 @@ function scheduleCloudSave(){
  clearTimeout(cloudTimer);
  cloudTimer=setTimeout(()=>cloudWrite().catch(e=>{
   console.error(e);
-  setCloudStatus('Cloud-Speicherung fehlgeschlagen');
-  toast('Cloud-Speicherung fehlgeschlagen: '+(e.message||'Bitte Verbindung prüfen. Deine letzte verschlüsselte lokale Sicherung bleibt erhalten, sofern lokaler Speicher verfügbar ist.'));
+  const stop=window.MVAEncryptedData?.transitionStop?.(e);
+  setCloudStatus(stop?.message||'Cloud-Speicherung fehlgeschlagen');
+  toast(stop?.message||('Cloud-Speicherung fehlgeschlagen: '+(e.message||'Bitte Verbindung prüfen. Deine letzte verschlüsselte lokale Sicherung bleibt erhalten, sofern lokaler Speicher verfügbar ist.')));
  }),700);
 }
 function setCloudStatus(text){let el=$('#storage-status');if(el)el.innerHTML=`<i></i> ${esc(text)}`;let feedback=$('#modal-save-feedback');if(feedback&&feedback.dataset.error!=='true'){feedback.style.display='block';feedback.textContent=text}}
