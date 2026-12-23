@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Sprachwechsel auf Rechteseiten (23.12.2026)
+- [x] Alle vier eingebetteten Rechtstexte vollständig als EN-/FR-Arbeitsübersetzungen der deutschen Preview-Entwürfe ergänzt; Übersetzungen ausdrücklich als ungeprüft gekennzeichnet und deutsches Referenzdokument separat verlinkt.
+- [x] Sprachwechsel nutzt vorhandenen App-Render, Footer und Seitenmenü in DE/EN/FR lokalisiert und mit App-Routen verknüpft. Versionsprüfung verhindert die Anzeige nicht mehr passender Übersetzungen; dann wird das deutsche Original mit lokalisiertem Hinweis geladen. Keine Änderung der Annahmeversionen oder Produktionsdokumente.
+- [x] JavaScript-Syntaxprüfung, 12 Dokument-/Sprachkombinationen im DOM-Testdouble, Fallback bei geänderter Quelle und schneller Sprachwechsel erfolgreich. Echter Browser-/Mobiltest nach Deployment und juristisch-fachliche Übersetzungsprüfung offen.
+
 ## Rechtliche Dokumente in der App (23.12.2026)
 - [x] Impressum, Datenschutz, Datensicherheit und AGB im Preview-App-Hauptbereich aus denselben eigenständigen HTML-Dokumenten geladen, mit App-Design und Navigation; Footer und Direktaufrufe verknüpft. Eigenständige Info-/Rechtstextseiten bleiben erhalten. Nur freigegebene Text-/Linkelemente übernommen; Ladefehler und verspätete Antworten abgefangen.
 - [x] Entwürfe Datenschutz und Datensicherheit auf 23.12.2026, AGB auf 0.2 aktualisiert: Community-Postfach, Kontaktanfragen/Sperren, Lesestatus/Meldungen, Grenzen der Verschlüsselung, private Erfahrungsberichte und noch gesperrte Veröffentlichung. Impressum inhaltlich unverändert. Rechtsdokument-Versionen im Preview-Kontoabgleich nachgeführt.
