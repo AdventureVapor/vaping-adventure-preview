@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – kanonische Batch-Reihenfolge (23.12.2026)
+- [x] [Review-Kandidat](review/cloud-release/batch-canonical-order.sql) aus tatsächlich installiertem Batch-RPC abgeleitet: Schreibphase sortiert Datengruppen deterministisch nach `COLLATE "C"`, Validierung, Revisionskontrolle und atomare Fehlerbehandlung bleiben unverändert. Ergebnisarray wird wieder in ursprünglich angeforderte Reihenfolge gebracht (Client-Vertrag). Transaktionsskript ist bewusst standardmäßig mit ROLLBACK versehen.
+- [x] Lesender SQL-Logiktest im isolierten **MVA Migration Test**, keine echten Tabelleninhalte: sämtliche 13.699 geordneten Teilmengen der sieben Gruppen mit 1–7 Elementen geprüft (7/42/210/840/2520/5040/5040). Alle bestanden: kanonische Ausführungsreihenfolge und vollständige ursprüngliche Ergebnisreihenfolge inklusive Revision. Der Test umfasst nur die SQL-Sortier-/Rückgabeausdrücke, noch keine Ausführung der Kandidatenfunktion.
+- [ ] Nächster Pflichtnachweis: zwei reale Datenbanksitzungen mit entgegengesetzt sortierten synthetischen Schreibrequests, Start aller Gruppen auf Revision 1, Konflikt und vollständiger Rollback des unterlegenen Batches, erfolgreicher Read-back und restlose Fixture-Bereinigung. Anschließend Auth-/RLS-Integration und NOWAIT-Guard mit Kaskadenprüfung. Keine globale Deadlock-Freiheitsgarantie; keine Installation und keine Produktionsfreigabe.
+
 ## Cloud-Freigabe – Auth-/RLS-Integrationsvorprüfung (23.12.2026)
 - [x] Ausschließlich **MVA Migration Test**, lesender Metadaten-/Katalogabgleich; keine Auth-Benutzer, Spielstände oder Mediendaten gelesen oder verändert.
 - [x] RLS auf `mva_saves` und `mva_data` aktiv. Eigentümerregeln für authentifizierte Nutzer sind permissiv; die Einladungsregel ist auf beiden Tabellen ausdrücklich RESTRICTIVE (zusätzliche UND-Bedingung). Die Einladungsfunktion verlangt eine serverseitige App-Metadaten-Freigabe und eine gültige Sitzung. Beide Tabellen besitzen eine FK-Kaskade zu auth.users. Dies ist eine Katalogprüfung, kein neuer End-to-End-Zugriffstest.
