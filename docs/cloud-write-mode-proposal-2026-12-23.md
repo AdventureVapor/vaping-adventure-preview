@@ -40,3 +40,12 @@ Für ungültige Formate gilt der Stopp unabhängig davon, welcher Marker ungült
 - Technische Freigabe erst nach vollständiger isolierter Prüfung; kein neuer Gruppen-Schreibmodus in Produktion und keine Registrierung vor gesonderter Nutzerfreigabe.
 
 Die vorhandenen SQL-Migrationen wurden nicht verändert. Der Modelltest ist keine Aussage darüber, welche Markerkombinationen reale Konten derzeit besitzen.
+
+
+## PostgreSQL-Review und temporärer Test (23.12.2026)
+
+- Read-only Katalogprüfung im Projekt **MVA Migration Test**: RLS auf mva_saves/mva_data/mva_qa_saves aktiv; mva_data hat den bisherigen Runtime-Trigger, mva_saves hat aktuell keinen eigenen Legacy-Guard; die Rücksicherungsfunktion wurde im geprüften öffentlichen Katalog nicht gefunden. Keine realen Konto-Marker oder Spielstände gelesen.
+- [SQL-Reviewentwurf](../review/cloud-release/exclusive-write-guards.sql): Gemeinsame serverseitige Modusentscheidung, Sperre für uneindeutige/fehlerhafte Marker, Ablehnung fehlender Eigentümer und Besitzerwechsel. Standardmäßig ROLLBACK; nicht als Migration freigegeben.
+- [Reproduzierbarer PostgreSQL-Test](../review/cloud-release/exclusive-write-guards-temp-test.sql): dieselbe Funktionslogik gegen temporäre Tabellen und synthetische UUIDs, 36 Modusfälle, 72 INSERT-Triggerfälle und 8 UPDATE/DELETE/Eigentümerprüfungen erfolgreich (116 Prüfungen). Erneuter Lauf ebenfalls erfolgreich.
+- Nach ROLLBACK separat bestätigt: 0 neue öffentliche Kandidatenfunktionen, 0 persistente Testtabellen, Legacy-Trigger weiterhin 0, Gruppen-Trigger weiterhin 1. Keine produktiven Tabellen, Konten oder Daten geändert.
+- Nicht getestet: echte zwei parallele Sessions, RLS-/Auth-Rollen, Kontolöschkaskaden, sichere atomare Erstaktivierung und Rücksicherung auf echten Tabellen, Recovery/Medien. Kein fertiger Produktionsschutz. Eigentümerwechsel wird vorsorglich blockiert; Auswirkung auf administrative Abläufe muss separat geprüft werden.

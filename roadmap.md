@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – PostgreSQL-Guard-Test (23.12.2026)
+- [x] Isolierter Katalogabgleich und [SQL-Reviewentwurf](review/cloud-release/exclusive-write-guards.sql) für exklusiven Schreibmodus. [Temporärer PostgreSQL-Test](review/cloud-release/exclusive-write-guards-temp-test.sql) mit künstlichen Konten: 36 Modusfälle + 72 INSERT + 8 UPDATE/DELETE/Eigentümerprüfungen = 116/116 erfolgreich, wiederholt. Nach Rollback 0 neue öffentliche Funktionen und 0 persistente Testtabellen; vorhandene Trigger unverändert.
+- [ ] Atomare Erstaktivierung/Rückweg-RPCs, tatsächliche parallele DB-Sitzungen, RLS/Alt-JWT, Kontolöschung und verschlüsselte Medien im isolierten Projekt verifizieren. Entwurf nicht installiert. Keine Produktionsdaten oder Konten geändert.
+
 ## Cloud-Freigabe – Sicherheitsmodell (23.12.2026)
 - [x] Vorhandene Legacy-/Gruppen-Guards und Rückweg-RPC im Repository erneut gelesen; getrennte Marker können Schreibpfade gleichzeitig öffnen. [Atomarer Freigabeentwurf](docs/cloud-write-mode-proposal-2026-12-23.md): konsistente Paare erlauben ausschließlich einen Schreibpfad, unvollständige/ungültige Kombinationen sperren beide. Modelltest 36 Markerpaare + 6 Übergänge bestanden.
 - [ ] SQL-Implementierung, tatsächliche Lock-Reihenfolge, RLS/Alt-JWT, echte parallele Sitzungen und Medien-Rückweg im isolierten Testprojekt prüfen. Keine Migration installiert und keine Konten abgefragt/geändert. Produktionsfreigabe bleibt blockiert.
