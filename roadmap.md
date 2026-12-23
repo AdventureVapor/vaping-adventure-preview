@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – Transaktionsnachweis mit Testdaten (23.12.2026)
+- [x] [Temporäres PostgreSQL-Testskript](review/cloud-release/atomic-transition-temp-test.sql) für atomare Umschaltung und Rückweg: 9/9 Szenarien bestanden. Abbruch nach 3/7 Gruppen rollt Daten und Marker vollständig zurück; Revisionskonflikt und Abbruch beim Rückweg lassen alten Zustand bestehen; erfolgreiche Aktivierung/Rückweg, Alt-Schreiber gesperrt, vorhandene Gruppen verhindern erneute Blindaktivierung.
+- [ ] Echte parallele Sessions, RPC-Auth/RLS, Verschlüsselung/Medien, Konto-Löschkaskaden und Nachweis auf freigegebenen isolierten Testtabellen. Keine Produktionsmigration. Rollback-Kontrolle: 0 neue öffentliche Funktionen, 0 persistente Testtabellen; alte Trigger unverändert.
+
 ## Cloud-Freigabe – PostgreSQL-Guard-Test (23.12.2026)
 - [x] Isolierter Katalogabgleich und [SQL-Reviewentwurf](review/cloud-release/exclusive-write-guards.sql) für exklusiven Schreibmodus. [Temporärer PostgreSQL-Test](review/cloud-release/exclusive-write-guards-temp-test.sql) mit künstlichen Konten: 36 Modusfälle + 72 INSERT + 8 UPDATE/DELETE/Eigentümerprüfungen = 116/116 erfolgreich, wiederholt. Nach Rollback 0 neue öffentliche Funktionen und 0 persistente Testtabellen; vorhandene Trigger unverändert.
 - [ ] Atomare Erstaktivierung/Rückweg-RPCs, tatsächliche parallele DB-Sitzungen, RLS/Alt-JWT, Kontolöschung und verschlüsselte Medien im isolierten Projekt verifizieren. Entwurf nicht installiert. Keine Produktionsdaten oder Konten geändert.
