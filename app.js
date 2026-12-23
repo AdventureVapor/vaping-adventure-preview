@@ -236,7 +236,7 @@ function compareDiaryEntries(a,b){
  if(diff)return diff;
  return String(a?.id||'').localeCompare(String(b?.id||''));
 }
-const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports","mission"].includes(requestedLandingPage)?requestedLandingPage:(combinedPreview||diaryQA)?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
+const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports","mission","impressum","datenschutz","datensicherheit","agb"].includes(requestedLandingPage)?requestedLandingPage:(combinedPreview||diaryQA)?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
 const DIARY_PAGE_SIZE=25;
 let diaryCurrentPage=1;
 
@@ -843,9 +843,9 @@ function showRecoveryCode(code,isRotation=false){if(diaryQA)return showQaRecover
 let cloudLoginPending=false;
 // Preview only. Keep acknowledgments separate from editable profile and key metadata.
 const accountDocuments=[
- ['terms','agb.html','0.1 · 2026-12-16'],
- ['privacy','datenschutz.html','2026-12-17'],
- ['dataSecurity','datensicherheit.html','2026-12-17']
+ ['terms','agb.html','0.2 · 2026-12-23'],
+ ['privacy','datenschutz.html','2026-12-23'],
+ ['dataSecurity','datensicherheit.html','2026-12-23']
 ];
 const accountLegalText={
  de:['Bestätigungen für dein Konto','Bitte prüfe die folgenden Entwürfe. Wir speichern deine Bestätigungen mit Datum und Dokumentversion in deinem Konto.','Ich akzeptiere die AGB.','Ich habe die Datenschutzerklärung zur Kenntnis genommen.','Ich habe die Hinweise zur Datensicherheit zur Kenntnis genommen.','Bestätigen und anmelden','Abbrechen','Noch nicht bestätigt','Anmeldung abgebrochen.','Bestätigungen konnten nicht überprüft werden. Bitte erneut anmelden.','Dokument öffnen'],
@@ -1432,7 +1432,8 @@ function privateReportsPage(v){
  window.MVAPrivateReports.mount(v,{lang:window.MVA_LOCALES?.getLanguage?.()||'de',mode,read,commit,today:now,id,isCurrent:()=>sameContext()&&page==='privateReports'});
 }
 
-function render(){mvaCommunityReset();updateNav();if(page!=='home')document.getElementById('app-overview-counter-footer')?.replaceChildren();let v=$('#view');v.className='main';if(/^cvStep(?:[1-9]|1[0-2])$/.test(page))controlledVapingStep(v,Number(page.slice(6)));else ({home:home,diary:diary,strains:strains,devices:devices,gallery:gallery,quests:quests,plantCatalog:plantCatalog,learn:learn,controlledVaping:controlledVaping,settings:settings,backup:backup,more:more,guestbook:guestbook,forum:forumPage,community:communityPage,privateReports:privateReportsPage,contact:contact,links:linksPage,mission:missionPage}[page]||home)(v);ensureSupportFooter(v);}
+function legalPage(v){window.MVAAppLegal.mount(v,page);}
+function render(){mvaCommunityReset();updateNav();if(page!=='home')document.getElementById('app-overview-counter-footer')?.replaceChildren();let v=$('#view');v.className='main';if(/^cvStep(?:[1-9]|1[0-2])$/.test(page))controlledVapingStep(v,Number(page.slice(6)));else ({home:home,diary:diary,strains:strains,devices:devices,gallery:gallery,quests:quests,plantCatalog:plantCatalog,learn:learn,controlledVaping:controlledVaping,settings:settings,backup:backup,more:more,guestbook:guestbook,forum:forumPage,community:communityPage,privateReports:privateReportsPage,contact:contact,links:linksPage,mission:missionPage,impressum:legalPage,datenschutz:legalPage,datensicherheit:legalPage,agb:legalPage}[page]||home)(v);ensureSupportFooter(v);}
 
 
 const FORUM_CATEGORIES=[{id:'general',de:'Allgemeines',en:'General',fr:'Général'},{id:'devices',de:'Vaporizer & Geräte',en:'Vaporizers & devices',fr:'Vaporisateurs et appareils'},{id:'exchange',de:'Erfahrungen & Austausch',en:'Experiences & exchange',fr:'Expériences et échanges'}];
