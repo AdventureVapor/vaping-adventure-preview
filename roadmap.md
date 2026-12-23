@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Release-Dateiabgleich (23.12.2026)
+- [x] [Aktualisiertes statisches Inventar](docs/release-file-inventory-2026-12-23.md) auf fixierten Preview-/Produktions-Commits erstellt: 34 direkte Dateien vorhanden, 26/26 JS-Syntaxprüfungen bestanden; 51 indirekte Pfade vorhanden, einschließlich aller 21 Howto-Screenshots, 18 Originaltafeln und PDF. Direkter Abgleich beider Repos anhand Blob-SHA, drei defekte Tafelnavigationslinks gefunden. Drei CI-Workflows am geprüften Preview-Commit erfolgreich.
+- [ ] Vollständiger rekursiver Dateibaum-Diff, visuelle/inhaltliche Assetprüfung und finaler Integrationscommit offen; kein vollständiges Transfer-Manifest. Tafelnavigationslinks korrigieren bzw. fehlendes Fazit klären. Cloud-Rückweg, atomare Schreibfreigabe und Community-/Forum-Grenzen bleiben Pflichtprüfungen. Keine Änderung an Produktion, Registrierung oder Datenbank.
+
 ## Leitbild in der App (23.12.2026)
 - [x] Eigene interne Leitbildseite in der normalen Preview mit vollständigem Info-Leitbild (DE/EN/FR), sieben Grundsätzen, unveränderter App-Navigation und designabhängigen Farben. Link unmittelbar links neben dem Sprachschalter.
 - [ ] Visuelle Prüfung in der veröffentlichten Preview auf Smartphone, Tablet und Desktop; danach ggf. Übernahme in die Produktion.
