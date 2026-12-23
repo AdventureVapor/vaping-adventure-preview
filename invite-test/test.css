@@ -1,0 +1,15 @@
+#qa{max-width:980px;width:94%;margin:6vh auto;padding-bottom:48px;color:#183d34;line-height:1.55}
+#qa [hidden]{display:none!important}
+#qa header,#qa footer{text-align:center}
+#qa header span{font-size:.76rem;font-weight:700;letter-spacing:.1em}
+#qa h1{font-size:clamp(1.65rem,5vw,2.4rem);margin:.35em 0 .85em}
+#qa h2{margin:0 0 .6em}
+#qa .card{padding:clamp(16px,4vw,32px)}
+#qa #login,#qa #view>.card,#qa #view .mva-community-root>.card,#qa .account-picture{max-width:520px;margin:auto}
+#qa #login label{display:grid;gap:6px;margin:18px 0;font-weight:600}
+#qa #login input{width:100%;min-width:0;box-sizing:border-box}
+#qa #login button{width:100%}
+#qa nav,#qa #status{text-align:center;margin:15px auto}
+#qa nav button{margin:3px}
+#qa footer{font-size:.88rem;margin-top:24px;color:#526960}
+#qa .mva-community-root>.card strong{display:block;overflow-wrap:anywhere;font-size:1.25rem}

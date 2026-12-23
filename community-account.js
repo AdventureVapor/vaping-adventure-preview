@@ -1,10 +1,11 @@
-/* Normal Preview only. Deployment requires both a reviewed backend and an invited account.
+/* Normal Preview and dedicated invitation test. Deployment requires both a reviewed backend and an invited account.
    UI gates do not replace authorization in the database. */
 (function(){
 'use strict';
 const backendReady=false;
 const here=window.location;
-const enabled=backendReady&&here.origin==='https://adventurevapor.github.io'&&
+const invitedTest=here.origin==='https://adventurevapor.github.io'&&here.pathname==='/vaping-adventure-preview/invite-test/'&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
+const enabled=invitedTest||backendReady&&here.origin==='https://adventurevapor.github.io'&&
  ['/vaping-adventure-preview/','/vaping-adventure-preview/index.html'].includes(here.pathname)&&
  window.MVA_CLOUD?.url==='https://ujdygsdljidczyfkudox.supabase.co'&&!window.MVACombined;
 let editor=null,host=null,generation=0;

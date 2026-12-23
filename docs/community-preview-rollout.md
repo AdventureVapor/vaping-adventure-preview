@@ -4,9 +4,9 @@ Stand 23.12.2026. Die normale Preview und die Haupt-App verwenden dasselbe Supab
 
 ## Geprüfter Entwurf vom 23.12.2026
 
-[SQL-Entwurf](../review/community-preview/candidate.sql) und [Rollback-Test](../review/community-preview/test-rollback.sql) liegen außerhalb der automatischen Migrationen. Die SQL-Prüfung mit zwei künstlichen Auth-Benutzern und simulierten Sitzungsdaten wurde im isolierten Projekt in einer Transaktion zurückgerollt. Schema und beide Funktionen waren danach nicht vorhanden. Keine Einladung erstellt.
+[SQL-Entwurf](../review/community-preview/candidate.sql) und [Rollback-Test](../review/community-preview/test-rollback.sql) liegen außerhalb der automatischen Migrationen. Die SQL-Prüfung mit zwei künstlichen Auth-Benutzern und simulierten Sitzungsdaten wurde im isolierten Projekt in einer Transaktion zurückgerollt. Anschließend wurde der Entwurf ausschließlich in MVA Migration Test installiert. Die beiden separaten Testkonten Account QA Alpha und Beta wurden eingeladen. Ihre Profile bleiben bis zur persönlichen Bestätigung inaktiv. Der vollständige Test-Installer ist nur für ein leeres Schema geeignet.
 
-Die Oberfläche bleibt mit backendReady=false gesperrt. Der Browserablauf mit echten Sitzungen über die neuen Funktionen ist noch offen. Der bestehende Community-Test nutzt weiterhin seine eigenen Funktionen. Forum-Verknüpfung und offizieller Betreiberversand im neuen Schema sind noch nicht Bestandteil dieses Entwurfs.
+Die normale Preview bleibt mit backendReady=false gesperrt. Nur [die separate Einladungsseite](https://adventurevapor.github.io/vaping-adventure-preview/invite-test/) verwendet die neuen Funktionen im Testprojekt. Mit den Zugangsdaten des Kontodaten-Tests anmelden. Zuerst vor der Aktivierung abmelden und erneut anmelden, die Aufforderung muss wieder erscheinen. Danach aktivieren und mit einer erneuten Anmeldung prüfen, dass das Postfach direkt erscheint. Bei beiden Konten Kontaktanfragen ausdrücklich zulassen, bevor eine Anfrage gesendet wird. Nach Testabschluss die beiden Vorschau-Einladungen serverseitig widerrufen. Der Browserablauf mit echten Sitzungen über die neuen Funktionen ist noch offen. Der bestehende Community-Test nutzt weiterhin seine eigenen Funktionen. Forum-Verknüpfung und offizieller Betreiberversand im neuen Schema sind noch nicht Bestandteil dieses Entwurfs.
 
 ## Vor der Freigabe
 

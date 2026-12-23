@@ -14,6 +14,7 @@
 - [ ] Ab 24.12.2026, 08:23 Uhr (Berlin) Kontakt erneut anfragen, bestätigen und Nachricht testen. Nur synthetische Daten verwenden.
 - [x] 23.12.2026 – Normale Preview vorbereitet: Kontonickname im Postfach schreibgeschützt, Profilbild-Editor an Einstellungen angebunden, Zugriff standardmäßig aus. Simulierte Tests für Kontowechsel, fehlende Bildfreigabe und Trennung der Test-App bestanden. [Schnittstellen und Freigabeplan](docs/community-preview-rollout.md).
 - [x] 23.12.2026 – [Serverentwurf](review/community-preview/candidate.sql) mit zwei synthetischen Konten im isolierten Projekt getestet und zurückgerollt. Einladung, ausdrückliche Nickname-Bestätigung, Kontakt und Nachricht, Widerruf sowie Sitzungsablauf geprüft. Vier lokale JS-Testgruppen erfolgreich. Keine Konten freigeschaltet.
+- [x] 23.12.2026 – Schnittstellen im isolierten MVA Migration Test installiert. Nur Account QA Alpha/Beta eingeladen, keine automatische Aktivierung. SQL-Test mit Rollback erneut bestanden. Sieben Tabellen mit RLS, kein direktes Lesen für anon/authenticated. [Einladungstest](https://adventurevapor.github.io/vaping-adventure-preview/invite-test/) mit eigenem Login ohne Tagebuch. Simulierter Anmeldeablauf und vier Regressionstestgruppen bestanden.
 - [ ] Neue Schnittstellen mit echten Testanmeldungen im isolierten Projekt im Browser abnehmen. Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
