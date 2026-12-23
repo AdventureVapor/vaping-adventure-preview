@@ -1,0 +1,42 @@
+# Atomare Cloud-Schreibfreigabe – Sicherheitsentwurf (23.12.2026)
+
+**Entwurf, nicht installiert.** Keine SQL-Ausführung, kein Zugriff auf Konten oder Spielstände. Der vorherige [Übernahme-/Rückwegplan](cloud-production-rollout-1.4.1.md) bleibt maßgeblich; die folgenden Regeln konkretisieren die vorgeschlagene Freigabestrategie.
+
+## Nachvollzogener Ist-Zustand (Repository, keine Live-DB-Prüfung)
+
+- `supabase/migrations/202612030001_guard_mva_legacy_writes.sql`, Blob `9674ab43e464476080278f80c0fbf8827703d14c`: prüft ausschließlich den Legacy-Sperrmarker.
+- `supabase/migrations/202612080001_mva_restore_legacy_save.sql`, Blob `6aaaa588aed36b4e395ab3585c5454ea82f620a8`: prüft für Gruppen nur den Preview-Marker; Rückweg sperrt Kontenzeile und überprüft sieben Gruppenrevisionen und den Legacy-Ausgangsstand, entfernt beide Marker und schreibt den neuen verschlüsselten Snapshot in einer Transaktion.
+- Beide Guard-Funktionen sehen aktuelle serverseitige Metadaten statt alter JWT-Claims. Der Kombination Preview=true, Legacy-Sperre=false steht aber nach diesen beiden Guard-Bedingungen kein Schutz gegen gleichzeitige Freigabe beider Schreibwege entgegen. Andere Berechtigungen/RPCs und installierte SQL-Versionen wurden hier nicht geprüft.
+
+## Vorgeschlagenes Zielmodell (Datenbank muss autoritativ sein)
+
+| Preview-Marker | Legacy-Sperre | Legacy schreiben | Gruppen schreiben |
+|---|---|---|---|
+| false/fehlend | false/fehlend | ja | nein |
+| true | true | nein | ja |
+| true | false/fehlend | nein | nein |
+| false/fehlend | true | nein | nein |
+| ungültiges Format (z.B. String, Zahl, explizites null) | beliebig | nein | nein |
+
+Für ungültige Formate gilt der Stopp unabhängig davon, welcher Marker ungültig ist. Keine automatische Reparatur, keine Kontoumschaltung durch Client, keine Änderungen über user_editable metadata. Die Regel beschränkt nur die normalen Schreibwege; Autoren müssen Wiederherstellung, Passwortänderung, Schlüsselumschlag, Kontolöschung und Backups gesondert untersuchen. Nicht-migrierte Konten dürfen nicht versehentlich wegen alter Client-Versionen blockiert werden.
+
+## Erstaktivierung und Rückweg – Bedingungen für eine spätere Implementierung
+
+1. **Erstaktivierung:** Hilfsmedien und Recovery-Kopie vorab unabhängig prüfen, kein Umschalten dafür. Ein auth-gebundener serverseitiger Übergangs-RPC soll die Kontenzeile exklusiv sperren, aktuellen Legacy-Ausgangsstand und exakt 0/7 Gruppen prüfen, sieben verschlüsselte Gruppen mit Revision 1 anlegen und beide Marker gemeinsam setzen. Reihenfolge der Guard-Prüfungen muss die innertransaktionale Anlage erlauben; außerhalb der Transaktion darf der Zwischenstand nicht sichtbar sein.
+2. **Konkurrierende Legacy-Schreibversuche:** Die Baseline muss unter der maßgeblichen Sperre erneut verglichen werden. Eine Änderung ist ein Konflikt, keine automatische Mischung. Direkte Altclient-DML kann bereits vor einem row-level Trigger eine Datenzeile sperren; der bestehende Kontenzeilen-Guard allein beweist daher keine konsistente Lock-Reihenfolge. Alle Eingänge (RPC, direkte DML, Übergang) auf Konten-/Datenzeilen-Lockreihenfolge prüfen und echte Zwei-Sitzungs-Tests durchführen. Keine Blindwiederholung nach Deadlock, Timeout oder Antwortverlust; erst unabhängiger Read-back.
+3. **Rückweg:** Ausgangszustand muss konsistent auf Gruppen stehen. Alle 7 Revisionen und Legacy-Baseline prüfen, verschlüsselte Medien vollständig in den portablen Snapshot überführen, Snapshot schreiben und beide Marker atomar auf Legacy zurückstellen. Keine Gruppe/Objekte löschen; veraltete JWTs dürfen danach keine Gruppen schreiben. Client- und Auth-Refresh-Verhalten prüfen.
+4. **Zugriffe:** Authentifizierung, Eigentümerbindung, RLS, RPC-EXECUTE-Rechte, SECURITY DEFINER mit restriktivem search_path, fehlende Kontenzeile, UPDATE mit Besitzerwechsel, direkte INSERT/UPDATE/DELETE; keine Abkürzung über service-role im Browser. Separate technische Freigabe für mögliche administrative Reparatur inkonsistenter Altmarker.
+
+## Modelltest (kein PostgreSQL-Test)
+
+`node tests/cloud-write-mode-proposal.test.cjs` – 36 Kombinationen aus fehlend/false/true/String/null/Zahl und 6 Übergangsszenarien bestanden. Das Modell simuliert nur die Entscheidung und fehlgeschlagene Übergänge; es implementiert keine Runtime, SQL-Sperren, Zugriffsrechte, Revisionskontrolle, Verschlüsselung oder Medienverifikation.
+
+## Pflichtprüfungen im isolierten Migrationstestprojekt – noch offen
+
+- Autoritative Metadatenformate, fehlende Kontenzeile, RLS und RPC-Rechte; alle vier Boolean-Paare und ungültige Marker; Altclient/alte JWTs; fremde Konto-ID.
+- Zwei echte unabhängige DB-Sitzungen: Legacy-Schreiben vor/während Aktivierung; Gruppen-Schreiben vor/während Rückweg; gleichzeitige Aktivierungen und Rückwege; Lock-Reihenfolge/Deadlocks; Revisionen und Baseline konkurrierend ändern.
+- Fehlerabsicht: Abbruch nach n von sieben Gruppen, RPC-Fehler, Netzwerkantwort verloren, ungültige Recovery-Kopie; Zustand und beide Marker bleiben konsistent oder Read-back führt zum Sicherheitsstopp.
+- Synthetischer Spielstand mit Foto, Gerätebild, PDF, Backup, Schlüsselumschlag; Medien-Bytevergleich und unabhängiger verschlüsselter Read-back nach beiden Richtungen. Keine Produktivdaten.
+- Technische Freigabe erst nach vollständiger isolierter Prüfung; kein neuer Gruppen-Schreibmodus in Produktion und keine Registrierung vor gesonderter Nutzerfreigabe.
+
+Die vorhandenen SQL-Migrationen wurden nicht verändert. Der Modelltest ist keine Aussage darüber, welche Markerkombinationen reale Konten derzeit besitzen.

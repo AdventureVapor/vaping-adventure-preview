@@ -1,5 +1,9 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – Sicherheitsmodell (23.12.2026)
+- [x] Vorhandene Legacy-/Gruppen-Guards und Rückweg-RPC im Repository erneut gelesen; getrennte Marker können Schreibpfade gleichzeitig öffnen. [Atomarer Freigabeentwurf](docs/cloud-write-mode-proposal-2026-12-23.md): konsistente Paare erlauben ausschließlich einen Schreibpfad, unvollständige/ungültige Kombinationen sperren beide. Modelltest 36 Markerpaare + 6 Übergänge bestanden.
+- [ ] SQL-Implementierung, tatsächliche Lock-Reihenfolge, RLS/Alt-JWT, echte parallele Sitzungen und Medien-Rückweg im isolierten Testprojekt prüfen. Keine Migration installiert und keine Konten abgefragt/geändert. Produktionsfreigabe bleibt blockiert.
+
 ## Tafelnavigation – Release-Stabilisierung (23.12.2026)
 - [x] Drei defekte Navigationsziele in der Preview bereinigt: Tafel 1 → Startübersicht, Tafel 13 → Tafel 14, Tafel 18 → Abschlussanzeige ohne nicht vorhandene Fazitseite. Kein neuer Kursinhalt.
 - [x] Statische Prüfung: alle 19 HTML-Seiten und 71 lokalen Referenzen, korrekte Vor-/Zurückfolge aller 18 Tafeln. Browser-/Deploymentkontrolle noch offen. Keine Änderung der Produktion, Registrierung oder Datenbank.
