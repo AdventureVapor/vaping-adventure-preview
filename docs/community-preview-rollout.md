@@ -26,3 +26,14 @@ Die normale Preview bleibt mit backendReady=false gesperrt. Nur [die separate Ei
 Automatisiert im Repository: node tests/normal-preview-community.test.js und node tests/combined-preview.test.js. Die Tests simulieren die Schnittstellen. Zusätzlich mit echten eingeladenen Testkonten prüfen: Namenswechsel, ungültige Namen, Bilder entfernen, Sichtbarkeiten, Blockierung, Kontaktanfragen, Nachrichten, offizieller Versand, Abmeldung bei Netzverlust und Kontowechsel. Daneben ein nicht eingeladenes Konto testen. Tagebuch mit Medien und Backup vor und nach dem Test vergleichen.
 
 Bei Problemen Freigabe serverseitig zurücknehmen, Ansichten schließen, backendReady deaktivieren und neue Skriptversion ausliefern. Sperre mit noch vorhandener Sitzung prüfen. Keine Tabellen oder Tagebuchdaten löschen.
+
+## Freigabeprüfung vom 23.12.2026
+
+**Ergebnis: Datenabgrenzung im Test bestanden. Die normale Preview bleibt gesperrt.**
+
+- Der [SQL-Test](../review/community-preview/diary-separation-rollback.sql) lief ausschließlich in MVA Migration Test. Zwei künstliche Konten erhielten nur innerhalb der zurückgerollten Transaktion die Testberechtigungen für beide Bereiche. Beide konnten eigene Speicherstände und Datengruppen lesen. Der Zugriff auf fremde Zeilen blieb auch nach bestätigtem Kontakt gesperrt. Fremde Updates betrafen null Zeilen. Beide Testbestände blieben unverändert.
+- Eine Nachricht wurde im Test zugestellt. Kontakte, Posteingang, Detailansicht und Bildabfrage enthielten keine der privaten Prüfmarkierungen. Keine der zwölf geprüften Postfach- und Bildfunktionen referenzierte die Tagebuchtabellen oder den Medienspeicher direkt.
+- Die Oberfläche der normalen Preview und des Einladungstests erstellt pro Aktion einen neuen Datensatz aus den erlaubten Feldern. Der Test mit zusätzlichen Konto-, Schlüssel- und Tagebuchfeldern prüft die Anfragerümpfe. Die Anmeldung verwendet weiter die bestehende Auth-Sitzung. Selbst in Nachrichten eingegebene Inhalte werden an den Empfänger übermittelt.
+- In der gemeinsamen Datenbank wurden nur Konfiguration und Zugriffsregeln geprüft. Die Tagebuchtabellen verwenden RLS mit Eigentümerprüfung. Der private Medienbereich prüft den Benutzerordner. Die beiden neuen Postfach- und Profilbildfunktionen sowie das zugehörige Schema fehlen dort erwartungsgemäß.
+
+Vor der Freigabe die gemeinsame Anmeldung mit der neuen Aktivierung und verschlüsselten künstlichen Tagebuchdaten inklusive Bild und PDF im isolierten Browserablauf testen. Der bisherige gemeinsame Test verwendet die älteren Schnittstellen. Der neue Einladungstest hat keinen Tagebuchzugriff. Erst nach separater Freigabe die gemeinsame Datenbank ändern. Keine Testkonten oder Nachrichten übernehmen.

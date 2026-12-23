@@ -20,6 +20,13 @@ function assertCurrent(s){
 async function pictures(s,action,payload={}){
  assertCurrent(s);
  if(!['own','set','remove','get'].includes(action))throw Error('MVA_INVALID_ACTION');
+ if(action==='set'){
+  if(typeof payload.jpeg!=='string'||!['private','contacts','community'].includes(payload.visibility))throw Error('MVA_INVALID_PAYLOAD');
+  payload={jpeg:payload.jpeg,visibility:payload.visibility};
+ }else if(action==='get'){
+  if(!Array.isArray(payload.ids)||payload.ids.length>25||payload.ids.some(id=>typeof id!=='string'))throw Error('MVA_INVALID_PAYLOAD');
+  payload={ids:[...payload.ids]};
+ }else payload={};
  try{
   const result=await cloudFetch('/rest/v1/rpc/mva_preview_avatar',{session:s,method:'POST',
    headers:{Authorization:'Bearer '+s.token},body:JSON.stringify({p_action:action,p_payload:payload})});

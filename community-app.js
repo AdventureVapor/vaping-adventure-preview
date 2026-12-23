@@ -84,12 +84,37 @@ function mvaCommunityLanguage(){return window.MVA_LOCALES?.getLanguage?.()||'de'
 function mvaCommunityWords(){return window.MVACommunity.labels(mvaCommunityLanguage())}
 function mvaCommunityLiveSigned(){return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession?.userId&&!!cloudSession?.token&&mvaCommunityEligible(cloudSession)&&!mvaCommunityBlockedSessions.has(cloudSession)}
 function mvaCommunityReset(){window.MVACommunityAccount?.reset();window.MVACombined?.reset();mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
+// Construct a fresh request for each mailbox operation. Never forward a form,
+// account record, diary object or arbitrary nested properties to the RPC.
+function mvaMailboxFields(action,payload){
+ const fields={
+  status:[],profile:[],counts:[],activate:['nickname','confirm'],
+  profile_set:['accept_requests','read_receipts'],search:['nickname'],
+  forum_author:['post_id','post_type'],contacts:['limit','offset'],blocks:['limit','offset'],
+  inbox:['limit','offset'],sent:['limit','offset'],message:['id'],flag:['id','operation'],
+  send:['client_id','user_id','subject','body'],reply_official:['client_id','id','subject','body'],
+  report_message:['id','reason'],report_user:['user_id','reason'],
+  request:['user_id'],accept:['user_id'],decline:['user_id'],withdraw:['user_id'],
+  remove:['user_id'],block:['user_id'],unblock:['user_id']
+ };
+ if(!Object.prototype.hasOwnProperty.call(fields,action))throw Error('MVA_INVALID_ACTION');
+ const result={};
+ for(const key of fields[action]){
+  if(!Object.prototype.hasOwnProperty.call(payload,key))continue;
+  const value=payload[key];
+  const type=['limit','offset'].includes(key)?'number':['confirm','read_receipts','accept_requests'].includes(key)?'boolean':'string';
+  if(typeof value!==type)throw Error('MVA_INVALID_PAYLOAD');
+  result[key]=value;
+ }
+ return result;
+}
 function mvaCommunityRpc(session){
  return async(action,payload={})=>{
   if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityLiveSigned()||session!==cloudSession||(!MVA_COMMUNITY_ACTIONS.has(action)&&(MVA_COMMUNITY_ISOLATED||!['status','activate'].includes(action))))throw Error('MVA_AUTH_REQUIRED');
   if(!MVA_COMMUNITY_ISOLATED&&action==='profile_set'){
    payload={accept_requests:payload.accept_requests===true,read_receipts:payload.read_receipts===true};
   }
+  if(!MVA_COMMUNITY_ISOLATED)payload=mvaMailboxFields(action,payload);
   let data;
   try{data=await cloudFetch(MVA_COMMUNITY_ISOLATED?'/rest/v1/rpc/mva_community':'/rest/v1/rpc/mva_preview_community',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})}
   catch(error){if((error?.status===401||error?.status===403||String(error?.message||'').includes('MVA_AUTH_REQUIRED'))&&session===cloudSession&&!mvaCommunityBlockedSessions.has(session))mvaCommunityBlockSession(session,'auth');throw error}
@@ -126,7 +151,7 @@ function mvaCommunityMoreCard(){
 }
 function mvaCommunityRegistrationChoice(){return window.MVACommunity.registrationChoice(mvaCommunityLanguage(),MVA_COMMUNITY_LIVE_ENABLED)}
 function mvaCommunityForumAuthorLabel(row,postType){
- if(!mvaCommunityLiveSigned()||!row?.id||!row.author_id||row.author_id===cloudSession.userId||!['topic','reply'].includes(postType))return esc(row?.display_name||'');
+ if(!MVA_COMMUNITY_ISOLATED||!mvaCommunityLiveSigned()||!row?.id||!row.author_id||row.author_id===cloudSession.userId||!['topic','reply'].includes(postType))return esc(row?.display_name||'');
  return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
 async function mvaCommunityForumDisplayName(){

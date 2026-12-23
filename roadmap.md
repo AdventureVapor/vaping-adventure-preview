@@ -23,7 +23,8 @@
 - [x] 23.12.2026 – Einladungstest nach JPEG-Korrektur: Alpha konnte das Profilbild speichern. Bei „Meine bestätigten Kontakte“ sah Beta das Bild in der Kontaktliste.
 - [x] 23.12.2026 – Einladungstest: Nach Alphas Wechsel auf „Nur ich“ sah Beta in der aktualisierten Kontaktliste nur noch den Anfangsbuchstaben A.
 - [x] 23.12.2026 – Alpha: Profilbild entfernt, nach erneuter Anmeldung weiterhin ohne Bild. Datenbankprüfung bestätigt ein Profil und keinen zugehörigen Bilddatensatz.
-- [ ] Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
+- [x] 23.12.2026 – [Freigabeprüfung zur Datentrennung](docs/community-preview-rollout.md): eigener Zugriff, Trennung von Konten, unveränderte Testbestände und Postfachantworten im isolierten SQL-Test geprüft. Community-Anfragen auf benötigte Felder begrenzt. Sechs JS-Testgruppen bestanden.
+- [ ] Neue Aktivierung und verschlüsseltes Testtagebuch mit Bild und PDF in einem gemeinsamen Browserdurchlauf prüfen. Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
 - [x] Abschlussarbeitsblatt nach Betreiber-Vorlage (DE/EN/FR): Zufriedenheit 1–10, unabhängige Entscheidungsskala pro aktivierter Kategorie in voreingestellter Reihenfolge (1 eher Abstinenz, 10 eher selbstkontrollierter Konsum), fünf große Felder zur Stabilisierung, fünf Hilfsmittel und Notizen. Freiwillige Eingaben, zurücksetzbare Skalen, privater Spielstand unter `controlledVaping.step12Achievements`; deaktivierte Kategorien behalten gespeicherte Bewertungen. Bestehende Speicherschnittstelle unverändert.
