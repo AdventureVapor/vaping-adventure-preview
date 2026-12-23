@@ -1,5 +1,12 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – parallele Umschaltung bei bereits laufendem Schreiber (23.12.2026)
+- [x] Gegenrichtung des Zwei-Sitzungs-Tests ausschließlich MVA Migration Test, erneutes privates Fixture-Schema mit künstlichen Konten-/Session-/Cloud-Tabellen, keine öffentlich installierten RPCs; ursprünglicher Versuch mit Cron 12 scheiterte wegen mehrdeutiger Phasen-Spaltenreferenz im Testharness (kein Funktionsfehler), Job entfernt, Harness korrigiert.
+- [x] Aktivierung: B PID 1229094 (Cron 13) schrieb zuerst einen neueren Legacy-Snapshot und hielt Konto-Share-Lock plus Advisory-Marker; A PID 1229095 erwischte diese Sperre, Aktivierungs-RPC erhielt MVA_CLOUD_TRANSITION_BUSY. B commit erfolgreich; separater Read-back neuer Snapshot/Legacy-Modus/0 Gruppen. Alte Baseline nach Commit abgewiesen; erst aktualisierte Baseline erlaubte 7/7 Aktivierung.
+- [x] Rückweg: B PID 1229105 (Cron 14) schrieb zuerst entries Revision 2 und neuen Payload; A PID 1229109 erhielt Busy bei gehaltenem Lock. Read-back bestätigte Gruppenmodus, Revision 2 und Payload B. Alter Revisionsstand wurde beim Rückweg abgewiesen; nach neuem Read-back erfolgreich wieder Legacy-Modus, alle sieben Gruppen inklusive neuer Revision 2 erhalten. Restore-Snapshot synthetisch, kein Nachweis echter Medienrekonstruktion.
+- [x] Fixture ausdrücklich entfernt; 0 verbliebene Testjobs, vorher vorhandener anderer Cron-Job blieb erhalten. Keine Produktion verändert.
+- [ ] Weiter: Dienstrechte und direkte Revisionsintegrität, Client-Busy-/Read-back-Verhalten, Verschlüsselung/Medien-Rückweg, echte GoTrue-/Browser-Integration. Kein genereller Deadlock-Freiheitsnachweis, keine Produktionsfreigabe.
+
 ## Cloud-Freigabe – parallele Umschalt-RPCs (23.12.2026)
 - [x] [Zwei-Sitzungs-Test](review/cloud-release/transition-parallel-fixture-test.sql), ausschließlich MVA Migration Test, privates Schema ohne Zugriff für öffentliche Rollen, künstliche Account-/Session-/Cloud-Tabellen; tatsächliche Kandidatenlogik mit umgebogenen Referenzen, simulierte Claims und Fixture-Stagingprüfung. Keine öffentlichen Auth-/Cloud-Tabellen verändert.
 - [x] Aktivierung: A PID 1228990 hielt Kontozeile und transaktionsgebundene Marker-Sperre; B PID 1228991 (Cron 10) erhielt bei zweiter Aktivierung und Legacy-DML jeweils MVA_CLOUD_TRANSITION_BUSY (55P03), während A die Sperre hielt. A aktivierte anschließend erfolgreich; 7/7 Revision 1, Legacy-Baseline unverändert.
