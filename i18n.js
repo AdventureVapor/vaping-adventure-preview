@@ -563,7 +563,8 @@
       button.className = "language-switch";
       button.type = "button";
       button.setAttribute("data-i18n-switch","");
-      right.insertBefore(button, right.firstChild);
+      const mission = right.querySelector('[data-page="mission"]');
+      right.insertBefore(button, mission ? mission.nextSibling : right.firstChild);
     }
     updateSwitch();
   }

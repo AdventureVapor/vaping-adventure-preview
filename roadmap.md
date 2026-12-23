@@ -1,4 +1,8 @@
 # Vaping Adventure – Roadmap
+
+## Leitbild in der App (23.12.2026)
+- [x] Eigene interne Leitbildseite in der normalen Preview mit vollständigem Info-Leitbild (DE/EN/FR), sieben Grundsätzen, unveränderter App-Navigation und designabhängigen Farben. Link unmittelbar links neben dem Sprachschalter.
+- [ ] Visuelle Prüfung in der veröffentlichten Preview auf Smartphone, Tablet und Desktop; danach ggf. Übernahme in die Produktion.
  
 ## Gemeinsamer Test – Postfach und Tagebuch (22.12.2026)
 - [x] [Isolierte Test-App](https://adventurevapor.github.io/vaping-adventure-preview/community-preview.html) für eingeladene Community-Testkonten. Eine Sitzung für verschlüsseltes Test-Tagebuch, Nachrichten, Kontakte und Einstellungen. Eigene lokale Tagebuch- und Wiederherstellungsspeicher. Normale Preview und Produktion haben keinen Zugriff auf die Testpostfächer.

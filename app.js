@@ -234,7 +234,7 @@ function compareDiaryEntries(a,b){
  if(diff)return diff;
  return String(a?.id||'').localeCompare(String(b?.id||''));
 }
-const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports"].includes(requestedLandingPage)?requestedLandingPage:(combinedPreview||diaryQA)?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
+const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports","mission"].includes(requestedLandingPage)?requestedLandingPage:(combinedPreview||diaryQA)?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
 const DIARY_PAGE_SIZE=25;
 let diaryCurrentPage=1;
 
@@ -1420,7 +1420,7 @@ function privateReportsPage(v){
  window.MVAPrivateReports.mount(v,{lang:window.MVA_LOCALES?.getLanguage?.()||'de',mode,read,commit,today:now,id,isCurrent:()=>sameContext()&&page==='privateReports'});
 }
 
-function render(){mvaCommunityReset();updateNav();if(page!=='home')document.getElementById('app-overview-counter-footer')?.replaceChildren();let v=$('#view');v.className='main';if(/^cvStep(?:[1-9]|1[0-2])$/.test(page))controlledVapingStep(v,Number(page.slice(6)));else ({home:home,diary:diary,strains:strains,devices:devices,gallery:gallery,quests:quests,plantCatalog:plantCatalog,learn:learn,controlledVaping:controlledVaping,settings:settings,backup:backup,more:more,guestbook:guestbook,forum:forumPage,community:communityPage,privateReports:privateReportsPage,contact:contact,links:linksPage}[page]||home)(v);ensureSupportFooter(v);}
+function render(){mvaCommunityReset();updateNav();if(page!=='home')document.getElementById('app-overview-counter-footer')?.replaceChildren();let v=$('#view');v.className='main';if(/^cvStep(?:[1-9]|1[0-2])$/.test(page))controlledVapingStep(v,Number(page.slice(6)));else ({home:home,diary:diary,strains:strains,devices:devices,gallery:gallery,quests:quests,plantCatalog:plantCatalog,learn:learn,controlledVaping:controlledVaping,settings:settings,backup:backup,more:more,guestbook:guestbook,forum:forumPage,community:communityPage,privateReports:privateReportsPage,contact:contact,links:linksPage,mission:missionPage}[page]||home)(v);ensureSupportFooter(v);}
 
 
 const FORUM_CATEGORIES=[{id:'general',de:'Allgemeines',en:'General',fr:'Général'},{id:'devices',de:'Vaporizer & Geräte',en:'Vaporizers & devices',fr:'Vaporisateurs et appareils'},{id:'exchange',de:'Erfahrungen & Austausch',en:'Experiences & exchange',fr:'Expériences et échanges'}];
@@ -1747,6 +1747,26 @@ function linksPage(v){
  const i=lang==='en'?1:lang==='fr'?2:0;
  v.innerHTML=header('MVA',c[0],c[1],'')+'<div class="grid cards2">'+items.map(([name,url,desc])=>'<section class="card"><h2>'+esc(name)+'</h2><p>'+esc(desc[i])+'</p><p class="muted" style="overflow-wrap:anywhere">'+esc(url)+'</p><a class="btn soft" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(c[2])+' ↗</a></section>').join('')+'</div><p class="muted">'+esc(c[3])+'</p>';
 }
+function missionPage(v){v.innerHTML=`<section class="app-mission" aria-labelledby="leitbild-title">
+      <div class="app-mission-heading">
+        <p class="eyebrow" data-i18n-key="mission.eyebrow">${esc(localeText('mission.eyebrow'))}</p>
+        <h1 class="heading" id="leitbild-title" data-i18n-key="mission.title">${esc(localeText('mission.title'))}</h1>
+      </div>
+      <div class="card app-mission-intro">
+        <p data-i18n-key="mission.p1">${esc(localeText('mission.p1'))}</p>
+        <p data-i18n-key="mission.p2">${esc(localeText('mission.p2'))}</p>
+        <p data-i18n-key="mission.p3">${esc(localeText('mission.p3'))}</p>
+      </div>
+      <div class="app-mission-principles">
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle1.title">${esc(localeText('mission.principle1.title'))}</h2><p data-i18n-key="mission.principle1.text">${esc(localeText('mission.principle1.text'))}</p></article>
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle2.title">${esc(localeText('mission.principle2.title'))}</h2><p data-i18n-key="mission.principle2.text">${esc(localeText('mission.principle2.text'))}</p></article>
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle3.title">${esc(localeText('mission.principle3.title'))}</h2><p data-i18n-key="mission.principle3.text">${esc(localeText('mission.principle3.text'))}</p></article>
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle4.title">${esc(localeText('mission.principle4.title'))}</h2><p data-i18n-key="mission.principle4.text">${esc(localeText('mission.principle4.text'))}</p></article>
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle5.title">${esc(localeText('mission.principle5.title'))}</h2><p data-i18n-key="mission.principle5.text">${esc(localeText('mission.principle5.text'))}</p></article>
+        <article class="card app-mission-principle"><h2 data-i18n-key="mission.principle6.title">${esc(localeText('mission.principle6.title'))}</h2><p data-i18n-key="mission.principle6.text">${esc(localeText('mission.principle6.text'))}</p></article>
+<article class="card app-mission-principle"><h2 data-i18n-key="mission.principle7.title">${esc(localeText('mission.principle7.title'))}</h2><p data-i18n-key="mission.principle7.text">${esc(localeText('mission.principle7.text'))}</p></article>
+      </div>
+    </section>`}
 function more(v){const t=localeText;v.innerHTML=`${header(t('more.eyebrow'),t('more.title'),t('more.subtitle'),'')}<div class="grid cards2 more-grid"><button class="card more-link" data-page="privateReports"><span class="more-icon">▤</span><b>${t('nav.privateReports')}</b><small>${t('more.privateReports')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="settings"><span class="more-icon">⚙</span><b>${localeText("nav.settings")}</b><small>${localeText("settings.moreDescription")}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="devices"><span class="more-icon">▱</span><b>${t('page.devices.title')}</b><small>${t('more.devices')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="gallery"><span class="more-icon">▧</span><b>${t('page.gallery.title')}</b><small>${t('more.gallery')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="forum"><span class="more-icon">☷</span><b>Forum</b><small>Community & Austausch</small><span class="more-arrow">${t('more.open')}</span></button>${mvaCommunityMoreCard()}<button class="card more-link" data-page="guestbook"><span class="more-icon">✉</span><b>${t('guestbook.title')}</b><small>${t('more.guestbook')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="learn"><span class="more-icon">◉</span><b>${t('page.learn.title')}</b><small>${t('more.learn')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="controlledVaping"><span class="more-icon">◷</span><b>Kontrolliertes Vapen</b><small>Phase 1 · Bestandsaufnahme</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="backup"><span class="more-icon more-mountain" data-art="backup" aria-hidden="true"></span><b>${t('storage.sidebar.link').replace(' →','')}</b><small>${t('more.backup')}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="links"><span class="more-icon more-mountain" data-art="links" aria-hidden="true"></span><b>${window.MVA_LOCALES?.getLanguage?.()==='fr'?'Liens':'Links'}</b><small>${window.MVA_LOCALES?.getLanguage?.()==='en'?'External resources':window.MVA_LOCALES?.getLanguage?.()==='fr'?'Ressources externes':'Weiterführende Webseiten'}</small><span class="more-arrow">${t('more.open')}</span></button><button class="card more-link" data-page="contact"><span class="more-icon">✉</span><b>${t('contact.title')}</b><small>${t('more.contact')}</small><span class="more-arrow">${t('more.open')}</span></button></div>`;bindGlobal()}
 let homeStatsEndDate=now();
 function homeStatsDate(value){const raw=String(value??'').trim();let m=raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/),y,mo,d;if(m){y=+m[1];mo=+m[2];d=+m[3]}else if((m=raw.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/))){y=+m[3];mo=+m[2];d=+m[1]}else return null;const date=new Date(y,mo-1,d);return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d?date:null}
