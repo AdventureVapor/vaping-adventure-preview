@@ -2147,3 +2147,8 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - diary-invite-test.html nutzt ausschließlich das Migrationstestprojekt. Nur eingeladene QA-Konten. Lokale Spielstände und Wiederherstellung sind getrennt.
 - Eigene Tabelle mva_qa_saves für verschlüsselte Spielstände einschließlich eingebetteter Medien. Eigentümerzugriff, Fremdzugriff und fehlende Sitzung im Rollback geprüft. Keine Änderung der bisherigen Tabellen.
 - Offen bleiben der Browserdurchlauf mit QA Alpha und Beta, die Anzeige von Bildern und PDF nach Neuanmeldung sowie die Prüfung des bestehenden Postfachs. Der separate Medienspeicher ist nicht Teil dieses Tests.
+
+### 23.12.2026 – Wiederherstellung im QA-Tagebuch
+- Das QA-Codefenster verlangt eine ausdrückliche Speicherbestätigung. Escape und Klicks auf den Hintergrund schließen es nicht.
+- Unter Speicher & Backup kann ein neues Wiederherstellungsverfahren mit dem bisherigen Passwort eingerichtet werden. Nur die Verpackung des Datenschlüssels für den Wiederherstellungscode wird ersetzt. Die App prüft den zurückgegebenen Spielstand.
+- Lokale Tests mit synthetischen Daten und simuliertem Dialog bestanden. Browserdurchlauf mit QA-Konto steht aus.
