@@ -2,17 +2,23 @@
 
 Stand 23.12.2026. Die normale Preview und die Haupt-App verwenden dasselbe Supabase-Projekt. Die Test-App bleibt getrennt. Ihre Nachrichten, Kontakte, Bilder und Konten werden nicht kopiert.
 
+## Geprüfter Entwurf vom 23.12.2026
+
+[SQL-Entwurf](../review/community-preview/candidate.sql) und [Rollback-Test](../review/community-preview/test-rollback.sql) liegen außerhalb der automatischen Migrationen. Die SQL-Prüfung mit zwei künstlichen Auth-Benutzern und simulierten Sitzungsdaten wurde im isolierten Projekt in einer Transaktion zurückgerollt. Schema und beide Funktionen waren danach nicht vorhanden. Keine Einladung erstellt.
+
+Die Oberfläche bleibt mit backendReady=false gesperrt. Der Browserablauf mit echten Sitzungen über die neuen Funktionen ist noch offen. Der bestehende Community-Test nutzt weiterhin seine eigenen Funktionen. Forum-Verknüpfung und offizieller Betreiberversand im neuen Schema sind noch nicht Bestandteil dieses Entwurfs.
+
 ## Vor der Freigabe
 
-1. Im isolierten Projekt die vorgesehenen Schnittstellen mit zwei künstlichen Konten prüfen. Bestehende Testfunktionen sind keine Freigabe der gemeinsamen Datenbank.
+1. Im isolierten Projekt den Browserablauf mit zwei künstlichen Konten über die neuen Schnittstellen prüfen. Bestehende Testfunktionen sind keine Freigabe der gemeinsamen Datenbank.
 2. Für die gemeinsame Datenbank Änderungen und Rückweg separat prüfen und freigeben. Direkte Tabellenzugriffe sperren. Jede Funktion muss Einladung, aktiven Sitzungsbezug, Benutzer-ID und Berechtigung selbst prüfen. Die Oberfläche allein schützt keine Daten.
 3. Der Server leitet die Identität aus der angemeldeten Benutzer-ID ab. Nur den bestätigten Kontonickname verwenden. Änderungen und Namenskollisionen, fehlende Namen und reservierte Namen vor Aktivierung behandeln. Keine E-Mail als Ersatz. Kein automatisches öffentliches Profil bei der Anmeldung. Die Nutzung des öffentlichen Namens vor der ersten Aktivierung ausdrücklich bestätigen lassen.
 4. Die erste Testgruppe braucht serverseitig gesetztes app_metadata.mva_community_preview = true. Nur für diese Konten und nach erfolgreicher Prüfung backendReady in community-account.js aktivieren und die Skriptversion erhöhen. Registrierung und Produktion bleiben gesonderte Entscheidungen.
 
 ## Vertrag für die Schnittstellen
 
-- mva_community verwendet p_action und p_payload wie in community-app.js. profile liefert den kontogebundenen Namen. profile_set darf nur accept_requests und read_receipts ändern. Fremde Namen und IDs ablehnen. Offizielle Absender und Betreiberrechte serverseitig kontrollieren.
-- mva_account_avatar verwendet dieselbe Sitzung. own, set und remove liefern jpeg und visibility. Erlaubte Werte sind private, contacts und community. Ohne Bild sind jpeg null und visibility private. JPEG serverseitig validieren. get erhält maximal 25 IDs und liefert nur erlaubte Bilder nach Benutzer-ID. Bei Sperre, Entzug oder fehlendem Bild kein JPEG zurückgeben.
+- mva_preview_community verwendet p_action und p_payload wie in community-app.js. status liest die Aktivierung ohne Änderung. activate verlangt confirm=true und den aktuellen Kontonamen. Nach einer Namensänderung ist eine neue Bestätigung erforderlich. Namen mit dem Präfix MVA sind reserviert. profile liefert den kontogebundenen Namen. profile_set darf nur accept_requests und read_receipts ändern. Fremde Namen und IDs ablehnen. Offizielle Absender und Betreiberrechte serverseitig kontrollieren.
+- mva_preview_avatar verwendet dieselbe Sitzung. own, set und remove liefern jpeg und visibility. Erlaubte Werte sind private, contacts und community. Ohne Bild sind jpeg null und visibility private. JPEG serverseitig validieren. get erhält maximal 25 IDs und liefert nur erlaubte Bilder nach Benutzer-ID. Bei Sperre, Entzug oder fehlendem Bild kein JPEG zurückgeben.
 - Postfach und Gerätebilder bleiben getrennt. Keine Übertragung von Tagebuchinhalten, Cloud-Schlüsseln oder Wiederherstellungscodes an Community-Funktionen.
 
 ## Abnahme und Rückweg

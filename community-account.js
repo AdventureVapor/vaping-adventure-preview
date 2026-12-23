@@ -20,7 +20,7 @@ async function pictures(s,action,payload={}){
  assertCurrent(s);
  if(!['own','set','remove','get'].includes(action))throw Error('MVA_INVALID_ACTION');
  try{
-  const result=await cloudFetch('/rest/v1/rpc/mva_account_avatar',{session:s,method:'POST',
+  const result=await cloudFetch('/rest/v1/rpc/mva_preview_avatar',{session:s,method:'POST',
    headers:{Authorization:'Bearer '+s.token},body:JSON.stringify({p_action:action,p_payload:payload})});
   assertCurrent(s);
   return result;
@@ -29,10 +29,45 @@ async function pictures(s,action,payload={}){
   throw error;
  }
 }
-function settings(panel,s,lang){
+function activation(root,lang,status,rpc,currentView,reload){
+ const labels={
+  de:['Postfach aktivieren','Dieser Nickname wird für andere Community-Mitglieder sichtbar. Deine E-Mail-Adresse und dein Tagebuch bleiben privat.','Mit diesem Namen aktivieren','Bitte prüfe deinen Nickname unter Einstellungen → Kontodaten.','Aktivierung fehlgeschlagen. Prüfe deinen Nickname und die Verbindung.'],
+  en:['Activate inbox','Other community members will see this nickname. Your email and diary stay private.','Activate with this name','Check your nickname in Settings.','Activation failed. Check your nickname and connection.'],
+  fr:['Activer la messagerie','Les autres membres verront ce pseudo. Votre adresse e-mail et votre journal restent privés.','Activer avec ce pseudo','Vérifiez votre pseudo dans les paramètres.','Échec de l’activation. Vérifiez le pseudo et la connexion.']
+ };
+ const t=labels[lang]||labels.de, nickname=status?.nickname;
+ if(!currentView())return;
+ if(typeof nickname!=='string'||nickname.length<3||nickname.length>40||/^mva/i.test(nickname)||nickname.includes('@')){
+  root.textContent=t[3];return;
+ }
+ const card=document.createElement('section');card.className='card';
+ const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;card.append(el);return el};
+ add('h2',t[0]);add('strong',nickname);add('p',t[1]);
+ const button=add('button',t[2]),note=add('p','');
+ button.type='button';button.className='btn primary';note.setAttribute('role','status');
+ button.onclick=async()=>{
+  if(button.disabled||!currentView())return;
+  button.disabled=true;
+  try{
+   const result=await rpc('activate',{nickname,confirm:true});
+   if(result?.active!==true||result.nickname!==nickname)throw Error('MVA_PROFILE_REQUIRED');
+   if(currentView())await reload();
+  }catch{if(currentView()){button.disabled=false;note.textContent=t[4]}}
+ };
+ root.replaceChildren(card);
+}
+async function settings(panel,s,lang){
  if(!current(s)||!panel.isConnected||!window.MVAAccountAvatar)return;
  reset();
  const ticket=generation;
+ let status;
+ try{status=await mvaCommunityRpc(s)('status')}catch{return}
+ if(ticket!==generation||!current(s)||!panel.isConnected)return;
+ if(status?.active!==true){
+  host=document.createElement('button');host.type='button';host.className='btn soft';
+  host.textContent=lang==='en'?'Open inbox activation':lang==='fr'?'Activer la messagerie':'Zur Postfach-Aktivierung';
+  host.onclick=()=>{if(current(s)&&ticket===generation)go('community')};panel.after(host);return;
+ }
  host=document.createElement('div');host.className='account-picture';panel.after(host);
  editor=window.MVAAccountAvatar.mount(host,{lang,rpc:async(action,payload)=>{
   if(ticket!==generation||!host?.isConnected||action==='get')throw Error('MVA_AUTH_REQUIRED');
@@ -59,5 +94,5 @@ async function enrichAvatars(s,action,data){
   sender_avatar_jpeg:images.get(x.sender_id),recipient_avatar_jpeg:images.get(x.recipient_id)}));
  return Array.isArray(data)?rows:rows[0];
 }
-window.MVACommunityAccount=Object.freeze({enabled,allowed,reset,settings,enrichAvatars});
+window.MVACommunityAccount=Object.freeze({enabled,allowed,reset,activation,settings,enrichAvatars});
 })();

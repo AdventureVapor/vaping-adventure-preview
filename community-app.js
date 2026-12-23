@@ -86,12 +86,12 @@ function mvaCommunityLiveSigned(){return MVA_COMMUNITY_LIVE_ENABLED&&storageMode
 function mvaCommunityReset(){window.MVACommunityAccount?.reset();window.MVACombined?.reset();mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
 function mvaCommunityRpc(session){
  return async(action,payload={})=>{
-  if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityLiveSigned()||session!==cloudSession||!MVA_COMMUNITY_ACTIONS.has(action))throw Error('MVA_AUTH_REQUIRED');
+  if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityLiveSigned()||session!==cloudSession||(!MVA_COMMUNITY_ACTIONS.has(action)&&(MVA_COMMUNITY_ISOLATED||!['status','activate'].includes(action))))throw Error('MVA_AUTH_REQUIRED');
   if(!MVA_COMMUNITY_ISOLATED&&action==='profile_set'){
    payload={accept_requests:payload.accept_requests===true,read_receipts:payload.read_receipts===true};
   }
   let data;
-  try{data=await cloudFetch('/rest/v1/rpc/mva_community',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})}
+  try{data=await cloudFetch(MVA_COMMUNITY_ISOLATED?'/rest/v1/rpc/mva_community':'/rest/v1/rpc/mva_preview_community',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})}
   catch(error){if((error?.status===401||error?.status===403||String(error?.message||'').includes('MVA_AUTH_REQUIRED'))&&session===cloudSession&&!mvaCommunityBlockedSessions.has(session))mvaCommunityBlockSession(session,'auth');throw error}
 
   if(!mvaCommunityLiveSigned()||cloudSession!==session)throw Error('MVA_AUTH_REQUIRED');
@@ -170,19 +170,24 @@ function communityPage(v){
  }
 
  const session=cloudSession,rpc=mvaCommunityRpc(session);
- // Registration data are only a suggestion for the user's explicit profile activation.
- // No automatic public profile creation and no fallback to email.
+ const stillHere=()=>current()&&mvaCommunityLiveSigned()&&cloudSession===session;
  const init=async()=>{
   let suggested=null;
-  try{
-   const user=await cloudFetch('/auth/v1/user',{session,headers:{Authorization:'Bearer '+session.token}});
-   if(current()&&cloudSession===session){const r=user?.user_metadata?.mva_registration||{};suggested={nickname:r.nickname||'',accept_requests:r.communityPreferences?.acceptRequests===true}}
-  }catch{}
-  if(!MVA_COMMUNITY_ISOLATED&&current()&&session===cloudSession&&!suggested?.nickname?.trim()){
-   root.textContent=lang==='en'?'Check your nickname in Settings.':lang==='fr'?'Vérifiez votre pseudo dans les paramètres.':'Bitte prüfe deinen Nickname unter Einstellungen → Kontodaten.';
-   return;
+  if(!MVA_COMMUNITY_ISOLATED){
+   try{
+    const status=await rpc('status');
+    if(!stillHere())return;
+    if(status?.active!==true){
+     window.MVACommunityAccount.activation(root,lang,status,rpc,stillHere,init);
+     return;
+    }
+    suggested={nickname:status.nickname};
+   }catch{
+    if(stillHere())root.textContent=lang==='fr'?'Profil indisponible.':lang==='en'?'Could not load profile.':'Profil konnte nicht geladen werden.';
+    return;
+   }
   }
-  if(!current()||!mvaCommunityLiveSigned()||cloudSession!==session)return;
+  if(!stillHere())return;
   mvaCommunityController=window.MVACommunity.mount(root,{lang,mode:'live',rpc,userId:session.userId,initialTab:startTab,initialTarget:target,initialProfile:suggested,accountBound:true,onCounts:counts=>mvaCommunitySetBadge(counts,session)});
  };
  root.textContent=t.loading;init();

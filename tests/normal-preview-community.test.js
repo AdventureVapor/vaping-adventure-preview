@@ -13,6 +13,7 @@ function fixture({ready=false,invited=false,path='/vaping-adventure-preview/'}={
   assert.equal(session,ctx.cloudSession);
   const params=JSON.parse(body);
   ctx.calls.push({path,params});
+  if(params.p_action==='status')return {active:true,nickname:'Alpha'};
   if(params.p_action==='get')return {};
   return [{sender_id:id,sender_avatar_jpeg:'stale'}];
  };
@@ -33,12 +34,24 @@ function fixture({ready=false,invited=false,path='/vaping-adventure-preview/'}={
  const c=fixture({ready:true,invited:true}),s=c.cloudSession,rpc=c.mvaCommunityRpc(s);
  assert(c.mvaCommunityLiveSigned());
  await rpc('profile_set',{nickname:'cannot override',accept_requests:true,read_receipts:false,email:'private'});
+ assert.equal(c.calls[0].path,'/rest/v1/rpc/mva_preview_community');
  assert.deepEqual(c.calls[0].params.p_payload,{accept_requests:true,read_receipts:false});
  assert.equal((await rpc('inbox'))[0].sender_avatar_jpeg,undefined);
- assert.equal(c.calls.at(-1).path,'/rest/v1/rpc/mva_account_avatar');
+ assert.equal(c.calls.at(-1).path,'/rest/v1/rpc/mva_preview_avatar');
+ const nodes=[];
+ c.document.createElement=()=>{const el={append(){},setAttribute(){},isConnected:true,remove(){this.isConnected=false}};nodes.push(el);return el};
+ let clicks=0,loads=0;
+ c.MVACommunityAccount.activation({replaceChildren(){}},'de',{nickname:'Alpha'},async(action,payload)=>{
+  assert.equal(action,'activate');assert.equal(payload.confirm,true);assert.equal(payload.nickname,'Alpha');
+  clicks++;return {active:true,nickname:'Alpha'};
+ },()=>true,()=>loads++);
+ assert.equal(clicks,0);
+ const submit=nodes.find(el=>el.type==='button');
+ await submit.onclick();await submit.onclick();
+ assert.equal(clicks,1);assert.equal(loads,1);
  let editor,removed=false;
  c.MVAAccountAvatar={mount:(node,o)=>{editor=o;return {destroy(){removed=true}}}};
- c.MVACommunityAccount.settings({isConnected:true,after(){}},s,'de');
+ await c.MVACommunityAccount.settings({isConnected:true,after(){}},s,'de');
  await editor.rpc('own');
  await assert.rejects(editor.rpc('get'));
  c.mvaCommunityReset();
