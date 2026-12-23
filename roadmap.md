@@ -2146,9 +2146,20 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 
 - diary-invite-test.html nutzt ausschließlich das Migrationstestprojekt. Nur eingeladene QA-Konten. Lokale Spielstände und Wiederherstellung sind getrennt.
 - Eigene Tabelle mva_qa_saves für verschlüsselte Spielstände einschließlich eingebetteter Medien. Eigentümerzugriff, Fremdzugriff und fehlende Sitzung im Rollback geprüft. Keine Änderung der bisherigen Tabellen.
-- Offen bleiben der Browserdurchlauf mit QA Alpha und Beta, die Anzeige von Bildern und PDF nach Neuanmeldung sowie die Prüfung des bestehenden Postfachs. Der separate Medienspeicher ist nicht Teil dieses Tests.
+- Der Browserdurchlauf mit QA Alpha und Beta ist abgeschlossen. Die Ergebnisse stehen unten. Der separate Medienspeicher ist nicht Teil dieses Tests.
 
 ### 23.12.2026 – Wiederherstellung im QA-Tagebuch
 - Das QA-Codefenster verlangt eine ausdrückliche Speicherbestätigung. Escape und Klicks auf den Hintergrund schließen es nicht.
 - Unter Speicher & Backup kann ein neues Wiederherstellungsverfahren mit dem bisherigen Passwort eingerichtet werden. Nur die Verpackung des Datenschlüssels für den Wiederherstellungscode wird ersetzt. Die App prüft den zurückgegebenen Spielstand.
-- Lokale Tests mit synthetischen Daten und simuliertem Dialog bestanden. Browserdurchlauf mit QA-Konto steht aus.
+- Lokale Tests mit synthetischen Daten und simuliertem Dialog bestanden. Die Erstellung eines neuen Codes wurde anschließend im Browser bestätigt.
+
+### 23.12.2026 – Postfach und Tagebuch gemeinsam getestet
+
+Patrick hat den Praxistest mit QA Alpha und Beta im isolierten Testprojekt bestätigt.
+
+- Postfach aktiviert, Kontakt und gemeinsame Nachrichten nach erneuter Anmeldung erhalten.
+- Wiederherstellungscode neu erstellt und gesichert. Die Galerie lässt sich nach Korrektur der Kopfzeile wieder schließen.
+- Nach Abmeldung und Laden der Cloud waren Tagebucheintrag, Galeriefoto, Testgerät, Gerätebild und PDF-Anleitung verfügbar.
+- Beim Wechsel zu Beta blieben Alphas private Inhalte verborgen. Die gemeinsame Unterhaltung blieb verfügbar.
+
+**Reguläre Preview vorbereitet, weiterhin gesperrt.** Die [Anleitung zur Freigabe](docs/community-preview-rollout.md) enthält den Ablauf für zwei eingeladene Konten und ein Kontrollkonto. Die Testmedien waren im QA-Spielstand eingebettet. Die Prüfung mit getrenntem Medienspeicher steht aus. Vor Änderungen an der mit der Produktion gemeinsam genutzten Datenbank ist eine eigene Freigabe erforderlich.

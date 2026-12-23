@@ -2,9 +2,9 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(f,'utf8');
 const id='11111111-2222-3333-4444-555555555555';
-function fixture({ready=false,invited=false,path='/vaping-adventure-preview/'}={}){
- const ctx={location:{origin:'https://adventurevapor.github.io',pathname:path,search:'?community=true'},
- MVA_CLOUD:{url:'https://ujdygsdljidczyfkudox.supabase.co'},
+function fixture({ready=false,invited=false,origin='https://adventurevapor.github.io',backend='https://ujdygsdljidczyfkudox.supabase.co',path='/vaping-adventure-preview/'}={}){
+ const ctx={location:{origin,pathname:path,search:'?community=true'},
+ MVA_CLOUD:{url:backend},
  storageMode:'cloud',cloudSession:{token:'test',userId:'A',communityPreview:invited,user_metadata:{mva_community_preview:true}},
  document:{addEventListener(){},createElement(){return {isConnected:true,remove(){this.isConnected=false}}},querySelector(){return null}},
  calls:[],page:'settings'};
@@ -24,13 +24,30 @@ function fixture({ready=false,invited=false,path='/vaping-adventure-preview/'}={
  return ctx;
 }
 (async()=>{
- for(const opts of [{},{invited:true},{ready:true},{ready:true,invited:true,path:'/vaping-adventure/'}]){
+ const enabled={ready:true,invited:true};
+ for(const opts of [{},{invited:true},{ready:true},
+  {...enabled,path:'/vaping-adventure/'},
+  {...enabled,path:'/vaping-adventure/index.html'},
+  {...enabled,path:'/vaping-adventure-preview/invite-test/'},
+  {...enabled,path:'/vaping-adventure-preview/diary-invite-test.html'},
+  {...enabled,origin:'https://example.invalid'},
+  {...enabled,backend:'https://gnnikcsnqhbuvfjowlmo.supabase.co'}
+ ]){
   const c=fixture(opts);
   assert(!c.mvaCommunityLiveSigned());
   await assert.rejects(c.mvaCommunityRpc(c.cloudSession)('inbox'));
   assert.equal(c.mvaCommunityBeginExit(c.cloudSession),null);
   assert.equal(c.calls.length,0);
  }
+ const direct=fixture({...enabled,path:'/vaping-adventure-preview/index.html'});
+ assert(direct.mvaCommunityLiveSigned());
+ direct.storageMode='local';
+ assert(!direct.mvaCommunityLiveSigned());
+ direct.storageMode='cloud';
+ direct.cloudSession.communityPreview=false;
+ assert(!direct.mvaCommunityLiveSigned());
+ await assert.rejects(direct.mvaCommunityRpc(direct.cloudSession)('inbox'));
+ assert.equal(direct.calls.length,0);
  const c=fixture({ready:true,invited:true}),s=c.cloudSession,rpc=c.mvaCommunityRpc(s);
  assert(c.mvaCommunityLiveSigned());
  await rpc('profile_set',{nickname:'cannot override',accept_requests:true,read_receipts:false,email:'private'});
