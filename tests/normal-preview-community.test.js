@@ -19,7 +19,7 @@ function fixture({ready=false,invited=false,origin='https://adventurevapor.githu
  };
  vm.createContext(ctx);
  const source=read('community-account.js');
- vm.runInContext(ready?source.replace('const backendReady=false;','const backendReady=true;'):source,ctx);
+ vm.runInContext(ready?source:source.replace('const backendReady=true;','const backendReady=false;'),ctx);
  vm.runInContext(read('community-app.js'),ctx);
  return ctx;
 }
@@ -41,6 +41,9 @@ function fixture({ready=false,invited=false,origin='https://adventurevapor.githu
  }
  const direct=fixture({...enabled,path:'/vaping-adventure-preview/index.html'});
  assert(direct.mvaCommunityLiveSigned());
+ direct.forumAuthor=()=>'unchanged';
+ assert.equal(await direct.mvaCommunityForumDisplayName(),'unchanged');
+ assert.equal(direct.calls.length,0);
  direct.storageMode='local';
  assert(!direct.mvaCommunityLiveSigned());
  direct.storageMode='cloud';

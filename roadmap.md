@@ -2163,3 +2163,10 @@ Patrick hat den Praxistest mit QA Alpha und Beta im isolierten Testprojekt best�
 - Beim Wechsel zu Beta blieben Alphas private Inhalte verborgen. Die gemeinsame Unterhaltung blieb verfügbar.
 
 **Reguläre Preview vorbereitet, weiterhin gesperrt.** Die [Anleitung zur Freigabe](docs/community-preview-rollout.md) enthält den Ablauf für zwei eingeladene Konten und ein Kontrollkonto. Die Testmedien waren im QA-Spielstand eingebettet. Die Prüfung mit getrenntem Medienspeicher steht aus. Vor Änderungen an der mit der Produktion gemeinsam genutzten Datenbank ist eine eigene Freigabe erforderlich.
+
+### 23.12.2026 – Postfachpilot in der regulären Preview
+
+- Nach Freigabe den geprüften SQL-Entwurf im gemeinsamen Supabase-Projekt installiert. Nur die beiden bestehenden Preview-Testkonten 1 und 2 wurden eingeladen. Keine Übernahme von Testnachrichten oder Profilen.
+- Beide Statusabfragen erfolgreich, beide Profile noch inaktiv. Ein nicht eingeladenes Konto wurde bei Postfach und Bild abgewiesen. Die privaten Tabellen haben RLS und keine direkten Zugriffsrechte für Browserrollen.
+- Der Haupt-App-Code, das Forum und die Registrierung behalten ihr bisheriges Verhalten. Die gemeinsame Datenbank enthält jetzt die Postfachfunktionen.
+- Offen bleiben Nickname-Auswahl, persönliche Aktivierung und Praxistest mit getrennt gespeicherten Medien in der regulären Preview.

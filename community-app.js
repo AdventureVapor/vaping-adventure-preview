@@ -149,13 +149,13 @@ function mvaCommunitySettingsCard(){
 function mvaCommunityMoreCard(){
  const t=mvaCommunityWords();return '<button class="card more-link" type="button" data-page="community"><span class="more-icon" aria-hidden="true">✉</span><b>'+esc(t.title)+'</b><small>'+esc(t.subtitle)+'</small><span class="more-arrow">'+esc(localeText('more.open'))+'</span></button>';
 }
-function mvaCommunityRegistrationChoice(){return window.MVACommunity.registrationChoice(mvaCommunityLanguage(),MVA_COMMUNITY_LIVE_ENABLED)}
+function mvaCommunityRegistrationChoice(){return window.MVACommunity.registrationChoice(mvaCommunityLanguage(),MVA_COMMUNITY_ISOLATED)}
 function mvaCommunityForumAuthorLabel(row,postType){
  if(!MVA_COMMUNITY_ISOLATED||!mvaCommunityLiveSigned()||!row?.id||!row.author_id||row.author_id===cloudSession.userId||!['topic','reply'].includes(postType))return esc(row?.display_name||'');
  return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
 async function mvaCommunityForumDisplayName(){
- if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityEligible(cloudSession))return forumAuthor();
+ if(!MVA_COMMUNITY_ISOLATED||!mvaCommunityEligible(cloudSession))return forumAuthor();
  if(!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
  const p=await mvaCommunityRpc(cloudSession)('profile');
  if(!p?.nickname)throw Error('MVA_PROFILE_REQUIRED');

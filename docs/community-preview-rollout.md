@@ -4,11 +4,11 @@ Stand 23.12.2026. Die normale Preview und die Haupt-App verwenden dasselbe Supab
 
 ## Geprüfter Entwurf vom 23.12.2026
 
-[SQL-Entwurf](../review/community-preview/candidate.sql) und [Rollback-Test](../review/community-preview/test-rollback.sql) liegen außerhalb der automatischen Migrationen. Die SQL-Prüfung mit zwei künstlichen Auth-Benutzern und simulierten Sitzungsdaten wurde im isolierten Projekt in einer Transaktion zurückgerollt. Anschließend wurde der Entwurf ausschließlich in MVA Migration Test installiert. Die beiden separaten Testkonten Account QA Alpha und Beta wurden eingeladen. Ihre Profile bleiben bis zur persönlichen Bestätigung inaktiv. Der vollständige Test-Installer ist nur für ein leeres Schema geeignet.
+[SQL-Entwurf](../review/community-preview/candidate.sql) und [Rollback-Test](../review/community-preview/test-rollback.sql) liegen außerhalb der automatischen Migrationen. Die SQL-Prüfung mit zwei künstlichen Auth-Benutzern und simulierten Sitzungsdaten wurde im isolierten Projekt in einer Transaktion zurückgerollt. Die erste Installation erfolgte im Projekt MVA Migration Test. Die beiden separaten Testkonten Account QA Alpha und Beta wurden eingeladen. Ihre Profile bleiben bis zur persönlichen Bestätigung inaktiv. Der vollständige Test-Installer ist nur für ein leeres Schema geeignet.
 
-Die normale Preview bleibt mit backendReady=false gesperrt. Die [Einladungsseite](https://adventurevapor.github.io/vaping-adventure-preview/invite-test/) und der [gemeinsame Tagebuchtest](https://adventurevapor.github.io/vaping-adventure-preview/diary-invite-test.html) nutzen die neuen Funktionen im Testprojekt. QA Alpha und Beta haben die Postfächer aktiviert. Nach Abschluss der gesamten Testphase die Einladungen im Testprojekt überprüfen und widerrufen. Der bestehende Community-Test nutzt weiterhin seine eigenen Funktionen. Forum-Verknüpfung und offizieller Betreiberversand im neuen Schema sind noch nicht Bestandteil dieses Entwurfs.
+Die reguläre Preview ist nach Freigabe für zwei eingeladene Testkonten geöffnet. Die [Einladungsseite](https://adventurevapor.github.io/vaping-adventure-preview/invite-test/) und der [gemeinsame Tagebuchtest](https://adventurevapor.github.io/vaping-adventure-preview/diary-invite-test.html) nutzen die neuen Funktionen im Testprojekt. QA Alpha und Beta haben die Postfächer aktiviert. Nach Abschluss der gesamten Testphase die Einladungen im Testprojekt überprüfen und widerrufen. Der bestehende Community-Test nutzt weiterhin seine eigenen Funktionen. Forum-Verknüpfung und offizieller Betreiberversand im neuen Schema sind noch nicht Bestandteil dieses Entwurfs.
 
-## Vor der Freigabe
+## Prüfliste für die Freigabe
 
 1. Der isolierte Browserdurchlauf mit zwei künstlichen Konten ist abgeschlossen. Bestehende Testfunktionen sind keine Freigabe der gemeinsamen Datenbank.
 2. Für die gemeinsame Datenbank Änderungen und Rückweg separat prüfen und freigeben. Direkte Tabellenzugriffe sperren. Jede Funktion muss Einladung, aktiven Sitzungsbezug, Benutzer-ID und Berechtigung selbst prüfen. Die Oberfläche allein schützt keine Daten.
@@ -34,13 +34,17 @@ Bei Problemen Freigabe serverseitig zurücknehmen, Ansichten schließen, backend
 - Der [SQL-Test](../review/community-preview/diary-separation-rollback.sql) lief ausschließlich in MVA Migration Test. Zwei künstliche Konten erhielten nur innerhalb der zurückgerollten Transaktion die Testberechtigungen für beide Bereiche. Beide konnten eigene Speicherstände und Datengruppen lesen. Der Zugriff auf fremde Zeilen blieb auch nach bestätigtem Kontakt gesperrt. Fremde Updates betrafen null Zeilen. Beide Testbestände blieben unverändert.
 - Eine Nachricht wurde im Test zugestellt. Kontakte, Posteingang, Detailansicht und Bildabfrage enthielten keine der privaten Prüfmarkierungen. Keine der zwölf geprüften Postfach- und Bildfunktionen referenzierte die Tagebuchtabellen oder den Medienspeicher direkt.
 - Die Oberfläche der normalen Preview und des Einladungstests erstellt pro Aktion einen neuen Datensatz aus den erlaubten Feldern. Der Test mit zusätzlichen Konto-, Schlüssel- und Tagebuchfeldern prüft die Anfragerümpfe. Die Anmeldung verwendet weiter die bestehende Auth-Sitzung. Selbst in Nachrichten eingegebene Inhalte werden an den Empfänger übermittelt.
-- In der gemeinsamen Datenbank wurden nur Konfiguration und Zugriffsregeln geprüft. Die Tagebuchtabellen verwenden RLS mit Eigentümerprüfung. Der private Medienbereich prüft den Benutzerordner. Die beiden neuen Postfach- und Profilbildfunktionen sowie das zugehörige Schema fehlen dort erwartungsgemäß.
+- In der gemeinsamen Datenbank wurden nur Konfiguration und Zugriffsregeln geprüft. Die Tagebuchtabellen verwenden RLS mit Eigentümerprüfung. Der private Medienbereich prüft den Benutzerordner. Die beiden neuen Postfach- und Profilbildfunktionen sowie das zugehörige Schema fehlten bei der Vorprüfung.
 
 ## Ergebnis des Praxistests am 23.12.2026
 
 Patrick bestätigte die Aktivierung im Einladungstest und anschließend den Zugriff auf das bestehende Postfach in der gemeinsamen QA-App. Nach Abmeldung, erneuter Anmeldung und Wahl der Cloud waren Tagebuch, Galerie, Gerätebild, PDF, Kontakte und Nachrichten vorhanden. Beim Wechsel zu Beta blieben Alphas private Testdaten unsichtbar. Kontakt und gemeinsame Nachrichten waren sichtbar. Auch die Neuerstellung des Wiederherstellungscodes und das Schließen der Galerie wurden bestätigt.
 
 Die Medien lagen eingebettet im verschlüsselten QA-Spielstand. Die reguläre Speicherung mit getrennten Datengruppen und Medien sowie die Erstaktivierung in dieser Konfiguration sind noch zu prüfen. Ein vollständiger Passwort-Reset war kein Teil dieses Durchlaufs.
+
+## Pilotstand am 23.12.2026
+
+Nach Freigabe wurde die Migration invitation_only_preview_mailbox einmalig im gemeinsamen Projekt installiert. Nicht erneut installieren. Die beiden eingeladenen Konten erhalten erst nach persönlicher Namensbestätigung ein aktives Profil. Das nicht eingeladene Kontrollkonto wurde vor und nach der Einladung abgewiesen. Ausgangsbestand je sieben Datengruppen und zwei bzw. ein Objekt im privaten Medienspeicher. Inhalte wurden nicht ausgelesen. Browserprüfung der getrennten Medien steht noch aus.
 
 ## Ablauf für die erste kleine Testgruppe
 

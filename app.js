@@ -753,7 +753,7 @@ function openRegistrationPreview(){
   const email=$('#reg-email').value.trim().toLowerCase(),acceptedAt=new Date().toISOString();
   const registrationData={
    schemaVersion:1,
-   ...(MVA_COMMUNITY_LIVE_ENABLED?{communityPreferences:{acceptRequests:$('#reg-community-requests')?.value==='true'}}:{}),
+   ...(MVA_COMMUNITY_ISOLATED?{communityPreferences:{acceptRequests:$('#reg-community-requests')?.value==='true'}}:{}),
    nickname:$('#reg-nickname').value.trim(),
    firstName:$('#reg-first').value.trim(),
    lastName:$('#reg-last').value.trim(),
@@ -1460,7 +1460,7 @@ function forumRulesHtml(){
 let forumViewGeneration=0;
 async function forumPage(v){
  if(diaryQA){v.textContent='Im QA-Test deaktiviert.';return}
- const t=forumText,forumSession=mvaCommunityLiveSigned()?cloudSession:null,signed=!!cloudSession&&storageMode==='cloud'&&(!MVA_COMMUNITY_LIVE_ENABLED||!!forumSession),ticket=++forumViewGeneration;
+ const t=forumText,forumSession=MVA_COMMUNITY_ISOLATED&&mvaCommunityLiveSigned()?cloudSession:null,signed=!!cloudSession&&storageMode==='cloud'&&(!MVA_COMMUNITY_ISOLATED||!!forumSession),ticket=++forumViewGeneration;
  let canPost=signed&&!forumSession;
  const current=()=>page==='forum'&&v.isConnected&&ticket===forumViewGeneration&&(!forumSession||(forumSession===cloudSession&&mvaCommunityLiveSigned()));
  const readOptions=forumSession?{session:forumSession,headers:{Authorization:'Bearer '+forumSession.token}}:{};

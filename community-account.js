@@ -2,7 +2,7 @@
    UI gates do not replace authorization in the database. */
 (function(){
 'use strict';
-const backendReady=false;
+const backendReady=true;
 const here=window.location;
 const invitedTest=here.origin==='https://adventurevapor.github.io'&&['/vaping-adventure-preview/invite-test/','/vaping-adventure-preview/diary-invite-test.html'].includes(here.pathname)&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
 const enabled=invitedTest||backendReady&&here.origin==='https://adventurevapor.github.io'&&
@@ -39,7 +39,7 @@ async function pictures(s,action,payload={}){
 }
 function activation(root,lang,status,rpc,currentView,reload){
  const labels={
-  de:['Postfach aktivieren','Dieser Nickname wird für andere Community-Mitglieder sichtbar. Deine E-Mail-Adresse und dein Tagebuch bleiben privat.','Mit diesem Namen aktivieren','Bitte prüfe deinen Nickname unter Einstellungen → Kontodaten.','Aktivierung fehlgeschlagen. Prüfe deinen Nickname und die Verbindung.'],
+  de:['Postfach aktivieren','Dieser Nickname wird für andere Community-Mitglieder sichtbar. Deine E-Mail-Adresse und dein Tagebuch bleiben privat.','Mit diesem Namen aktivieren','Bitte wähle unter Einstellungen → Kontodaten einen Nickname mit 3 bis 40 Zeichen. Der Anfang „MVA“ ist reserviert.','Aktivierung fehlgeschlagen. Prüfe deinen Nickname und die Verbindung.'],
   en:['Activate inbox','Other community members will see this nickname. Your email and diary stay private.','Activate with this name','Check your nickname in Settings.','Activation failed. Check your nickname and connection.'],
   fr:['Activer la messagerie','Les autres membres verront ce pseudo. Votre adresse e-mail et votre journal restent privés.','Activer avec ce pseudo','Vérifiez votre pseudo dans les paramètres.','Échec de l’activation. Vérifiez le pseudo et la connexion.']
  };
