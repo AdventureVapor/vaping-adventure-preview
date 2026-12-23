@@ -10,7 +10,8 @@
 - [x] 23.12.2026 – Auch A kann bei aktiver Sperre nicht über eine ältere Nachricht an B antworten. Versand in beiden Richtungen verhindert.
 - [x] 23.12.2026 – Entsperren stellt den Kontakt nicht automatisch wieder her. Die erneute Anfrage wurde während der 24-stündigen Wartefrist ab Blockierung verhindert.
 - [x] Offizielle Nachrichten gekennzeichnet und lesbar, beide Antwortvarianten sichtbar. Testantwort unter „Gesendet“ bestätigt und in der Datenquelle des Betreiberpostfachs nachgewiesen.
-- [ ] Offline-Abmeldung prüfen. Ab 24.12.2026, 08:23 Uhr (Berlin) Kontakt erneut anfragen, bestätigen und Nachricht testen. Nur synthetische Daten verwenden.
+- [x] 23.12.2026 – Offline-Abmeldung nach vier fehlgeschlagenen Cloud-Speicherversuchen abgebrochen („Failed to fetch“). Nach Wiederverbindung gelang die erneute Abmeldung ohne Fehlermeldung.
+- [ ] Ab 24.12.2026, 08:23 Uhr (Berlin) Kontakt erneut anfragen, bestätigen und Nachricht testen. Nur synthetische Daten verwenden.
 - [ ] Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
