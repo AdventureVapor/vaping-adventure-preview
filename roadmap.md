@@ -7,7 +7,8 @@
 - [x] 23.12.2026 – Nach erneuter Anmeldung und Laden des Cloud-Spielstands waren der Kontakt und die versendete Nachricht weiterhin vorhanden.
 - [x] 23.12.2026 – Profilbild in der Kontaktliste des zweiten Testkontos geprüft: Bei „Meine bestätigten Kontakte“ sichtbar, nach Wechsel auf „Nur ich“ und Aktualisierung erscheint nur der Anfangsbuchstabe.
 - [x] 23.12.2026 – A blockiert B. Der Nachrichtenversand von B an A wird laut Praxistest verhindert.
-- [ ] Gegenrichtung A an B bei aktiver Sperre, Entsperren, offizielle Hinweise und Offline-Abmeldung prüfen. Nur synthetische Daten verwenden.
+- [x] 23.12.2026 – Auch A kann bei aktiver Sperre nicht über eine ältere Nachricht an B antworten. Versand in beiden Richtungen verhindert.
+- [ ] Entsperren, offizielle Hinweise und Offline-Abmeldung prüfen. Nur synthetische Daten verwenden.
 - [ ] Normale Konten erst nach getrennter Datenbankfreigabe anbinden. Keine automatische Übertragung von Testnachrichten oder Verknüpfung über E-Mail/Nickname.
 
 ## Kontrolliert Vapen – Schritt 12: Erfolge sichern (22.12.2026)
