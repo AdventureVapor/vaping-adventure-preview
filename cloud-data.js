@@ -21,7 +21,31 @@
   function sameData(a,b){return JSON.stringify(canonical(a))===JSON.stringify(canonical(b))}
   // Safari reports failed fetches as "Load failed". A wrapped read error
   // must retain the original cause so runtime retries can recognise it.
+  // Server-declared mode/lock refusals are not ambiguous network failures.
+  function transitionStop(error){
+    let current=error;
+    for(let depth=0;current&&depth<5;depth++,current=current.cause){
+      if(current.mvaTransitionStop===true)return current;
+      const code=String(current.code||""),message=String(current.message||current);
+      const busy=code==="55P03"||code==="MVA_CLOUD_TRANSITION_BUSY"||/\bMVA_CLOUD_TRANSITION_BUSY\b/.test(message);
+      const mode=/\b(MVA_CLOUD_WRITE_MODE_BLOCKED|MVA_PREVIEW_RUNTIME_DISABLED|MVA_LEGACY_WRITE_BLOCKED|MVA_TRANSITION_WRONG_MODE|MVA_CLOUD_ACCOUNT_MISSING)\b/.test(code+" "+message);
+      if(!busy&&!mode)continue;
+      const lang=window.MVA_LOCALES?.getLanguage?.()||"de";
+      const texts={
+        de:["Cloud-Umschaltung läuft. Speicherung nicht bestätigt.","Cloud-Speichermodus geändert oder gesperrt. Speicherung nicht bestätigt."," Änderungen nicht verwerfen. Bitte ein JSON-Backup sichern und den Cloud-Stand anschließend neu prüfen."],
+        en:["Cloud transition in progress. Save not confirmed.","Cloud save mode changed or blocked. Save not confirmed."," Do not discard changes. Save a JSON backup and then check the cloud state again."],
+        fr:["Transition cloud en cours. Enregistrement non confirmé.","Mode cloud modifié ou bloqué. Enregistrement non confirmé."," Ne supprimez pas les modifications. Sauvegardez un fichier JSON, puis vérifiez de nouveau le cloud."]
+      };
+      const t=texts[lang]||texts.de;
+      const stop=Error(t[busy?0:1]+t[2],{cause:error});
+      stop.code=busy?"MVA_CLOUD_TRANSITION_BUSY":"MVA_CLOUD_WRITE_MODE_BLOCKED";
+      stop.mvaTransitionStop=true;
+      return stop;
+    }
+    return null;
+  }
   function retryableNetworkError(error){
+    if(transitionStop(error))return false;
     const message=String(error?.message||error);
     return error?.name==="TypeError"||error?.name==="NetworkError"||
       error?.cause?.name==="TypeError"||error?.cause?.name==="NetworkError"||
@@ -88,6 +112,8 @@
         if(actual!==nextRevision)throw Error("Die Cloud hat keine bestätigte neue Version zurückgegeben.");
         return {type,revision:actual,data:value,exists:true};
       }catch(error){
+        const stop=transitionStop(error);
+        if(stop)throw stop;
         // Bei einem Verbindungsabbruch kann die Datenbank den Schreibvorgang
         // bereits bestätigt haben. Nur ein entschlüsselter Read-back derselben
         // Version und desselben Inhalts gilt dann als sichere Bestätigung.
@@ -121,6 +147,8 @@
         for(const item of prepared)if(byType.get(item.p_data_type)!==item.p_expected_revision+1)throw Error("Die atomare Cloud-Bestätigung für „"+item.p_data_type+"“ fehlt.");
         return prepared.map(item=>({type:item.p_data_type,revision:item.p_expected_revision+1,data:item.value,exists:true}));
       }catch(error){
+        const stop=transitionStop(error);
+        if(stop)throw stop;
         const latest=await readAll().catch(()=>null);
         const confirmed=latest&&prepared.every(item=>{
           const row=latest[item.p_data_type];
@@ -143,7 +171,7 @@
       const codec=window.MVACloudMigrationCodec;
       if(!codec)throw Error("Migration codec missing.");
       assertSession();
-      let baseline=await readAll(),busy=false,blocked=false;
+      let baseline=await readAll(),busy=false,blocked=false,transitionBlocked=null;
       assertSession();
       function validate(records){
         for(const type of TYPES)if(!records[type]?.exists||!Number.isSafeInteger(records[type].revision)||records[type].revision<1)throw Error("Unvollständige Cloud-Gruppen: "+type);
@@ -151,6 +179,7 @@
       }
       const initial=validate(baseline);
       async function save(snapshot){
+        if(transitionBlocked)throw transitionBlocked;
         if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneutes Laden erforderlich.");
         const desired=JSON.parse(JSON.stringify(snapshot));
         const rawGroups=codec.split(desired);
@@ -222,6 +251,8 @@
               baseline=confirmed;
               return {changed:changes.map(change=>change.type),snapshot:codec.join(baseline)};
             }catch(error){
+              const stop=transitionStop(error);
+              if(stop){blocked=true;transitionBlocked=stop;throw stop;}
               const message=String(error?.message||error);
               if(error?.code==="MVA_REVISION_CONFLICT"||error?.code==="MVA_POST_WRITE_READBACK_MISMATCH"){
                 blocked=true;
@@ -243,6 +274,7 @@
         }finally{busy=false}
       }
       async function assertCurrent(snapshot){
+        if(transitionBlocked)throw transitionBlocked;
         if(busy||blocked)throw Error("Speicheradapter beschäftigt oder gesperrt; erneut anmelden und den Spielstand prüfen.");
         assertSession();
         const current=await readAll();
@@ -260,5 +292,5 @@
     }
     return Object.freeze({types:TYPES,read,readAll,write,sync,writeBatch,openRuntime});
   }
-  window.MVAEncryptedData={create:make,types:TYPES};
+  window.MVAEncryptedData={create:make,types:TYPES,transitionStop};
 })();
