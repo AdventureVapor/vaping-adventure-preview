@@ -4,7 +4,7 @@
 'use strict';
 const backendReady=false;
 const here=window.location;
-const invitedTest=here.origin==='https://adventurevapor.github.io'&&here.pathname==='/vaping-adventure-preview/invite-test/'&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
+const invitedTest=here.origin==='https://adventurevapor.github.io'&&['/vaping-adventure-preview/invite-test/','/vaping-adventure-preview/diary-invite-test.html'].includes(here.pathname)&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
 const enabled=invitedTest||backendReady&&here.origin==='https://adventurevapor.github.io'&&
  ['/vaping-adventure-preview/','/vaping-adventure-preview/index.html'].includes(here.pathname)&&
  window.MVA_CLOUD?.url==='https://ujdygsdljidczyfkudox.supabase.co'&&!window.MVACombined;

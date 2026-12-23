@@ -91,9 +91,12 @@ window.MVA_PLANT_CATALOG_NOTICE = "Die angegebenen Temperaturen sind nicht verbi
 
 function localeText(key, params){return window.MVA_LOCALES?.t(key,params) ?? key;}
 function setAppLanguage(value){if(window.MVA_I18N?.setLanguage)return window.MVA_I18N.setLanguage(value);return window.MVA_LOCALES?.setLanguage(value)}
+const diaryQA=location.pathname.endsWith('/diary-invite-test.html');
+if(diaryQA&&(!window.MVACommunityAccount?.enabled||window.MVA_CLOUD?.url!=='https://gnnikcsnqhbuvfjowlmo.supabase.co'||window.MVACombined))throw Error('QA configuration rejected');
+const diaryTable=diaryQA?'mva_qa_saves':'mva_saves';
 const combinedPreview=location.pathname.endsWith('/community-preview.html');
 if(combinedPreview&&(!window.MVACombined||window.MVA_CLOUD?.url!=='https://gnnikcsnqhbuvfjowlmo.supabase.co'||!MVA_COMMUNITY_LIVE_ENABLED))throw Error('Community preview configuration missing');
-const KEY=combinedPreview?'combined_alpha12':"mva_alpha12", OLD=combinedPreview?{entries:'combined_entries',devices:'combined_devices',game:'combined_game'}:{entries:"pvd_entries",devices:"pvd_devices",game:"pvd_game"};
+const KEY=diaryQA?'qa_diary_alpha12':combinedPreview?'combined_alpha12':"mva_alpha12", OLD=diaryQA?{entries:'qa_diary_entries',devices:'qa_diary_devices',game:'qa_diary_game'}:combinedPreview?{entries:'combined_entries',devices:'combined_devices',game:'combined_game'}:{entries:"pvd_entries",devices:"pvd_devices",game:"pvd_game"};
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let localDb=get(KEY,{entries:get(OLD.entries,[]),devices:get(OLD.devices,[]),strains:[],photos:[],game:get(OLD.game,{xp:0,coins:0,quests:[],courses:{}})});
 let db=localDb, storageMode="local", cloudSession=null, cloudKey=null, cloudSalt=null, cloudEnvelope=null, cloudTimer=null, cloudWritePromise=null, cloudSaveRevision=0, cloudSavedRevision=0, cloudRecoveryWarningShown=false, cloudMediaAccess=null;
@@ -110,7 +113,7 @@ function requireCompatibleCloudStorage(blocked,previewRuntime){
  if(blocked&&!previewRuntime)throw Error(localeText('recovery.previewGuardRequired'));
 }
 const cloudRecoveryKey=()=>`mva_cloud_recovery_${cloudSession?.userId||"unknown"}`;
-const cloudRecoveryDbName=combinedPreview?'combined_mva_secure_recovery':"mva_secure_recovery";
+const cloudRecoveryDbName=diaryQA?'qa_diary_mva_secure_recovery':combinedPreview?'combined_mva_secure_recovery':"mva_secure_recovery";
 function openCloudRecoveryDb(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in window))return reject(Error("IndexedDB wird von diesem Browser nicht unterstützt."));
@@ -135,7 +138,7 @@ async function saveCloudRecoveryCopy(payload){
 }
 
 /* Größere lokale Spielstände liegen in IndexedDB statt im kleinen localStorage-Kontingent. */
-const localStoreDbName=combinedPreview?'combined_mva_local_store':"mva_local_store";
+const localStoreDbName=diaryQA?'qa_diary_mva_local_store':combinedPreview?'combined_mva_local_store':"mva_local_store";
 function openLocalStoreDb(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in window))return reject(Error("IndexedDB wird von diesem Browser nicht unterstützt."));
@@ -231,7 +234,7 @@ function compareDiaryEntries(a,b){
  if(diff)return diff;
  return String(a?.id||'').localeCompare(String(b?.id||''));
 }
-const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports"].includes(requestedLandingPage)?requestedLandingPage:combinedPreview?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
+const requestedLandingPage=new URLSearchParams(location.search).get("page");const landingPage=["contact","guestbook","forum","links","community","privateReports"].includes(requestedLandingPage)?requestedLandingPage:(combinedPreview||diaryQA)?"backup":"home";let page=landingPage, selectedForumTopic=null, pendingPhoto=null, csvPending=[], sortMode='desc', galleryIndex=0;
 const DIARY_PAGE_SIZE=25;
 let diaryCurrentPage=1;
 
@@ -426,10 +429,10 @@ async function createPortableBackupSnapshot(serialized=JSON.stringify(db)){
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
 }
-async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});if(combinedPreview&&d.user?.app_metadata?.mva_community_staging!==true)throw Error('Nur eingeladene Community-Testkonten.');return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,communityPreview:d.user.app_metadata?.mva_community_preview===true,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
-async function cloudSignup(email,password,registrationData={}){if(combinedPreview)throw Error('Nur eingeladene Community-Testkonten.');if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password,data:{mva_registration:registrationData}})});return d}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});if(diaryQA&&(!d.user?.app_metadata||d.user.app_metadata.mva_account_stage!==true||d.user.app_metadata.mva_community_preview!==true||isPreviewRuntimeAccount(d.user)))throw Error('Bitte das eingeladene QA-Konto verwenden.');if(combinedPreview&&d.user?.app_metadata?.mva_community_staging!==true)throw Error('Nur eingeladene Community-Testkonten.');return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,communityPreview:d.user.app_metadata?.mva_community_preview===true,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
+async function cloudSignup(email,password,registrationData={}){if(combinedPreview||diaryQA)throw Error('Nur eingeladene Community-Testkonten.');if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password,data:{mva_registration:registrationData}})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
-async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
+async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/${diaryTable}?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
 // Kanonischer Vergleich des entschlüsselten Spielstands: Schlüsselreihenfolge
 // spielt keine Rolle. Medien-Data-URLs werden bytegenau mitverglichen.
 function canonicalCloudValue(value){
@@ -465,7 +468,7 @@ async function openPreviewCloudRuntime(legacyPayload){
    assertSession();
    const [legacySnapshot,targetSnapshot]=await Promise.all([encryptCloud(previous),encryptCloud(desired)]);
    assertSession();
-   const store=window.MVACloudRecoveryStore.create(combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
+   const store=window.MVACloudRecoveryStore.create(diaryQA?{databaseName:'qa-diary-recovery'}:combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
    try{
     await store.save({userId:session.userId,legacySnapshot,targetSnapshot});
    }finally{await store.close()}
@@ -517,7 +520,7 @@ async function cloudWrite(){
      setCloudStatus('Cloud-Sicherung: lokale verschlüsselte Notfallkopie wird geschrieben …');
      try{await saveCloudRecoveryCopy(payload);cloudRecoveryWarningShown=false}catch(storageError){console.warn('Lokale verschlüsselte Wiederherstellungskopie konnte nicht aktualisiert werden:',storageError);if(!cloudRecoveryWarningShown){cloudRecoveryWarningShown=true;toast('Cloud-Speicherung läuft, aber die lokale verschlüsselte Notfallkopie konnte nicht gespeichert werden. Bitte zusätzlich ein JSON-Backup herunterladen.')}}
      setCloudStatus(`Cloud-Sicherung: Übertragung läuft (Versuch ${attempt+1} von 4) …`);
-     await cloudFetch('/rest/v1/mva_saves?on_conflict=user_id',{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:cloudSession.userId,payload,updated_at:new Date().toISOString()})});
+     await cloudFetch(`/rest/v1/${diaryTable}?on_conflict=user_id`,{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:cloudSession.userId,payload,updated_at:new Date().toISOString()})});
      cloudSavedRevision=revision;
      lastError=null;
      break;
@@ -594,7 +597,7 @@ async function runPreviewCloudRecoveryCheck(){
  result.textContent=previewRecoveryText('checking');
  let store,recoveryShape='';
  try{
-  store=window.MVACloudRecoveryStore.create(combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
+  store=window.MVACloudRecoveryStore.create(diaryQA?{databaseName:'qa-diary-recovery'}:combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
   const records=await store.listForUser(cloudSession.userId);
   if(!records.length){result.textContent=previewRecoveryText('none');return}
   const latest=await store.getById({id:records[0].id,userId:cloudSession.userId});
@@ -635,7 +638,7 @@ async function securePreviewLegacyRecoveryCopy(){
   const encryptedBaseline=await encryptCloud(source.baseline),encryptedTarget=await encryptCloud(source.target);
   const localBaseline=await decryptCloud(encryptedBaseline,'Recovery-Baseline'),localTarget=await decryptCloud(encryptedTarget,'Recovery-Ziel');
   if(!cloudSnapshotsEqual(localBaseline,source.baseline)||!cloudSnapshotsEqual(localTarget,source.target))throw Error('Verschlüsselter Round-trip stimmt nicht mit der Originalkopie überein.');
-  store=window.MVACloudRecoveryStore.create(combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
+  store=window.MVACloudRecoveryStore.create(diaryQA?{databaseName:'qa-diary-recovery'}:combinedPreview?{databaseName:'combined-cloud-recovery'}:undefined);
   const saved=await store.save({userId:source.userId,legacySnapshot:encryptedBaseline,targetSnapshot:encryptedTarget,baselineAudit:{kind:'preview-recovery-reseal',sourceFormat:'legacy-local-snapshot'},expectedRevisions:[]});
   if(saved?.userId!==source.userId||saved.verified!==true||!saved.id)throw Error('Die neue Recovery-Kopie wurde nicht bestätigt.');
   const readback=await store.getById({id:saved.id,userId:source.userId});
@@ -1040,7 +1043,7 @@ async function completePasswordRecovery({token,recoveryCode,newPassword}){
  if(!user?.id||!user?.email)throw Error(localeText('recovery.userFailed'));
  const previewRuntime=isPreviewRuntimeAccount(user);
  requireCompatibleCloudStorage(isLegacyCloudWriteBlocked(user),previewRuntime);
- const rows=await recoveryRequestJson(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,token);
+ const rows=await recoveryRequestJson(`/rest/v1/${diaryTable}?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,token);
  const box=rows?.[0]?.payload;
  if(box?.v!==2||box.envelope?.v!==1||!box.envelope.recovery||!box.iv||!box.ciphertext)throw Error(localeText('recovery.payloadFailed'));
  const envelope=box.envelope;
@@ -1069,8 +1072,8 @@ async function completePasswordRecovery({token,recoveryCode,newPassword}){
  await recoveryRequestJson('/auth/v1/user',token,{method:'PUT',body:JSON.stringify({password:newPassword})});
  const confirmed=await cloudAuth(user.email,newPassword);
  if(confirmed.userId!==user.id)throw Error(localeText('recovery.updateUnconfirmed'));
- await recoveryRequestJson('/rest/v1/mva_saves?on_conflict=user_id',confirmed.token,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:user.id,payload:updatedBox,updated_at:new Date().toISOString()})});
- const verifiedRows=await recoveryRequestJson(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,confirmed.token);
+ await recoveryRequestJson(`/rest/v1/${diaryTable}?on_conflict=user_id`,confirmed.token,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({user_id:user.id,payload:updatedBox,updated_at:new Date().toISOString()})});
+ const verifiedRows=await recoveryRequestJson(`/rest/v1/${diaryTable}?select=payload&user_id=eq.${encodeURIComponent(user.id)}&limit=1`,confirmed.token);
  if(!cloudSnapshotsEqual(verifiedRows?.[0]?.payload,updatedBox))throw Error(localeText('recovery.wrapUnconfirmed'));
  return true;
 }
@@ -1388,6 +1391,7 @@ function forumRulesHtml(){
 }
 let forumViewGeneration=0;
 async function forumPage(v){
+ if(diaryQA){v.textContent='Im QA-Test deaktiviert.';return}
  const t=forumText,forumSession=mvaCommunityLiveSigned()?cloudSession:null,signed=!!cloudSession&&storageMode==='cloud'&&(!MVA_COMMUNITY_LIVE_ENABLED||!!forumSession),ticket=++forumViewGeneration;
  let canPost=signed&&!forumSession;
  const current=()=>page==='forum'&&v.isConnected&&ticket===forumViewGeneration&&(!forumSession||(forumSession===cloudSession&&mvaCommunityLiveSigned()));
@@ -1433,6 +1437,7 @@ async function forumPage(v){
 }
 
 async function guestbook(v){
+ if(diaryQA){v.textContent='Im QA-Test deaktiviert.';return}
  const signedIn=!!cloudSession&&storageMode==='cloud',t=localeText;
  let nickname=String(cloudSession?.registrationData?.nickname||'').trim();
  const nicknameMarkup=value=>value
@@ -1467,7 +1472,7 @@ async function guestbook(v){
  });
 }
 function contact(v){
- if(combinedPreview){v.textContent='Das externe Kontaktformular ist in diesem isolierten Test deaktiviert.';return}
+ if(combinedPreview||diaryQA){v.textContent='Das externe Kontaktformular ist in diesem isolierten Test deaktiviert.';return}
  const t=localeText;
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const w=({de:{send:'Nachricht senden',notice:'Deine Angaben werden zur Bearbeitung deiner Anfrage an das Produktionspostfach übermittelt. Bitte keine sensiblen Gesundheitsdaten oder Passwörter senden.',privacy:'Datenschutz',wait:'Spamschutz wird geladen …',captcha:'Bitte Spamschutz abschließen.',sending:'Nachricht wird gesendet …',ok:'Nachricht erfolgreich übermittelt.',error:'Übermittlung nicht bestätigt. Bitte später erneut versuchen oder E-Mail nutzen.'},en:{send:'Send message',notice:'Your details are sent to the production inbox to handle your enquiry. Do not send sensitive health data or passwords.',privacy:'Privacy',wait:'Loading spam protection …',captcha:'Please complete spam protection.',sending:'Sending …',ok:'Message successfully submitted.',error:'Submission not confirmed. Try later or use email.'},fr:{send:'Envoyer le message',notice:'Vos données sont transmises à la boîte de réception de production pour traiter votre demande. Ne transmettez pas de données de santé sensibles ni de mots de passe.',privacy:'Confidentialité',wait:'Chargement de la protection antispam …',captcha:'Veuillez terminer la vérification antispam.',sending:'Envoi …',ok:'Message transmis.',error:'Envoi non confirmé. Réessayez plus tard ou utilisez le courriel.'}})[lang]||null;
@@ -3490,9 +3495,9 @@ async function deleteLocalPrivateData(){
   // These databases contain browser-local data only, including recovery copies.
   await deleteLocalPrivacyDatabase(localStoreDbName);
   await deleteLocalPrivacyDatabase(cloudRecoveryDbName);
-  await deleteLocalPrivacyDatabase(combinedPreview?'combined-cloud-recovery':'mva-cloud-recovery');
+  await deleteLocalPrivacyDatabase(diaryQA?'qa-diary-recovery':combinedPreview?'combined-cloud-recovery':'mva-cloud-recovery');
   for(const storage of [localStorage,sessionStorage]){
-   const keys=Array.from({length:storage.length},(_,i)=>storage.key(i)).filter(k=>k&&(combinedPreview?k.startsWith('combined_'):(/^mva[_-]/i.test(k)||/^pvd[_-]/i.test(k))));
+   const keys=Array.from({length:storage.length},(_,i)=>storage.key(i)).filter(k=>k&&(diaryQA?k.startsWith('qa_diary_'):combinedPreview?k.startsWith('combined_'):(/^mva[_-]/i.test(k)||/^pvd[_-]/i.test(k))));
    for(const key of keys)storage.removeItem(key);
    if(keys.some(key=>storage.getItem(key)!==null))throw Error('Storage verification failed');
   }

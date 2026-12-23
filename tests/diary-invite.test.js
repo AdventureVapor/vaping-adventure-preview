@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const read=f=>fs.readFileSync(f,'utf8'),app=read('app.js');
+const ctx={location:{origin:'https://adventurevapor.github.io',pathname:'/vaping-adventure-preview/diary-invite-test.html'},crypto,TextEncoder,TextDecoder,atob,btoa};
+ctx.window=ctx;
+vm.createContext(ctx);
+for(const file of ['diary-invite-test.js','community-account.js'])vm.runInContext(read(file),ctx);
+assert(ctx.MVACommunityAccount.enabled);
+assert(!read('diary-invite-test.html').includes('cloud-config.js'));
+assert(!app.includes('/rest/v1/mva_saves?'));
+vm.runInContext(app.slice(app.indexOf('const diaryQA='),app.indexOf('const get=(k,d)')),ctx);
+assert.equal(vm.runInContext('diaryTable',ctx),'mva_qa_saves');
+assert.equal(vm.runInContext('KEY',ctx),'qa_diary_alpha12');
+vm.runInContext('let cloudKey,cloudEnvelope,cloudSession;'+app.slice(app.indexOf('function b64('),app.indexOf('async function timedCloudFetch')),ctx);
+(async()=>{
+ const data={entries:[{note:'QA-note'}],devices:[{photo:'data:image/png;base64,iVBORw==',manual:'data:application/pdf;base64,JVBERi0='}]};
+ await ctx.createCloudEnvelope('synthetic');
+ const box=await ctx.encryptCloud(data);
+ assert(!JSON.stringify(box).includes('QA-note'));
+ vm.runInContext("cloudKey=cloudEnvelope=null;cloudPassword='synthetic'",ctx);
+ assert.deepEqual(JSON.parse(JSON.stringify(await ctx.decryptCloud(box))),data);
+ console.log('QA isolation and encrypted media field round trip passed');
+})();

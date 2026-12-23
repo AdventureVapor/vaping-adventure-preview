@@ -2140,3 +2140,10 @@ Nur Preview-Quellcode geändert; keine Datenbankänderungen und keine Freigabe f
 - [x] Unter Lernziel und Prüfungstermin dynamische verbleibende Kalendertage, heute und vergangene Termine anzeigen; Einzahl/Mehrzahl DE/EN/FR. Kein Countdown bei leerem Datum. Zeitanzeige der Prüfung bleibt unverändert.
 - [x] Modelltest inkl. Schaltjahr, Zeitumstellung, Jahreswechsel und ungültigem Datum bestanden; Anzeige aktualisiert sich beim Öffnen, Bearbeiten und minütlich bei geöffneter Tabelle. Keine neuen personenbezogenen Daten oder Datenbankschema-Änderungen.
 - [x] GitHub CI (Run 50632219549): Countdown-Anzeige bei Eintragen und Ändern der Termine, heute und vergangene Termine sowie alle bisherigen Regressionstests bestanden; PR #206 in die Preview übernommen.
+
+
+### 23.12.2026 – Gemeinsamer QA-Test für Postfach und Tagebuch
+
+- diary-invite-test.html nutzt ausschließlich das Migrationstestprojekt. Nur eingeladene QA-Konten. Lokale Spielstände und Wiederherstellung sind getrennt.
+- Eigene Tabelle mva_qa_saves für verschlüsselte Spielstände einschließlich eingebetteter Medien. Eigentümerzugriff, Fremdzugriff und fehlende Sitzung im Rollback geprüft. Keine Änderung der bisherigen Tabellen.
+- Offen bleiben der Browserdurchlauf mit QA Alpha und Beta, die Anzeige von Bildern und PDF nach Neuanmeldung sowie die Prüfung des bestehenden Postfachs. Der separate Medienspeicher ist nicht Teil dieses Tests.
