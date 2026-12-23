@@ -121,6 +121,12 @@ Die 21 Howto-Screenshots wurden aus der aktuellen `guideScreenshots`-Struktur ab
 6. Rechts-/Infoseiten der Produktion sowie produktionsspezifische Metadaten erhalten; keine pauschale Kopie. Weitere statische/dynamische Referenzen, vollständige Repo-Dateibäume, CI-/Migrationsdateien und sensible Inhalte der Screenshots noch prüfen.
 
 ## Nächster Schritt
-- [ ] Drei Tafelnavigationsziele korrigieren bzw. Abschluss klären, Regression durchführen.
+- [x] Drei Tafelnavigationsziele bereinigt, statische Regression durchgeführt (siehe Nachtrag unten); Browserkontrolle offen.
 - [ ] Atomare Cloud-Schreibfreigabe und Rückweg ausschließlich isoliert testen.
 - [ ] Danach minimalen Release-Kandidaten mit vollständiger Regression erstellen. Erst ausdrückliche Betreiberfreigabe ermöglicht eine gezielte Produktionsübernahme. Registrierung separat gesperrt halten.
+
+
+## Nachtrag – Tafelnavigation korrigiert (23.12.2026)
+- Zwei eindeutige Pfadfehler korrigiert: Tafel 1 → `Start.html` und Tafel 13 → `Tafel14.html`.
+- Tafel 18: Den nicht verfügbaren Fazit-Link durch den nicht verlinkten Hinweis „Ende der Ausstellung“ ersetzt. Die Rückkehr zur Übersicht und zur vorherigen Tafel bleiben erhalten. Kein Fazittext erfunden; eine spätere separate Fazitseite kann nach Vorlage ergänzt werden.
+- Statische Prüfung am geplanten Code-Stand: 19 HTML-Seiten, 71 lokale Link-/Assetreferenzen und die Vor-/Zurück-Navigationsfolge aller 18 Tafeln erfolgreich geprüft. Kein gehosteter Browser-Test. Nur Preview; Produktion bleibt unverändert.
