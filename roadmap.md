@@ -1,5 +1,10 @@
 # Vaping Adventure – Roadmap
 
+## Cloud-Freigabe – Minimalrechte im isolierten Testprojekt (23.12.2026)
+- [x] Ausschließlich **MVA Migration Test**: `REVOKE TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mva_saves, public.mva_data FROM anon, authenticated;` zuerst in rollbackfähiger Transaktion geprüft (48 effektive Rechte, RLS aktiv, 2 RPC-Grants unverändert); anschließend Rollback kontrolliert und die Änderung atomar übernommen. Erneute Katalogabfrage: anon keine Tabellenrechte; authenticated bei mva_saves SELECT/INSERT/UPDATE, bei mva_data zusätzlich DELETE. service_role bewusst unverändert bis zur gesonderten Abhängigkeitsprüfung.
+- [x] Eigentümer-/Sitzungs-Fixture erneut ausgeführt: 13/13, Schema rückstandsfrei entfernt. Zusätzlich 6/6 Ablehnungsprüfungen der tatsächlichen Einzel-/Batch-RPCs als anon, ohne Auth-Identität und mit künstlicher nicht vorhandener Identität/Sitzung bestanden. Keine echten Nutzerdaten gelesen oder geschrieben. FK-Katalog bestätigt ON DELETE CASCADE für beide Tabellen; tatsächlicher Löschtest noch offen.
+- [ ] Weiterhin offen: erfolgreicher authentifizierter RPC-Schreibpfad mit echtem isoliertem Testkonto, technische service_role, parallele Zeilenkonflikte, Konto-Löschtest und verschlüsselter Medien-Rückweg. Keine Produktionsänderung oder Freigabe. Referenz: https://supabase.com/docs/guides/api/securing-your-api.
+
 ## Cloud-Freigabe – Minimalrechte-Review (23.12.2026)
 - [x] Ausschließlich lesende ACL-Prüfung in **MVA Migration Test** für `public.mva_saves` und `public.mva_data`: direkt vergebene und effektive Rechte von anon, authenticated und service_role verglichen. Alle drei Rollen besitzen neben den vorgesehenen DML-Rechten (bzw. ohne DML bei anon/service_role) noch TRUNCATE, REFERENCES, TRIGGER und zusätzlich MAINTAIN; kein PUBLIC-Tabellengrant festgestellt.
 - [x] RPC-Quelltext-Katalog auf Tabellenreferenzen und Wartungsbefehle geprüft: `mva_write_data` und `mva_write_data_batch` sind SECURITY INVOKER, für authenticated ausführbar, für anon nicht; in beiden keine Wartungs-Schlüsselwörter gefunden. Quelltextsuche ist kein vollständiger Abhängigkeitsbeweis.
