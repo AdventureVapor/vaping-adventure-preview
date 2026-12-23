@@ -108,7 +108,7 @@ function locked(root,{lang='de',onDemo,onSignIn,signed=false}={}){
  const handler=event=>{const b=event.target.closest('[data-community-action]');if(!b||!root.contains(b))return;if(b.dataset.communityAction==='open-demo')onDemo?.();if(b.dataset.communityAction==='sign-in')onSignIn?.()};
  root.addEventListener('click',handler);return {destroy(){root.removeEventListener('click',handler);root.replaceChildren()}};
 }
-function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initialTarget=null,initialProfile=null,onCounts,onExit}={}){
+function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initialTarget=null,initialProfile=null,accountBound=false,onCounts,onExit}={}){
  if(typeof rpc!=='function')throw Error('Missing community RPC');
  const t=labels(lang),demo=mode==='demo',me=demo?'demo-me':userId,limit=25;
  let active=true,seq=0,busy=false,loading=false,error='',notice='',tab=tabs.includes(initialTab)?initialTab:'inbox',offset=0,rows=[],counts={unread:0,incoming:0},profile=null,query='',searched=false,detail=null,draft=null,report=null,related=null,rawLength=0,contactOptions=[],forumTarget=null;
@@ -141,8 +141,8 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
  }
  function privacyForm(){
    if(!profile)return '<p class="mva-community-empty">'+esc(t.loading)+'</p>';
-   const nickname=profile.nickname||initialProfile?.nickname||'',pref=profile.nickname?profile.accept_requests:initialProfile?.accept_requests===true;
-   return '<form id="mva-community-privacy" class="mva-community-form"><label class="mva-community-field">'+esc(t.nickname)+'<input class="field" name="nickname" minlength="3" maxlength="40" required autocomplete="off" '+(window.MVACombined&&mode==='live'?'readonly ':'')+'value="'+esc(nickname)+'"></label><p class="subheading">'+esc(t.profileHint)+'</p>'+privacyChoice(t,'community-accept-requests',pref,false)+'<label class="mva-community-check"><input type="checkbox" name="read_receipts"'+(profile.read_receipts?' checked':'')+'><span>'+esc(t.readPref)+'</span></label><label class="mva-community-check"><input type="checkbox" disabled><span>'+esc(t.emailPref)+' · '+esc(t.emailSoon)+'</span></label><p class="subheading">'+esc(t.privacyHint)+'</p><button class="btn primary" type="submit">'+esc(t.save)+'</button></form>';
+   const nickname=(accountBound&&!window.MVACombined?initialProfile?.nickname:profile.nickname)||profile.nickname||initialProfile?.nickname||'',pref=profile.nickname?profile.accept_requests:initialProfile?.accept_requests===true;
+   return '<form id="mva-community-privacy" class="mva-community-form"><label class="mva-community-field">'+esc(t.nickname)+'<input class="field" name="nickname" minlength="3" maxlength="40" required autocomplete="off" '+((accountBound||window.MVACombined)&&mode==='live'?'readonly ':'')+'value="'+esc(nickname)+'"></label><p class="subheading">'+esc(t.profileHint)+'</p>'+privacyChoice(t,'community-accept-requests',pref,false)+'<label class="mva-community-check"><input type="checkbox" name="read_receipts"'+(profile.read_receipts?' checked':'')+'><span>'+esc(t.readPref)+'</span></label><label class="mva-community-check"><input type="checkbox" disabled><span>'+esc(t.emailPref)+' · '+esc(t.emailSoon)+'</span></label><p class="subheading">'+esc(t.privacyHint)+'</p><button class="btn primary" type="submit">'+esc(t.save)+'</button></form>';
  }
  function composeForm(){
    return '<div class="mva-community-detail"><div class="mva-community-detail-top">'+button(t.cancel,'cancel')+'<h2>'+esc(t.compose)+'</h2></div>'+(!draft.official&&!contactOptions.length?'<p>'+esc(t.noContacts)+'</p>'+button(t.contacts,'tab','contacts','primary'):'<form id="mva-community-compose" class="mva-community-form">'+(draft.official?'<label class="mva-community-field">'+esc(t.to)+'<input class="field" readonly value="'+esc(t[draft.area]||t.system)+'"></label>':'<label class="mva-community-field">'+esc(t.to)+'<select class="field" name="user_id" required><option value="">'+esc(t.choose)+'</option>'+contactOptions.map(p=>'<option value="'+esc(p.user_id)+'"'+(p.user_id===draft.user_id?' selected':'')+'>'+esc(p.nickname||t.unknown)+'</option>').join('')+'</select></label>')+'<label class="mva-community-field">'+esc(t.subject)+'<input class="field" name="subject" required maxlength="120" value="'+esc(draft.subject)+'"></label><label class="mva-community-field">'+esc(t.message)+'<textarea class="field" name="body" required maxlength="5000" rows="7">'+esc(draft.body)+'</textarea></label>'+(draft.signature?'<p class="subheading">'+esc(t.retryHint)+'</p>':'')+'<div class="mva-community-actions"><button type="submit" class="btn primary">'+esc(t.send)+'</button>'+button(t.cancel,'cancel')+'</div></form>')+'</div>';
@@ -234,9 +234,9 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
    const data=new FormData(f);
    if(f.id==='mva-community-search'){forumTarget=null;query=String(data.get('nickname')||'').trim();searched=true;run(()=>load('search',0));return}
    if(f.id==='mva-community-privacy'){
-     const p={...(window.MVACombined&&mode==='live'?{}:{nickname:String(data.get('nickname')||'').trim()}),accept_requests:data.get('accept_requests')==='true',read_receipts:data.has('read_receipts')};
+     const p={...((accountBound||window.MVACombined)&&mode==='live'?{}:{nickname:String(data.get('nickname')||'').trim()}),accept_requests:data.get('accept_requests')==='true',read_receipts:data.has('read_receipts')};
      // Preserve the form data after validation errors; never change email delivery until it is implemented.
-     initialProfile=null;profile={...profile,...p};run(async()=>{profile=await call('profile_set',p);notice=t.saved});return
+     if(!accountBound)initialProfile=null;profile={...profile,...p};run(async()=>{profile=await call('profile_set',p);notice=t.saved});return
    }
    if(f.id==='mva-community-report'&&report){report.reason=String(data.get('reason')||'').trim();run(async()=>{await call(report.type,{[report.type==='report_user'?'user_id':'id']:report.id,reason:report.reason});report=null;notice=t.reportDone});return}
    if(f.id==='mva-community-compose'&&draft){

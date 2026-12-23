@@ -1,0 +1,4 @@
+.avatar-editor{margin:1rem 0;padding:1rem}.avatar-editor form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}.avatar-editor label{display:grid;gap:.25rem}.avatar-preview{display:flex;align-items:center;margin:.75rem 0}.avatar-preview img{border-radius:50%;object-fit:cover}.mva-community-avatar img{display:block;flex:none;border-radius:50%;width:32px;height:32px;object-fit:cover}.mva-community-table .mva-community-avatar{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:.45rem}.avatar-editor [hidden]{display:none!important}.mva-community-meta .mva-community-avatar{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin-right:.45rem}
+.account-picture .avatar-preview{justify-content:center}
+.account-picture .avatar-editor form{display:grid;grid-template-columns:minmax(0,1fr)}
+.account-picture :is(input,select,label,button){min-width:0;max-width:100%;box-sizing:border-box}

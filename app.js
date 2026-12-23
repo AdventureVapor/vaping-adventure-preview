@@ -426,7 +426,7 @@ async function createPortableBackupSnapshot(serialized=JSON.stringify(db)){
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
  return snapshot;
 }
-async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});if(combinedPreview&&d.user?.app_metadata?.mva_community_staging!==true)throw Error('Nur eingeladene Community-Testkonten.');return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
+async function cloudAuth(identifier,password){if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet. Folge der Anleitung in cloud-setup.md.');let loginEmail=identifier.includes('@')?identifier.trim().toLowerCase():`${identifier.trim().toLowerCase()}@mva.invalid`;let d=await cloudFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:loginEmail,password})});if(combinedPreview&&d.user?.app_metadata?.mva_community_staging!==true)throw Error('Nur eingeladene Community-Testkonten.');return {token:d.access_token,refreshToken:d.refresh_token,userId:d.user.id,email:d.user.email,communityPreview:d.user.app_metadata?.mva_community_preview===true,previewRuntime:isPreviewRuntimeAccount(d.user),legacyWritesBlocked:isLegacyCloudWriteBlocked(d.user),previewPasswordWrap:d.user.user_metadata?.[previewPasswordWrapField],previewRecoveryWrap:d.user.user_metadata?.[previewRecoveryWrapField]}}
 async function cloudSignup(email,password,registrationData={}){if(combinedPreview)throw Error('Nur eingeladene Community-Testkonten.');if(!cloudReady())throw Error('Cloud ist noch nicht eingerichtet.');let d=await cloudFetch('/auth/v1/signup?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email,password,data:{mva_registration:registrationData}})});return d}
 async function cloudResetEmail(email){let c=cloudConfig();let res=await fetch(`${c.url.replace(/\/$/,'')}/auth/v1/recover?redirect_to=${encodeURIComponent(location.origin+location.pathname)}`,{method:'POST',headers:{apikey:c.apiKey,'Content-Type':'application/json'},body:JSON.stringify({email})});let d=await res.json().catch(()=>({}));if(!res.ok)throw Error(d.msg||d.message||d.error_description||'E-Mail konnte nicht versendet werden')}
 async function cloudRead(session=cloudSession){let rows=await cloudFetch(`/rest/v1/mva_saves?select=payload&user_id=eq.${encodeURIComponent(session.userId)}&limit=1`,{session,headers:{Authorization:`Bearer ${session.token}`}});return rows?.[0]?.payload||null}
@@ -1505,7 +1505,9 @@ function contact(v){
 
 async function fetchAccountRegistrationData(){
  if(storageMode!=='cloud'||!cloudSession)throw Error('Bitte zuerst mit deinem Cloud-Konto anmelden.');
- const user=await cloudFetch('/auth/v1/user',{headers:{Authorization:`Bearer ${cloudSession.token}`}});
+ const session=cloudSession;
+ const user=await cloudFetch('/auth/v1/user',{session,headers:{Authorization:`Bearer ${session.token}`}});
+ if(session!==cloudSession||user.id!==session.userId)throw Error('Cloud-Konto gewechselt.');
  cloudSession.userMetadata=user.user_metadata||{};
  cloudSession.registrationData=user.user_metadata?.mva_registration||{};
  return {email:user.email||cloudSession.email||'',registration:cloudSession.registrationData};
@@ -1645,7 +1647,14 @@ function settings(v){
  const accountPanel=v.querySelector('#account-data-panel');let accountData=null,accountMessage='';
  const showAccountData=(editing=false)=>renderAccountDataPanel(accountPanel,accountData,lang,editing,accountMessage);
  if(active&&combinedPreview)window.MVACombined.settings(accountPanel,cloudSession,lang);
- else if(active)fetchAccountRegistrationData().then(data=>{accountData=data;showAccountData()}).catch(error=>{accountPanel.textContent=error.message||'Kontodaten konnten nicht geladen werden.'});
+ else if(active){
+  const session=cloudSession;
+  fetchAccountRegistrationData().then(data=>{
+   if(!accountPanel.isConnected||session!==cloudSession)return;
+   accountData=data;showAccountData();
+   window.MVACommunityAccount?.settings(accountPanel,session,lang);
+  }).catch(error=>{if(accountPanel.isConnected&&session===cloudSession)accountPanel.textContent=error.message||'Kontodaten konnten nicht geladen werden.'});
+ }
  accountPanel.addEventListener('click',event=>{if(event.target.closest('[data-account-data-edit]'))showAccountData(true);if(event.target.closest('[data-account-data-cancel]'))showAccountData()});
  accountPanel.addEventListener('submit',async event=>{if(event.target.id!=='account-data-form')return;event.preventDefault();const save=event.submitter; if(save)save.disabled=true;const status=event.target.querySelector('[role="status"]');if(status)status.textContent=lang==='en'?'Saving…':lang==='fr'?'Enregistrement…':'Speichere …';try{const result=await saveAccountRegistrationData(event.target);accountData={email:result.email,registration:result.registration};accountMessage=result.emailChanged?(lang==='en'?'Saved. Check your inbox to confirm the new email address.':lang==='fr'?'Enregistré. Consultez votre boîte de réception pour confirmer la nouvelle adresse.':'Gespeichert. Prüfe dein Postfach, um die neue E-Mail-Adresse zu bestätigen.'):(lang==='en'?'Account data saved.':lang==='fr'?'Données du compte enregistrées.':'Kontodaten gespeichert.');showAccountData()}catch(error){if(status)status.textContent=error.message||String(error);if(save)save.disabled=false}});
 }

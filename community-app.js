@@ -1,6 +1,8 @@
-/* Community bridge: real RPCs only in the dedicated test build. */
+/* Keep isolated test sessions and normal Preview sessions separate. */
 'use strict';
-const MVA_COMMUNITY_LIVE_ENABLED=!!window.MVACombined&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&window.location?.pathname==='/vaping-adventure-preview/community-preview.html';
+const MVA_COMMUNITY_ISOLATED=!!window.MVACombined&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&window.location?.pathname==='/vaping-adventure-preview/community-preview.html';
+const MVA_COMMUNITY_LIVE_ENABLED=MVA_COMMUNITY_ISOLATED||window.MVACommunityAccount?.enabled===true;
+function mvaCommunityEligible(session){return MVA_COMMUNITY_ISOLATED||window.MVACommunityAccount?.allowed(session)===true}
 const MVA_COMMUNITY_ACTIONS=new Set(['profile','profile_set','search','forum_author','request','accept','decline','withdraw','remove','block','unblock','send','contacts','blocks','counts','inbox','sent','message','flag','reply_official','report_message','report_user']);
 let mvaCommunityController=null,mvaCommunityStartTab='inbox',mvaCommunityForumTarget=null,mvaCommunityViewGeneration=0,mvaCommunityBadgeSession=null,mvaCommunityBadgeAt=0;
 // Session objects are not persisted; refusal/exit state is bound to the exact object.
@@ -23,7 +25,7 @@ function mvaCommunityBlockSession(session,reason){
 // Freeze interactive app surfaces while the already-existing storage path drains.
 // This is not a storage operation and does not discard the active diary on failure.
 function mvaCommunityBeginExit(session){
- if(!MVA_COMMUNITY_LIVE_ENABLED||!session)return null;
+ if(!MVA_COMMUNITY_LIVE_ENABLED||!session||!mvaCommunityEligible(session))return null;
  if(mvaCommunityExit)throw Error('MVA_EXIT_IN_PROGRESS');
  const previous=mvaCommunityBlockedSessions.get(session);
  const t=mvaCommunitySessionCopy(),nodes=[...document.querySelectorAll('.topbar,.shell,.mobile-nav,#modal-root')].map(el=>[el,el.inert]);
@@ -80,18 +82,22 @@ async function mvaCommunityConfirmExit(handle){
 
 function mvaCommunityLanguage(){return window.MVA_LOCALES?.getLanguage?.()||'de'}
 function mvaCommunityWords(){return window.MVACommunity.labels(mvaCommunityLanguage())}
-function mvaCommunityLiveSigned(){return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession?.userId&&!!cloudSession?.token&&!mvaCommunityBlockedSessions.has(cloudSession)}
-function mvaCommunityReset(){window.MVACombined?.reset();mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
+function mvaCommunityLiveSigned(){return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession?.userId&&!!cloudSession?.token&&mvaCommunityEligible(cloudSession)&&!mvaCommunityBlockedSessions.has(cloudSession)}
+function mvaCommunityReset(){window.MVACommunityAccount?.reset();window.MVACombined?.reset();mvaCommunityViewGeneration++;mvaCommunityController?.destroy();mvaCommunityController=null}
 function mvaCommunityRpc(session){
  return async(action,payload={})=>{
   if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityLiveSigned()||session!==cloudSession||!MVA_COMMUNITY_ACTIONS.has(action))throw Error('MVA_AUTH_REQUIRED');
+  if(!MVA_COMMUNITY_ISOLATED&&action==='profile_set'){
+   payload={accept_requests:payload.accept_requests===true,read_receipts:payload.read_receipts===true};
+  }
   let data;
   try{data=await cloudFetch('/rest/v1/rpc/mva_community',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})}
   catch(error){if((error?.status===401||error?.status===403||String(error?.message||'').includes('MVA_AUTH_REQUIRED'))&&session===cloudSession&&!mvaCommunityBlockedSessions.has(session))mvaCommunityBlockSession(session,'auth');throw error}
 
   if(!mvaCommunityLiveSigned()||cloudSession!==session)throw Error('MVA_AUTH_REQUIRED');
-  if(window.MVACombined){
-   data=await window.MVACombined.enrichAvatars(session,action,data);
+  const adapter=MVA_COMMUNITY_ISOLATED?window.MVACombined:window.MVACommunityAccount;
+  if(adapter){
+   data=await adapter.enrichAvatars(session,action,data);
    if(!mvaCommunityLiveSigned()||cloudSession!==session)throw Error('MVA_AUTH_REQUIRED');
   }
   return data;
@@ -113,7 +119,7 @@ function mvaCommunityNavigation(){
 }
 function mvaCommunitySettingsCard(){
  const t=mvaCommunityWords();
- return '<section class="card settings-card"><div class="settings-section-head"><span class="settings-icon" aria-hidden="true">✉</span><div><h2>'+esc(t.privacyTitle)+'</h2><p>'+esc(MVA_COMMUNITY_LIVE_ENABLED?t.privacyHint:t.locked)+'</p></div></div><button class="btn soft" type="button" data-page="communityPrivacy">'+esc(t.privacy)+'</button></section>';
+ return '<section class="card settings-card"><div class="settings-section-head"><span class="settings-icon" aria-hidden="true">✉</span><div><h2>'+esc(t.privacyTitle)+'</h2><p>'+esc(mvaCommunityLiveSigned()?t.privacyHint:t.locked)+'</p></div></div><button class="btn soft" type="button" data-page="communityPrivacy">'+esc(t.privacy)+'</button></section>';
 }
 function mvaCommunityMoreCard(){
  const t=mvaCommunityWords();return '<button class="card more-link" type="button" data-page="community"><span class="more-icon" aria-hidden="true">✉</span><b>'+esc(t.title)+'</b><small>'+esc(t.subtitle)+'</small><span class="more-arrow">'+esc(localeText('more.open'))+'</span></button>';
@@ -124,7 +130,7 @@ function mvaCommunityForumAuthorLabel(row,postType){
  return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
 async function mvaCommunityForumDisplayName(){
- if(!MVA_COMMUNITY_LIVE_ENABLED)return forumAuthor();
+ if(!MVA_COMMUNITY_LIVE_ENABLED||!mvaCommunityEligible(cloudSession))return forumAuthor();
  if(!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
  const p=await mvaCommunityRpc(cloudSession)('profile');
  if(!p?.nickname)throw Error('MVA_PROFILE_REQUIRED');
@@ -151,7 +157,7 @@ function communityPage(v){
  if(!mvaCommunityLiveSigned()){
   const reason=cloudSession&&mvaCommunityBlockedSessions.get(cloudSession);
   if(MVA_COMMUNITY_LIVE_ENABLED&&reason){const copy=mvaCommunitySessionCopy();root.innerHTML='<section class="card mva-community-locked" role="status"><p>'+esc(reason==='uncertain'?copy.uncertain:copy.blocked)+'</p></section>';return}
-  if(MVA_COMMUNITY_LIVE_ENABLED){
+  if(MVA_COMMUNITY_ISOLATED){
    root.innerHTML='<section class="card"><p>Community-Test · Melde dich mit deinem eingeladenen Testkonto an.</p><button class="btn primary" data-page="backup">'+esc(t.signIn)+'</button></section>';return
   }
   showLocked();
@@ -172,8 +178,12 @@ function communityPage(v){
    const user=await cloudFetch('/auth/v1/user',{session,headers:{Authorization:'Bearer '+session.token}});
    if(current()&&cloudSession===session){const r=user?.user_metadata?.mva_registration||{};suggested={nickname:r.nickname||'',accept_requests:r.communityPreferences?.acceptRequests===true}}
   }catch{}
+  if(!MVA_COMMUNITY_ISOLATED&&current()&&session===cloudSession&&!suggested?.nickname?.trim()){
+   root.textContent=lang==='en'?'Check your nickname in Settings.':lang==='fr'?'Vérifiez votre pseudo dans les paramètres.':'Bitte prüfe deinen Nickname unter Einstellungen → Kontodaten.';
+   return;
+  }
   if(!current()||!mvaCommunityLiveSigned()||cloudSession!==session)return;
-  mvaCommunityController=window.MVACommunity.mount(root,{lang,mode:'live',rpc,userId:session.userId,initialTab:startTab,initialTarget:target,initialProfile:suggested,onCounts:counts=>mvaCommunitySetBadge(counts,session)});
+  mvaCommunityController=window.MVACommunity.mount(root,{lang,mode:'live',rpc,userId:session.userId,initialTab:startTab,initialTarget:target,initialProfile:suggested,accountBound:true,onCounts:counts=>mvaCommunitySetBadge(counts,session)});
  };
  root.textContent=t.loading;init();
 }
