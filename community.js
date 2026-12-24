@@ -248,8 +248,13 @@ function mount(root,{lang='de',rpc,mode='live',userId,initialTab='inbox',initial
    if(f.id==='mva-community-search'){forumTarget=null;query=String(data.get('nickname')||'').trim();searched=true;run(()=>load('search',0));return}
    if(f.id==='mva-community-privacy'){
      const p={...((accountBound||window.MVACombined)&&mode==='live'?{}:{nickname:String(data.get('nickname')||'').trim()}),accept_requests:data.get('accept_requests')==='true',read_receipts:data.has('read_receipts')};
-     // Preserve the form data after validation errors; never change email delivery until it is implemented.
-     if(!accountBound)initialProfile=null;profile={...profile,...p};run(async()=>{profile=await call('profile_set',p);notice=t.saved});return
+     // Keep the last confirmed settings visible if a save fails.
+     run(async()=>{
+       const saved=await call('profile_set',p);
+       if(saved?.accept_requests!==p.accept_requests||saved.read_receipts!==p.read_receipts)throw Error('MVA_INVALID_SETTING');
+       if(!accountBound)initialProfile=null;
+       profile=saved;notice=t.saved;
+     });return
    }
    if(f.id==='mva-community-report'&&report){report.reason=String(data.get('reason')||'').trim();run(async()=>{await call(report.type,{[report.type==='report_user'?'user_id':'id']:report.id,reason:report.reason});report=null;notice=t.reportDone});return}
    if(f.id==='mva-community-compose'&&draft){
