@@ -66,6 +66,11 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - GitHub-CI Export und Cloud-data erfolgreich; zusätzliche Einschränkung auf gleichzeitig eingeladene Preview-Community-Konten mit beiden Speicherwegen, Read-only-Zählung genau ein passendes Pilotkonto. Zusätzlicher Negativfall und Chromium erneut grün (16 Vorbereitungs-Abbrüche insgesamt). Keine Datenbankänderung.
 - Nur drei Prüffunktionsdateien im [Preview-main-Commit a851de5](https://github.com/AdventureVapor/vaping-adventure-preview/commit/a851de5dda3059695c47ad767da41aa53f4b791e), [Pages-Build/Deploy](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/51554483098) erfolgreich, jede per HTTPS (200) bytegleich mit veröffentlichtem Git-Blob verifiziert. [Pilotlink](https://adventurevapor.github.io/vaping-adventure-preview/review/cloud-release/double-export.html?v=a851de5). Keine Anmeldung/Spielstandsprüfung durch QA. Manueller Nutzer-Pilot, Rückleseprüfung der echten Sicherungsdateien und anschließende Entscheidung noch offen.
 
+## Live-Doppel-Export-Pilot – 24.12.2026
+
+- Nutzer bestätigt zwei reale verschlüsselte lokale Sicherungen (Legacy und Gruppen) und authentifizierte Datei-Rückleseprüfung einschließlich Konto-, Paar-, Original-, Portable-Kopie- und Cloud-Baseline-Bestätigung. 3/7 Gruppen stimmen überein; entries, game, controlledVaping und settings abweichend; je zwei Medienwerte. Kein Schreibauftrag. Dateien und Passphrase verbleiben beim Nutzer, keine unabhängige QA-Einsicht. Weitere zwei Konten, fachlicher Abgleich/Betreiberentscheidung und Paket-Import/Rückweg offen.
+- Einstellungen DE/EN/FR: Anzahl der Designs aus `THEME_OPTIONS.length` statt der veralteten Zahl fünf; aktuell zehn, lokale Chromium-Regression des Textes und der zehn Auswahlmöglichkeiten erfolgreich.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.

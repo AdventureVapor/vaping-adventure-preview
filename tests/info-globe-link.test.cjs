@@ -19,6 +19,15 @@ const root=path.resolve(__dirname,".."),origin="https://adventurevapor.github.io
   assert.equal(await a.getAttribute("rel"),"noopener noreferrer");
   assert.ok(await img.evaluate(x=>x.complete&&x.naturalWidth===192));
   assert.equal(await a.evaluate(x=>x.nextElementSibling?.classList.contains("mission-trigger")),true);
+  const count=await page.evaluate(()=>THEME_OPTIONS.length);assert.equal(count,10);
+  const designCopy={de:`Wähle eines der ${count} App-Designs.`,en:`Choose one of the ${count} app themes.`,fr:`Choisissez l’un des ${count} thèmes de l’application.`};
+  await page.evaluate(()=>go("settings"));
+  for(const [lang,copy] of Object.entries(designCopy)){
+   await page.evaluate(l=>{window.MVA_LOCALES.setLanguage(l);render()},lang);
+   assert.equal(await page.locator("[data-theme-picker]").locator("..").locator(".settings-section-head p").innerText(),copy);
+  }
+  await page.locator("[data-theme-picker]").click();assert.equal(await page.locator("[data-theme-choice]").count(),count);
+  await page.evaluate(()=>{document.querySelector("#theme-picker").classList.remove("open");go("home")});
   const colors=[];
   for(const theme of themes){await page.evaluate(t=>{localStorage.setItem("mva_theme",t);applyTheme()},theme);
    const v=await a.locator(".info-globe-tile").evaluate(x=>({color:getComputedStyle(x).backgroundColor,blend:getComputedStyle(x.querySelector("img")).mixBlendMode,theme:document.body.dataset.theme}));
@@ -42,6 +51,6 @@ const root=path.resolve(__dirname,".."),origin="https://adventurevapor.github.io
   const opened=context.waitForEvent("page");await a.click();const popup=await opened;await popup.waitForURL(origin+"info.html");assert.equal(await popup.evaluate(()=>window.opener),null);assert.equal(page.url(),origin);
   await popup.close();await mission.click();await page.waitForFunction(()=>!!document.querySelector("#leitbild-title"));
   assert.ok(cloud.every(u=>/^https:\/\/gnnikcsnqhbuvfjowlmo\.supabase\.co\/functions\/v1\/mva-preview-(app|info)-counter$/.test(u)), "unexpected cloud request");
-  console.log("PASS: 10 themes, 3 languages, 9 viewport widths, icon immediately before mission, real info popup with noopener, mission navigation, only existing counter attempts blocked; no cloud data requests.");
+  console.log("PASS: 10 themes, dynamic settings count in 3 languages, 9 viewport widths, icon immediately before mission, real info popup with noopener, mission navigation, only existing counter attempts blocked; no cloud data requests.");
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
