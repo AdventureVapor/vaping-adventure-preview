@@ -19,7 +19,8 @@
 - [x] Impressum, Datenschutz, Datensicherheit und AGB im Preview-App-Hauptbereich aus denselben eigenständigen HTML-Dokumenten geladen, mit App-Design und Navigation; Footer und Direktaufrufe verknüpft. Eigenständige Info-/Rechtstextseiten bleiben erhalten. Nur freigegebene Text-/Linkelemente übernommen; Ladefehler und verspätete Antworten abgefangen.
 - [x] Entwürfe Datenschutz und Datensicherheit auf 23.12.2026, AGB auf 0.2 aktualisiert: Community-Postfach, Kontaktanfragen/Sperren, Lesestatus/Meldungen, Grenzen der Verschlüsselung, private Erfahrungsberichte und noch gesperrte Veröffentlichung. Impressum inhaltlich unverändert. Rechtsdokument-Versionen im Preview-Kontoabgleich nachgeführt.
 - [x] Node-Syntaxprüfung für app.js und app-legal.js bestanden. Preview-Repository aktualisiert; Produktion und Supabase unverändert.
-- [ ] Erneute Dokumentbestätigung bei bestehenden Testkonten prüfen und abschließende Rechts-/Datenschutzprüfung vor allgemeiner Freigabe. Keine DSGVO-Konformitätsgarantie.
+- [x] Manueller Anmeldetest mit einem bestehenden Preview-Konto (24.12.2026) bestätigt. Nach Aktualisierung der rechtlichen Dokumente erschien die Abfrage. Nach der Bestätigung wurde sie bei unveränderten Dokumentversionen nicht erneut angezeigt.
+- [ ] Abschließende Rechts-/Datenschutzprüfung vor allgemeiner Freigabe. Keine DSGVO-Konformitätsgarantie.
 
 ## Cloud-Freigabe – echter isolierter Medien-Speicher: Einrichtung (23.12.2026)
 - [x] Vorprüfung ausschließlich **MVA Migration Test** (gnnikcsnqhbuvfjowlmo): kein Storage-Bucket und keine Objekt-Policies vorhanden. Privaten Bucket `mva-private-media` über Supabase-Dashboard angelegt, anschließend via Katalog verifiziert: public=false, 4 MiB, nur application/octet-stream, 0 Objekte, RLS aktiv. Kein Eingriff in Storage-Objektmetadaten oder Produktion.
