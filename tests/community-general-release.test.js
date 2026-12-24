@@ -8,7 +8,7 @@ function fixture({general=false,invited=false,confirmed=true,mode='cloud',path='
  document:{addEventListener(){},querySelector(){return null},querySelectorAll(){return []}},
  cloudFetch:async(path,{body})=>{const action=JSON.parse(body).p_action;calls.push(action);if(action==='status')return {active,nickname:'Alpha'};if(action==='counts')return {unread:2};throw Error('unexpected action');}};
  ctx.window=ctx;vm.createContext(ctx);
- vm.runInContext(read('community-account.js').replace('const generalReady=false;','const generalReady='+general+';'),ctx);
+ vm.runInContext(read('community-account.js').replace(/const generalReady=(?:true|false);/,'const generalReady='+general+';'),ctx);
  vm.runInContext(read('community-app.js'),ctx);return {ctx,calls};
 }
 (async()=>{

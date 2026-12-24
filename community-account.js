@@ -4,7 +4,7 @@
 'use strict';
 const backendReady=true;
 // Switch only after the shared-backend candidate and rollback have been approved.
-const generalReady=false;
+const generalReady=true;
 const here=window.location;
 const invitedTest=here.origin==='https://adventurevapor.github.io'&&['/vaping-adventure-preview/invite-test/','/vaping-adventure-preview/diary-invite-test.html'].includes(here.pathname)&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
 const normalPreview=backendReady&&here.origin==='https://adventurevapor.github.io'&&
