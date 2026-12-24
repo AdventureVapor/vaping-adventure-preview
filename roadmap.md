@@ -8,7 +8,7 @@
 - [x] Bei 16 Einträgen auf dem iPhone und 15 am PC brach die App die PC-Abmeldung mit Versionskonflikt ab. Nach Neuladen waren am PC alle 16 Einträge sichtbar, auch nach regulärer Abmeldung und erneuter Anmeldung. Die lokale Eintragszahl direkt nach der Abmeldung wurde nicht separat protokolliert.
 - [x] Drei Testeinträge am PC gelöscht. Ausgangsbestand nach Neuladen auch auf dem iPhone bestätigt (13 Einträge, 23 Geräte, 6 Sorten, 1 Foto). Die Fotoanzahl allein bestätigt keine Dateiintegrität.
 - [x] Manueller Sprachtest am 24.12.2026 in der Preview bestanden. Impressum, Datenschutz, Datensicherheit und AGB wechselten auf PC (Chrome) und iPhone (Safari) erfolgreich zwischen Deutsch, Englisch und Französisch.
-- [x] Zusätzlich auf dem iPhone (Safari) den Sprachwechsel im Leitbild erfolgreich getestet.
+- [x] Leitbild am 24.12.2026 ebenfalls auf PC (Chrome) und iPhone (Safari) in Deutsch, Englisch und Französisch erfolgreich getestet. Damit sind alle 10 Kombinationen aus fünf Seiten und zwei Browsern bestätigt.
 
 ## Sprachwechsel auf Rechteseiten (23.12.2026)
 - [x] Alle vier eingebetteten Rechtstexte vollständig als EN-/FR-Arbeitsübersetzungen der deutschen Preview-Entwürfe ergänzt; Übersetzungen ausdrücklich als ungeprüft gekennzeichnet und deutsches Referenzdokument separat verlinkt.
