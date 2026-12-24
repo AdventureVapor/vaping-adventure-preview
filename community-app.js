@@ -198,6 +198,11 @@ function communityPage(v){
 
  const session=cloudSession,rpc=mvaCommunityRpc(session);
  const stillHere=()=>current()&&mvaCommunityLiveSigned()&&cloudSession===session;
+ // Keep the operator panel separate from the mailbox root so activation and refresh cannot erase it.
+ const officialHost=document.createElement('div');root.after(officialHost);
+ const official=window.MVAOfficialMailbox?.connect({session,isCurrent:()=>stillHere()&&officialHost.isConnected,request:(name,payload)=>cloudFetch('/rest/v1/rpc/'+name,{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify(payload)})});
+ if(official)official.status().then(result=>{if(result?.operator===true&&stillHere()&&officialHost.isConnected)window.MVAOfficialMailbox.mount(officialHost,{lang,api:official,current:stillHere})}).catch(()=>{});
+
  const init=async()=>{
   let suggested=null;
   if(!MVA_COMMUNITY_ISOLATED){
