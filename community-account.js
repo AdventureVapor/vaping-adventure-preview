@@ -51,16 +51,45 @@ function activation(root,lang,status,rpc,currentView,reload){
  const card=document.createElement('section');card.className='card';
  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;card.append(el);return el};
  add('h2',t[0]);add('strong',nickname);add('p',t[1]);
+ const options=add('div','');
+ options.innerHTML=window.MVACommunity.registrationChoice(lang,true);
+ const choice=options.querySelector('[name="accept_requests"]');
+ const warning={
+  de:'Postfach aktiv. Die Einstellung für Kontaktanfragen wurde nicht bestätigt. Bitte unter Nachrichten → Privatsphäre prüfen.',
+  en:'Inbox active. Contact request preferences were not confirmed. Check Messages → Privacy.',
+  fr:'Messagerie active. Le réglage des demandes de contact n’a pas été confirmé. Vérifiez Messages → Confidentialité.'
+ };
  const button=add('button',t[2]),note=add('p','');
  button.type='button';button.className='btn primary';note.setAttribute('role','status');
  button.onclick=async()=>{
   if(button.disabled||!currentView())return;
-  button.disabled=true;
+  const accept=choice.value==='true';
+  button.disabled=true;choice.disabled=true;
   try{
    const result=await rpc('activate',{nickname,confirm:true});
    if(result?.active!==true||result.nickname!==nickname)throw Error('MVA_PROFILE_REQUIRED');
-   if(currentView())await reload();
-  }catch{if(currentView()){button.disabled=false;note.textContent=t[4]}}
+  }catch{
+   if(currentView()){button.disabled=false;choice.disabled=false;note.textContent=t[4]}
+   return;
+  }
+  if(!currentView())return;
+  try{
+   const profile=await rpc('profile');
+   if(!currentView())return;
+   if(typeof profile?.read_receipts!=='boolean'||typeof profile.accept_requests!=='boolean')throw Error('MVA_PROFILE_REQUIRED');
+   if(profile.accept_requests!==accept){
+    const saved=await rpc('profile_set',{accept_requests:accept,read_receipts:profile.read_receipts});
+    if(saved?.accept_requests!==accept||saved.read_receipts!==profile.read_receipts)throw Error('MVA_INVALID_SETTING');
+   }
+  }catch{
+   if(!currentView())return;
+   note.textContent=warning[lang]||warning.de;
+   button.textContent=lang==='fr'?'Ouvrir la messagerie':lang==='en'?'Open inbox':'Postfach öffnen';
+   button.disabled=false;
+   button.onclick=()=>{if(currentView())return reload()};
+   return;
+  }
+  if(currentView())await reload();
  };
  root.replaceChildren(card);
 }
