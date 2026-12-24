@@ -141,3 +141,17 @@ Nächster Sicherheitsstopp: beide Originale getrennt geschützt verwahren. Die v
 Tests mit tatsächlichen verschlüsselten synthetischen Exportdateien v1/v2: vier gezielte abweichende Gruppen korrekt erkannt, unveränderte drei Gruppen bestätigt, Eintrags-ID/Addition, XP/Coins/Quests/Kurse und Feldzählung, falsche Passphrase, vertauschte/manipulierte Dateien, falsches Paar abgelehnt; doppelte ID als uneindeutig markiert. Chromium mit Dateiauswahl bei komplett deaktivierter Netzwerkverbindung, keine neuen Requests, private Darstellung ohne HTML-Ausführung und ohne Web-Storage-Persistenz, Reset erfolgreich. CI erweitert.
 
 **Echter Inhaltsvergleich noch ausstehend:** Die Prüfseite muss von Testkonto-1-Inhaber mit beiden früher bestätigten lokalen Dateien und der separaten Sicherungspassphrase benutzt werden. Nur die summarischen Resultate teilen, nicht die Dateien, Passphrase oder privaten Details. Andere Konten und jede Backend-/Runtime-/Produktionsfreigabe bleiben unverändert. Spätere Änderungen am Cloud-Stand erfordern neue Sicherungen/aktuellen Baseline-Abgleich.
+
+### Offline-Vergleich Testkonto 1 abgeschlossen – Entscheidung vorbereitet (24.12.2026)
+
+Nutzer meldete aus der lokalen Vergleichsseite das authentifizierte Sicherungspaar, ohne neuen Cloud-Read-back:
+
+| Gruppe | Legacy | Gruppen | Bewertung der gesicherten Momentaufnahme |
+|---|---|---|---|
+| Tagebucheinträge | 89 | 90 | 89 identisch, 1 nur Gruppen, 0 nur Legacy, keine geänderte gemeinsame ID; gemeinsame Reihenfolge gleich |
+| Spiel | XP 37, Coins 13, Quests 2, Kurse 0 | XP 40, Coins 13, Quests 2, Kurse 0 | Ein Feld geändert; drei gleich, keine ausschließlich in einem Stand vorhandenen Felder |
+| Kontrolliertes Vapen | Gruppe fehlt | leeres Gruppenobjekt | keine vorhandenen Inhalte zum Übernehmen, Unterschied in der Struktur |
+| Einstellungen | Gruppe fehlt | ein ausschließlich gruppierter Top-Level-Feldwert | keine ausschließlich im Legacy vorhandenen Einstellungen; Inhalt des Felds privat zu prüfen |
+| Geräte, Sorten, Fotos | — | — | drei Gruppen exakt gleich; beide Stände je zwei Medienwerte insgesamt |
+
+Das ist ein starker Hinweis auf einen fortgeschriebenen Gruppenstand, nicht auf verloren gegangene Legacy-Einträge: 89/89 gemeinsam vorhandene Einträge sind unverändert, der gemeinsame Spielfortschritt ist erhalten und XP höher. Die private fachliche Prüfung des zusätzlichen Eintrags, des Fortschritts und des vorhandenen Einstellungsfeldes durch den Betreiber steht aus. Keine automatische Auswahl, kein Konflikt-Merge, kein Datenbank-Schreibauftrag. Beide Originalpakete unverändert behalten und vor einer späteren autorisierten Umstellung sicherstellen, dass die aktuelle Cloud-Baseline noch exakt übereinstimmt; bei Änderungen neuer Doppel-Export. Der Abgleich betrifft eines von drei betroffenen Konten, es bleibt bei der bisherigen Pilot-Berechtigung. Keine Sicherungsdateien/Passphrase oder private Werte an QA übertragen. Paket-Wiederherstellung separat abnehmen.

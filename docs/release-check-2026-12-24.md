@@ -77,6 +77,10 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - Modul-Test mit echtem verschlüsseltem Exportformat (v1/v2), vier gezielt unterschiedliche und drei gleiche Gruppen, falscher Passphrase, vertauschten/manipulierten Dateien, falschem Paar und doppelter ID bestanden; Chromium bei deaktiviertem Netzwerk mit tatsächlicher Dateiauswahl, rein textueller Darstellung/Reset und null weiteren Requests erfolgreich. CI erweitert.
 - Tatsächlicher fachlicher Vergleich der vier abweichenden Gruppen von Testkonto 1 steht bis zur lokalen Nutzerausführung offen; QA besitzt weder Dateien noch Passphrase. Keine Konto-/Produktionsänderung.
 
+## Ergebnis Offline-Vergleich Testkonto 1 – 24.12.2026
+
+Nutzerbestätigter Vergleich des verifizierten Doppelsicherungs-Dateipaars: 3/7 Gruppen gleich. Tagebuch 89/90, 89 gemeinsame Einträge identisch, ein Eintrag nur in Gruppen, null Legacy-exklusive/geänderte gemeinsame Einträge, gleiche Reihenfolge. XP 37/40, Coins 13/13, Quests 2/2, Kurse 0/0, ein Spielfeld abweichend/drei gleich. Kontrolliertes Vapen Legacy fehlt, Gruppen leer; Settings Legacy fehlt, ein Gruppenfeld. Medienwerte 2/2. Der Gruppenstand ist somit der bevorzugte **Kandidat**, bis der Betreiber den zusätzlichen Eintrag/XP und das Einstellungsfeld lokal bestätigt. Keine Inhalte, Passphrasen oder Sicherungsdateien durch QA geöffnet; keine Prüfung des aktuell gespeicherten Zustands durch die Offline-Seite. Keine Schreibfreigabe; zwei weitere Konten, frische Baseline vor Übergang und Wiederherstellung des neuen Paketformats offen.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.
