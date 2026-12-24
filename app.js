@@ -1192,11 +1192,17 @@ function handlePasswordRecovery(){
 
 function emptyDb(){return {entries:[],devices:defaults.map(x=>({...x})),strains:[],photos:[],game:{xp:0,coins:0,quests:[],courses:{}}}}
 async function flushCloudSave(){
- if(storageMode!=='cloud'||!cloudSession||!cloudKey)return true;
+ if(storageMode!=='cloud')return true;
+ const session=cloudSession,key=cloudKey;
  clearTimeout(cloudTimer);
  cloudTimer=null;
  try{
+  if(!session||!key)throw Error('Cloud-Sitzung unvollständig. Bitte zuerst ein JSON-Backup sichern.');
+  const before=JSON.stringify(db);
   await cloudWrite();
+  if(storageMode!=='cloud'||session!==cloudSession||key!==cloudKey)return false;
+  // A debounced edit may still be waiting for its revision number.
+  if(before!==JSON.stringify(db))throw Error('Daten während der Speicherung geändert. Bitte erneut versuchen.');
   if(cloudSavedRevision<cloudSaveRevision)throw Error('Die letzte Änderung wurde noch nicht bestätigt.');
   setCloudStatus('Cloud gespeichert');
   return true;
