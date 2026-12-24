@@ -1,6 +1,7 @@
 # Vaping Adventure – Roadmap
 
 ## Releaseprüfung Alpha 1.4.1 (24.12.2026)
+- [x] Fünf weitere [Offline-Medientests](tests/media-recovery.test.cjs) bestanden, insgesamt 29/29. Geprüft wurden Wiederverwendung, gleich große Ersatzdatei, Lesefehler, Bereinigung bei unterbrochener Verifikation und ein synthetischer 3-MiB-Datensatz. Der echte Storage-Test bleibt offen.
 - [x] Preview-Abmeldung stoppt bei fehlender Sitzung, fehlendem Schlüssel und Änderungen während der letzten Speicherung. Fünf Offline-Tests einschließlich Wiederholung bestanden.
 - [x] Zwölf Struktur- und Versionsprüfungen der Rechtstexte sowie sieben [Speichersimulationen](tests/storage-simulation.test.cjs) bestanden. Konto B muss im [Medientest](review/cloud-release/storage-live-test.cjs) eigene Daten schreiben und wieder lesen können. Unklare Löschbestätigungen führen zum Fehler.
 - [ ] Echter Storage-Lauf mit zwei autorisierten Testanmeldungen und anschließender unabhängiger Kontrolle auf null Testobjekte. Zugangsdaten und direkter API-Zugang fehlen in der Testumgebung. Keine Produktionsfreigabe.
