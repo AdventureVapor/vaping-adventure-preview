@@ -61,11 +61,11 @@ const { chromium } = require('playwright');
   assert.equal(await page.locator('#cv9-step script').count(),0);
   // Print captures current form data as text and removes its transient report afterward.
   await page.evaluate(()=>{window.print=()=>{};});
-  await page.locator('#cv9-print').click();
-  assert.equal(await page.locator('#mva-cv9-print-report script').count(),0);
-  assert.equal(await page.locator('#mva-cv9-print-report .cv9-print-value').first().textContent(),sensitiveTest);
+  await page.locator('#cv-step-print').click();
+  assert.equal(await page.locator('#mva-step-print script').count(),0);
+  assert.equal(await page.locator('#mva-step-print .answer').first().textContent(),sensitiveTest);
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
-  assert.equal(await page.locator('#mva-cv9-print-report').count(),0);
+  assert.equal(await page.locator('#mva-step-print').count(),0);
   // Language changes keep the same language-independent saved keys and all content.
   for(const [language,heading] of [['en','Checklist: everyday stressors'],['fr','Liste de contrôle : sources de stress au quotidien']]){
    await page.evaluate(lang=>{window.MVA_LOCALES.setLanguage(lang);render();},language);
