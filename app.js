@@ -2586,6 +2586,74 @@ function cvPlanDate(date,lang){
  return new Intl.DateTimeFormat(lang==='en'?'en-GB':lang==='fr'?'fr-FR':'de-DE',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'}).format(date);
 }
 
+function printControlledStep(view,lang,title){
+ const report=document.createElement('section');
+ report.id='mva-step-print';
+ report.lang=lang;
+ report.setAttribute('data-user-content','');
+ const brand=document.createElement('strong'),heading=document.createElement('h1');
+ brand.textContent='My Vaping Adventure';
+ heading.textContent=title;
+ report.append(brand,heading);
+ const fields='input,textarea,select';
+ for(const card of view.querySelectorAll('.cv-step-card')){
+  if(card.parentElement.closest('.cv-step-card'))continue;
+  const copy=card.cloneNode(true),targets=copy.querySelectorAll(fields);
+  card.querySelectorAll(fields).forEach((field,i)=>{
+   const mark=['checkbox','radio'].includes(field.type);
+   const answer=document.createElement('span');
+   answer.className=mark?'mark':'answer';
+   answer.textContent=mark?(field.checked?'[x] ':'[ ] '):field.tagName==='SELECT'?field.selectedOptions[0]?.textContent||'':field.value;
+   targets[i].replaceWith(answer);
+  });
+  copy.querySelectorAll('button,[hidden],[style], [id]').forEach(el=>{
+   if(el.tagName==='BUTTON'||el.hidden||el.style.display==='none')el.remove();
+   else {el.removeAttribute('style');el.removeAttribute('id')}
+  });
+  copy.removeAttribute('id');
+  copy.querySelectorAll('[class]').forEach(el=>{
+   if(!el.matches('.mark,.answer,.cv9-scale,.cv12-options,.cv12-endpoints,.cv-leisure-grid'))el.removeAttribute('class');
+  });
+  copy.removeAttribute('class');
+  report.append(copy);
+ }
+ if(!report.querySelector('section')){
+  const notes=document.createElement('h2');
+  notes.textContent=lang==='de'?'Meine Notizen':lang==='fr'?'Mes notes':'My notes';
+  report.append(notes);
+  for(let i=0;i<16;i++){const line=document.createElement('div');line.className='answer';report.append(line)}
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+ #mva-step-print{display:none}
+ @media print{
+  @page{margin:15mm}
+  html,body{display:block!important;height:auto!important;overflow:visible!important;background:white!important}
+  body>*:not(#mva-step-print){display:none!important}
+  #mva-step-print{display:block!important;font:11pt/1.4 Arial,sans-serif;overflow-wrap:anywhere}
+  #mva-step-print,#mva-step-print *{color:#111!important;background:transparent!important;box-shadow:none!important;max-width:100%;min-width:0}
+  #mva-step-print h1{font-size:18pt;border-bottom:2px solid #444;padding-bottom:8pt}
+  #mva-step-print :is(h1,h2,h3,legend){break-after:avoid}
+  #mva-step-print label{display:block;margin:4pt 0}
+  #mva-step-print .answer{display:block;white-space:pre-wrap;min-height:1.9em;border-bottom:1px solid #aaa;padding:3pt 0}
+  #mva-step-print .mark{white-space:pre;font:bold 10pt monospace}
+  #mva-step-print table{display:table!important;width:100%;table-layout:fixed;border-collapse:collapse;font-size:9pt}
+  #mva-step-print tr{display:table-row!important;break-inside:avoid}
+  #mva-step-print :is(td,th){display:table-cell!important;border:1px solid #aaa;padding:3pt;white-space:normal}
+  #mva-step-print :is(td,th) .answer{border:none}
+  #mva-step-print :is(.cv12-options,.cv12-endpoints){display:flex;flex-wrap:wrap;justify-content:space-between;gap:4pt}
+  #mva-step-print .cv12-options label{white-space:nowrap;display:inline}
+  #mva-step-print .cv9-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4pt;font-size:9pt}
+  #mva-step-print .cv-leisure-grid{display:grid;grid-template-columns:repeat(2,1fr)}
+  #mva-step-print fieldset{break-inside:avoid}
+ }`;
+ report.append(style);
+ document.getElementById(report.id)?.remove();
+ document.body.append(report);
+ const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
+ window.addEventListener('afterprint',cleanup);
+ try{window.print()}catch{cleanup();toast(lang==='en'?'Printing unavailable':lang==='fr'?'Impression indisponible':'Drucken nicht verfügbar')}
+}
 function controlledVapingStep(v,n){
  const lang=window.MVA_LOCALES?.getLanguage?.()||'de';
  const titles={
@@ -2697,7 +2765,7 @@ function controlledVapingStep(v,n){
   const copy=copies[lang]||copies.de;
   const saved=db.controlledVaping?.step6Risks||{};
   const field=(key,label,rows)=>'<label class="cv5-field"><span>'+esc(label)+'</span><textarea class="field" rows="'+rows+'" maxlength="10000" data-cv6-field="'+key+'">'+esc(saved[key]||'')+'</textarea></label>';
-  balance='<section class="card cv-step-card cv-step6-risks"><h2>'+esc(copy.title)+'</h2><p>'+esc(copy.intro)+'</p>'+copy.items.map((group,g)=>'<section class="cv-reflection-block"><h3>'+esc(copy.heads[g])+'</h3><div class="cv5-list">'+group.map((item,i)=>{const key=g+'-'+i;return '<article class="cv5-item"><label class="cv5-option"><input type="checkbox" data-cv6-check="'+key+'" '+((Array.isArray(saved.selected)?saved.selected:[]).includes(key)?'checked':'')+'><span>'+esc(item)+'</span></label>'+(i===group.length-1?field('other'+g,item,3):'')+'</article>'}).join('')+'</div></section>').join('')+'<section class="cv-reflection-block"><h2>'+esc(copy.main)+'</h2><p>'+esc(copy.guide)+'</p>'+[1,2,3].map(i=>'<article class="cv5-item">'+field('risk'+i,copy.risk+i+':',2)+field('action'+i,copy.action,7)+'</article>').join('')+'</section><div class="row mobile-stack" style="justify-content:flex-end;gap:8px"><button type="button" class="btn soft" id="cv6-print">'+esc(copy.print)+'</button><button type="button" class="btn primary" id="cv6-save">'+esc(fourLang.save)+'</button></div><p class="muted">'+esc(fourLang.hint)+'</p></section>';
+  balance='<section class="card cv-step-card cv-step6-risks"><h2>'+esc(copy.title)+'</h2><p>'+esc(copy.intro)+'</p>'+copy.items.map((group,g)=>'<section class="cv-reflection-block"><h3>'+esc(copy.heads[g])+'</h3><div class="cv5-list">'+group.map((item,i)=>{const key=g+'-'+i;return '<article class="cv5-item"><label class="cv5-option"><input type="checkbox" data-cv6-check="'+key+'" '+((Array.isArray(saved.selected)?saved.selected:[]).includes(key)?'checked':'')+'><span>'+esc(item)+'</span></label>'+(i===group.length-1?field('other'+g,item,3):'')+'</article>'}).join('')+'</div></section>').join('')+'<section class="cv-reflection-block"><h2>'+esc(copy.main)+'</h2><p>'+esc(copy.guide)+'</p>'+[1,2,3].map(i=>'<article class="cv5-item">'+field('risk'+i,copy.risk+i+':',2)+field('action'+i,copy.action,7)+'</article>').join('')+'</section><div class="row mobile-stack" style="justify-content:flex-end;gap:8px"><button type="button" class="btn primary" id="cv6-save">'+esc(fourLang.save)+'</button></div><p class="muted">'+esc(fourLang.hint)+'</p></section>';
  }
  if(n===7){
   const copies={"de":["Ein Ausrutscher ist für mich:","Wenn ich mein Konsumtagebuch mehrere Tage nicht ausfülle.","Anzahl der Tage","Wenn ich mehrere Tage deutlich mehr vape, als ich wollte.","Deutlich mehr heißt für mich:","Wenn ich an Tagen gevaped habe, an denen ich gar nicht vapen wollte.","Wenn ich …","Hinweise zum Umgang mit Ausrutschern","Ein Ausrutscher ist nichts Ungewöhnliches. Veränderungen verlaufen nicht immer geradlinig. Es ist hilfreich, sich dies einzugestehen.","Ein Ausrutscher ist häufig ärgerlich, macht aber nicht alles zunichte, was Sie sich bisher erarbeitet haben. Machen Sie deshalb kein Drama daraus.","Nehmen Sie Abweichungen von Ihren selbst gesetzten Konsumobergrenzen ernst. Ein Ausrutscher könnte bedeuten, dass Sie sich wieder in Richtung Ihrer alten Konsumgewohnheiten bewegen.","Fragen Sie sich, was zu einem Ausrutscher führen könnte: unrealistische Ziele, belastende Lebensumstände oder nachlassende Aufmerksamkeit für den eigenen Konsum.","Welche Gründe würden bei Ihnen vermutlich eine Rolle spielen?","Überlegen Sie, was Ihnen nach einem Ausrutscher helfen könnte, etwa eine bewusste Pause oder die Rückkehr zum Konsumplan.","Meine persönliche Strategie","Mit einer Person Ihres Vertrauens über den Ausrutscher zu sprechen, kann eine große Hilfe sein.","Mit wem könnte ich sprechen?","Auch wenn Sie Ihre Ziele längere Zeit nicht einhalten: Werfen Sie nicht die Flinte ins Korn. Seien Sie geduldig mit sich. Ein neuer Anlauf ist immer möglich und lohnenswert.","Ein Ausrutscher muss keine Katastrophe sein, wenn man weiß, wie man damit umgehen kann.","Ein Ausrutscher ist kein Grund, sich dafür niederzumachen.","Erste Hilfe bei Ausrutschern","Im Falle eines Ausrutschers werde ich so rasch wie möglich Folgendes tun:","Falls möglich, verlasse ich die Umgebung, in der ich zu viel gevaped habe.","Ich tue etwas, was mir guttut. Ich werde …","Ich werde mit einer Person meines Vertrauens so bald wie möglich über den Ausrutscher sprechen.","Für mich ist außerdem hilfreich:","Es ist noch kein Meister vom Himmel gefallen.","Auch bei der Veränderung des eigenen Vaping-Konsums kommt der Erfolg nicht über Nacht.","Gelesen und verstanden","Drucken / als PDF speichern","Ärztlich verordnete Therapien nicht eigenmächtig ändern."],"en":["A lapse means to me:","Not completing my consumption diary for several days.","Number of days","Vaping substantially more than intended for several days.","Substantially more means:","Vaping on days when I intended not to vape.","When I …","Handling lapses","Lapses are not unusual. Change is rarely linear. It helps to acknowledge this.","A lapse can be frustrating, but it does not erase your progress. Try not to catastrophise.","Take deviations from your own limits seriously. They may signal a return to old habits.","Consider possible causes: unrealistic goals, stressful circumstances or paying less attention to consumption.","What reasons might contribute to a lapse for you?","Consider what could help after a lapse, such as a deliberate break or returning to your plan.","My personal strategy","Talking to someone you trust can be very helpful.","Who could I talk to?","Even if you miss your goals for a longer period, do not give up. Be patient with yourself. Starting again is always worthwhile.","A lapse need not be a catastrophe if you know how to handle it.","A lapse is no reason to put yourself down.","First aid for lapses","If I have a lapse, I will do the following as soon as possible:","If possible, I will leave the environment where I vaped too much.","I will do something that helps me. I will …","I will talk to someone I trust as soon as possible.","Other things that help me:","Nobody becomes a master overnight.","Changing vaping habits takes time.","Read and understood","Print / save as PDF","Do not change prescribed treatment without medical advice."],"fr":["Pour moi, un écart signifie :","Ne pas remplir mon journal de consommation pendant plusieurs jours.","Nombre de jours","Vapoter nettement plus que prévu pendant plusieurs jours.","Nettement plus signifie pour moi :","Vapoter les jours où je ne voulais pas vapoter.","Lorsque je …","Gérer les écarts","Un écart n’est pas inhabituel. Le changement est rarement linéaire. Il est utile de le reconnaître.","Un écart peut être frustrant, mais il n’annule pas vos progrès. Ne dramatisez pas.","Prenez au sérieux les dépassements de vos limites. Ils peuvent signaler un retour aux anciennes habitudes.","Identifiez les causes possibles : objectifs irréalistes, circonstances difficiles ou baisse de vigilance.","Quelles raisons pourraient contribuer à un écart chez vous ?","Réfléchissez à ce qui pourrait vous aider après un écart, comme une pause réfléchie ou un retour à votre plan.","Ma stratégie personnelle","Parler à une personne de confiance peut beaucoup aider.","À qui pourrais-je parler ?","Même si vous ne respectez pas vos objectifs pendant quelque temps, ne renoncez pas. Soyez patient avec vous-même. Recommencer est toujours possible et utile.","Un écart ne doit pas devenir une catastrophe si l’on sait comment le gérer.","Un écart ne justifie pas de se dévaloriser.","Premiers secours en cas d’écart","En cas d’écart, je ferai ceci dès que possible :","Si possible, je quitterai l’environnement où j’ai trop vapoté.","Je ferai quelque chose qui me fait du bien. Je vais …","Je parlerai dès que possible à une personne de confiance.","Ce qui m’aide aussi :","On ne devient pas expert du jour au lendemain.","Changer ses habitudes de vapotage prend du temps.","Lu et compris","Imprimer / enregistrer en PDF","Ne modifiez pas un traitement prescrit sans avis médical."]};
@@ -2708,7 +2776,7 @@ function controlledVapingStep(v,n){
   const check=(key,label)=>'<label class="cv5-option"><input type="checkbox" data-cv7-check="'+key+'" '+((Array.isArray(saved.selected)?saved.selected:[]).includes(key)?'checked':'')+'><span>'+esc(label)+'</span></label>';
   const item=html=>'<article class="cv5-item">'+html+'</article>';
   const p=i=>'<p>'+esc(c[i])+'</p>';
-  balance='<section class="card cv-step-card cv-step7-lapses"><h2>'+esc(c[0])+'</h2>'+item(check('diary',c[1])+days('diaryDays'))+item(check('excess',c[3])+days('excessDays')+field('excessDefinition',c[4],2))+item(check('freeDay',c[5]))+item(check('other',c[6])+field('other',c[6],2))+'<section class="cv-reflection-block"><h2>'+esc(c[7])+'</h2>'+[8,9,10].map((i,j)=>item('<p>'+(j+1)+'. '+esc(c[i])+'</p>'+check('read'+j,c[28]))).join('')+item('<p>4. '+esc(c[11])+'</p>'+field('reasons',c[12],7))+item('<p>5. '+esc(c[13])+'</p>'+check('strategy',c[14])+field('strategy',c[14],7))+item('<p>6. '+esc(c[15])+'</p>'+check('support',c[16])+field('support',c[16],7))+item('<p>7. '+esc(c[17])+'</p>')+'<strong>'+esc(c[18])+'</strong>'+p(19)+'</section><section class="cv-reflection-block"><h2>'+esc(c[20])+'</h2>'+p(21)+'<p>1. '+esc(c[22])+'</p>'+field('action', '2. '+c[23],4)+'<p>3. '+esc(c[24])+'</p>'+field('additional','4. '+c[25],4)+p(26)+p(27)+'<p class="muted">'+esc(c[30])+'</p></section><div class="row mobile-stack" style="justify-content:flex-end;gap:8px"><button type="button" class="btn soft" id="cv7-print">'+esc(c[29])+'</button><button type="button" class="btn primary" id="cv7-save">'+esc(fourLang.save)+'</button></div><p class="muted">'+esc(fourLang.hint)+'</p></section>';
+  balance='<section class="card cv-step-card cv-step7-lapses"><h2>'+esc(c[0])+'</h2>'+item(check('diary',c[1])+days('diaryDays'))+item(check('excess',c[3])+days('excessDays')+field('excessDefinition',c[4],2))+item(check('freeDay',c[5]))+item(check('other',c[6])+field('other',c[6],2))+'<section class="cv-reflection-block"><h2>'+esc(c[7])+'</h2>'+[8,9,10].map((i,j)=>item('<p>'+(j+1)+'. '+esc(c[i])+'</p>'+check('read'+j,c[28]))).join('')+item('<p>4. '+esc(c[11])+'</p>'+field('reasons',c[12],7))+item('<p>5. '+esc(c[13])+'</p>'+check('strategy',c[14])+field('strategy',c[14],7))+item('<p>6. '+esc(c[15])+'</p>'+check('support',c[16])+field('support',c[16],7))+item('<p>7. '+esc(c[17])+'</p>')+'<strong>'+esc(c[18])+'</strong>'+p(19)+'</section><section class="cv-reflection-block"><h2>'+esc(c[20])+'</h2>'+p(21)+'<p>1. '+esc(c[22])+'</p>'+field('action', '2. '+c[23],4)+'<p>3. '+esc(c[24])+'</p>'+field('additional','4. '+c[25],4)+p(26)+p(27)+'<p class="muted">'+esc(c[30])+'</p></section><div class="row mobile-stack" style="justify-content:flex-end;gap:8px"><button type="button" class="btn primary" id="cv7-save">'+esc(fourLang.save)+'</button></div><p class="muted">'+esc(fourLang.hint)+'</p></section>';
  }
  if(n===8){
   const leisureTitle=lang==='en'?'Possible leisure activities':lang==='fr'?'Activités de loisirs possibles':'Mögliche Freizeitaktivitäten';
@@ -2812,8 +2880,11 @@ function controlledVapingStep(v,n){
   const field11=(key,label,rows)=>'<label class="cv-reflection-field" style="display:block;margin:16px 0"><strong>'+esc(label)+'</strong><textarea class="field" style="width:100%;box-sizing:border-box" rows="'+rows+'" maxlength="10000" data-cv11-field="'+key+'">'+esc(saved11[key]||'')+'</textarea></label>';
   balance='<section class="card cv-step-card cv-step11-social">'+"<h2>Soziale Gefährdungssituationen</h2><p>Manchmal werden Ihnen von anderen Menschen Vapes angeboten und Sie meinen, ebenfalls vapen zu müssen, etwa um nicht als Außenseiter dazustehen. In anderen Situationen verleitet Sie bereits der Anblick anderer Menschen beim Vapen dazu. Dann fällt es oft schwer, die eigenen Grenzen zu wahren. Für das Zusammensein mit anderen Vapern gilt es deshalb einige Dinge zu beachten.</p><ol><li><p>Überlegen Sie, ob Sie Orte aufsuchen oder sich mit Menschen umgeben wollen, bei denen es Ihnen schwerfällt, Ihren Konsumplan einzuhalten (also nichts oder nur wenig zu konsumieren). Im Zweifelsfall halten Sie Abstand von dieser Szene – zumindest an Tagen, an denen Sie es sich nicht zutrauen, dem Vapen zu widerstehen.</p><p><strong>Das Motto lautet: Szenekontakte nur nach guter Vorüberlegung!</strong></p></li><li><p>Gerade zu Beginn Ihrer Konsumänderung kann es vorkommen, dass Ihnen jemand Vapes anbietet. Halten Sie einen ablehnenden Satz bereit, beispielsweise „Nein, ich brauche nichts“ oder „Nein, ich vape nicht mehr“.</p><p><strong>Sie dürfen Nein sagen – zu anderen und zu sich selbst.</strong></p></li><li><p>Bitten Sie Ihnen nahestehende Menschen, Sie zu unterstützen, wenn sie bemerken, dass jemand Sie zum Vapen verleiten möchte.</p></li></ol>"+field11('situations','Notieren Sie soziale Situationen, in denen Sie Gefahr laufen, (zu viel) zu vapen. Welchen Plan haben Sie, um mit diesen Situationen umzugehen?',9)+"<h2>Varianten des Nein-Sagens</h2><p>Zuvor lautete die Empfehlung, klar Nein zu sagen, wenn Ihnen jemand Vapes anbietet, Sie aber keine kaufen oder konsumieren wollen. Es gibt mindestens drei Möglichkeiten, ein Nein zum Ausdruck zu bringen.</p><h3>1. Nein mit Hinweis auf den eigenen Änderungsentschluss</h3><ul><li>„Nein, ich habe mich entschlossen, nichts mehr (oder nur noch ab und zu) zu vapen.“</li><li>„Nein, ich mache einen Kurs mit und habe einen Schnitt gemacht.“</li></ul><p>Es ist empfehlenswert, enge Vertraute (Partner, Freunde oder Verwandte) über Ihren Entschluss zur Konsumreduktion oder Abstinenz zu informieren und ihn zu erklären. So ersparen Sie sich, immer wieder neue Ausreden erfinden zu müssen. Nahestehende Menschen können Ihren Entschluss respektieren, nachfragen und Sie unterstützen.</p><h3>2. Nein ohne Begründung</h3><ul><li>„Nein!“</li><li>„Nein, ich vape nicht.“</li><li>„Nein, ich vape heute nichts.“</li></ul><p>Oft reicht ein klares, unmissverständliches Nein ohne Begründung.</p><h3>3. Nein mit Ausrede</h3><ul><li>„Nein, ich habe heute schon genug gevapt.“</li><li>„Nein, ich muss gleich weg und noch etwas erledigen.“</li></ul><p>Ausreden können auf lange Sicht problematisch sein, da Sie bei Menschen, die Sie häufig treffen, immer wieder unter Rechtfertigungsdruck geraten können.</p><p>Die folgende Tabelle verdeutlicht, wann die verschiedenen Varianten sinnvoll sein können und welche Vor- und Nachteile damit einhergehen.</p><p role=\"status\" style=\"color:#d32f2f;background:#fff2f0;border:1px solid #d32f2f;border-radius:8px;padding:14px;text-align:center\"><strong>Tabelle folgt noch</strong></p><h2>Fünf Schritte, Ihren Vorsätzen treu zu bleiben</h2><p>Wenn Sie sich vorgenommen haben, bestimmte Substanzen nicht oder nicht mehr zu vapen, und zum Vapen aufgefordert werden, können Ihnen folgende Schritte helfen:</p><ol><li>Sprechen Sie ein klares Nein aus, in einer der drei zuvor genannten Varianten.</li><li>Bitten Sie gegebenenfalls um etwas anderes, beispielsweise in einer Kneipe: „Für mich eine Cola.“</li><li>Fragen Sie bei hartnäckigen Aufforderungen die andere Person, warum es ihr so wichtig ist, dass Sie mitvapen.</li><li>Machen Sie gegebenenfalls deutlich, dass Sie gehen werden, wenn die Person Sie weiterhin zum Mitvapen bewegen will.</li><li>Verlassen Sie die Situation, wenn weitere Aufforderungen zum Vapen erfolgen.</li></ol><p>Treten Sie bei allen Schritten sicher auf. Sprechen Sie mit klarer, gut hörbarer Stimme und schauen Sie Ihren Gesprächspartner an, sofern Sie sich dabei sicher fühlen.</p><p>Natürlich müssen Sie nicht alle fünf Schritte anwenden. Wenn bereits der erste Schritt Erfolg hat, können Sie es dabei belassen. Nur wenn die andere Person Sie weiter zum Mitvapen animiert, gehen Sie bei Bedarf zum nächsten Schritt über.</p><h2>Leitsätze zum Nein-Sagen</h2>"+'<p><strong>„Ich habe das Recht, meinen Vape-Konsum selbst zu bestimmen.“</strong></p>'+field11('selfDetermination','Mein Satz:',3)+'<p><strong>„Ich darf Nein sagen, wann immer ich möchte.“</strong></p>'+field11('sayNo','Mein Satz:',3)+'<div class="row" style="justify-content:flex-end"><button type="button" class="btn primary" id="cv11-save">Speichern</button></div></section>';
  }
- v.innerHTML=header(sectionTitle,stepPrefix+t,programTitle,'')+reflectionSection+table+balance+
+ const printLabel=lang==='en'?'PDF / Print':lang==='fr'?'PDF / Imprimer':'PDF / Drucken';
+ const printButton='<button type="button" class="btn soft" id="cv-step-print">'+printLabel+'</button>';
+ v.innerHTML=header(sectionTitle,stepPrefix+t,programTitle,printButton)+reflectionSection+table+balance+
  '<div class="row mobile-stack" style="max-width:900px;margin:24px auto;justify-content:space-between;gap:10px"><button class="btn soft" data-page="controlledVaping">'+nav.back+'</button><div class="row" style="gap:8px">'+(n>1?'<button class="btn" data-page="cvStep'+(n-1)+'">'+nav.prev+'</button>':'')+(n<12?'<button class="btn primary" data-page="cvStep'+(n+1)+'">'+nav.next+'</button>':'')+'</div></div>';
+ v.querySelector('#cv-step-print').addEventListener('click',()=>printControlledStep(v,lang,sectionTitle+' – '+stepPrefix+t));
 
  if(n===2){
   v.querySelector('#cv2-reflection-save')?.addEventListener('click',()=>{
@@ -2895,21 +2966,6 @@ function controlledVapingStep(v,n){
    db.controlledVaping.step6Risks=current;
    put();toast(fourLang.saved);
   });
-  v.querySelector('#cv6-print')?.addEventListener('click',()=>{
-   const source=v.querySelector('.cv-step6-risks'), report=document.createElement('section');
-   report.id='mva-cv6-print-report';report.lang=lang;
-   const title=document.createElement('h1');title.textContent='My Vaping Adventure – '+t;report.appendChild(title);
-   const clone=source.cloneNode(true);
-   clone.querySelectorAll('button').forEach(b=>b.remove());
-   source.querySelectorAll('textarea').forEach((field,i)=>{const replacement=document.createElement('div');replacement.style.cssText='white-space:pre-wrap;min-height:2em;border-bottom:1px solid #bbb;padding:4px';replacement.textContent=field.value;clone.querySelectorAll('textarea')[0]?.replaceWith(replacement)});
-   source.querySelectorAll('input[type="checkbox"]').forEach((box,i)=>{const mark=document.createElement('span');mark.textContent=box.checked?'☑ ':'☐ ';clone.querySelector('input[type="checkbox"]')?.replaceWith(mark)});
-   report.appendChild(clone);
-   const style=document.createElement('style');style.textContent='#mva-cv6-print-report{display:none}@media print{@page{margin:15mm}body>*:not(#mva-cv6-print-report){display:none!important}html,body{height:auto!important;overflow:visible!important;background:white!important;color:black!important}#mva-cv6-print-report{display:block!important;font:11pt/1.4 Arial,sans-serif;color:black!important;background:white!important;overflow-wrap:anywhere}#mva-cv6-print-report *{color:black!important;background:transparent!important;box-shadow:none!important}#mva-cv6-print-report .cv5-item{display:block;break-inside:avoid;margin:4pt 0}#mva-cv6-print-report label{display:block}#mva-cv6-print-report .card{border:none!important;padding:0!important}}';
-   report.appendChild(style);document.getElementById(report.id)?.remove();document.body.appendChild(report);
-   const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
-   window.addEventListener('afterprint',cleanup);
-   try{window.print()}catch(e){cleanup();toast(lang==='en'?'Printing unavailable':lang==='fr'?'Impression indisponible':'Drucken nicht verfügbar')}
-  });
  }
  if(n===7){
   v.querySelector('#cv7-save')?.addEventListener('click',()=>{
@@ -2918,21 +2974,6 @@ function controlledVapingStep(v,n){
    v.querySelectorAll('[data-cv7-field]').forEach(field=>{current[field.dataset.cv7Field]=field.value});
    db.controlledVaping.step7Lapses=current;
    put();toast(fourLang.saved);
-  });
-  v.querySelector('#cv7-print')?.addEventListener('click',()=>{
-   const source=v.querySelector('.cv-step7-lapses'), report=document.createElement('section');
-   report.id='mva-cv7-print-report';report.lang=lang;
-   const title=document.createElement('h1');title.textContent='My Vaping Adventure – '+t;report.appendChild(title);
-   const clone=source.cloneNode(true);
-   clone.querySelectorAll('button').forEach(b=>b.remove());
-   source.querySelectorAll('[data-cv7-field]').forEach((field,i)=>{const replacement=document.createElement('div');replacement.style.cssText='white-space:pre-wrap;min-height:2em;border-bottom:1px solid #bbb;padding:4px';replacement.textContent=field.value;clone.querySelectorAll('[data-cv7-field]')[0]?.replaceWith(replacement)});
-   source.querySelectorAll('input[type="checkbox"]').forEach((box,i)=>{const mark=document.createElement('span');mark.textContent=box.checked?'☑ ':'☐ ';clone.querySelector('input[type="checkbox"]')?.replaceWith(mark)});
-   report.appendChild(clone);
-   const style=document.createElement('style');style.textContent='#mva-cv7-print-report{display:none}@media print{@page{margin:15mm}body>*:not(#mva-cv7-print-report){display:none!important}html,body{height:auto!important;overflow:visible!important;background:white!important;color:black!important}#mva-cv7-print-report{display:block!important;font:11pt/1.4 Arial,sans-serif;color:black!important;background:white!important;overflow-wrap:anywhere}#mva-cv7-print-report *{color:black!important;background:transparent!important;box-shadow:none!important}#mva-cv7-print-report .cv5-item{display:block;break-inside:avoid;margin:4pt 0}#mva-cv7-print-report label{display:block}#mva-cv7-print-report .card{border:none!important;padding:0!important}}';
-   report.appendChild(style);document.getElementById(report.id)?.remove();document.body.appendChild(report);
-   const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
-   window.addEventListener('afterprint',cleanup);
-   try{window.print()}catch(e){cleanup();toast(lang==='en'?'Printing unavailable':lang==='fr'?'Impression indisponible':'Drucken nicht verfügbar')}
   });
  }
  if(n===8){
@@ -2965,6 +3006,8 @@ function controlledVapingStep(v,n){
    db.controlledVaping.step9Stressors={...(db.controlledVaping.step9Stressors||{}),...answers};
    put();
   },notify:toast});
+  // The standalone worksheet has its own action. In the app use the shared header.
+  v.querySelector('#cv9-print')?.remove();
  }
  if(n===12){
   window.MVAControlledVapingStep12.bind(v,{lang,keys:categoryOrder().filter(isCategoryEnabled),previous:db.controlledVaping?.step12Achievements,onSave:answers=>{
