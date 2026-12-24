@@ -963,6 +963,8 @@ async function cloudLogin(signup){
   cloudLoginPending=false;
   cloudPassword='';
   if(button){button.disabled=false;button.textContent='Anmelden'}
+  // Direct cloud login can render the report page before the pending flag clears.
+  if(storageMode==='cloud'&&cloudSession&&page==='privateReports')render();
  }
 }
 async function sendPasswordReset(){let email=authEmail();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Bitte zuerst deine E-Mail-Adresse eingeben.');try{await cloudResetEmail(email);toast('Wenn das Konto existiert, wurde eine E-Mail zum Zurücksetzen versendet.')}catch(e){toast(e.message||'Versand fehlgeschlagen')}}
@@ -1400,7 +1402,7 @@ const dhvLogoSrc="data:image/jpeg;base64,/9j/4QDKRXhpZgAATU0AKgAAAAgABgESAAMAAAA
 function supportFooterMarkup(){const lang=window.MVA_LOCALES?.getLanguage?.()||'de';const supportLabel=lang==='fr'?'Nous soutenons :':lang==='en'?'We support:':'Wir unterstützen den:';return `<footer class="support-footer"><p>${supportLabel}</p><a href="https://hanfverband.de/" target="_blank" rel="noopener noreferrer"><img src="${dhvLogoSrc}" alt="Deutscher Hanfverband"></a></footer>`;}
 function ensureSupportFooter(v){if(v&&!v.querySelector('.support-footer'))v.insertAdjacentHTML('beforeend',supportFooterMarkup());}
 // Private experience reports are stored inside the existing encrypted settings group.
-// No community endpoint, account metadata, clipboard or publication draft is persisted here.
+// Private storage is independent of the explicit publication-copy RPC; no publication draft is persisted here.
 function privateReportsPage(v){
  const source=db,mode=storageMode,session=cloudSession,key=cloudKey;
  const sameContext=()=>db===source&&storageMode===mode&&cloudSession===session&&cloudKey===key;
@@ -1436,7 +1438,7 @@ function privateReportsPage(v){
   if(!sameContext())throw Error('Storage context changed.');
  }
  const isCurrent=()=>sameContext()&&page==='privateReports';
- const publication=window.MVAReportPublication?.connect({mode,session,isCurrent:()=>isCurrent()&&!mvaCommunityExit&&!cloudLoginPending&&mvaCommunityLiveSigned(),request:(action,payload)=>cloudFetch('/rest/v1/rpc/mva_preview_reports',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})});
+ const publication=window.MVAReportPublication?.connect({mode,session,isCurrent:()=>isCurrent()&&!mvaCommunityExit&&!cloudLoginPending&&!mvaCommunityBlockedSessions.has(session),request:(action,payload)=>cloudFetch('/rest/v1/rpc/mva_preview_reports',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})});
  window.MVAPrivateReports.mount(v,{lang:window.MVA_LOCALES?.getLanguage?.()||'de',mode,read,commit,today:now,id,isCurrent,publication});
 }
 

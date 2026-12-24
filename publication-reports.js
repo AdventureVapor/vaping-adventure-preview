@@ -26,12 +26,20 @@ function copyFields({id,nickname,consent,title,category,body}){
 function connect({mode,session,isCurrent,request}){
  const here=window.location;
  const allowed=()=>releaseReady&&here.origin==='https://adventurevapor.github.io'&&['/vaping-adventure-preview/','/vaping-adventure-preview/index.html'].includes(here.pathname)&&window.MVA_CLOUD?.url==='https://ujdygsdljidczyfkudox.supabase.co'&&
- mode==='cloud'&&session?.communityConfirmed===true&&!!session.token&&!!session.userId&&isCurrent();
+ mode==='cloud'&&session?.communityConfirmed!==false&&!!session?.token&&!!session?.userId&&!window.MVACombined&&isCurrent();
  if(!allowed())return null;
+ // The server verifies confirmation, current session and role. Older session objects
+ // may lack the client flag; a successful status is mandatory before any other RPC.
+ let verified=false;
  const rpc=async(action,p={})=>{
-  if(!allowed())throw Error('MVA_REPORTS_ACCESS_REQUIRED');
+  if(!allowed()||(action!=='status'&&!verified))throw Error('MVA_REPORTS_ACCESS_REQUIRED');
+  if(action==='status')verified=false;
   const data=await request(action,payload(action,p));
   if(!allowed())throw Error('MVA_REPORTS_ACCESS_REQUIRED');
+  if(action==='status'){
+   if(!['member','operator'].includes(data?.role))throw Error('MVA_REPORTS_ACCESS_REQUIRED');
+   verified=true;
+  }
   return data;
  };
  return Object.freeze({rpc,copyFields});

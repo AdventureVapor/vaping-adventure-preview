@@ -30,6 +30,7 @@ function mount(root,ctx){
  const pub=ctx.publication;
  const lang=ctx.lang;
  const publicWords=lang==='fr'?{browse:'Témoignages publiés',back:'Mes témoignages privés',preview:'Aperçu de la copie',sent:'Copie soumise à la modération.',submit:'Soumettre à la modération',loading:'Chargement…',error:'Envoi non confirmé. Réessaie sans modifier la copie ou vérifie tes publications.',missing:'Vérifie ton pseudonyme dans les paramètres.',invalid:'Titre : 5–100 caractères. Texte : 40–6000 caractères.',multiple:'Plusieurs catégories',consent:'Je confirme cette copie et sa publication sous le pseudonyme affiché après modération.'}:lang==='en'?{browse:'Published reports',back:'My private reports',preview:'Preview publication copy',sent:'Copy submitted for review.',submit:'Submit for review',loading:'Loading…',error:'Submission not confirmed. Retry without changing the copy, or check your publications.',missing:'Check your nickname in Settings.',invalid:'Title: 5–100 characters. Text: 40–6000 characters.',multiple:'Multiple categories',consent:'I confirm this copy and its publication under the displayed nickname after review.'}:{browse:'Veröffentlichte Berichte',back:'Meine privaten Berichte',preview:'Vorschau der Veröffentlichungskopie',sent:'Kopie zur Moderation eingereicht.',submit:'Zur Moderation einreichen',loading:'Wird geladen …',error:'Übermittlung nicht bestätigt. Bitte unverändert erneut versuchen oder deine Veröffentlichungen prüfen.',missing:'Bitte prüfe deinen Nickname unter Einstellungen.',invalid:'Titel: 5–100 Zeichen. Text: 40–6000 Zeichen.',multiple:'Mehrere Kategorien',consent:'Ich bestätige diese Kopie und ihre Veröffentlichung unter dem angezeigten Nickname nach Freigabe.'};
+ const accessError=lang==='fr'?'Impossible de vérifier l’accès à la publication. Vérifie ta session et ta connexion.':lang==='en'?'Publication access could not be verified. Check your session and connection.':'Der Veröffentlichungszugriff konnte nicht bestätigt werden. Prüfe deine Sitzung und Internetverbindung.';
  const active=()=>root.contains(host)&&ctx.isCurrent();
  let search="";
  function list(){
@@ -94,7 +95,7 @@ function mount(root,ctx){
    if(!current())return;
    status.textContent='';
    publicController=window.MVAPublishedReports.mount(target,{lang,role:identity.role,nickname:identity.nickname,rpc:async(a,p)=>{if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');const result=await pub.rpc(a,p);if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');return result;}});
-  }catch{if(current())status.textContent=publicWords.error}
+  }catch{if(current())status.textContent=accessError}
  }
  function publication(report){
   if(busy||!active())return;
@@ -137,12 +138,14 @@ function mount(root,ctx){
    send.disabled=true;label.append(el('span','',publicWords.consent));panel.insertBefore(nameLine,label);panel.insertBefore(preview,label);
    [title,category,body,ack].forEach(n=>n.addEventListener(n===ack?'change':'input',update));
    panel.append(reviewed);const actions=el('div','pr-actions');actions.append(cancel,send);panel.append(actions);content.append(panel);update();
-   pub.rpc('status').then(identity=>{if(active()&&g===viewGeneration&&content.contains(panel)){nickname=typeof identity?.nickname==='string'?identity.nickname:null;nameLine.textContent=nickname||publicWords.missing;update()}}).catch(()=>{if(active()&&g===viewGeneration&&content.contains(panel))nameLine.textContent=publicWords.error});
+   pub.rpc('status').then(identity=>{if(active()&&g===viewGeneration&&content.contains(panel)){nickname=typeof identity?.nickname==='string'?identity.nickname:null;nameLine.textContent=nickname||publicWords.missing;update()}}).catch(()=>{if(active()&&g===viewGeneration&&content.contains(panel))nameLine.textContent=accessError});
    return;
   }
-  panel.append(reviewed,el("p","pr-warning",t.locked),el("p","",t.testInfo));
-  const actions=el("div","pr-actions");actions.append(btn(t.cancel,()=>{status.textContent="";list()}));
-  const link=el("a","btn",t.test);link.href="reports-staging/";link.target="_blank";link.rel="noopener noreferrer";actions.append(link);panel.append(actions);content.append(panel);
+  const unavailable=ctx.mode==='cloud'
+    ? (lang==='fr'?'Publication indisponible pour cette session. Vérifie que le compte est confirmé et que tu utilises la Preview normale.':lang==='en'?'Publication is unavailable for this session. Check that the account is confirmed and that you are using the normal Preview.':'Für diese Sitzung ist die Veröffentlichung nicht verfügbar. Prüfe, ob dein Konto bestätigt ist und du die normale Preview verwendest.')
+    : (lang==='fr'?'En mode local, le témoignage reste privé. Pour publier, connecte-toi avec un compte cloud confirmé.':lang==='en'?'In local mode the report stays private. Sign in with a confirmed cloud account to publish.':'Im lokalen Modus bleibt der Bericht privat. Melde dich mit einem bestätigten Cloud-Konto an, um ihn zu veröffentlichen.');
+  panel.append(reviewed,el("p","pr-warning",unavailable));
+  const actions=el("div","pr-actions");actions.append(btn(t.cancel,()=>{status.textContent="";list()}));panel.append(actions);content.append(panel);
  }
  list();
 }

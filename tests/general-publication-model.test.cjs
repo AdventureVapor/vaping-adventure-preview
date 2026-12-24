@@ -26,7 +26,24 @@ function walk(n){return [n,...n.children.flatMap(walk)]}
   calls.push({a,p});if(a==='status')return {role:'member',nickname:'QA-Author'};if(a==='submit_copy')return {id:p.id,status:'pending'};
   if(a==='list'){if(failList)throw Error('MVA_REPORTS_ACCESS_REQUIRED');return listRows;}if(a==='mine')return [];throw Error('unexpected');}};
  assert.equal(c.MVAReportPublication.connect({...ctx,mode:'local'}),null);assert.equal(c.MVAReportPublication.connect({...ctx,mode:'cloud',session:{...session,communityConfirmed:false}}),null);
+ // A restored/older session object without the client confirmation flag is never
+ // allowed to send data before the server has positively verified status.
+ const unknown={userId:'synthetic',token:'fake'};
+ let gateCalls=[],serverAllows=false;
+ const restored=c.MVAReportPublication.connect({mode:'cloud',session:unknown,isCurrent:()=>valid,request:async(a,p)=>{gateCalls.push(a);if(!serverAllows)throw Error('MVA_REPORTS_ACCESS_REQUIRED');return a==='status'?{role:'member',nickname:'QA-Author'}:[];}});
+ assert(restored);await assert.rejects(restored.rpc('mine'));assert.deepEqual(gateCalls,[]);
+ await assert.rejects(restored.rpc('status'));await assert.rejects(restored.rpc('mine'));assert.deepEqual(gateCalls,['status']);
+ serverAllows=true;await restored.rpc('status');await restored.rpc('mine');assert.deepEqual(gateCalls,['status','status','mine']);
+ c.location.pathname='/vaping-adventure/';assert.equal(c.MVAReportPublication.connect({...ctx,mode:'cloud'}),null);c.location.pathname='/vaping-adventure-preview/';
  const publication=c.MVAReportPublication.connect({...ctx,mode:'cloud'});
+ await assert.rejects(publication.rpc('mine'));assert.deepEqual(calls,[]);
+ const fallback=new Node('div');
+ c.MVAPrivateReports.mount(fallback,{lang:'de',mode:'local',isCurrent:()=>valid,read:()=>[JSON.parse(JSON.stringify(original))],commit:()=>{throw Error('private write')}});
+ await walk(fallback).find(e=>e.tagName==='button'&&e.textContent==='Veröffentlichung vorbereiten').fire('click');
+ assert(fallback.textContent.includes('Im lokalen Modus bleibt der Bericht privat.'));
+ assert(!fallback.textContent.includes('Geschützter Testbereich'));
+ assert(!walk(fallback).some(e=>e.href==='reports-staging/'));
+ assert.deepEqual(calls,[]);
  c.MVAPrivateReports.mount(root,{lang:'de',mode:'cloud',isCurrent:()=>valid,read:()=>[JSON.parse(JSON.stringify(original))],commit:()=>{throw Error('private write')},publication});
  const find=(tag,txt)=>walk(root).find(e=>e.tagName===tag&&e.textContent===txt);
  const button=txt=>find('button',txt);
@@ -50,5 +67,15 @@ function walk(n){return [n,...n.children.flatMap(walk)]}
  assert(root.textContent.includes('Änderung nicht bestätigt oder Bericht nicht mehr aktuell. Bitte aktualisieren.'));
  assert(!root.textContent.includes('Synthetic public copy'));
  valid=false;await assert.rejects(publication.rpc('mine'));
- console.log('Simulated DOM: consent reset, exact copy, private original unchanged, local/unconfirmed gate, listing, moderator visibility and stale list clearing passed');
+ // Exercise the real app page adapter, not only an independently mounted component.
+ const app=read('app.js'),start=app.indexOf('function privateReportsPage(v){'),end=app.indexOf('\nfunction legalPage(v)',start);
+ assert(start>=0&&end>start);
+ const actualSession={userId:'synthetic',token:'fake'},blocked=new WeakMap(),appCtx={window:{MVAPrivateReports:{mount:(_v,opts)=>appCtx.mounted=opts},MVAReportPublication:c.MVAReportPublication},db:{settings:{}},storageMode:'cloud',cloudSession:actualSession,cloudKey:{},page:'privateReports',mvaCommunityExit:null,cloudLoginPending:false,mvaCommunityBlockedSessions:blocked,cloudFetch:async()=>({role:'member',nickname:'QA-Author'}),now:()=> '2026-12-24',id:()=> 'test'};
+ vm.createContext(appCtx);vm.runInContext(app.slice(start,end),appCtx);appCtx.privateReportsPage({});
+ assert(appCtx.mounted.publication);await appCtx.mounted.publication.rpc('status');
+ blocked.set(actualSession,true);await assert.rejects(appCtx.mounted.publication.rpc('status'));
+ appCtx.privateReportsPage({});assert.equal(appCtx.mounted.publication,null);
+ blocked.delete(actualSession);appCtx.cloudLoginPending=true;appCtx.privateReportsPage({});assert.equal(appCtx.mounted.publication,null);
+ appCtx.cloudLoginPending=false;appCtx.privateReportsPage({});assert(appCtx.mounted.publication);
+ console.log('Simulated DOM: consent reset, exact copy, private original unchanged, local/unconfirmed gate, listing, moderator visibility and stale list clearing, server status handshake and local fallback passed');
 })().catch(e=>{console.error(e);process.exit(1)});
