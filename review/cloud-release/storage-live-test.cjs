@@ -28,7 +28,11 @@ function raw(session,objectPath,options={}){
 const allowedDenial=res=>[400,401,403,404].includes(res.status);
 const items=[['photo','image/png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aA1cAAAAASUVORK5CYII=','base64')],['device-photo','image/jpeg',Buffer.from([255,216,255,224,0,4,65,66,255,217])],['pdf','application/pdf',Buffer.from('%PDF-1.4\n%%EOF\n')]];
 async function run(){
- const A=await login('A'),B=await login('B');assert.notEqual(A.id,B.id);
+ const sessions=[];
+ try{
+ const A=await login('A');sessions.push(A);
+ const B=await login('B');sessions.push(B);
+ assert.notEqual(A.id,B.id);
  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
  const attempted=new Set();
  const media=window.MVAEncryptedMedia.create({url:BASE,apiKey,userId:A.id,key,request:(p,o)=>{if(o.method==='POST')attempted.add(p);return raw(A,p,o)}});
@@ -60,9 +64,15 @@ async function run(){
        if(!allowedDenial(check))throw Error('object may remain');
      }catch{cleanupErrors++;}
    }
-   for(const session of [A,B])await fetch(BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(15000)}).catch(()=>{});
    if(cleanupErrors)throw Error('Cleanup not confirmed for '+cleanupErrors+' synthetic object(s); check isolated bucket as operator');
    console.log('PASS cleanup: all attempted synthetic paths unreadable after deletion');
+ }
+ }finally{
+   const results=await Promise.allSettled(sessions.map(session=>fetch(BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(15000)})));
+   if(results.some(r=>r.status==='rejected'||!r.value.ok)){
+     console.error('Test session logout not confirmed');
+     process.exitCode=1;
+   }
  }
 }
 run().catch(e=>{console.error(e.message);process.exitCode=1;});
