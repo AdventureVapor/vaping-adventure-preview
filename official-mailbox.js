@@ -1,7 +1,7 @@
 /* Official single-recipient messages. No local or demo access. */
 (function(){
 'use strict';
-const releaseReady=false;
+const releaseReady=true;
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const areas=['system','education','adventure'];
 function connect({session,isCurrent,request}){
