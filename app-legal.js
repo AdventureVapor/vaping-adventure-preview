@@ -108,7 +108,7 @@ function addPrintAction(host,key,lang){
   if(document.getElementById('mva-legal-print-report'))return;
   const report=node('article','');report.id='mva-legal-print-report';report.lang=lang;
   const brand=node('header','mva-legal-print-brand');
-  brand.append(logo.cloneNode());report.append(brand);
+  brand.append(logo);report.append(brand);
   const content=host.cloneNode(true);
   content.querySelector('.app-legal-print-toolbar')?.remove();
   content.removeAttribute('class');content.removeAttribute('data-user-content');

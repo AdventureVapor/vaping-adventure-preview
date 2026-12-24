@@ -33,7 +33,7 @@ test('Legal print: three documents, three languages, actual logo, print isolatio
   for(const [lang,label] of Object.entries(items)){
    for(const key of ['datenschutz','datensicherheit','agb']){
     await page.evaluate(async({key,lang})=>{
-     window.MVA_LOCALES={getLanguage:()=>lang};window.printCalls=0;window.print=()=>window.printCalls++;
+     window.MVA_LOCALES={getLanguage:()=>lang};window.printCalls=0;window.print=()=>{window.printCalls++;window.logoAtPrint=document.querySelector('#mva-legal-print-report img')?.naturalWidth};
      await MVAAppLegal.mount(document.querySelector('#view'),key);
     },{key,lang});
     const button=page.getByRole('button',{name:label,exact:true});
@@ -46,6 +46,7 @@ test('Legal print: three documents, three languages, actual logo, print isolatio
     const original=await page.locator('.app-legal').evaluate(el=>{const c=el.cloneNode(true);c.querySelector('.app-legal-print-toolbar').remove();return c.textContent});
     await button.click();
     assert.equal(await page.evaluate(()=>window.printCalls),1);
+    assert.equal(await page.evaluate(()=>window.logoAtPrint),1024);
     const report=page.locator('#mva-legal-print-report');
     assert.equal(await report.getAttribute('lang'),lang);
     assert.equal(await report.locator(':scope > section').textContent(),original);
