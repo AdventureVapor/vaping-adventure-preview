@@ -2,3 +2,5 @@
 .account-picture .avatar-preview{justify-content:center}
 .account-picture .avatar-editor form{display:grid;grid-template-columns:minmax(0,1fr)}
 .account-picture :is(input,select,label,button){min-width:0;max-width:100%;box-sizing:border-box}
+
+.avatar-zoom{flex:1 1 240px;min-width:0;width:100%;max-width:380px}.avatar-zoom label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem}.avatar-zoom label>span{grid-column:1/-1;font-weight:600}.avatar-zoom input[type=range]{width:100%;min-width:0;accent-color:var(--green,#527f59);cursor:pointer}.avatar-zoom output{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}.avatar-zoom p{font-size:.85rem;margin:.5rem 0 0}.avatar-preview img{width:128px;height:128px;max-width:100%;border:1px solid var(--line,#ccc)}
