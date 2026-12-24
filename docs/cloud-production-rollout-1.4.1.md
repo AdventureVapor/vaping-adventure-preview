@@ -56,3 +56,27 @@ Ein bereits gestarteter Cloud-Storage-Aufruf nutzte nach einer asynchronen Antwo
 - Jeder Stop sperrt weitere Schreibversuche bis zum Read-back und zur Entscheidung. Keine automatische Mischung zweier Spielstände, kein stilles Umschalten auf Legacy, kein erneuter Upload bei unbestätigter Speicherung.
 
 **Entscheidung noch offen:** Produktionsfähige, serverseitig atomare Markerstrategie und Freigabeumfang. Das Weihnachtsziel ersetzt keinen Sicherheitsnachweis.
+
+## Nachtrag 24.12.2026 – echte Migrations-/Rückwegprüfung und Produktions-Preflight
+
+**Keine Produktionsfreigabe.** Beide Review-Kandidaten wurden im isolierten Supabase-Projekt MVA Migration Test innerhalb einer vollständig zurückgerollten Transaktion ausgeführt. `restore-groups-rollback-test.sql`: Aktivierung und Rückweg, fehlende Berechtigung und Sitzung, ungültige Daten, Konflikte bei Revision, Ciphertext und Baseline, injizierter Abbruch ohne Teiländerungen, sieben erhaltene Gruppen, blockierter alter Schreibweg, Wiederholungssperre, anderes Konto unverändert und RPC-Rechte bestanden. `guard-cascade-integration-rollback-test.sql`: exklusive Schreibmodi, Eigentümerisolation, kanonischer Sieben-Gruppen-Batch, Nachweis des alten Cascade-Fehlers und korrigierte FK-Löschung bestanden. Unabhängiger Read-back identisch zum Ausgangsbestand: 7 Nutzer, 2 Legacy-Zeilen, 0 Gruppen, 0 Medien, 0 Fixture-Identitäten; 0 Review-Schemas/Funktionen. Auslöser auf ursprünglichen Zustand zurückgerollt. Kein Schema installiert. Strukturpayloads in SQL, getrennt von tatsächlichem verschlüsseltem Medien-Rundlauf.
+
+Die fünf Kryptografie-/Transitions-Regressionsskripte im gepinnten Preview-App-Code sind erneut bestanden: v1/v2 mit vier Medienverweisen (drei Objekte), bytegenauer portabler Rückweg, sechs Legacy-Rückweg-Fälle, Entschlüsselung durch die gepinnte Produktions-App, Fehler-/Sitzungsschutz sowie 36 Markerfälle und sechs Modellübergänge. Keine echten Nutzerdaten. Diese Nachweise ergänzen den echten Storage-/Parallel-Auth-Test; kein vollständiger Live-End-to-End-Lauf der neuen Kandidaten-RPCs mit einem Bestandskonto.
+
+### Produktionsinventur (nur lesende Aggregation)
+
+| Modusmarker Preview / Legacy gesperrt | Konten | Legacy-Snapshot | 7/7 Gruppen |
+|---|---:|---:|---:|
+| false / false | 2 | 1 | 0 |
+| true / false | 3 | 3 | 3 |
+| true / true | 2 | 2 | 2 |
+
+Gesamt: sieben Konten, sechs Legacy-Snapshots, 35 Gruppen (fünf vollständige Gruppensätze), keine unvollständigen Gruppensätze. Installierte Legacy-/Gruppentrigger lesend geprüft: getrennte Markerprüfungen, keine gegenseitige Ausschließung bei true/false. Das ist bei drei Konten ein struktureller **Doppel-Schreibweg**; Dateninhalte wurden nicht gelesen oder verglichen. Auch die zwei vollständig gruppierten Konten können den Gruppenruntime mit der bisherigen Produktions-Shell nicht benutzen. Kein Konto, kein Marker und keine Datenbankfunktion verändert.
+
+### Entscheidung und sicherer individueller Abgleich
+
+- Kein Start einer Massenmigration; keine automatische Auswahl allein nach `updated_at` oder Revision (Legacy und Gruppen haben unterschiedliche Versionsmodelle). Bis zur Klärung nicht zwischen Preview und Produktion schreiben.
+- Für die drei inkonsistenten Konten separat mit deren bestätigter Sitzung Legacy- und Gruppenexport einschließlich aller Medien verschlüsselt sichern, lokal entschlüsselt zurücklesen und beide vollständigen Zustände fachlich vergleichen. Nur bestätigte Kontoidentität, exakte Backup-Bindung und Vollständigkeit gelten als Vorbedingung. Bei Abweichung beide Originale bewahren; Betreiber/Nutzer entscheidet, welcher Zustand maßgeblich ist oder wie explizit abgeglichen wird. Keine Kennwörter oder private Inhalte im Supportchat teilen.
+- Für die zwei Konten mit beiden Markern true: keine Legacy-Schreibfreigabe; vollständigen Rückweg bzw. autorisierten Produktions-Gruppenruntime bereitstellen. Für die Legacy-only-Konten bestehenden Modus bewahren. Ein Konto ohne Snapshot bleibt ohne automatische Initialisierung.
+- Erst nach Klärung und gesonderter Freigabe den exklusiven, NOWAIT-/cascade-sicheren Guard samt kanonischem RPC-Weg im Produktionsprojekt einsetzen. Vorher Auswirkungen und Read-back je Konto prüfen. Bei Konflikt/fehlendem Rückweg stoppen. Dann eine separat autorisierte Pilotsitzung, alte Clients, produktionsfähiger Runtime-Schalter, Cache- und Rollback-Prüfung. Kein bloßer Wechsel des Pfads im Client.
+- [Konkreter Datei-/Shell-Übernahmeplan](production-transfer-review-2026-12-24.md) klassifiziert jedes Git-Blob. Lokaler Produktions-Shell-Test läuft mit eingefrorener Produktionsverifizierung, noindex, ausgeschaltetem Preview-Counter, 34 vorhandenen JS/CSS-Abhängigkeiten; lokale App gestartet, Postfach deaktiviert, Gruppenruntime-Sperre ausdrücklich beobachtet, 12 Druckschaltflächen, Education-Logo und Registrierungshinweis. Null Cloudanforderungen. Nicht deployt.
