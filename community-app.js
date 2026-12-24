@@ -140,7 +140,13 @@ function mvaCommunityNavigation(){
  if(!mvaCommunityLiveSigned()){mvaCommunityBadgeSession=null;mvaCommunityBadgeAt=0;mvaCommunitySetBadge(null,null);return}
  const session=cloudSession;if(mvaCommunityBadgeSession!==session){mvaCommunityBadgeAt=0;mvaCommunitySetBadge(null,session);mvaCommunityBadgeSession=session}
  if(Date.now()-mvaCommunityBadgeAt<30000)return;mvaCommunityBadgeAt=Date.now();
- mvaCommunityRpc(session)('counts').then(data=>{if(cloudSession===session)mvaCommunitySetBadge(data,session)}).catch(()=>{if(cloudSession===session)mvaCommunitySetBadge(null,session)});
+ const rpc=mvaCommunityRpc(session);
+ const counts=async()=>{
+  // New members have no active mailbox yet. Do not query counts before confirmation.
+  if(!MVA_COMMUNITY_ISOLATED){const status=await rpc('status');if(status?.active!==true)return null;}
+  return rpc('counts');
+ };
+ counts().then(data=>{if(cloudSession===session)mvaCommunitySetBadge(data,session)}).catch(()=>{if(cloudSession===session)mvaCommunitySetBadge(null,session)});
 }
 function mvaCommunitySettingsCard(){
  const t=mvaCommunityWords();
@@ -186,11 +192,7 @@ function communityPage(v){
    root.innerHTML='<section class="card"><p>Community-Test · Melde dich mit deinem eingeladenen Testkonto an.</p><button class="btn primary" data-page="backup">'+esc(t.signIn)+'</button></section>';return
   }
   showLocked();
-  if(window.location?.pathname?.startsWith('/vaping-adventure-preview/')){
-   const link=document.createElement('a');link.className='btn soft';link.href='community-preview.html';link.target='_blank';link.rel='noopener noreferrer';
-   link.textContent=lang==='fr'?'Test séparé · Comptes invités uniquement':lang==='en'?'Separate test · Invited accounts only':'Gemeinsame Test-App öffnen · Nur eingeladene Community-Testkonten';
-   root.append(link);
-  }
+
   return
  }
 

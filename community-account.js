@@ -1,15 +1,18 @@
-/* Normal Preview and dedicated invitation test. Deployment requires both a reviewed backend and an invited account.
+/* Normal Preview and dedicated invitation test. General rollout requires the reviewed server gate.
    UI gates do not replace authorization in the database. */
 (function(){
 'use strict';
 const backendReady=true;
+// Switch only after the shared-backend candidate and rollback have been approved.
+const generalReady=false;
 const here=window.location;
 const invitedTest=here.origin==='https://adventurevapor.github.io'&&['/vaping-adventure-preview/invite-test/','/vaping-adventure-preview/diary-invite-test.html'].includes(here.pathname)&&window.MVA_CLOUD?.url==='https://gnnikcsnqhbuvfjowlmo.supabase.co'&&!window.MVACombined;
-const enabled=invitedTest||backendReady&&here.origin==='https://adventurevapor.github.io'&&
+const normalPreview=backendReady&&here.origin==='https://adventurevapor.github.io'&&
  ['/vaping-adventure-preview/','/vaping-adventure-preview/index.html'].includes(here.pathname)&&
  window.MVA_CLOUD?.url==='https://ujdygsdljidczyfkudox.supabase.co'&&!window.MVACombined;
+const enabled=invitedTest||normalPreview;
 let editor=null,host=null,generation=0;
-const allowed=s=>enabled&&s?.communityPreview===true;
+const allowed=s=>enabled&&(s?.communityPreview===true||normalPreview&&generalReady&&s?.communityConfirmed===true);
 const current=s=>allowed(s)&&s===cloudSession&&mvaCommunityLiveSigned();
 function reset(){
  generation++;editor?.destroy();editor=null;host?.remove();host=null;
