@@ -6,7 +6,7 @@ const keys=['home','diary','privateReports','strains','devices','gallery','forum
 const aside=index.match(/<aside class="sidebar">[\s\S]*?<\/aside>/)[0];
 assert.deepEqual([...aside.matchAll(/data-nav-icon="([^"]+)"/g)].map(m=>m[1]),keys);
 assert(!aside.includes('data-nav-art'));assert(!index.includes('mobile-navigation-art'));
-assert(index.includes('navigation-icons.css?v=20261224-3d-color'));
+assert(index.includes('navigation-icons.css?v=20261224-3d-color-2'));
 assert(index.includes('id="diary-count"')&&index.includes('id="community-count" hidden'));
 for(let i=0;i<keys.length;i++){
  const key=keys[i],position='--mva-nav-x:'+(i%3)*50+'%;--mva-nav-y:'+Math.floor(i/3)*20+'%';
