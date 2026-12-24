@@ -7,18 +7,19 @@
 - [x] Manueller Paralleltest am 24.12.2026 mit demselben Preview-Konto auf PC (Chrome) und iPhone (Safari). Nach Neuladen kamen neue Einträge in beiden Richtungen an (13 → 14 → 15).
 - [x] Bei 16 Einträgen auf dem iPhone und 15 am PC brach die App die PC-Abmeldung mit Versionskonflikt ab. Nach Neuladen waren am PC alle 16 Einträge sichtbar, auch nach regulärer Abmeldung und erneuter Anmeldung. Die lokale Eintragszahl direkt nach der Abmeldung wurde nicht separat protokolliert.
 - [x] Drei Testeinträge am PC gelöscht. Ausgangsbestand nach Neuladen auch auf dem iPhone bestätigt (13 Einträge, 23 Geräte, 6 Sorten, 1 Foto). Die Fotoanzahl allein bestätigt keine Dateiintegrität.
-- [ ] Sprachwechsel der vier Rechtstexte im Browser auf PC und iPhone prüfen.
+- [x] Manueller Sprachtest am 24.12.2026 in der Preview bestanden. Impressum, Datenschutz, Datensicherheit und AGB wechselten auf PC (Chrome) und iPhone (Safari) erfolgreich zwischen Deutsch, Englisch und Französisch.
+- [x] Zusätzlich auf dem iPhone (Safari) den Sprachwechsel im Leitbild erfolgreich getestet.
 
 ## Sprachwechsel auf Rechteseiten (23.12.2026)
 - [x] Alle vier eingebetteten Rechtstexte vollständig als EN-/FR-Arbeitsübersetzungen der deutschen Preview-Entwürfe ergänzt; Übersetzungen ausdrücklich als ungeprüft gekennzeichnet und deutsches Referenzdokument separat verlinkt.
 - [x] Sprachwechsel nutzt vorhandenen App-Render, Footer und Seitenmenü in DE/EN/FR lokalisiert und mit App-Routen verknüpft. Versionsprüfung verhindert die Anzeige nicht mehr passender Übersetzungen; dann wird das deutsche Original mit lokalisiertem Hinweis geladen. Keine Änderung der Annahmeversionen oder Produktionsdokumente.
-- [x] JavaScript-Syntaxprüfung, 12 Dokument-/Sprachkombinationen im DOM-Testdouble, Fallback bei geänderter Quelle und schneller Sprachwechsel erfolgreich. Echter Browser-/Mobiltest nach Deployment und juristisch-fachliche Übersetzungsprüfung offen.
+- [x] JavaScript-Syntaxprüfung, 12 Dokument-/Sprachkombinationen im DOM-Testdouble, Fallback bei geänderter Quelle und schneller Sprachwechsel erfolgreich. Browser- und Mobiltest am 24.12.2026 bestanden. Juristisch-fachliche Übersetzungsprüfung offen.
 
 ## Rechtliche Dokumente in der App (23.12.2026)
 - [x] Impressum, Datenschutz, Datensicherheit und AGB im Preview-App-Hauptbereich aus denselben eigenständigen HTML-Dokumenten geladen, mit App-Design und Navigation; Footer und Direktaufrufe verknüpft. Eigenständige Info-/Rechtstextseiten bleiben erhalten. Nur freigegebene Text-/Linkelemente übernommen; Ladefehler und verspätete Antworten abgefangen.
 - [x] Entwürfe Datenschutz und Datensicherheit auf 23.12.2026, AGB auf 0.2 aktualisiert: Community-Postfach, Kontaktanfragen/Sperren, Lesestatus/Meldungen, Grenzen der Verschlüsselung, private Erfahrungsberichte und noch gesperrte Veröffentlichung. Impressum inhaltlich unverändert. Rechtsdokument-Versionen im Preview-Kontoabgleich nachgeführt.
 - [x] Node-Syntaxprüfung für app.js und app-legal.js bestanden. Preview-Repository aktualisiert; Produktion und Supabase unverändert.
-- [ ] Browser-/Mobilprüfung nach GitHub-Pages-Deployment, erneute Dokumentbestätigung bei bestehenden Testkonten prüfen und abschließende Rechts-/Datenschutzprüfung vor allgemeiner Freigabe. Keine DSGVO-Konformitätsgarantie.
+- [ ] Erneute Dokumentbestätigung bei bestehenden Testkonten prüfen und abschließende Rechts-/Datenschutzprüfung vor allgemeiner Freigabe. Keine DSGVO-Konformitätsgarantie.
 
 ## Cloud-Freigabe – echter isolierter Medien-Speicher: Einrichtung (23.12.2026)
 - [x] Vorprüfung ausschließlich **MVA Migration Test** (gnnikcsnqhbuvfjowlmo): kein Storage-Bucket und keine Objekt-Policies vorhanden. Privaten Bucket `mva-private-media` über Supabase-Dashboard angelegt, anschließend via Katalog verifiziert: public=false, 4 MiB, nur application/octet-stream, 0 Objekte, RLS aktiv. Kein Eingriff in Storage-Objektmetadaten oder Produktion.
