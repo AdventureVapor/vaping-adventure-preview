@@ -26,13 +26,17 @@ function mount(root,ctx){
  const toolbar=el("div","pr-toolbar");toolbar.append(el("h2","",t.private));host.append(toolbar);
  const status=el("p","pr-status");status.setAttribute("role","status");host.append(status);
  const content=el("div","pr-content");host.append(content);
- let busy=false;
+ let busy=false,publicController=null,viewGeneration=0;
+ const pub=ctx.publication;
+ const lang=ctx.lang;
+ const publicWords=lang==='fr'?{browse:'Témoignages publiés',back:'Mes témoignages privés',preview:'Aperçu de la copie',sent:'Copie soumise à la modération.',submit:'Soumettre à la modération',loading:'Chargement…',error:'Envoi non confirmé. Réessaie sans modifier la copie ou vérifie tes publications.',missing:'Vérifie ton pseudonyme dans les paramètres.',invalid:'Titre : 5–100 caractères. Texte : 40–6000 caractères.',multiple:'Plusieurs catégories',consent:'Je confirme cette copie et sa publication sous le pseudonyme affiché après modération.'}:lang==='en'?{browse:'Published reports',back:'My private reports',preview:'Preview publication copy',sent:'Copy submitted for review.',submit:'Submit for review',loading:'Loading…',error:'Submission not confirmed. Retry without changing the copy, or check your publications.',missing:'Check your nickname in Settings.',invalid:'Title: 5–100 characters. Text: 40–6000 characters.',multiple:'Multiple categories',consent:'I confirm this copy and its publication under the displayed nickname after review.'}:{browse:'Veröffentlichte Berichte',back:'Meine privaten Berichte',preview:'Vorschau der Veröffentlichungskopie',sent:'Kopie zur Moderation eingereicht.',submit:'Zur Moderation einreichen',loading:'Wird geladen …',error:'Übermittlung nicht bestätigt. Bitte unverändert erneut versuchen oder deine Veröffentlichungen prüfen.',missing:'Bitte prüfe deinen Nickname unter Einstellungen.',invalid:'Titel: 5–100 Zeichen. Text: 40–6000 Zeichen.',multiple:'Mehrere Kategorien',consent:'Ich bestätige diese Kopie und ihre Veröffentlichung unter dem angezeigten Nickname nach Freigabe.'};
  const active=()=>root.contains(host)&&ctx.isCurrent();
  let search="";
  function list(){
+  viewGeneration++;publicController?.destroy();publicController=null;
   content.replaceChildren();toolbar.replaceChildren(el("h2","",t.private));
   let reports;try{reports=ctx.read();if(!validReports(reports))throw Error()}catch{status.textContent=t.corrupt;return}
-  toolbar.append(btn(t.add,()=>editor(null),true));
+  toolbar.append(btn(t.add,()=>editor(null),true));if(pub)toolbar.append(btn(publicWords.browse,browse));
   const searchInput=el("input","field");searchInput.type="search";searchInput.placeholder=t.search;searchInput.setAttribute("aria-label",t.search);searchInput.value=search;content.append(searchInput);
   const items=el("div","pr-list");content.append(items);
   function show(){
@@ -79,6 +83,19 @@ function mount(root,ctx){
    mutate(all=>[...all.filter(x=>x.id!==record.id),record],t.saved,form);
   });
  }
+ async function browse(){
+  if(!pub||busy||!active())return;
+  const g=++viewGeneration;publicController?.destroy();publicController=null;status.textContent=publicWords.loading;
+  toolbar.replaceChildren(el('h2','',publicWords.browse),btn(publicWords.back,()=>{status.textContent='';list()}));content.replaceChildren();
+  const target=el('div','');content.append(target);
+  const current=()=>active()&&g===viewGeneration&&content.contains(target);
+  try{
+   const identity=await pub.rpc('status');
+   if(!current())return;
+   status.textContent='';
+   publicController=window.MVAPublishedReports.mount(target,{lang,role:identity.role,nickname:identity.nickname,rpc:async(a,p)=>{if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');const result=await pub.rpc(a,p);if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');return result;}});
+  }catch{if(current())status.textContent=publicWords.error}
+ }
  function publication(report){
   if(busy||!active())return;
   status.textContent="";toolbar.replaceChildren(el("h2","",t.publication));content.replaceChildren();
@@ -92,6 +109,37 @@ function mount(root,ctx){
   function reset(){ack.checked=false;reviewed.textContent=""}
   [title,category,body].forEach(n=>n.addEventListener("input",reset));
   ack.addEventListener("change",()=>{reviewed.textContent=ack.checked?t.ready:""});
+  if(pub){
+   const g=++viewGeneration,copyId=crypto.randomUUID();
+   let nickname=null,attempt=null,transmitting=false;
+   const nameLine=el('p','',publicWords.loading),preview=el('div','card pr-report'),previewHeading=el('h3'),previewLabel=el('p','pr-meta'),previewBody=el('p','pr-body');
+   preview.append(el('strong','',publicWords.preview),previewLabel,previewHeading,previewBody);
+   const send=btn(publicWords.submit,async()=>{
+    if(transmitting||!active()||!content.contains(panel)||g!==viewGeneration||!ack.checked||!nickname)return;
+    try{if(!attempt)attempt=pub.copyFields({id:copyId,nickname,consent:true,title:title.value,category:category.value,body:body.value});}
+    catch{reviewed.textContent=publicWords.invalid;return}
+    transmitting=true;busy=true;send.disabled=true;cancel.disabled=true;
+    for(const n of [title,category,body,ack])n.disabled=true;
+    reviewed.textContent=publicWords.loading;
+    try{
+     const result=await pub.rpc('submit_copy',attempt);
+     if(!active()||g!==viewGeneration||!content.contains(panel))return;
+     if(result?.id!==attempt.id||!['pending','published','rejected','hidden','draft'].includes(result?.status))throw Error('MVA_REPORTS_UNCONFIRMED');
+     reviewed.textContent=publicWords.sent;status.textContent=publicWords.sent;
+     transmitting=false;busy=false;list();
+    }catch{if(active()&&g===viewGeneration&&content.contains(panel)){reviewed.textContent=publicWords.error;send.disabled=false;cancel.disabled=false}}
+    finally{transmitting=false;busy=false}
+   },true);
+   const cancel=btn(t.cancel,()=>{if(!transmitting){status.textContent='';list()}});
+   const update=()=>{previewHeading.textContent=title.value.trim();previewBody.textContent=body.value.trim();
+    previewLabel.textContent=(nickname||'')+' · '+(['general','other'].includes(category.value)?publicWords.multiple:t.cats[categories.indexOf(category.value)]);
+    send.disabled=!nickname||!ack.checked||transmitting;};
+   send.disabled=true;label.append(el('span','',publicWords.consent));panel.insertBefore(nameLine,label);panel.insertBefore(preview,label);
+   [title,category,body,ack].forEach(n=>n.addEventListener(n===ack?'change':'input',update));
+   panel.append(reviewed);const actions=el('div','pr-actions');actions.append(cancel,send);panel.append(actions);content.append(panel);update();
+   pub.rpc('status').then(identity=>{if(active()&&g===viewGeneration&&content.contains(panel)){nickname=typeof identity?.nickname==='string'?identity.nickname:null;nameLine.textContent=nickname||publicWords.missing;update()}}).catch(()=>{if(active()&&g===viewGeneration&&content.contains(panel))nameLine.textContent=publicWords.error});
+   return;
+  }
   panel.append(reviewed,el("p","pr-warning",t.locked),el("p","",t.testInfo));
   const actions=el("div","pr-actions");actions.append(btn(t.cancel,()=>{status.textContent="";list()}));
   const link=el("a","btn",t.test);link.href="reports-staging/";link.target="_blank";link.rel="noopener noreferrer";actions.append(link);panel.append(actions);content.append(panel);

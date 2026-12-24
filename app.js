@@ -1435,7 +1435,9 @@ function privateReportsPage(v){
   }
   if(!sameContext())throw Error('Storage context changed.');
  }
- window.MVAPrivateReports.mount(v,{lang:window.MVA_LOCALES?.getLanguage?.()||'de',mode,read,commit,today:now,id,isCurrent:()=>sameContext()&&page==='privateReports'});
+ const isCurrent=()=>sameContext()&&page==='privateReports';
+ const publication=window.MVAReportPublication?.connect({mode,session,isCurrent:()=>isCurrent()&&!mvaCommunityExit&&!cloudLoginPending&&mvaCommunityLiveSigned(),request:(action,payload)=>cloudFetch('/rest/v1/rpc/mva_preview_reports',{session,method:'POST',headers:{Authorization:'Bearer '+session.token},body:JSON.stringify({p_action:action,p_payload:payload})})});
+ window.MVAPrivateReports.mount(v,{lang:window.MVA_LOCALES?.getLanguage?.()||'de',mode,read,commit,today:now,id,isCurrent,publication});
 }
 
 function legalPage(v){window.MVAAppLegal.mount(v,page);}
