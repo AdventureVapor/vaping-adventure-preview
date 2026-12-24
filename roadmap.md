@@ -1,6 +1,7 @@
 # Vaping Adventure – Roadmap
 
 ## Releaseprüfung Alpha 1.4.1 (24.12.2026)
+- [x] Manueller Galerietest in der Preview mit demselben Konto auf PC (Chrome) und iPhone (Safari) bestanden. Großansicht auf beiden Geräten und Schließen-Schaltfläche auf dem iPhone geprüft. Nach Upload am PC und Neuladen auf dem iPhone ließen sich beide Fotos auf beiden Geräten öffnen. Nach Löschen des Testfotos auf dem iPhone und Neuladen am PC blieb auf beiden Geräten nur das lesbare Original. Der separate Zugriffstest mit zwei Konten und die Prüfung auf verbliebene Speicherobjekte stehen noch aus.
 - [x] Fünf weitere [Offline-Medientests](tests/media-recovery.test.cjs) bestanden, insgesamt 29/29. Geprüft wurden Wiederverwendung, gleich große Ersatzdatei, Lesefehler, Bereinigung bei unterbrochener Verifikation und ein synthetischer 3-MiB-Datensatz. Der echte Storage-Test bleibt offen.
 - [x] Preview-Abmeldung stoppt bei fehlender Sitzung, fehlendem Schlüssel und Änderungen während der letzten Speicherung. Fünf Offline-Tests einschließlich Wiederholung bestanden.
 - [x] Zwölf Struktur- und Versionsprüfungen der Rechtstexte sowie sieben [Speichersimulationen](tests/storage-simulation.test.cjs) bestanden. Konto B muss im [Medientest](review/cloud-release/storage-live-test.cjs) eigene Daten schreiben und wieder lesen können. Unklare Löschbestätigungen führen zum Fehler.
