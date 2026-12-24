@@ -46,6 +46,13 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - Vollständige [Übernahme-Arbeitsliste](production-transfer-review-2026-12-24.md) mit 296 eindeutigen Pfaden, Preview-/Produktions-Blob-SHAs, Merge-/Copy-/Keep-/Hold-/Exclude-Regeln. Lokaler virtueller Produktions-Shell-Test mit 34 direkten Dependencies, erhaltenem Google-Meta/noindex, deaktiviertem Preview-Counter/Postfach, beobachtetem Gruppenruntime-Blocker, 12 PDF-/Druckschaltflächen, Education-Logo und Registrierungshinweis erfolgreich. Keine echte Cloudanforderung, kein Deployment.
 - [Cloud-Übernahme und Rückweg](cloud-production-rollout-1.4.1.md) enthält erforderlichen individuellen Abgleichplan. Die temporären SQL-Kandidaten wurden nicht produktiv installiert; eine echte Bestandskonto-Migration mit freigegebenem Produktionsruntime bleibt offen.
 
+## Gebündelter Bestandskonto- und Community-Vorcheck am 24.12.2026
+
+- Read-only SQL gegen das gemeinsame Projekt: 3/3 betroffene Konten mit strukturell gültigem v2-Legacy-Umschlag und 7/7 gültigen Gruppendatensätzen (21 insgesamt); jeweils jüngster Gruppen-Zeitstempel später, elf Storage-Objekte unter den betroffenen Präfixen. Keine Nutzerdaten ausgegeben/entschlüsselt, keine Sicherungen realer Originale, keine Schreibzugriffe. Zeitstempel/Storage-Anzahl beweisen keine inhaltliche Vollständigkeit.
+- [Sicherungsvorbereitung](cloud-production-rollout-1.4.1.md#individueller-vorcheck-und-sicherungsvorbereitung-24122026): getrennte, verschlüsselte, accountgebundene Originale und portable Kopien mit allen Medien, Rückleseprüfung, Baseline-Read-back; vollständiger Doppel-Export noch offen. Bestehende Diagnose ist kein Sicherungsnachweis.
+- Erneut bestanden: `cloud-legacy-rollback-crypto.test.js` (6), `cloud-encrypted-media-roundtrip.test.cjs` (v1/v2), `cloud-transition-client.test.cjs`, `cloud-write-mode-proposal.test.cjs` (36+6). Nur synthetische Fixtures.
+- Community-Praxistest: Blockierung tatsächlich aufgehoben, Testkonto 2 findet Testkonto 1. Neue Anfrage erwartungsgemäß abgelehnt, deutsche Anzeige „Eine erneute Anfrage ist in 49 min möglich.“ Serverfrist bis 10:54 Uhr MEZ. Wiederaufnahme nach Ablauf und Entfernen ohne Blockierung offen.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.
