@@ -7,8 +7,8 @@ const ui={
  en:{loading:'Loading legal document …',error:'The legal document could not be loaded.',separate:'Open the German document separately',notice:'English translation for orientation only. The German working draft is the reference; this translation has not been legally reviewed.',draft:'Preview · Working draft',original:'Open the German original',stale:'A translation of this revision is not yet available. The German original is displayed.'},
  fr:{loading:'Chargement du document juridique…',error:'Le document juridique n’a pas pu être chargé.',separate:'Ouvrir séparément le document allemand',notice:'Traduction française à titre informatif. La version de travail allemande sert de référence ; cette traduction n’a pas été vérifiée juridiquement.',draft:'Preview · Version de travail',original:'Ouvrir l’original allemand',stale:'La traduction de cette version n’est pas encore disponible. L’original allemand est affiché.'}
 };
-// Only the requested legal documents get a print/PDF action.
-const printable=new Set(['datenschutz','datensicherheit','agb']);
+// Only the requested legal documents and the mission statement get a print/PDF action.
+const printable=new Set(['datenschutz','datensicherheit','agb','mission']);
 const printLabels={
  de:{button:'Drucken / PDF',loading:'Logo wird geladen …',error:'Das MVA-Logo konnte nicht geladen werden. Bitte erneut versuchen.',unavailable:'Drucken ist in diesem Browser nicht verfügbar.'},
  en:{button:'Print / PDF',loading:'Loading logo …',error:'The MVA logo could not be loaded. Please try again.',unavailable:'Printing is unavailable in this browser.'},
@@ -85,7 +85,7 @@ function copy(src,base){
  return el;
 }
 function addPrintAction(host,key,lang){
- if(!printable.has(key))return;
+ if(!host||!printable.has(key)||host.querySelector('.app-legal-print-toolbar'))return;
  const labels=printLabels[lang]||printLabels.de;
  const toolbar=node('div','app-legal-print-toolbar');
  const button=node('button','btn soft',labels.button);button.type='button';
@@ -104,14 +104,17 @@ function addPrintAction(host,key,lang){
  logo.addEventListener('error',()=>{button.disabled=false;status.textContent=labels.error});
  button.addEventListener('click',()=>{
   if(!ready()){loadLogo();return}
-  // Print a snapshot of only the currently rendered (and translated) legal text.
+  // Print a snapshot of only the currently rendered (and translated) document.
   if(document.getElementById('mva-legal-print-report'))return;
   const report=node('article','');report.id='mva-legal-print-report';report.lang=lang;
   const brand=node('header','mva-legal-print-brand');
   brand.append(logo);report.append(brand);
   const content=host.cloneNode(true);
   content.querySelector('.app-legal-print-toolbar')?.remove();
-  content.removeAttribute('class');content.removeAttribute('data-user-content');
+  content.removeAttribute('class');content.removeAttribute('data-user-content');content.removeAttribute('aria-labelledby');
+  content.querySelectorAll('[id],[data-i18n-key],[data-i18n-attr]').forEach(el=>{
+   el.removeAttribute('id');el.removeAttribute('data-i18n-key');el.removeAttribute('data-i18n-attr');
+  });
   report.append(content);
   const style=node('style','');
   style.textContent=`
@@ -125,6 +128,9 @@ function addPrintAction(host,key,lang){
     #mva-legal-print-report .mva-legal-print-brand{display:block;border-bottom:1pt solid #777;padding-bottom:8pt;margin-bottom:12pt;break-after:avoid}
     #mva-legal-print-report img{display:block;width:auto;height:auto;max-width:55mm;max-height:28mm;object-fit:contain}
     #mva-legal-print-report :is(section,.card,.app-legal-card,.app-legal-alert){display:block!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 12pt!important;break-inside:auto!important}
+    #mva-legal-print-report .app-mission-heading{margin:0 0 12pt!important}
+    #mva-legal-print-report .app-mission-principles{display:block!important;margin:0!important}
+    #mva-legal-print-report .app-mission-principle{break-inside:avoid!important}
     #mva-legal-print-report h1{font-size:20pt;line-height:1.2;margin:0 0 10pt}
     #mva-legal-print-report h2{font-size:13pt;line-height:1.35;margin:12pt 0 5pt}
     #mva-legal-print-report :is(h1,h2,h3,h4){break-after:avoid}
@@ -173,5 +179,5 @@ async function mount(view,key){
   const link=node('a','btn',copyText.separate);link.href=url.href;host.append(link);
  }
 }
-window.MVAAppLegal=Object.freeze({mount});
+window.MVAAppLegal=Object.freeze({mount,attachMission(host){addPrintAction(host,'mission',window.MVA_LOCALES?.getLanguage?.()||'de')}});
 })();

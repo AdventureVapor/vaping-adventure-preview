@@ -6,18 +6,25 @@ const path=require('node:path');
 const http=require('node:http');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
-const files=new Set(['style.css','app-legal.js','legal-translations.js','datenschutz.html','datensicherheit.html','agb.html','impressum.html','Bilder/mva-legal-logo.png']);
+const files=new Set(['style.css','locales.js','app-legal.js','legal-translations.js','datenschutz.html','datensicherheit.html','agb.html','impressum.html','Bilder/mva-legal-logo.png']);
 const type={'.css':'text/css','.js':'text/javascript','.html':'text/html','.png':'image/png'};
-test('Legal print: three documents, three languages, actual logo, print isolation and cleanup',async()=>{
+test('Legal print: four documents, three languages, actual logo, print isolation and cleanup',async()=>{
  const app=await fs.readFile(path.join(root,'index.html'),'utf8');
+ const appCode=await fs.readFile(path.join(root,'app.js'),'utf8');
+ const missionFunction=appCode.match(/function missionPage\(v\)\{[\s\S]*?(?=\nfunction more\(v\))/)?.[0];
+ assert.ok(missionFunction,'Actual mission renderer must be present');
  const inlineStyles=[...app.matchAll(/<style[^>]*>[\s\S]*?<\/style>/g)].map(m=>m[0]).join('');
  let rejectLogo=false;
  const server=http.createServer(async(req,res)=>{
   const p=new URL(req.url,'http://localhost').pathname.slice(1);
   if(!p){
    res.setHeader('content-type','text/html');
-   res.end('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">'+inlineStyles+'<header>PRIVATE APP CHROME</header><main id="view"></main><footer>APP FOOTER</footer><script src="legal-translations.js"></script><script src="app-legal.js"></script>');
+   res.end('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">'+inlineStyles+'<header>PRIVATE APP CHROME</header><main id="view"></main><footer>APP FOOTER</footer><script src="locales.js"></script><script src="legal-translations.js"></script><script src="app-legal.js"></script><script src="mission-test.js"></script>');
    return;
+  }
+  if(p==='mission-test.js'){
+   res.setHeader('content-type','text/javascript');
+   res.end('function localeText(key){return MVA_LOCALES.t(key)} function esc(text){return String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")} '+missionFunction);return;
   }
   if(!files.has(p)|| (rejectLogo&&p.endsWith('mva-legal-logo.png'))){res.writeHead(404);res.end();return}
   try{res.setHeader('content-type',type[path.extname(p)]);res.setHeader('cache-control','no-store');res.end(await fs.readFile(path.join(root,p)))}catch{res.writeHead(404);res.end()}
@@ -31,19 +38,23 @@ test('Legal print: three documents, three languages, actual logo, print isolatio
   await page.goto('http://127.0.0.1:'+server.address().port);
   const items={de:'Drucken / PDF',en:'Print / PDF',fr:'Imprimer / PDF'};
   for(const [lang,label] of Object.entries(items)){
-   for(const key of ['datenschutz','datensicherheit','agb']){
+   for(const key of ['datenschutz','datensicherheit','agb','mission']){
     await page.evaluate(async({key,lang})=>{
-     window.MVA_LOCALES={getLanguage:()=>lang};window.printCalls=0;window.print=()=>{window.printCalls++;window.logoAtPrint=document.querySelector('#mva-legal-print-report img')?.naturalWidth};
-     await MVAAppLegal.mount(document.querySelector('#view'),key);
+     window.MVA_LOCALES.setLanguage(lang);window.printCalls=0;window.print=()=>{window.printCalls++;window.logoAtPrint=document.querySelector('#mva-legal-print-report img')?.naturalWidth};
+     if(key==='mission')missionPage(document.querySelector('#view'));
+     else await MVAAppLegal.mount(document.querySelector('#view'),key);
     },{key,lang});
     const button=page.getByRole('button',{name:label,exact:true});
     await button.waitFor();
     await page.waitForFunction(()=>!document.querySelector('.app-legal-print-toolbar button').disabled);
-    if(lang!=='de'){
+    if(key==='mission'){
+     assert.equal(await page.locator('.app-mission h1').textContent(),await page.evaluate(()=>MVA_LOCALES.t('mission.title')));
+     assert.equal(await page.locator('.app-mission-principle').count(),7);
+    }else if(lang!=='de'){
      const translatedTitle=await page.evaluate(({key,lang})=>window.MVA_LEGAL_TRANSLATIONS[lang][key][0][0],{key,lang});
      assert.equal(await page.locator('.app-legal h1').textContent(),translatedTitle);
     }
-    const original=await page.locator('.app-legal').evaluate(el=>{const c=el.cloneNode(true);c.querySelector('.app-legal-print-toolbar').remove();return c.textContent});
+    const original=await page.locator('#view > .app-mission').evaluate(el=>{const c=el.cloneNode(true);c.querySelector('.app-legal-print-toolbar').remove();return c.textContent});
     await button.click();
     assert.equal(await page.evaluate(()=>window.printCalls),1);
     assert.equal(await page.evaluate(()=>window.logoAtPrint),1024);
@@ -54,6 +65,10 @@ test('Legal print: three documents, three languages, actual logo, print isolatio
     await page.waitForFunction(()=>document.querySelector('#mva-legal-print-report img')?.naturalWidth===1024);
     await page.emulateMedia({media:'print'});
     assert.equal(await report.isVisible(),true);
+    if(key==='mission'){
+     assert.equal(await report.locator('.app-mission-principle').count(),7);
+     assert.equal(await report.locator('.app-mission-principles').evaluate(el=>getComputedStyle(el).display),'block');
+    }
     assert.equal(await page.locator('body > header').isVisible(),false);
     assert.equal(await page.locator('body > main').isVisible(),false);
     assert.equal(await page.locator('body > footer').isVisible(),false);

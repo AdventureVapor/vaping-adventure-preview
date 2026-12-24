@@ -2,7 +2,7 @@ name: Legal Documents Print PDF
 on:
   push:
     branches: [main]
-    paths: ['app-legal.js', 'index.html', 'style.css', 'legal-translations.js', 'datenschutz.html', 'datensicherheit.html', 'agb.html', 'impressum.html', 'Bilder/mva-legal-logo.png', 'tests/legal-*.test.cjs', '.github/workflows/legal-print-pdf.yml']
+    paths: ['app.js', 'locales.js', 'app-legal.js', 'index.html', 'style.css', 'legal-translations.js', 'datenschutz.html', 'datensicherheit.html', 'agb.html', 'impressum.html', 'Bilder/mva-legal-logo.png', 'tests/legal-*.test.cjs', '.github/workflows/legal-print-pdf.yml']
   workflow_dispatch:
 permissions:
   contents: read
