@@ -125,6 +125,43 @@ async function open(text,pass){
  if(data.format!==FORMAT||data.source!==box.source||data.pairId!==box.pairId||!uuid.test(data.account?.id||""))fail("Sicherungsbindung ungültig.");
  return data;
 }
+// Restore the exported snapshot from its original ciphertext and bundled media
+// without a server session. Do not trust the outer package's portable copy alone.
+// This is an in-memory recovery rehearsal; it deliberately returns no private data.
+async function verifyOfflineRecovery({legacyFile,groupFile,passphrase,originalPassword}){
+ if([legacyFile,groupFile].some(t=>typeof t!=="string"||t.length>256*1024*1024)||
+    typeof originalPassword!=="string"||!originalPassword.length||originalPassword.length>1024)fail("Ungültige Wiederherstellungsdaten.");
+ const [l,g]=await Promise.all([open(legacyFile,passphrase),open(groupFile,passphrase)]);
+ const auth=l.account;
+ if(l.source!=="legacy"||g.source!=="groups"||l.pairId!==g.pairId||
+    typeof l.createdAt!=="string"||!Number.isFinite(Date.parse(l.createdAt))||l.createdAt!==g.createdAt||
+    !same(auth,g.account)||auth.previewRuntime!==true||auth.previewCommunity!==true||
+    ![null,false].includes(auth.legacyBlocked)||!Object.hasOwn(auth,"passwordWrap")||!Object.hasOwn(auth,"recoveryWrap"))
+  fail("Sicherungspaar oder Kontobindung ungültig.");
+ const original=originalRows([l.original],g.original,auth.id);
+ const {key,snapshot}=await unlocked(original.legacy,auth,originalPassword);
+ const groupData=await groupSnapshot(original.groups,auth.id,key);
+ async function restore(packageData,source){
+  if(!Array.isArray(packageData.media)||!Number.isSafeInteger(packageData.mediaCount)||packageData.mediaCount<0||
+     !packageData.portable||typeof packageData.portable!=="object"||Array.isArray(packageData.portable))
+   fail("Sicherungsmedien ungültig.");
+  const objects=new Map();
+  for(const entry of packageData.media){
+   if(!entry||typeof entry.path!=="string"||objects.has(entry.path))fail("Doppelte oder ungültige Medienobjekte.");
+   objects.set(entry.path,bytes(entry.ciphertext));
+  }
+  const recovered=await materialize(source,auth.id,key,async path=>{
+   if(!objects.has(path))fail("Medienobjekt fehlt im Sicherungspaket.");
+   return objects.get(path);
+  },new Map());
+  if(!same(recovered.portable,packageData.portable)||!same(recovered.media,packageData.media)||
+     recovered.mediaCount!==packageData.mediaCount||recovered.media.length!==objects.size)
+   fail("Wiederhergestellte Daten stimmen nicht mit der gespeicherten Kopie überein.");
+  return {mediaValues:recovered.mediaCount,encryptedObjects:recovered.media.length};
+ }
+ const legacy=await restore(l,snapshot),groups=await restore(g,groupData);
+ return {verified:true,legacyFormat:original.legacy.payload.v,groupsVerified:original.groups.length,legacy,groups};
+}
 function create({url,apiKey,fetcher=globalThis.fetch}={}){
  if(url!=="https://ujdygsdljidczyfkudox.supabase.co"||typeof apiKey!=="string"||!apiKey.startsWith("sb_publishable_"))fail("Falsches Cloud-Projekt.");
  let token=null,auth=null,prepared=null,controller=new AbortController(),closed=false,busy=false;
@@ -191,5 +228,5 @@ function create({url,apiKey,fetcher=globalThis.fetch}={}){
  }
  return Object.freeze({prepare,verifyFiles,close});
 }
-window.MVADoubleExport=Object.freeze({create});
+window.MVADoubleExport=Object.freeze({create,verifyOfflineRecovery});
 })();
