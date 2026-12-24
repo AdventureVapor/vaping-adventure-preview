@@ -1,7 +1,7 @@
 /* General reporting is independent of private storage. Enable only after approved backend rollout. */
 (function(){
 'use strict';
-const releaseReady=false;
+const releaseReady=true;
 const actions={status:[],list:['category','search','offset'],mine:['category','search','offset'],queue:['category','search','offset'],
  submit_copy:['id','nickname','consent','category','title','body'],withdraw:['id','revision'],delete:['id','revision'],
  rate:['id','revision','score'],flag:['id','revision','reason'],moderate:['id','revision','decision'],close_flags:['id','revision']};
