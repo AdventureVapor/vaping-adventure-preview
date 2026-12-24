@@ -1,5 +1,11 @@
 # Vaping Adventure – Roadmap
 
+## Releaseprüfung Alpha 1.4.1 (24.12.2026)
+- [x] Preview-Abmeldung stoppt bei fehlender Sitzung, fehlendem Schlüssel und Änderungen während der letzten Speicherung. Fünf Offline-Tests einschließlich Wiederholung bestanden.
+- [x] Zwölf Struktur- und Versionsprüfungen der Rechtstexte sowie sieben [Speichersimulationen](tests/storage-simulation.test.cjs) bestanden. Konto B muss im [Medientest](review/cloud-release/storage-live-test.cjs) eigene Daten schreiben und wieder lesen können. Unklare Löschbestätigungen führen zum Fehler.
+- [ ] Echter Storage-Lauf mit zwei autorisierten Testanmeldungen und anschließender unabhängiger Kontrolle auf null Testobjekte. Zugangsdaten und direkter API-Zugang fehlen in der Testumgebung. Keine Produktionsfreigabe.
+- [ ] PC/iPhone parallel testen, Abmeldung und erneute Anmeldung prüfen, Rechtstexte im Browser umschalten.
+
 ## Sprachwechsel auf Rechteseiten (23.12.2026)
 - [x] Alle vier eingebetteten Rechtstexte vollständig als EN-/FR-Arbeitsübersetzungen der deutschen Preview-Entwürfe ergänzt; Übersetzungen ausdrücklich als ungeprüft gekennzeichnet und deutsches Referenzdokument separat verlinkt.
 - [x] Sprachwechsel nutzt vorhandenen App-Render, Footer und Seitenmenü in DE/EN/FR lokalisiert und mit App-Routen verknüpft. Versionsprüfung verhindert die Anzeige nicht mehr passender Übersetzungen; dann wird das deutsche Original mit lokalisiertem Hinweis geladen. Keine Änderung der Annahmeversionen oder Produktionsdokumente.
