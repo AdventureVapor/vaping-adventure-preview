@@ -61,6 +61,11 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - Sechs Legacy-Rückwegfälle und beide v1/v2 Medienrundläufe erneut bestanden. Separaten CI-Workflow hinzugefügt. Details/Grenzen siehe [Cloud-Rollout](cloud-production-rollout-1.4.1.md#doppel-export-kandidat--implementiert-und-lokal-getestet-24122026).
 - Live-Nutzung, Kontoinhaltsabgleich, Betreiberentscheidung sowie Wiederherstellung aus dem neuen Paketformat nicht abgenommen. Keine echten Konto-/Medieninhalte gelesen, keine realen Backups erzeugt. Produktionsprojekt unverändert; Testseite bleibt im Entwurf.
 
+## Begrenzte Preview-Pilotfreigabe – 24.12.2026
+
+- GitHub-CI Export und Cloud-data erfolgreich; zusätzliche Einschränkung auf gleichzeitig eingeladene Preview-Community-Konten mit beiden Speicherwegen, Read-only-Zählung genau ein passendes Pilotkonto. Zusätzlicher Negativfall und Chromium erneut grün (16 Vorbereitungs-Abbrüche insgesamt). Keine Datenbankänderung.
+- Nur drei Prüffunktionsdateien im [Preview-main-Commit a851de5](https://github.com/AdventureVapor/vaping-adventure-preview/commit/a851de5dda3059695c47ad767da41aa53f4b791e), [Pages-Build/Deploy](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/51554483098) erfolgreich, jede per HTTPS (200) bytegleich mit veröffentlichtem Git-Blob verifiziert. [Pilotlink](https://adventurevapor.github.io/vaping-adventure-preview/review/cloud-release/double-export.html?v=a851de5). Keine Anmeldung/Spielstandsprüfung durch QA. Manueller Nutzer-Pilot, Rückleseprüfung der echten Sicherungsdateien und anschließende Entscheidung noch offen.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.

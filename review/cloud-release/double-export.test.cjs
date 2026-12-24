@@ -19,7 +19,7 @@ async function fixture(version=2){
  const currentWrap=version===2?await wrap(password,raw):null;
  const recovery=version===2?await wrap("fixture-recovery-secret",raw):null;
  const old=version===2?await wrap("previous-password",raw):null;
- const user={id:uid,app_metadata:{mva_preview_runtime:true,mva_legacy_writes_blocked:false},user_metadata:version===2?{mva_preview_password_wrap:currentWrap,mva_preview_recovery_wrap:recovery}:{}};
+ const user={id:uid,app_metadata:{mva_preview_runtime:true,mva_community_preview:true,mva_legacy_writes_blocked:false},user_metadata:version===2?{mva_preview_password_wrap:currentWrap,mva_preview_recovery_wrap:recovery}:{}};
  const pic=Buffer.from([1,2,3,4]),pdf=Buffer.from("%PDF-1.4 fixture"),pic2=Buffer.from([7,6,5]);
  const legacy={entries:[{id:"old",notes:"private-old-test"}],devices:[{id:"d",photo:inline("image/jpeg",pic2),manualData:inline("application/pdf",pdf)}],strains:[],photos:[{id:"p",caption:"old caption",src:inline("image/png",pic)}],game:{xp:5},controlledVaping:{},settings:{language:"de"}};
  async function media(kind,mime,data){
@@ -90,7 +90,7 @@ async function run(){
  for(const [name,change] of [
   ["missing group",x=>x.groups.pop()],["duplicate group",x=>x.groups[1]=x.groups[0]],["foreign group",x=>x.groups[0].user_id=other],
   ["foreign legacy",x=>x.legacy[0].user_id=other],["wrong auth identity",x=>x.wrongSignIn=true],["not double-write",x=>x.user.app_metadata.mva_legacy_writes_blocked=true],
-  ["malformed marker",x=>x.user.app_metadata.mva_legacy_writes_blocked="false"],["missing media",x=>x.objects.delete(x.objects.keys().next().value)],
+  ["malformed marker",x=>x.user.app_metadata.mva_legacy_writes_blocked="false"],["no pilot invitation",x=>x.user.app_metadata.mva_community_preview=false],["missing media",x=>x.objects.delete(x.objects.keys().next().value)],
   ["tampered media",x=>x.objects.get(x.objects.keys().next().value)[0]^=1],["wrong active wrap",x=>x.user.user_metadata.mva_preview_password_wrap=x.legacy[0].payload.envelope.password],
   ["ciphertext mutation",x=>{const box=x.groups[0].payload,c=bytes(box.ciphertext);c[0]^=1;box.ciphertext=b64(c)}],
   ["concurrent change during prepare",x=>{let count=0;x.hook=u=>{if(u.pathname==="/rest/v1/mva_data"&&++count===2)x.groups[0].revision++}}]
@@ -98,7 +98,7 @@ async function run(){
   const f=await fixture();change(f.state);await assert.rejects(session(f).prepare(params),undefined,name);
   assert.ok(f.calls.every(x=>x[0]==="GET"||x[1]==="/auth/v1/token"));
  }
- console.log("PASS 12 preparation stop scenarios (no exported pair, no data writes).");
+ console.log("PASS 13 preparation stop scenarios (no exported pair, no data writes).");
  for(const [name,mutate] of [
   ["foreign media path",d=>d[0].src.path=other+"/"+crypto.randomUUID()+".bin"],
   ["malformed inline media",d=>d[0].src="data:image/png;base64,%%%"],

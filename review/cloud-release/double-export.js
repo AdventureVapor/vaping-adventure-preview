@@ -27,9 +27,9 @@ async function decrypt(key,box,aad){
 }
 const passOK=p=>typeof p==="string"&&p.length>=16&&p.length<=1024;
 function identity(user){
- if(!uuid.test(user?.id||"")||user.app_metadata?.mva_preview_runtime!==true||(Object.hasOwn(user.app_metadata,"mva_legacy_writes_blocked")&&user.app_metadata.mva_legacy_writes_blocked!==false))fail("Konto nicht für diesen Doppel-Schreibweg-Abgleich geeignet.");
+ if(!uuid.test(user?.id||"")||user.app_metadata?.mva_preview_runtime!==true||user.app_metadata?.mva_community_preview!==true||(Object.hasOwn(user.app_metadata,"mva_legacy_writes_blocked")&&user.app_metadata.mva_legacy_writes_blocked!==false))fail("Konto nicht für diesen Doppel-Schreibweg-Abgleich geeignet.");
  const meta=user.user_metadata||{};
- return {id:user.id,previewRuntime:true,legacyBlocked:user.app_metadata?.mva_legacy_writes_blocked??null,
+ return {id:user.id,previewRuntime:true,previewCommunity:true,legacyBlocked:user.app_metadata?.mva_legacy_writes_blocked??null,
    passwordWrap:meta.mva_preview_password_wrap??null,recoveryWrap:meta.mva_preview_recovery_wrap??null};
 }
 async function unlocked(original,auth,pass){
