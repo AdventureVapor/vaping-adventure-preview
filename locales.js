@@ -8,6 +8,14 @@
 (() => {
   const dictionaries = {
     de: {
+      "nav.forum": "Forum",
+      "nav.links": "Links",
+      "nav.plantCatalog": "Pflanzen & Kräuter",
+      "nav.about": "Über MVA & Leitbild →",
+      "mobile.plants": "Pflanzen",
+      "more.forum": "Community & Austausch",
+      "more.controlledVaping": "Phase 1 · Bestandsaufnahme",
+      "more.externalLinks": "Weiterführende Webseiten",
       "nav.mission": "Leitbild",
       "nav.infoSite": "MVA-Infoseite öffnen",
       "mission.eyebrow": "UNSER LEITBILD",
@@ -414,6 +422,14 @@
       "confirm.deleteEntry": "Eintrag löschen?"
     },
     en: {
+      "nav.forum": "Forum",
+      "nav.links": "Links",
+      "nav.plantCatalog": "Plants & herbs",
+      "nav.about": "About MVA & our principles →",
+      "mobile.plants": "Plants",
+      "more.forum": "Community & discussion",
+      "more.controlledVaping": "Phase 1 · Taking stock",
+      "more.externalLinks": "External resources",
       "nav.mission": "Our principles",
       "nav.infoSite": "Open MVA information page",
       "mission.eyebrow": "OUR PRINCIPLES",
@@ -820,6 +836,14 @@
       "confirm.deleteEntry": "Delete entry?"
     },
     fr: {
+      "nav.forum": "Forum",
+      "nav.links": "Liens",
+      "nav.plantCatalog": "Plantes et herbes",
+      "nav.about": "À propos de MVA et nos principes →",
+      "mobile.plants": "Plantes",
+      "more.forum": "Communauté et échanges",
+      "more.controlledVaping": "Phase 1 · État des lieux",
+      "more.externalLinks": "Ressources externes",
       "nav.mission": "Nos principes",
       "nav.infoSite": "Ouvrir la page d’information MVA",
       "mission.eyebrow": "NOS PRINCIPES",

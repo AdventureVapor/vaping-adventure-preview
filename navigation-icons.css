@@ -1,0 +1,46 @@
+/* MVA 3D navigation — transparent 3×6 WebP sprite, no embedded labels. */
+[data-nav-icon="home"],.mobile-nav [data-page="home"],.more-link[data-page="home"]{--mva-nav-x:0%;--mva-nav-y:0%}
+[data-nav-icon="diary"],.mobile-nav [data-page="diary"],.more-link[data-page="diary"]{--mva-nav-x:50%;--mva-nav-y:0%}
+[data-nav-icon="privateReports"],.mobile-nav [data-page="privateReports"],.more-link[data-page="privateReports"]{--mva-nav-x:100%;--mva-nav-y:0%}
+[data-nav-icon="strains"],.mobile-nav [data-page="strains"],.more-link[data-page="strains"]{--mva-nav-x:0%;--mva-nav-y:20%}
+[data-nav-icon="devices"],.mobile-nav [data-page="devices"],.more-link[data-page="devices"]{--mva-nav-x:50%;--mva-nav-y:20%}
+[data-nav-icon="gallery"],.mobile-nav [data-page="gallery"],.more-link[data-page="gallery"]{--mva-nav-x:100%;--mva-nav-y:20%}
+[data-nav-icon="forum"],.mobile-nav [data-page="forum"],.more-link[data-page="forum"]{--mva-nav-x:0%;--mva-nav-y:40%}
+[data-nav-icon="community"],.mobile-nav [data-page="community"],.more-link[data-page="community"]{--mva-nav-x:50%;--mva-nav-y:40%}
+[data-nav-icon="guestbook"],.mobile-nav [data-page="guestbook"],.more-link[data-page="guestbook"]{--mva-nav-x:100%;--mva-nav-y:40%}
+[data-nav-icon="links"],.mobile-nav [data-page="links"],.more-link[data-page="links"]{--mva-nav-x:0%;--mva-nav-y:60%}
+[data-nav-icon="contact"],.mobile-nav [data-page="contact"],.more-link[data-page="contact"]{--mva-nav-x:50%;--mva-nav-y:60%}
+[data-nav-icon="quests"],.mobile-nav [data-page="quests"],.more-link[data-page="quests"]{--mva-nav-x:100%;--mva-nav-y:60%}
+[data-nav-icon="learn"],.mobile-nav [data-page="learn"],.more-link[data-page="learn"]{--mva-nav-x:0%;--mva-nav-y:80%}
+[data-nav-icon="controlledVaping"],.mobile-nav [data-page="controlledVaping"],.more-link[data-page="controlledVaping"]{--mva-nav-x:50%;--mva-nav-y:80%}
+[data-nav-icon="plantCatalog"],.mobile-nav [data-page="plantCatalog"],.more-link[data-page="plantCatalog"]{--mva-nav-x:100%;--mva-nav-y:80%}
+[data-nav-icon="settings"],.mobile-nav [data-page="settings"],.more-link[data-page="settings"]{--mva-nav-x:0%;--mva-nav-y:100%}
+[data-nav-icon="backup"],.mobile-nav [data-page="backup"],.more-link[data-page="backup"]{--mva-nav-x:50%;--mva-nav-y:100%}
+[data-nav-icon="about"],.mobile-nav [data-page="about"],.more-link[data-page="about"]{--mva-nav-x:100%;--mva-nav-y:100%}
+.sidebar .nav[data-nav-icon]{
+ display:flex;align-items:center;gap:6px;min-height:48px;height:auto;padding:5px 8px;min-width:0;
+ border:1px solid var(--line);background:var(--lime);color:var(--ink);font-weight:700;
+}
+.sidebar .nav[data-nav-icon]::before,.sidebar-about-link[data-nav-icon]::before{
+ content:"";display:block;width:52px;height:39px;flex:0 0 52px;
+ background:transparent url("Bilder/mva-nav-icons.webp") var(--mva-nav-x) var(--mva-nav-y)/300% 600% no-repeat;
+}
+body[data-theme] .sidebar .nav[data-nav-icon]{color:var(--ink);background:var(--lime)}
+.sidebar .nav[data-nav-icon]:is(.active,:hover){border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.sidebar .nav[data-nav-icon]:focus-visible,.sidebar-about-link:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sidebar .nav[data-nav-icon] .sidebar-nav-title{flex:1 1 auto;width:auto;min-width:0;font-size:inherit;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.sidebar .nav[data-nav-icon] em{flex:0 0 auto;margin-left:auto;padding:2px 6px;background:var(--paper);color:var(--ink)}
+.sidebar-note .nav[data-nav-icon="backup"]{width:100%;margin:8px 0 0;padding-inline:3px;gap:3px}
+.sidebar-note .nav[data-nav-icon="backup"]::before,.sidebar-about-link[data-nav-icon]::before{width:40px;height:30px;flex-basis:40px}
+.sidebar-note .sidebar-about-link{display:flex;align-items:center;gap:3px;margin-top:8px;text-decoration:none;line-height:1.25;overflow-wrap:anywhere}
+.sidebar-note .sidebar-about-link span{min-width:0}
+body .more-link:is([data-page="home"],[data-page="diary"],[data-page="privateReports"],[data-page="strains"],[data-page="devices"],[data-page="gallery"],[data-page="forum"],[data-page="community"],[data-page="guestbook"],[data-page="links"],[data-page="contact"],[data-page="quests"],[data-page="learn"],[data-page="controlledVaping"],[data-page="plantCatalog"],[data-page="settings"],[data-page="backup"]) .more-icon{
+ display:block;width:56px;height:42px;min-width:56px;flex:none;border-radius:0;font-size:0;
+ background:transparent url("Bilder/mva-nav-icons.webp") var(--mva-nav-x) var(--mva-nav-y)/300% 600% no-repeat;
+}
+@media(max-width:650px){
+ .mobile-nav button:is([data-page="home"],[data-page="diary"],[data-page="strains"],[data-page="quests"],[data-page="plantCatalog"]){font-size:0;gap:2px}
+ .mobile-nav button:is([data-page="home"],[data-page="diary"],[data-page="strains"],[data-page="quests"],[data-page="plantCatalog"])::before{
+  content:"";display:block;width:44px;height:33px;flex:none;background:transparent url("Bilder/mva-nav-icons.webp") var(--mva-nav-x) var(--mva-nav-y)/300% 600% no-repeat;
+ }
+}
