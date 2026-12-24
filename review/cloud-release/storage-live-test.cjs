@@ -25,7 +25,17 @@ function raw(session,objectPath,options={}){
  const safe=objectPath.split('/').map(encodeURIComponent).join('/');
  return fetch(BASE+'/storage/v1/object/'+safe,{...options,signal:options.signal||AbortSignal.timeout(30000),headers:{apikey:apiKey,...(session?{Authorization:'Bearer '+session.token}:{}),...(options.headers||{})}});
 }
-const allowedDenial=res=>[400,401,403,404].includes(res.status);
+// A malformed request, expired login or service error cannot prove isolation.
+async function denial(res,{missingOnly=false,anonymous=false}={}){
+ if(res.status===404)return true;
+ if(!missingOnly&&(res.status===403||(anonymous&&res.status===401)))return true;
+ if(res.status!==400)return false;
+ const body=await res.json().catch(()=>null);
+ if(!body)return false;
+ const code=String(body.code||body.error||'');
+ if(['NoSuchKey','ObjectNotFound','not_found'].includes(code)||body.message==='Object not found')return true;
+ return !missingOnly&&(code==='AccessDenied'||/row.level security policy/i.test(String(body.message||'')));
+}
 const items=[['photo','image/png',Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aA1cAAAAASUVORK5CYII=','base64')],['device-photo','image/jpeg',Buffer.from([255,216,255,224,0,4,65,66,255,217])],['pdf','application/pdf',Buffer.from('%PDF-1.4\n%%EOF\n')]];
 async function run(){
  const sessions=[];
@@ -34,34 +44,46 @@ async function run(){
  const B=await login('B');sessions.push(B);
  assert.notEqual(A.id,B.id);
  const key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
- const attempted=new Set();
- const media=window.MVAEncryptedMedia.create({url:BASE,apiKey,userId:A.id,key,request:(p,o)=>{if(o.method==='POST')attempted.add(p);return raw(A,p,o)}});
+ const attempted=new Map();
+ function adapter(owner){
+   return window.MVAEncryptedMedia.create({url:BASE,apiKey,userId:owner.id,key,request:(p,o)=>{
+     if(o.method==='POST')attempted.set(p,owner);
+     return raw(owner,p,o);
+   }});
+ }
+ const media=adapter(A),control=adapter(B);
  try{
+   // B must be able to use its own folder before testing denial in A's.
+   const [,mimeB,bytesB]=items[0];
+   const own=await control.uploadVerified(new Blob([bytesB],{type:mimeB}),{kind:'photo',mime:mimeB,name:'synthetic-control'});
    for(const [kind,mime,bytes] of items){
      const ref=await media.uploadVerified(new Blob([bytes],{type:mime}),{kind,mime,name:'synthetic-'+kind});
      const p=ref.bucket+'/'+ref.path;
      const ownerRaw=await raw(A,p,{method:'GET'});assert.ok(ownerRaw.ok,'Owner cannot read encrypted object');
      const encrypted=Buffer.from(await ownerRaw.arrayBuffer());assert.equal(encrypted.length,bytes.length+16);assert.notDeepEqual(encrypted,bytes);
      assert.deepEqual(Buffer.from(await (await media.download(ref)).arrayBuffer()),bytes);
-     assert.ok(allowedDenial(await raw(B,p,{method:'GET'})),'Foreign account could read ciphertext');
-     assert.ok(allowedDenial(await raw(null,p,{method:'GET'})),'No-session request did not fail');
+     assert.ok(await denial(await raw(B,p,{method:'GET'})),'Foreign account could read ciphertext');
+     assert.ok(await denial(await raw(null,p,{method:'GET'}),{anonymous:true}),'No-session request did not fail');
      // A foreign DELETE may return empty success depending on Storage API; read-back is decisive.
-     await raw(B,p,{method:'DELETE'});assert.deepEqual(Buffer.from(await (await media.download(ref)).arrayBuffer()),bytes,'Foreign DELETE changed object');
+     const removal=await raw(B,p,{method:'DELETE'});
+     assert.ok(removal.ok||await denial(removal),'Inconclusive foreign DELETE');
+     assert.deepEqual(Buffer.from(await (await media.download(ref)).arrayBuffer()),bytes,'Foreign DELETE changed object');
      console.log('PASS '+kind+': owner byte equality, encrypted wire, foreign/no-session read denied, foreign delete harmless');
    }
    const foreignPath=BUCKET+'/'+A.id+'/'+crypto.randomUUID()+'.bin';
-   attempted.add(foreignPath);
+   attempted.set(foreignPath,A);
    const denied=await raw(B,foreignPath,{method:'POST',headers:{'Content-Type':'application/octet-stream','x-upsert':'false'},body:new Uint8Array([0,1,2])});
-   assert.ok(allowedDenial(denied),'Foreign account could upload into another owner folder');
+   assert.ok(await denial(denied),'Foreign account could upload into another owner folder');
+   assert.deepEqual(Buffer.from(await (await control.download(own)).arrayBuffer()),bytesB,'B lost own access');
    console.log('PASS foreign owner-path upload denied');
  }finally{
    let cleanupErrors=0;
-   for(const p of attempted){
+   for(const [p,owner] of attempted){
      try{
-       const del=await raw(A,p,{method:'DELETE'});
-       if(!del.ok&&!allowedDenial(del))throw Error('delete failed');
-       const check=await raw(A,p,{method:'GET'});
-       if(!allowedDenial(check))throw Error('object may remain');
+       const del=await raw(owner,p,{method:'DELETE'});
+       if(!del.ok&&!await denial(del,{missingOnly:true}))throw Error('delete failed');
+       const check=await raw(owner,p,{method:'GET'});
+       if(!await denial(check,{missingOnly:true}))throw Error('object may remain');
      }catch{cleanupErrors++;}
    }
    if(cleanupErrors)throw Error('Cleanup not confirmed for '+cleanupErrors+' synthetic object(s); check isolated bucket as operator');
