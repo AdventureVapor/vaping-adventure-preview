@@ -9,6 +9,7 @@
   const dictionaries = {
     de: {
       "nav.mission": "Leitbild",
+      "nav.infoSite": "MVA-Infoseite öffnen",
       "mission.eyebrow": "UNSER LEITBILD",
       "mission.title": "Aufklären, nicht verteufeln – und nichts schönreden.",
       "mission.p1": "Menschen erleben Vapen, Rauchen und andere Genussmittel unterschiedlich. Manche empfinden sie als angenehm, entspannend oder sozial; zugleich können sie gesundheitliche, psychische, soziale und finanzielle Nachteile mit sich bringen. MVA möchte beide Seiten sichtbar machen: sachlich, verständlich und ohne Beschämung.",
@@ -414,6 +415,7 @@
     },
     en: {
       "nav.mission": "Our principles",
+      "nav.infoSite": "Open MVA information page",
       "mission.eyebrow": "OUR PRINCIPLES",
       "mission.title": "Inform, don’t condemn—and don’t sugar-coat.",
       "mission.p1": "People have different experiences with vaping, smoking and other substances used for enjoyment. Some find them pleasant, relaxing or social; at the same time, they can involve health, mental, social and financial downsides. MVA aims to show both sides clearly, in plain language and without shaming anyone.",
@@ -819,6 +821,7 @@
     },
     fr: {
       "nav.mission": "Nos principes",
+      "nav.infoSite": "Ouvrir la page d’information MVA",
       "mission.eyebrow": "NOS PRINCIPES",
       "mission.title": "Informer, sans diaboliser ni embellir.",
       "mission.p1": "Les expériences du vapotage, du tabac et d’autres produits consommés pour le plaisir varient d’une personne à l’autre. Certains y trouvent du plaisir, de la détente ou un lien social ; ces usages peuvent aussi avoir des conséquences sur la santé, le bien-être psychique, la vie sociale et les finances. MVA veut présenter les deux côtés clairement et sans culpabiliser.",
