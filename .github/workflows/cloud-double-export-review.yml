@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'review/cloud-release/double-export*'
+      - 'review/cloud-release/compare-backups*'
       - 'cloud-migration-codec.js'
       - 'cloud-config.js'
       - '.github/workflows/cloud-double-export-review.yml'
@@ -22,3 +23,5 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node review/cloud-release/double-export.test.cjs
       - run: node review/cloud-release/double-export.browser.test.cjs
+      - run: node review/cloud-release/compare-backups.test.cjs
+      - run: node review/cloud-release/compare-backups.browser.test.cjs

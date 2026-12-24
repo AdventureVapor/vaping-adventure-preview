@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<title>MVA – Lokaler Sicherungsvergleich</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#142018;color:#e9f4e9}*{box-sizing:border-box}
+main{max-width:760px;margin:2rem auto;padding:1.5rem;background:#1f3025;border:1px solid #54725a;border-radius:12px}
+h1{font-size:1.55rem;margin:0 0 .75rem}h2{font-size:1.2rem;margin:1.1rem 0 .5rem}label{display:block;margin:1rem 0 .25rem}
+input,textarea{width:100%;padding:.65rem;border-radius:6px;border:1px solid #90ab90;background:#122018;color:#fff;font:inherit}
+button{font:inherit;font-weight:650;background:#b8e4b7;color:#15241a;border:0;border-radius:7px;padding:.7rem 1rem;margin:.5rem .3rem .5rem 0;cursor:pointer}
+button:disabled{opacity:.55}.warn{border-left:4px solid #e6ba71;padding-left:.8rem}#status{padding:.75rem;background:#142018;border-radius:6px;min-height:3em}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:65vh;overflow:auto;background:#122018;padding:1rem;font:13px/1.5 monospace}textarea{min-height:270px;resize:vertical;font:14px/1.45 monospace}
+[hidden]{display:none!important}@media(max-width:780px){main{margin:0;border:0;border-radius:0;padding:1rem}}
+</style>
+<script defer src="compare-backups.js?v=20261224"></script><script defer src="compare-backups-ui.js?v=20261224"></script>
+</head>
+<body><main>
+<h1>Lokaler Vergleich der Cloud-Sicherungen</h1>
+<p>Öffnet das zuvor bestätigte Legacy-/Gruppen-Dateipaar. Vergleicht Tagebucheinträge, Spielfortschritt, Kontrolliertes Vapen und Einstellungen. Keine Anmeldung, kein Upload, kein Cloud-Zugriff und keine Veränderung der Originale.</p>
+<p class="warn">Nach dem Laden dieser Seite kannst du die Internetverbindung trennen. Wähle nur die beiden eigenen Sicherungen. Die Prüfung vergleicht den gespeicherten Stand, nicht den aktuellen Cloud-Stand. Sie erstellt keinen neuen Spielstand und erteilt keine Schreibfreigabe.</p>
+<form id="compare">
+<label for="legacy">Legacy-Sicherung</label><input id="legacy" type="file" accept=".mva-backup,application/json" required>
+<label for="groups">Gruppen-Sicherung</label><input id="groups" type="file" accept=".mva-backup,application/json" required>
+<label for="pass">Sicherungspassphrase (nicht Cloud-Passwort)</label><input id="pass" type="password" autocomplete="off" required>
+<button id="start" type="submit">Dateien lokal vergleichen</button>
+</form>
+<p id="status" role="status" aria-live="polite">Bereit. Keine Datei geöffnet.</p>
+<section id="results" hidden>
+<h2>Zusammenfassung ohne private Inhalte</h2>
+<p>Nur diese Zusammenfassung darfst du bei Bedarf weitergeben. Es werden keine Konto-IDs, Dateinamen, Eintragsdetails oder Schlüssel angezeigt.</p>
+<textarea id="summary" readonly aria-label="Anonymisierte Vergleichszusammenfassung"></textarea>
+<h2>Private Details (optional)</h2>
+<p>Nicht weitergeben oder fotografieren. Die folgenden Schaltflächen zeigen die abweichenden Werte ausschließlich auf diesem Gerät.</p>
+<div id="detail-buttons"></div><pre id="details" hidden></pre>
+</section>
+<button id="reset" type="button">Vergleich schließen und Anzeige leeren</button>
+</main></body></html>

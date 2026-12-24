@@ -71,6 +71,12 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - Nutzer bestätigt zwei reale verschlüsselte lokale Sicherungen (Legacy und Gruppen) und authentifizierte Datei-Rückleseprüfung einschließlich Konto-, Paar-, Original-, Portable-Kopie- und Cloud-Baseline-Bestätigung. 3/7 Gruppen stimmen überein; entries, game, controlledVaping und settings abweichend; je zwei Medienwerte. Kein Schreibauftrag. Dateien und Passphrase verbleiben beim Nutzer, keine unabhängige QA-Einsicht. Weitere zwei Konten, fachlicher Abgleich/Betreiberentscheidung und Paket-Import/Rückweg offen.
 - Einstellungen DE/EN/FR: Anzahl der Designs aus `THEME_OPTIONS.length` statt der veralteten Zahl fünf; aktuell zehn, lokale Chromium-Regression des Textes und der zehn Auswahlmöglichkeiten erfolgreich.
 
+## Lokaler Vergleich der vier abweichenden Gruppen – 24.12.2026
+
+- Separate [Offline-Vergleichsseite](../review/cloud-release/compare-backups.html) für bestätigte Legacy-/Gruppen-Dateien entwickelt. Authentifizierte Datei-/Paar-/Kontobindung, eindeutige ID-Struktur der Einträge, Feldzählung, XP/Coins/Quests/Kurse, lokale private Details. Keine Netzwerkverbindung nach Laden, keine Persistenz, kein aktueller Cloud-Read-back, keine Schreib-/Import-/Merge-Funktion.
+- Modul-Test mit echtem verschlüsseltem Exportformat (v1/v2), vier gezielt unterschiedliche und drei gleiche Gruppen, falscher Passphrase, vertauschten/manipulierten Dateien, falschem Paar und doppelter ID bestanden; Chromium bei deaktiviertem Netzwerk mit tatsächlicher Dateiauswahl, rein textueller Darstellung/Reset und null weiteren Requests erfolgreich. CI erweitert.
+- Tatsächlicher fachlicher Vergleich der vier abweichenden Gruppen von Testkonto 1 steht bis zur lokalen Nutzerausführung offen; QA besitzt weder Dateien noch Passphrase. Keine Konto-/Produktionsänderung.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.
