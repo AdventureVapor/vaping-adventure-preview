@@ -185,6 +185,7 @@
 - [ ] Vollständiger rekursiver Dateibaum-Diff, visuelle/inhaltliche Assetprüfung und finaler Integrationscommit offen; kein vollständiges Transfer-Manifest. Tafelnavigation statisch bereinigt (siehe oben); separates Fazit optional. Cloud-Rückweg, atomare Schreibfreigabe und Community-/Forum-Grenzen bleiben Pflichtprüfungen. Keine Änderung an Produktion, Registrierung oder Datenbank.
 
 ## Leitbild in der App (23.12.2026)
+- [x] 24.12.2026: Neues schwarz-weißes Weltkugel-Info-Symbol in der Preview-Kopfzeile direkt links neben dem Leitbild; Hintergrund übernimmt das aktive Design (Midnight kontrastangepasst), Info-Link im separaten Tab, Titel und Screenreader-Label DE/EN/FR. Lokaler Chromium-Test: 10 Designs, 3 Sprachen und 9 Bildschirmbreiten, Info-Link und Leitbild-Navigation bestanden. Sehr schmale Geräte (bis 350 px) zeigen statt Logo-Tagline nur das Logo, um die Bedienelemente sichtbar zu halten. Nur Preview.
 - [x] Eigene interne Leitbildseite in der normalen Preview mit vollständigem Info-Leitbild (DE/EN/FR), sieben Grundsätzen, unveränderter App-Navigation und designabhängigen Farben. Link unmittelbar links neben dem Sprachschalter.
 - [ ] Visuelle Prüfung in der veröffentlichten Preview auf Smartphone, Tablet und Desktop; danach ggf. Übernahme in die Produktion.
  
