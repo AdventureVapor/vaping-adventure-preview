@@ -56,8 +56,8 @@ async function exportFixture(version){
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aA1cAAAAASUVORK5CYII=','base64');
  const pdf=Buffer.from('%PDF-1.4\nSynthetic fixture\n%%EOF');
  const photo=await ref('photo','image/png',png),manual=await ref('pdf','application/pdf',pdf);
- const legacy={entries:[{id:'one',notes:'synthetic only'}],devices:[{name:'fixture',photo:dataUrl('image/png',png),manualData:manual}],strains:[],Fotos:[{id:'one-photo',src:photo}],game:{xp:5,coins:2,quests:[],courses:{}}};
- const grouped={entries:[...legacy.entries,{id:'two',notes:'different synthetic entry'}],devices:[{name:'fixture',photo:dataUrl('image/png',png),manualData:manual}],strains:[],photos:[{id:'one-photo',src:photo},{id:'repeat-photo',src:photo}],game:{xp:8,coins:2,quests:[],courses:{}},controlledVaping:{},settings:{language:'de'}};
+ const legacy={entries:[{id:'one',date:'2026-12-24',time:'10:00',category:'vaporizer',device:'fixture',notes:'synthetic only'}],devices:[{name:'fixture',category:'vaporizer',photo:dataUrl('image/png',png),manualName:'fixture.pdf',manualData:manual}],strains:[],Fotos:[{id:'one-photo',title:'fixture',date:'2026-12-24',src:photo}],game:{xp:5,coins:2,quests:[],courses:{}}};
+ const grouped={entries:[...legacy.entries,{id:'two',date:'2026-12-24',time:'11:00',category:'vaporizer',device:'fixture',notes:'different synthetic entry'}],devices:legacy.devices,strains:[],photos:[{id:'one-photo',title:'fixture',date:'2026-12-24',src:photo},{id:'repeat-photo',title:'fixture repeated',date:'2026-12-24',src:photo}],game:{xp:8,coins:2,quests:[],courses:{}},controlledVaping:{},settings:{language:'de'}};
  const legacyPayload=await appCrypto.encrypt(legacy),now='2026-12-24T00:00:00Z';
  const auth={id,app_metadata:{mva_preview_runtime:true,mva_community_preview:true,mva_legacy_writes_blocked:false},user_metadata:{}};
  if(version===2)auth.user_metadata.mva_preview_password_wrap=legacyPayload.envelope.password;
@@ -89,7 +89,19 @@ async function exportFixture(version){
  console.log('PASS v'+version+': actual export pair, original encrypted legacy and 7 groups, byte-exact inline/referenced media incl. repeated reference, verified portable copies, no network');
  return args;
 }
-(async()=>{
+// Only synthetic fixtures may leave this test module. The live verifier returns
+// aggregate counts and never exports a plaintext snapshot.
+async function makePortableFixtures(){
+ const args=await exportFixture(2);
+ async function readSynthetic(text){
+  const box=JSON.parse(text),key=await keyFor(raw(box.salt));
+  const pkg=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw(box.iv),additionalData:enc.encode(JSON.stringify(head(box)))},key,raw(box.ciphertext))));
+  return pkg.portable;
+ }
+ return {legacy:await readSynthetic(args.legacyFile),groups:await readSynthetic(args.groupFile),encryptedPackage:args.legacyFile,groupPackage:args.groupFile};
+}
+module.exports={makePortableFixtures};
+if(require.main===module)(async()=>{
  const a=await exportFixture(1),b=await exportFixture(2);
  let negative=0;
  async function reject(overrides){await assert.rejects(verifyOfflineRecovery({...a,...overrides}));negative++}

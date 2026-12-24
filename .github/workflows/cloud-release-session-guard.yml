@@ -2,10 +2,10 @@ name: Cloud release session guard
 on:
   push:
     branches: [main]
-    paths: ['app.js', 'index.html', 'cloud-migration-codec.js', 'tests/cloud-release-session-guard.test.cjs', 'tests/cloud-offline-recovery.test.cjs', 'review/cloud-release/double-export.js', 'review/cloud-release/recovery-check*', '.github/workflows/cloud-release-session-guard.yml']
+    paths: ['app.js', 'index.html', 'cloud-migration-codec.js', 'tests/cloud-release-session-guard.test.cjs', 'tests/cloud-offline-recovery.test.cjs', 'tests/cloud-local-import-model.test.cjs', 'tests/backup-device-names.test.js', 'private-reports.js', 'review/cloud-release/double-export.js', 'review/cloud-release/recovery-check*', '.github/workflows/cloud-release-session-guard.yml']
   pull_request:
     branches: [main]
-    paths: ['app.js', 'index.html', 'cloud-migration-codec.js', 'tests/cloud-release-session-guard.test.cjs', 'tests/cloud-offline-recovery.test.cjs', 'review/cloud-release/double-export.js', 'review/cloud-release/recovery-check*', '.github/workflows/cloud-release-session-guard.yml']
+    paths: ['app.js', 'index.html', 'cloud-migration-codec.js', 'tests/cloud-release-session-guard.test.cjs', 'tests/cloud-offline-recovery.test.cjs', 'tests/cloud-local-import-model.test.cjs', 'tests/backup-device-names.test.js', 'private-reports.js', 'review/cloud-release/double-export.js', 'review/cloud-release/recovery-check*', '.github/workflows/cloud-release-session-guard.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,3 +22,5 @@ jobs:
           node --check app.js
           node tests/cloud-release-session-guard.test.cjs
           node tests/cloud-offline-recovery.test.cjs
+          node tests/cloud-local-import-model.test.cjs
+          node tests/backup-device-names.test.js

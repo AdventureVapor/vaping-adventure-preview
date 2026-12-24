@@ -1,0 +1,28 @@
+name: Isolated Cloud Recovery Import Browser
+on:
+  push:
+    branches: [main]
+    paths: ['app.js', 'index.html', 'private-reports.js', 'cloud-migration-codec.js', 'review/cloud-release/double-export.js', 'review/cloud-release/recovery-check*', 'tests/cloud-offline-recovery.test.cjs', 'tests/cloud-local-import-browser.test.cjs', '.github/workflows/cloud-local-recovery-import.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install test Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start localhost-only static server
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory . >/tmp/mva-recovery-server.log 2>&1 &
+          for i in {1..15}; do curl -fsS http://127.0.0.1:8080/index.html >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Test offline recovery page and actual app JSON import
+        run: node tests/cloud-local-import-browser.test.cjs

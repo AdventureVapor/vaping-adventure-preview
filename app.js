@@ -427,6 +427,7 @@ async function mediaToPortableDataUrl(value){
 }
 async function createPortableBackupSnapshot(serialized=JSON.stringify(db)){
  const snapshot=JSON.parse(serialized);
+ normalizeBackupPhotoAlias(snapshot);
  normalizeBackupDeviceNames(snapshot);
  for(const photo of snapshot.photos||[])if(isCloudMediaReference(photo.src))photo.src=await mediaToPortableDataUrl(photo.src);
  for(const device of snapshot.devices||[]){if(isCloudMediaReference(device.photo))device.photo=await mediaToPortableDataUrl(device.photo);if(isCloudMediaReference(device.manualData))device.manualData=await mediaToPortableDataUrl(device.manualData)}
@@ -3704,6 +3705,17 @@ function hasUnsafeBackupKeys(value){
  }
  return false;
 }
+// Older backups used 'Fotos'. Preserve the list, but never silently choose
+// between two different lists or allow unsafe nested keys into comparison.
+function normalizeBackupPhotoAlias(snapshot){
+ if(!snapshot||typeof snapshot!=='object'||Array.isArray(snapshot)||!Object.hasOwn(snapshot,'Fotos'))return 0;
+ if(hasUnsafeBackupKeys(snapshot)||!Array.isArray(snapshot.Fotos))throw Error('Ungültige ältere Fotogruppe. Sicherheitsstopp.');
+ if(Object.hasOwn(snapshot,'photos')){
+  if(!Array.isArray(snapshot.photos)||!cloudSnapshotsEqual(snapshot.photos,snapshot.Fotos))throw Error('Die Fotogruppen „Fotos“ und „photos“ unterscheiden sich. Sicherheitsstopp.');
+ }else snapshot.photos=snapshot.Fotos;
+ delete snapshot.Fotos;
+ return 1;
+}
 function validBackup(x){
  if(!x||typeof x!=='object'||Array.isArray(x)||hasUnsafeBackupKeys(x))return false;
  if(!Array.isArray(x.entries)||!Array.isArray(x.devices))return false;
@@ -3763,6 +3775,7 @@ function importJson(e){
  reader.onload=async()=>{
   try{
    const parsed=JSON.parse(reader.result);
+   normalizeBackupPhotoAlias(parsed);
    normalizeBackupDeviceNames(parsed);
    if(!validBackup(parsed))throw Error('Ungültige Backup-Struktur');
    if(!confirm(localeText('confirm.backupReplace')))return;
