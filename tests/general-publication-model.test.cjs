@@ -19,12 +19,12 @@ class Node{
 function walk(n){return [n,...n.children.flatMap(walk)]}
 (async()=>{
  const root=new Node('div'),calls=[],original={id:'private-id',date:'2026-12-24',title:'Private original title',body:'PRIVATE ORIGINAL - only the edited copy may be transmitted.',category:'heater',createdAt:'2026-12-24',updatedAt:'2026-12-24'};
- let valid=true;const c={location:{origin:'https://adventurevapor.github.io',pathname:'/vaping-adventure-preview/'},MVA_CLOUD:{url:'https://ujdygsdljidczyfkudox.supabase.co'},document:{createElement:t=>new Node(t)},crypto:{randomUUID:()=> 'synthetic-id'},confirm:()=>true};c.window=c;vm.createContext(c);
+ let valid=true,listRows=[],failList=false;const c={location:{origin:'https://adventurevapor.github.io',pathname:'/vaping-adventure-preview/'},MVA_CLOUD:{url:'https://ujdygsdljidczyfkudox.supabase.co'},document:{createElement:t=>new Node(t)},crypto:{randomUUID:()=> 'synthetic-id'},confirm:()=>true};c.window=c;vm.createContext(c);
  vm.runInContext(read('publication-reports.js').replace(/const releaseReady=(?:true|false);/,'const releaseReady=true;'),c);
  vm.runInContext(read('private-reports.js'),c);vm.runInContext(read('published-reports.js'),c);
  const session={userId:'synthetic',token:'fake',communityConfirmed:true},ctx={isCurrent:()=>valid,session,request:async(a,p)=>{
   calls.push({a,p});if(a==='status')return {role:'member',nickname:'QA-Author'};if(a==='submit_copy')return {id:p.id,status:'pending'};
-  if(a==='list'||a==='mine')return [];throw Error('unexpected');}};
+  if(a==='list'){if(failList)throw Error('MVA_REPORTS_ACCESS_REQUIRED');return listRows;}if(a==='mine')return [];throw Error('unexpected');}};
  assert.equal(c.MVAReportPublication.connect({...ctx,mode:'local'}),null);assert.equal(c.MVAReportPublication.connect({...ctx,mode:'cloud',session:{...session,communityConfirmed:false}}),null);
  const publication=c.MVAReportPublication.connect({...ctx,mode:'cloud'});
  c.MVAPrivateReports.mount(root,{lang:'de',mode:'cloud',isCurrent:()=>valid,read:()=>[JSON.parse(JSON.stringify(original))],commit:()=>{throw Error('private write')},publication});
@@ -43,6 +43,12 @@ function walk(n){return [n,...n.children.flatMap(walk)]}
  assert.equal(original.title,'Private original title');assert(!JSON.stringify(calls).includes('PRIVATE ORIGINAL'));assert(!JSON.stringify(calls).includes('private-id'));
  await button('Veröffentlichte Berichte').fire('click');await new Promise(r=>setImmediate(r));
  assert(root.textContent.includes('Keine passenden Erfahrungsberichte vorhanden.'));assert.equal(button('Moderation'),undefined);assert.equal(calls.at(-1).a,'list');
+ listRows=[{id:'00000000-0000-4000-8000-000000000001',revision:1,category:'vaporizer',title:'Synthetic public copy',body:'Synthetic content only.',author:'QA-Other',status:'published',rating_count:0,mine:false}];
+ await button('Aktualisieren').fire('click');await new Promise(r=>setImmediate(r));
+ assert(root.textContent.includes('Synthetic public copy'));
+ failList=true;await button('Aktualisieren').fire('click');await new Promise(r=>setImmediate(r));
+ assert(root.textContent.includes('Änderung nicht bestätigt oder Bericht nicht mehr aktuell. Bitte aktualisieren.'));
+ assert(!root.textContent.includes('Synthetic public copy'));
  valid=false;await assert.rejects(publication.rpc('mine'));
- console.log('Simulated DOM: consent reset, exact copy, private original unchanged, local/unconfirmed gate, listing and moderator visibility passed');
+ console.log('Simulated DOM: consent reset, exact copy, private original unchanged, local/unconfirmed gate, listing, moderator visibility and stale list clearing passed');
 })().catch(e=>{console.error(e);process.exit(1)});

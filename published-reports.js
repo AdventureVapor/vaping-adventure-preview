@@ -30,7 +30,7 @@ function mount(root,opts){
   filters.addEventListener('submit',e=>{e.preventDefault();if(busy)return;category=cat.value;search=q.value.trim();offset=0;load()});toolbar.append(filters);
  }
  async function load(){
-  if(dead||busy)return;toggleBusy(true);setMessage(t.loading);
+  if(dead||busy)return;rows=[];content.replaceChildren();toggleBusy(true);setMessage(t.loading);
   try{const data=await rpc(tab,{category,search,offset});if(dead)return;if(!Array.isArray(data))throw Error('response');rows=data;renderRows();setMessage('')}
   catch(e){if(!dead)setMessage(t.error,true)}
   finally{if(!dead){toggleBusy(false);drawToolbar()}}

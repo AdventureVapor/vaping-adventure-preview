@@ -12,7 +12,7 @@ const read=f=>fs.readFileSync(f,'utf8');
    window.MVA_CLOUD={url:'https://ujdygsdljidczyfkudox.supabase.co'};
    const session={userId:'synthetic',token:'fake',communityConfirmed:true},ctx={isCurrent:()=>window.valid,session,request:async(a,p)=>{
     window.calls.push({a,p});if(a==='status')return {role:'member',nickname:'QA-Author'};if(a==='submit_copy')return {id:p.id,status:'pending'};
-    if(a==='list'||a==='mine')return [];throw Error('unexpected');}};
+    if(a==='list'){if(window.failList)throw Error('MVA_REPORTS_ACCESS_REQUIRED');return window.listRows||[];}if(a==='mine')return [];throw Error('unexpected');}};
    window.valid=true;window.calls=[];
    if(window.MVAReportPublication.connect({...ctx,mode:'local'}))throw Error('local gate');
    if(window.MVAReportPublication.connect({...ctx,mode:'cloud',session:{...session,communityConfirmed:false}}))throw Error('unconfirmed');
@@ -39,6 +39,13 @@ const read=f=>fs.readFileSync(f,'utf8');
   await page.getByText('Keine passenden Erfahrungsberichte vorhanden.',{exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Moderation',exact:true}).count(),0);
   assert.equal(await page.evaluate(()=>window.calls.at(-1).a),'list');
+  await page.evaluate(()=>{window.listRows=[{id:'00000000-0000-4000-8000-000000000001',revision:1,category:'vaporizer',title:'Synthetic public copy',body:'Synthetic content only.',author:'QA-Other',status:'published',rating_count:0,mine:false}]});
+  await button('Aktualisieren').click();
+  await page.getByText('Synthetic public copy',{exact:true}).waitFor();
+  await page.evaluate(()=>{window.failList=true});
+  await button('Aktualisieren').click();
+  await page.getByText('Änderung nicht bestätigt oder Bericht nicht mehr aktuell. Bitte aktualisieren.',{exact:true}).waitFor();
+  assert.equal(await page.getByText('Synthetic public copy',{exact:true}).count(),0);
   console.log('Publication consent, exact copy, no private mutation, local/unconfirmed gate, listing and moderator visibility passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
