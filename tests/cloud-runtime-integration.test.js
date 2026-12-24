@@ -20,10 +20,11 @@ const { chromium } = require("playwright");
    }
   });
   await page.goto(origin);
+  await page.waitForFunction(()=>typeof cloudLogin==="function"&&!!document.querySelector("#view"));
 
   const result = await page.evaluate(async () => {
    const password = "local-mock-password";
-   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true}};
+   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true},user_metadata:{mva_legal_v1:Object.fromEntries(accountDocuments.map(([key,,version])=>[key,{accepted:true,version,acceptedAt:"2026-12-24T00:00:00Z"}]))}};
    const rows = {};
    const writes = [];
    let legacyWrites = 0;
@@ -110,7 +111,7 @@ const { chromium } = require("playwright");
    const partialBlocked = storageMode === "local" && !cloudRuntime && !writes.length;
    rows.settings = missingGroup;
    user.app_metadata = {mva_preview_runtime:false};
-   user.user_metadata = {mva_preview_runtime:true};
+   user.user_metadata.mva_preview_runtime = true;
    groupReads = 0;
    await login();
    const unmarkedUsesLegacy = groupReads === 0 && !cloudRuntime && storageMode === "local";

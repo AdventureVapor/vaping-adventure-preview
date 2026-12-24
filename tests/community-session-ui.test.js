@@ -1,7 +1,8 @@
 /* Isolated app lifecycle regression: no network or private storage credentials. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const bridge=fs.readFileSync('community-app.js','utf8'),app=fs.readFileSync('app.js','utf8');
-assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=false;/,'production-facing gate must remain off');
+// Exercise real dynamic gate logic with test-only account adapter; normal Preview origin checks are separately tested.
+assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=MVA_COMMUNITY_ISOLATED\|\|window.MVACommunityAccount\?\.enabled===true;/);
 const snippet=(from,to)=>app.slice(app.indexOf(from),app.indexOf(to,app.indexOf(from)));
 const lifecycle=snippet('async function switchLocal(){','function updateNav(){')+'\n'+snippet('async function logoutProfile(){','function go(p){');
 assert.ok(lifecycle.includes('mvaCommunityConfirmExit'));
@@ -11,7 +12,7 @@ function setup({enabled=true,flush=true,reply=204,confirmLocal=false,storageFail
  elements.set('#modal-root',nodes[3]);for(const x of ['#community-count','#profile-menu','#profile-trigger','#view'])elements.set(x,{hidden:false,textContent:'3',innerHTML:'',setAttribute(){}});
  const make=()=>({setAttribute(){},append(){},remove(){log.push('overlay removed')}});
  const $=s=>elements.get(s)||null;
- const ctx={$,console:{error(){},warn(){},log(){}},window:{MVA_LOCALES:{getLanguage:()=> 'de'},MVACommunity:{labels:()=>({title:'Nachrichten'})}},
+ const ctx={$,console:{error(){},warn(){},log(){}},window:{MVACommunityAccount:{enabled,allowed:s=>enabled&&!!s?.userId,reset(){},enrichAvatars:async(s,a,d)=>d},MVA_LOCALES:{getLanguage:()=> 'de'},MVACommunity:{labels:()=>({title:'Nachrichten'})}},
   document:{querySelector:s=>elements.get(s)||null,querySelectorAll:s=>s==='.topbar,.shell,.mobile-nav,#modal-root'?nodes:[],createElement:make,body:{append(){log.push('overlay shown')}},addEventListener(){}},
   cloudSession:{userId:'A',token:'fake-a',refreshToken:'fake-refresh'},cloudKey:{},cloudSalt:'salt',cloudEnvelope:{},cloudPassword:'secret',cloudRuntime:null,
   storageMode:'cloud',db:{entries:[{id:'cloud-new'}]},localDb:{entries:[{id:'prior-local'}]},cloudSavedRevision:1,cloudSaveRevision:1,cloudTimer:null,page:'home',
@@ -21,7 +22,7 @@ function setup({enabled=true,flush=true,reply=204,confirmLocal=false,storageFail
   timedCloudFetch:async(url,options)=>{log.push({url,options});if(reply instanceof Error)throw reply;return {status:reply,ok:reply>=200&&reply<300,json:async()=>({})}},
   cloudFetch:async()=>({unread:2,incoming:1}),clearCloudMediaAccess(){log.push('clear media')},setCloudStatus(){},render(){log.push('render')},toast(x){log.push({toast:x})},confirm(){log.push('confirm local');return confirmLocal},Blob,Date,JSON
  };
- vm.createContext(ctx);vm.runInContext(bridge.replace('const MVA_COMMUNITY_LIVE_ENABLED=false;', 'const MVA_COMMUNITY_LIVE_ENABLED='+enabled+';')+'\n'+lifecycle,ctx);
+ vm.createContext(ctx);vm.runInContext(bridge+'\n'+lifecycle,ctx);
  // Stub only page rendering in this model; real DOM assertions run in Playwright.
  ctx.communityPage=()=>{log.push('mailbox locked')};
  return {ctx,log,nodes,elements,run:s=>vm.runInContext(s,ctx),requests:()=>log.filter(x=>x.url),toasts:()=>log.filter(x=>x.toast).map(x=>x.toast)};
