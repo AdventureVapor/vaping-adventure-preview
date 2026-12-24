@@ -18,5 +18,9 @@ values.satisfaction='11';assert.equal(m.collect(section,[],saved).satisfaction,'
 const app=fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8');
 assert.match(app,/MVAControlledVapingStep12\.render\(db\.controlledVaping\?\.step12Achievements,lang,categoryOrder\(\)\.filter\(isCategoryEnabled\)\)/);
 assert.match(app,/db\.controlledVaping\.step12Achievements=\{\.\.\.\(db\.controlledVaping\.step12Achievements\|\|\{\}\),\.\.\.answers\};\s*put\(\)/);
-const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');assert.ok(index.indexOf('controlled-vaping-step12.js')<index.indexOf('app.js?v=20261222-cv-step12'));assert.match(index,/controlled-vaping-step12\.css/);
+const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const scripts=Array.from(index.matchAll(/<script\b[^>]*\bsrc=["']([^"'?#]+)/gi), m=>m[1]);
+assert.ok(scripts.includes('controlled-vaping-step12.js'));
+assert.ok(scripts.indexOf('controlled-vaping-step12.js') < scripts.indexOf('app.js'));
+assert.match(index,/controlled-vaping-step12\.css/);
 console.log('PASS: Step 12 model, content, category order, independent scales, empty values, escaping and app integration');

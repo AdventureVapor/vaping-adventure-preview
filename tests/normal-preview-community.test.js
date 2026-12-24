@@ -18,6 +18,7 @@ function fixture({ready=false,invited=false,origin='https://adventurevapor.githu
   return [{sender_id:id,sender_avatar_jpeg:'stale'}];
  };
  vm.createContext(ctx);
+ vm.runInContext(read('community.js'),ctx);
  const source=read('community-account.js');
  vm.runInContext(ready?source:source.replace('const backendReady=true;','const backendReady=false;'),ctx);
  vm.runInContext(read('community-app.js'),ctx);
@@ -68,10 +69,11 @@ function fixture({ready=false,invited=false,origin='https://adventurevapor.githu
  const prior=c.calls.length;
  await assert.rejects(rpc('send',{...msg,body:secret}));
  assert.equal(c.calls.length,prior);
- const nodes=[];
- c.document.createElement=()=>{const el={append(){},setAttribute(){},isConnected:true,remove(){this.isConnected=false}};nodes.push(el);return el};
+ const nodes=[],choice={value:'false'};
+ c.document.createElement=()=>{const el={append(){},setAttribute(){},querySelector(){return choice},isConnected:true,remove(){this.isConnected=false}};nodes.push(el);return el};
  let clicks=0,loads=0;
  c.MVACommunityAccount.activation({replaceChildren(){}},'de',{nickname:'Alpha'},async(action,payload)=>{
+  if(action==='profile')return {accept_requests:false,read_receipts:false};
   assert.equal(action,'activate');assert.equal(payload.confirm,true);assert.equal(payload.nickname,'Alpha');
   clicks++;return {active:true,nickname:'Alpha'};
  },()=>true,()=>loads++);

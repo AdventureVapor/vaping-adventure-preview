@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {test}=require('node:test');
-const jpeg='/9j/AAAA',other='/9j/BBBB'; // Synthetic model values, not real JPEGs.
+const jpeg='/9j/AAAA',other='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooA//2Q=='; // Canvas fixture: 1x1 JPEG with scan and end markers.
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 class El{
  constructor(tag){this.tag=tag;this.children=[];this.handlers={};this.hidden=false;this.disabled=false;this.value='';this.files=[];this.textContent='';}
@@ -41,8 +41,8 @@ for(const f of sources){
   h.file.files=[{type:'image/png',size:10}];await h.file.handlers.change();await tick();
   h.select.value='contacts';response={jpeg:other,visibility:'private'};await h.submit();
   assert.deepEqual(requests.at(-1),{a:'set',p:{jpeg:other,visibility:'contacts'}});
-  assert.match(h.status.textContent,/konnte nicht/);assert.equal(h.image.src,'data:image/jpeg;base64,'+other);
-  response={jpeg,visibility:'contacts'};await h.submit();assert.match(h.status.textContent,/konnte nicht/);
+  assert.match(h.status.textContent,f==="account-avatar.js"?/Speichern wurde nicht bestätigt/:/konnte nicht/);assert.equal(h.image.src,'data:image/jpeg;base64,'+other);
+  response={jpeg,visibility:'contacts'};await h.submit();assert.match(h.status.textContent,f==="account-avatar.js"?/Speichern wurde nicht bestätigt/:/konnte nicht/);
   response={jpeg:other,visibility:'contacts'};await h.submit();assert.equal(h.status.textContent,'Profilbild gespeichert.');assert.equal(h.select.value,'contacts');
  });
  test(f+' / failed delete preserves image; confirmed deletion removes it',async()=>{

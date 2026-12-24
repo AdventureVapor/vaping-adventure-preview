@@ -1,6 +1,10 @@
 # Vaping Adventure – Roadmap
 
 ## Releaseprüfung Alpha 1.4.1 (24.12.2026)
+- [x] Gebündelte Nachprüfung: Schritt 9 Browserregression (inkl. vereinheitlichtem PDF-/Druckreport, Speichern/Reload, DE/EN/FR), Schritt 12 Modell und Browser, 18 Ausstellungstafeln, 35/35 Community-Demo-Prüfungen (Registrierungssperre), Normal-Preview-Zugang/Datentrennung im Modell, elf Präferenztests und acht Avatar-Tests bestanden. Nur synthetische Daten; keine Live-Freigabe.
+- [x] Kryptografie-Adapter gegen gepinnte Produktions-App geprüft (v1/v2, Medien, Manipulations-/Passwortfehler, synthetischer Rückweg); keine echten Cloud-Schreibzugriffe. 16 Sitzungs- und zehn Mediensperr-Fälle bestanden.
+- [x] Vollständige [Git-Dateibaum-Inventur](docs/release-tree-diff-2026-12-24.md) beider Repositories: 22 geändert, 240 nur Preview, sechs nur Produktion, 28 identisch. Noch kein finaler Transferplan. [QA-Protokoll](docs/release-check-2026-12-24.md).
+- [ ] Nächstes gebündeltes Freigabepaket: vollständige Cloud-Runtime und zwei getrennte Testkonten mit Rechte-/Konflikt-/Storage-/Rückwegprüfung; ältere Community-Sitzungstests an dynamische Gate-Logik anpassen. Danach gezieltes Produktionsmanifest und Betreiberabnahme. Registrierung bleibt gesperrt.
 - [x] Postfach-Pilot für eingeladene Preview-Konten. Bei der Aktivierung ist der Empfang von Kontaktanfragen wählbar (Voreinstellung Nein). Der Nickname bleibt bestätigungspflichtig. Bestehende Postfächer zeigen Änderungen erst nach bestätigter Serverantwort als gespeichert an. Elf [Offline-Tests](tests/inbox-preferences.test.cjs) bestanden, insgesamt 40/40.
 - [ ] Kontaktanfragen mit den beiden Testkonten nach Neuanmeldung prüfen. Erstaktivierung mit noch nicht aktiviertem Testprofil separat testen. Allgemeine Freigabe und automatische Bereitstellung bleiben offen.
 - [x] Vorhandene Geräteanhänge in der Preview auf PC (Chrome) und iPhone (Safari) geprüft. Dieselbe PDF-Anleitung ließ sich auf beiden Geräten vollständig öffnen und anzeigen, auf dem iPhone auch durchblättern und schließen. Dasselbe Gerätefoto wurde auf beiden Geräten vollständig und korrekt angezeigt.
