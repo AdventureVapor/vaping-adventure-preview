@@ -53,6 +53,14 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 - Erneut bestanden: `cloud-legacy-rollback-crypto.test.js` (6), `cloud-encrypted-media-roundtrip.test.cjs` (v1/v2), `cloud-transition-client.test.cjs`, `cloud-write-mode-proposal.test.cjs` (36+6). Nur synthetische Fixtures.
 - Community-Praxistest: Blockierung tatsächlich aufgehoben, Testkonto 2 findet Testkonto 1. Neue Anfrage erwartungsgemäß abgelehnt, deutsche Anzeige „Eine erneute Anfrage ist in 49 min möglich.“ Serverfrist bis 10:54 Uhr MEZ. Wiederaufnahme nach Ablauf und Entfernen ohne Blockierung offen.
 
+## Doppel-Export – Review-Kandidat (24.12.2026)
+
+- Separate [Prüfseite](../review/cloud-release/double-export.html) im Review-Ordner entwickelt; keine Integration in App/Produktion. Ein Auth-POST, alle Datenerhebungen GET, keine Datenbank-/Storage-Schreibzugriffe.
+- Zwei verschlüsselte lokale Pakete (Legacy und Gruppen) mit Konto-/Paarbindung, Originalciphertexten, aktuellen Wraps, sieben Revisionen im Gruppenpaket, vollständigen portablen Momentaufnahmen und referenzierten verschlüsselten Medienbytes. Wiederholte Original-/Medien-Baselineprüfung. Keine automatische Auswahl, kein Import und keine Schreibfreigabe.
+- Modul-Test mit echtem WebCrypto, synthetischer v1/v2-Baseline und Datei-Rücklesen, einschließlich 15 Vorbereitungs-Abbruchfällen und Datei-/Passphrase-/Sitzungs-/Konflikt-Negativfällen bestanden. Chromium-Browsertest mit komplett abgefangener HTTP-Kommunikation: zwei echte lokale Downloads, erneute Dateiauswahl und authentifizierte Rückleseprüfung, keine Web-Storage-Persistenz, Sitzung beendet; bestanden.
+- Sechs Legacy-Rückwegfälle und beide v1/v2 Medienrundläufe erneut bestanden. Separaten CI-Workflow hinzugefügt. Details/Grenzen siehe [Cloud-Rollout](cloud-production-rollout-1.4.1.md#doppel-export-kandidat--implementiert-und-lokal-getestet-24122026).
+- Live-Nutzung, Kontoinhaltsabgleich, Betreiberentscheidung sowie Wiederherstellung aus dem neuen Paketformat nicht abgenommen. Keine echten Konto-/Medieninhalte gelesen, keine realen Backups erzeugt. Produktionsprojekt unverändert; Testseite bleibt im Entwurf.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.

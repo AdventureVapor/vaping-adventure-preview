@@ -1,0 +1,24 @@
+name: Cloud double export review
+on:
+  pull_request:
+    paths:
+      - 'review/cloud-release/double-export*'
+      - 'cloud-migration-codec.js'
+      - 'cloud-config.js'
+      - '.github/workflows/cloud-double-export-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  double-export-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node review/cloud-release/double-export.test.cjs
+      - run: node review/cloud-release/double-export.browser.test.cjs
