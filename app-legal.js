@@ -7,6 +7,13 @@ const ui={
  en:{loading:'Loading legal document …',error:'The legal document could not be loaded.',separate:'Open the German document separately',notice:'English translation for orientation only. The German working draft is the reference; this translation has not been legally reviewed.',draft:'Preview · Working draft',original:'Open the German original',stale:'A translation of this revision is not yet available. The German original is displayed.'},
  fr:{loading:'Chargement du document juridique…',error:'Le document juridique n’a pas pu être chargé.',separate:'Ouvrir séparément le document allemand',notice:'Traduction française à titre informatif. La version de travail allemande sert de référence ; cette traduction n’a pas été vérifiée juridiquement.',draft:'Preview · Version de travail',original:'Ouvrir l’original allemand',stale:'La traduction de cette version n’est pas encore disponible. L’original allemand est affiché.'}
 };
+// Only the requested legal documents get a print/PDF action.
+const printable=new Set(['datenschutz','datensicherheit','agb']);
+const printLabels={
+ de:{button:'Drucken / PDF',loading:'Logo wird geladen …',error:'Das MVA-Logo konnte nicht geladen werden. Bitte erneut versuchen.',unavailable:'Drucken ist in diesem Browser nicht verfügbar.'},
+ en:{button:'Print / PDF',loading:'Loading logo …',error:'The MVA logo could not be loaded. Please try again.',unavailable:'Printing is unavailable in this browser.'},
+ fr:{button:'Imprimer / PDF',loading:'Chargement du logo…',error:'Le logo MVA n’a pas pu être chargé. Veuillez réessayer.',unavailable:'L’impression n’est pas disponible dans ce navigateur.'}
+};
 const linkLabels={
  'Impressum':['Legal notice','Mentions légales'],
  'Kontaktformular':['Contact form','Formulaire de contact'],
@@ -77,6 +84,63 @@ function copy(src,base){
  for(const child of src.childNodes){const item=copy(child,base);if(item)el.append(item)}
  return el;
 }
+function addPrintAction(host,key,lang){
+ if(!printable.has(key))return;
+ const labels=printLabels[lang]||printLabels.de;
+ const toolbar=node('div','app-legal-print-toolbar');
+ const button=node('button','btn soft',labels.button);button.type='button';
+ const status=node('span','app-legal-print-status');status.setAttribute('role','status');
+ toolbar.append(button,status);host.prepend(toolbar);
+ const logo=new Image();
+ logo.alt='My Vaping Adventure';
+ const logoUrl=new URL('Bilder/mva-legal-logo.png',document.baseURI).href;
+ const ready=()=>logo.complete&&logo.naturalWidth>0;
+ function loadLogo(){
+  button.disabled=true;status.textContent=labels.loading;
+  logo.src=logoUrl;
+  if(ready()){button.disabled=false;status.textContent=''}
+ }
+ logo.addEventListener('load',()=>{button.disabled=false;status.textContent=''});
+ logo.addEventListener('error',()=>{button.disabled=false;status.textContent=labels.error});
+ button.addEventListener('click',()=>{
+  if(!ready()){loadLogo();return}
+  // Print a snapshot of only the currently rendered (and translated) legal text.
+  if(document.getElementById('mva-legal-print-report'))return;
+  const report=node('article','');report.id='mva-legal-print-report';report.lang=lang;
+  const brand=node('header','mva-legal-print-brand');
+  brand.append(logo.cloneNode());report.append(brand);
+  const content=host.cloneNode(true);
+  content.querySelector('.app-legal-print-toolbar')?.remove();
+  content.removeAttribute('class');content.removeAttribute('data-user-content');
+  report.append(content);
+  const style=node('style','');
+  style.textContent=`
+   #mva-legal-print-report{display:none}
+   @media print{
+    @page{size:A4;margin:16mm}
+    html,body{display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;background:#fff!important;color:#111!important}
+    body>*:not(#mva-legal-print-report){display:none!important}
+    #mva-legal-print-report{display:block!important;position:static!important;width:auto!important;font:11pt/1.5 Arial,sans-serif;overflow-wrap:anywhere}
+    #mva-legal-print-report,#mva-legal-print-report *{color:#111!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;max-width:100%;min-width:0}
+    #mva-legal-print-report .mva-legal-print-brand{display:block;border-bottom:1pt solid #777;padding-bottom:8pt;margin-bottom:12pt;break-after:avoid}
+    #mva-legal-print-report img{display:block;width:auto;height:auto;max-width:55mm;max-height:28mm;object-fit:contain}
+    #mva-legal-print-report :is(section,.card,.app-legal-card,.app-legal-alert){display:block!important;border:0!important;border-radius:0!important;padding:0!important;margin:0 0 12pt!important;break-inside:auto!important}
+    #mva-legal-print-report h1{font-size:20pt;line-height:1.2;margin:0 0 10pt}
+    #mva-legal-print-report h2{font-size:13pt;line-height:1.35;margin:12pt 0 5pt}
+    #mva-legal-print-report :is(h1,h2,h3,h4){break-after:avoid}
+    #mva-legal-print-report p{margin:0 0 7pt;widows:3;orphans:3}
+    #mva-legal-print-report .app-legal-status{font-size:10pt;opacity:1}
+    #mva-legal-print-report :is(ul,ol){padding-left:20pt}
+    #mva-legal-print-report a,#mva-legal-print-report a.btn{display:inline!important;white-space:normal!important;border:0!important;padding:0!important;text-decoration:underline!important;font:inherit!important}
+    #mva-legal-print-report button{display:none!important}
+   }`;
+  report.append(style);document.body.append(report);
+  const cleanup=()=>{report.remove();window.removeEventListener('afterprint',cleanup)};
+  window.addEventListener('afterprint',cleanup);
+  try{window.print()}catch{cleanup();status.textContent=labels.unavailable}
+ });
+ loadLogo();
+}
 async function mount(view,key){
  if(!Object.prototype.hasOwnProperty.call(pages,key))return;
  const [file,germanTitle]=pages[key],host=node('section','app-legal app-mission');
@@ -94,7 +158,7 @@ async function mount(view,key){
   if(!main||!main.querySelector('h1'))throw Error('Document missing');
   if(!host.isConnected||!view.contains(host))return;
   if(lang!=='de'&&entries&&mainMarkup&&fingerprint(mainMarkup)===data.hashes[key]){
-   host.replaceChildren(translated(main,entries,lang,key,url));return;
+   host.replaceChildren(translated(main,entries,lang,key,url));addPrintAction(host,key,lang);return;
   }
   const fragment=document.createDocumentFragment();
   for(const child of main.childNodes){const item=copy(child,url);if(item)fragment.append(item)}
@@ -102,6 +166,7 @@ async function mount(view,key){
    const message=node('p','card app-legal-card app-legal-alert',copyText.stale);
    const original=node('div','');original.lang='de';original.append(fragment);host.replaceChildren(message,original);
   }else{host.replaceChildren(fragment)}
+  addPrintAction(host,key,lang);
  }catch{
   if(!host.isConnected||!view.contains(host))return;
   loading.textContent=copyText.error;

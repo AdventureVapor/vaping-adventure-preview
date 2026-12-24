@@ -1,0 +1,25 @@
+name: Legal Documents Print PDF
+on:
+  push:
+    branches: [main]
+    paths: ['app-legal.js', 'index.html', 'style.css', 'legal-translations.js', 'datenschutz.html', 'datensicherheit.html', 'agb.html', 'impressum.html', 'Bilder/mva-legal-logo.png', 'tests/legal-*.test.cjs', '.github/workflows/legal-print-pdf.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  legal-print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Verify translations and isolated print/PDF output
+        run: |
+          mkdir -p /tmp/mva-legal-pdfs
+          LEGAL_PRINT_PDF_DIR=/tmp/mva-legal-pdfs node --test tests/legal-release.test.cjs tests/legal-print-browser.test.cjs
