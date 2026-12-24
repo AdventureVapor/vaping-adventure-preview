@@ -4,7 +4,10 @@
 - [x] Preview-Abmeldung stoppt bei fehlender Sitzung, fehlendem Schlüssel und Änderungen während der letzten Speicherung. Fünf Offline-Tests einschließlich Wiederholung bestanden.
 - [x] Zwölf Struktur- und Versionsprüfungen der Rechtstexte sowie sieben [Speichersimulationen](tests/storage-simulation.test.cjs) bestanden. Konto B muss im [Medientest](review/cloud-release/storage-live-test.cjs) eigene Daten schreiben und wieder lesen können. Unklare Löschbestätigungen führen zum Fehler.
 - [ ] Echter Storage-Lauf mit zwei autorisierten Testanmeldungen und anschließender unabhängiger Kontrolle auf null Testobjekte. Zugangsdaten und direkter API-Zugang fehlen in der Testumgebung. Keine Produktionsfreigabe.
-- [ ] PC/iPhone parallel testen, Abmeldung und erneute Anmeldung prüfen, Rechtstexte im Browser umschalten.
+- [x] Manueller Paralleltest am 24.12.2026 mit demselben Preview-Konto auf PC (Chrome) und iPhone (Safari). Nach Neuladen kamen neue Einträge in beiden Richtungen an (13 → 14 → 15).
+- [x] Bei 16 Einträgen auf dem iPhone und 15 am PC brach die App die PC-Abmeldung mit Versionskonflikt ab. Nach Neuladen waren am PC alle 16 Einträge sichtbar, auch nach regulärer Abmeldung und erneuter Anmeldung. Die lokale Eintragszahl direkt nach der Abmeldung wurde nicht separat protokolliert.
+- [x] Drei Testeinträge am PC gelöscht. Ausgangsbestand nach Neuladen auch auf dem iPhone bestätigt (13 Einträge, 23 Geräte, 6 Sorten, 1 Foto). Die Fotoanzahl allein bestätigt keine Dateiintegrität.
+- [ ] Sprachwechsel der vier Rechtstexte im Browser auf PC und iPhone prüfen.
 
 ## Sprachwechsel auf Rechteseiten (23.12.2026)
 - [x] Alle vier eingebetteten Rechtstexte vollständig als EN-/FR-Arbeitsübersetzungen der deutschen Preview-Entwürfe ergänzt; Übersetzungen ausdrücklich als ungeprüft gekennzeichnet und deutsches Referenzdokument separat verlinkt.
