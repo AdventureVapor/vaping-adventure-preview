@@ -81,6 +81,10 @@ Ausschließlich isoliertes Projekt **MVA Migration Test** (`gnnikcsnqhbuvfjowlmo
 
 Nutzerbestätigter Vergleich des verifizierten Doppelsicherungs-Dateipaars: 3/7 Gruppen gleich. Tagebuch 89/90, 89 gemeinsame Einträge identisch, ein Eintrag nur in Gruppen, null Legacy-exklusive/geänderte gemeinsame Einträge, gleiche Reihenfolge. XP 37/40, Coins 13/13, Quests 2/2, Kurse 0/0, ein Spielfeld abweichend/drei gleich. Kontrolliertes Vapen Legacy fehlt, Gruppen leer; Settings Legacy fehlt, ein Gruppenfeld. Medienwerte 2/2. Der Gruppenstand ist somit der bevorzugte **Kandidat**, bis der Betreiber den zusätzlichen Eintrag/XP und das Einstellungsfeld lokal bestätigt. Keine Inhalte, Passphrasen oder Sicherungsdateien durch QA geöffnet; keine Prüfung des aktuell gespeicherten Zustands durch die Offline-Seite. Keine Schreibfreigabe; zwei weitere Konten, frische Baseline vor Übergang und Wiederherstellung des neuen Paketformats offen.
 
+## Betreiberentscheidung zum ersten Konto – 24.12.2026
+
+Nutzer bestätigt Plausibilität der gemeldeten Unterschiede und wählt ausdrücklich den verifizierten Gruppenstand (90 Einträge, 40 XP) als späteren Zielstand für Testkonto 1. Beide Originale erhalten. Nur Vormerkung, kein Cloud-Schreiben, keine Marker-/Runtime-Änderung. Vor Umsetzung erneuter aktueller Baseline-Nachweis und separate Freigabe; zwei weitere betroffene Konten und Wiederherstellung aus dem Paketformat offen.
+
 ## Vor Freigabe
 
 1. Cloud-Runtime-Integration im lokalen Browser sowie reale konkurrierende Schreibzugriffe, Rechte und Medien im isolierten Supabase-Testprojekt nachgewiesen. Vollständigen produktionsnahen Migrations-/Rückweg separat nachweisen. Der statische Verschlüsselungsvergleich mit der Produktions-App ist inzwischen bestanden. Keine realen Nutzerdaten verwenden.
