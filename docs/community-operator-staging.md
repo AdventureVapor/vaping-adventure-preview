@@ -1,50 +1,17 @@
 # MVA Community – Betreiberpostfach Staging
-Stand 21.12.2026 · Konzept und Implementation 0.1 · ausschließlich **MVA Migration Test**.
 
-## Freigegebenes Ziel
-Separater Betreiberbereich für offizielle System-, Education- und Adventure-Mitteilungen, Einzel-/Gruppen-/Alle-Auswahl, optionale Antworten bei Einzelmitteilungen, offizielle Antwortverwaltung und Bearbeitung ausdrücklich gemeldeter Inhalte. Das Kontaktformular-/Betreiberpostfach, die öffentliche Community und die produktive Datenbank bleiben unverändert.
+**Öffentliche Zusammenfassung (25.12.2026).** Isolierte Entwicklungs- und Praxisabnahme vom 21.12.2026; keine Produktionsfreigabe.
 
-## Sicherheitskonzept und Funktionsumfang
-- Separate statische Anmeldeseite `operator-staging/`, nur fest verdrahtetes Testprojekt mit publishable API-Key. Keine fremden Netzwerkziele, keine Tagebuchadapter, kein Service-Key, keine lokale Sitzungs-/Postfachspeicherung; gleiche GitHub-Pages-Origin wie die Preview, daher keine eigene Origin-Sicherheitsgrenze.
-- Der eigene RPC `mva_community_staging_operator` hat einen öffentlichen SECURITY-INVOKER-Wrapper und eine eng begrenzte SECURITY-DEFINER-Implementierung im nicht exponierten Schema. **Jeder** Aufruf prüft aktuelle serververwaltete `app_metadata.mva_community_staging_operator=true`, bestätigte aktive Auth-Sitzung und Konto. Die normale Community-Einladung allein reicht nicht; Doppelrolle wird abgelehnt. Keine Betreiberrolle in selbst änderbaren user_metadata. Das Test-Betreiberkonto muss neu und separat sein; bestehende konten-/kontaktpostfachbezogene Rechte werden nicht verändert.
-- Empfängerliste ausschließlich gültige, explizit eingeladene normale Testkonten, keine E-Mail-Adressen oder privaten Registrierungsangaben. Einzel, ausgewählt oder alle *eingeladenen Testbenutzer*, höchstens 50; keine Produktions- oder echten allgemeinen Rundsendungen. Kein Betreiberkonto als Empfänger. Nicht profilierte Testkonten erhalten einen neutralen Kennzeichner.
-- Zwei Server-Schritte: Vorbereiten prüft/zeigt konkrete Empfänger, speichert ausschließlich Empfänger-IDs, Hash des vollständigen normalisierten Entwurfs, Bereich, Antwortrecht, Zeit und Betreiber-ID. Der Text des Entwurfs wird vor Versand nicht dauerhaft gespeichert. Die explizite Bestätigung löst nur den exakt gleichen Entwurf innerhalb von zehn Minuten aus; abweichende oder entzogene Empfänger werden abgelehnt. Die Auswahl „alle“ muss dem aktuellen expliziten Empfängersnapshot entsprechen. Wiederholung desselben bestätigten Batch ist idempotent. Nur bei Einzelmitteilung kann Antwort erlaubt werden. Kein Newsletter, keine Werbung.
-- Versandhistorie zeigt Batch-Metadaten und Betreff; der Versand benutzt ausschließlich die bereits bestehende privilegierte offizielle Zustellfunktion. Deren Service-Role-Grants bleiben unverändert. Rate Limits: Vorschau 30 pro Stunde, Versand 10 pro Stunde, Statusänderungen 60 pro Stunde pro Betreiber.
-- Antworten werden nur aus `official_reply` eingeladenen Testkonten angezeigt. Meldungen liefern ausschließlich vom meldenden Benutzer explizit eingereichte Belege, niemals einen generellen Durchsuchungszugriff auf private Nachrichten. Bearbeitungszustände offen/bearbeitet/abgeschlossen werden serverseitig kontrolliert, Statuswechsel protokolliert. Keine Kontosperrung, Löschung oder Rückmeldung an private Nutzer in dieser Version.
-- Zwei zusätzliche private RLS-Tabellen speichern Versand-/Statusnachweise. Keine direkten Tabellenrechte für Browserrollen. Vor Produktion: Aufbewahrung, abgelaufene Vorschauen, Löschkonzept, Last-/Missbrauchsbegrenzung und Datenschutz prüfen. Keine Versandfreigabe in Produktion. Keine bestehende Datenbankbenutzerberechtigung ändern.
+## Bestätigte Ergebnisse
 
-## Prüfplan
-1. Auth- und REST-Tests im kurzlebigen localhost-Supabase-Stack: Gast, normales eingeladenes Konto, ungeeignetes Konto, gefälschte Selbst-Metadaten, Doppelrolle, aktueller Entzug und Logout; erlaubte Betreiberfunktion und Trennung vom persönlichen Postfach.
-2. Falsche/entzogene Empfänger, Einzel-/Gruppen-/Alle-Preview, fehlende Bestätigung, veränderter Inhalt, identische Wiederholung, offizielle Antwort, Berichtsbelege, Statuswechsel, kein Zugriff auf ungemeldete private Nachrichten.
-3. Isolierter Browser-Mock: Zugriff, Vorschau/Bestätigung, Verlauf, Antwort/Meldungsstatus, sichere Textdarstellung, 390px, Sprache, Logout, unveränderte Browserspeicher. Keine Live-Netzwerkverbindung aus den Tests.
-4. Erst nach bestandenen automatisierten Tests Installation der Staging-only-SQL im Projekt **MVA Migration Test** und Prüfung von Grants/Advisors. Separates synthetisches Betreiberkonto mit eigenem Passwort vom Betreiber anlegen lassen, danach gezielt freischalten. Keine A/B- oder Bestandskonten umwidmen.
-5. Praktische Tests mittels A/B: Einzelmitteilung mit Antwort, Gruppe, alle eingeladenen Testkonten, Statuswechsel einer ausdrücklich synthetischen Meldung, PC/Chrome und iPhone/Safari. Keine echte Produktion, keine echte Massenmitteilung.
+- Die getrennte Betreiberoberfläche wurde für autorisierte, gezielte Einzelmitteilungen vorbereitet und isoliert geprüft.
+- Die Funktionsprüfung bestätigte den ausgewählten Empfänger und den erforderlichen Zugriffsschutz.
+- Keine automatische Betreiberrolle, kein unautorisierter Zugriff auf persönliche Nachrichten oder private Tagebuchdaten.
 
-## Status und Prüfprotokoll · 21.12.2026
-- Implementiert und in Preview gemergt: [PR #214](https://github.com/AdventureVapor/vaping-adventure-preview/pull/214), Merge `1762bb18f3312524defb185cd1699072d496a2ed`.
-- Erster [CI-Lauf](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50707871506): 23/23 echte Auth-/REST-Prüfungen erfolgreich, Browser-Test blieb an der exakten Beschriftung der Empfängerauswahl hängen. Explizite zugängliche Feldnamen ergänzt. Abschließender [CI-Lauf](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50708241867) erfolgreich: 23/23 echte lokale Auth-/REST-Prüfungen sowie Browser-Mock bestanden. [App-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50708241873) und [Community-Auth/Storage-Regression](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50708241845) ebenfalls grün.
-- Staging-only-Migration `mva_community_operator_staging` ausschließlich in **MVA Migration Test** installiert. Read-only-Nachprüfung: SECURITY-INVOKER-Wrapper, keine Gastberechtigung, keine direkten Tabellen- oder Guard-Ausführungsrechte für normale Browserrollen, RLS in beiden neuen privaten Tabellen aktiv. Beide Tabellen leer, zwei eingeladene normale Community-Konten und vier vorhandene Nachrichten unverändert; kein Betreiber-Testkonto autorisiert. Keine Produktionsdatenbank berührt, keine bestehenden Testdaten gelöscht.
-- Supabase-Advisors: neue Tabellen liefern nur INFO wegen absichtlich fehlender direkter RLS-Policies (direkte Tabellenberechtigungen entzogen). Bereits bestehende Hinweise zur Ausführbarkeit von `public.rls_auto_enable()` und deaktiviertem Schutz vor geleakten Passwörtern bleiben als separate Sicherheitsaufgaben offen.
-- [Pages-Deployment](https://github.com/AdventureVapor/vaping-adventure-preview/actions/runs/50708518983) erfolgreich. [Gehostete Betreiber-Anmeldeseite](https://adventurevapor.github.io/vaping-adventure-preview/operator-staging/) live im Chrome-Browser geöffnet; Testhinweis, Sprachwahl und Anmeldeformular sichtbar, kein Verwaltungsinhalt ohne Anmeldung.
-- **Offen:** neues separat bestätigtes synthetisches Betreiber-Testkonto (`community-operator@example.invalid`) mit eigenem Passwort im Testprojekt durch Betreiber erstellen lassen und gezielt serverseitig autorisieren. Gehostete Betreiberanmeldung, negativer Zugriffstest mit A/B, Einzel-/Gruppen-/Alle-Testversand, Antworten und Meldungsstatus sowie PC-/iPhone-Abnahme stehen noch aus. Bestehende persönliche Community-Testseite bleibt unverändert. Öffentlicher Community-Schalter aus; kein Produktionsrollout.
+## Freigabekriterien
 
-## Betreiber-Testkonto · Nachtrag 21.12.2026
-Separat bestätigtes synthetisches Konto im Testprojekt gezielt über serververwaltete App-Metadaten autorisiert. Nachprüfung: genau ein vorgesehenes Betreiberkonto, zwei normale eingeladene Testkonten, keine Doppelrolle, keine Produktionsänderung. Praktische Anmeldung und Betreiber-Funktionstests stehen aus.
+- [ ] Berechtigte Betreiberkonten ausschließlich über den geschützten Betreiberprozess verwalten.
+- [ ] Einzelversand, Nichtberechtigung, Sitzungswechsel und klare Versandbestätigung für die normale Preview prüfen.
+- [ ] Keine Rundsendung oder Änderung von Konten ohne gesonderte Freigabe.
 
-## Kontoübertragung · 21.12.2026
-Die persönliche Community-Testseite verweigerte dem Betreiber erwartungsgemäß den Zugriff. Anschließende Loginversuche meldeten serverseitig `invalid_credentials`. Auf Betreiberwunsch wurde ausschließlich im Testprojekt die Betreiberrolle auf das neu bestätigte Konto `community-admin@example.invalid` übertragen; die Rolle des bisherigen Kontos wurde entzogen, das Konto selbst nicht gelöscht. Read-only-Nachprüfung: exakt ein vorgesehenes Betreiberkonto, altes Konto erhalten, zwei normale Einladungen, keine Doppelrolle. Erneute Live-Anmeldung steht aus.
-
-## Praxisabnahme · 21.12.2026
-- Betreiberanmeldung mit neuem Konto erfolgreich (Nutzerbestätigung). Read-only-Abgleich: vorgesehene Betreiberberechtigung und aktive Auth-Sitzung bestätigt. Einzel-/Gruppen-/Alle-Versand, Antwort und Meldung noch praktisch zu prüfen.
-
-- Praktischer Einzelversand bestätigt; Datenbankabgleich: Modus `single`, Bereich `system`, genau Test-A als einziger Empfänger, Antwort erlaubt, eine offizielle Nachricht gespeichert. Empfang und Antwort ausstehend; keine Nachrichtentexte gelesen.
-
-- Praktischer Empfang, Antwort und Anzeige im Betreiberpostfach per Betreiber-Screenshot bestätigt. Read-only-Abgleich: eine korrekt zugeordnete `official_reply` vom vorgesehenen Empfänger, keine Statusänderung; Bearbeitung noch zu prüfen.
-
-- Praktische Statusverwaltung der offiziellen Antwort positiv bestätigt. Read-only-Abgleich: exakt die Übergänge `pending → reviewed → closed`, beide durch das richtige Betreiberkonto, Audit-Ereignisse vorhanden.
-
-- Praktischer Rundversand positiv bestätigt. Read-only-Abgleich: `all`, Bereich `education`, genau die beiden vorgesehenen Testempfänger A/B, zwei offizielle Nachrichten, Antwortrecht deaktiviert. Sichtprüfung in beiden persönlichen Postfächern noch ausstehend; keine Produktionsrundsendung.
-
-- Praktischer Rundmitteilungsempfang und deaktivierte Antwortfunktion in beiden persönlichen Testpostfächern bestätigt. Beide Education-Nachrichten laut Datenbank gelesen und ohne Antwortrecht; genau A/B, keine Inhalte gelesen.
-
-- Praktischer Gruppenversand mit ausdrücklicher Empfängerauswahl positiv bestätigt. Read-only-Abgleich: `selected`, Bereich `adventure`, genau A/B ausgewählt, zwei offizielle Nachrichten, keine Antwortfreigabe. Kein Produktionszugriff.
+Diese Seite fasst den öffentlich geeigneten Stand zusammen. Personenbezogene Prüfprotokolle, konkrete Betriebsanweisungen und interne Sicherheitsdiagnosen gehören in die geschützte Betreiber-Dokumentation. Die aktuelle [Roadmap](../roadmap.md) bleibt maßgeblich; keine automatische Produktionsfreigabe.
