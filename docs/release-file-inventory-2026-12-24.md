@@ -1,15 +1,13 @@
 # Alpha 1.4.1 – vollständiger Dateibaum-Abgleich und Übernahmeplan (24.12.2026)
 
-**Arbeitsstand, keine Freigabe und kein ausführbares Transfer-Manifest.** Nur Leseprüfung der Code-Repositories; kein Produktions-Commit, keine Datenbank-/Kontenänderung und keine Öffnung der Registrierung. Die frühere [statische Liste vom 23.12.](release-file-inventory-2026-12-23.md) bleibt als historischer Nachweis erhalten.
+**Öffentliche historische Vergleichsliste, bereinigt am 25.12.2026.** Die damaligen statischen Datei- und Syntaxprüfungen sind dokumentiert; der Umsetzungs- und Prüfstand für die Produktionsfreigabe steht in der [Roadmap](../roadmap.md). Keine Produktionsfreigabe.
 
-## Prüfbasis und Ergebnisse
+## Freigabegrenzen und nächste Schritte
 
-- Preview: `78d5229f88d5099387b651273a8e9392a8551c93` (main, Stand vor diesem Dokumentationscommit).
-- Produktion: `2cd9fe435f99ec64b857d81ec72ddfea173abde9` (main).
-- GitHub Git-Trees jeweils rekursiv und vollständig (truncated=false). 319 Preview-Dateien, 56 Produktionsdateien, 325 eindeutige Pfade im Vergleich (nur Git-Blobs, keine Ordner): 269 nur Preview, 22 gemeinsame mit geändertem Blob, 28 identisch, 6 nur Produktion.
-- Direkt in der aktuellen Preview-Shell verlinkt: 42 lokale JS-/CSS-Dateien (31 JS, 11 CSS); alle 42 Pfade vorhanden und beim Lesen per Blob-SHA bestätigt. 31/31 JS-Syntaxprüfungen erfolgreich (Parsing, nicht ausgeführt). Produktions-Shell direkt: 6 Dateien; Cloud-Konfiguration und Registrierungssperre identisch, übrige App-/UI-Pfade unterschiedlich. Neue 3D-Navigationsgrafiken, Info-Globus und Education-Logo per Pfad im aktuellen Dateibaum vorhanden. Die 21 Screenshot-Pfade, Download und älteren Nav-Grafiken sind ebenfalls vorhanden; Bildinhalte/Rechte nicht erneut visuell geprüft.
-- GitHub-Pages und drei zugehörige Workflows am Preview-Commit `78d5229f` erfolgreich (App overview counter, Private experience reports, Cloud release session guard). Keine vollständige gemeinsame End-to-End-Abnahme.
-- Betreiber meldet am 24.12. erfolgreich sichtbaren Button „Zur Moderation einreichen“ und erfolgreiche Einreichungsbestätigung für den vereinbarten Test. Moderation, Sichtbarkeit für anderes berechtigtes Konto, Rücknahme/Löschung, offizieller Einzelversand und zwei weitere Cloud-Konten bleiben offen; keine eigenständige Browser-/Backend-Verifikation dieses Betreiber-Praxistests.
+- Die historische Dateiliste ist eine Vergleichsbasis, kein ausführbares Transfer-Manifest. Sie muss unmittelbar vor dem Release gegen die dann aktuellen Dateistände und indirekten Abhängigkeiten aktualisiert werden.
+- Ausschließlich benötigte App-Dateien, öffentliche Inhalte und freigegebene Assets übernehmen. Test-/Betreiberseiten, technische Betriebsdokumente, Prüfdateien und Migrationswerkzeuge nicht in das öffentliche Produktionspaket aufnehmen.
+- Cloud-Schreibsicherheit, verifizierte Wiederherstellung, Kontentrennung, Nachrichten, Erfahrungsberichte, Datenschutz und die vollständige mobile/PC-Regression getrennt abnehmen.
+- Produktionskonfiguration und bestehende Nutzerdaten erhalten; gesonderter Integrationszweig, überprüfter Rückweg und ausdrückliche Betreiberfreigabe. Keine automatische Öffnung der Registrierung.
 
 ## Geplanter Umfang – noch nicht ausführen
 
@@ -24,23 +22,6 @@
 
 Diese Einstufung ist eine vorsichtige Vorbereitung anhand der aktuellen Pfade und Quelltexte; **keine Datei ist dadurch zur Produktion freigegeben**. Insbesondere Kandidaten für Bildung, PDF und Übersetzungen benötigen weiterhin die dafür geltenden Inhalts-/Lizenz- und Funktionstests. Der komplette Vergleich umfasst auch Dateien, die keinesfalls übertragen werden sollen.
 
-## Konkrete Integrationsbarrieren
-
-1. **Cloud (P0):** `app.js` bindet Gruppen-Runtime an den Preview-Pfad und `mva_preview_runtime`; `mva_legacy_writes_blocked` kann außerhalb des erlaubten Runtime-Kontexts zum Abbruch führen. Keine bloße Pfad-/Flag-Änderung. Zwei verbleibende Konten getrennt sichern und entscheiden, aktueller Datenstand und Medien verifizieren, exklusiven atomaren Schreib-/Rückweg mit alten Sitzungen und Legacy-Compatibility abschließen; genau ein genehmigter Pilotübergang samt Read-back vor Produktion. [Cloud-Übernahmeplan](cloud-production-rollout-1.4.1.md).
-2. **Nachrichten und Berichte (P0):** `community-account.js`, `community-app.js`, `official-mailbox.js` und `publication-reports.js` enthalten Preview-/Isolationspfad- und Projektprüfungen; bloßes Kopieren macht sie nicht in Produktion verfügbar. Die aktuellen gemeinsamen RPCs sind Preview-freigegeben, nicht hier als produktionsfertig nachgewiesen. Produktionsfähige, fail-closed Umgebungsprüfung, explizite Serverfreigabe und Gate/Tenant-/Rollen-/Sitzungstests gemeinsam planen; keine Freigabe der isolierten Testumgebung. Nur bestätigte registrierte Konten, offizieller Absender und Moderation rollenbasiert, lokal/Gast nur bestehende eingebettete Demo ohne echten Nachrichtenverkehr. `community-app.js` enthält den eingebetteten Demo-Modus, sodass die getrennte Demo-HTML-Datei nicht automatisch übertragen wird. Private Originale bleiben verschlüsselt; ausschließlich einzeln bestätigte Kopie zur Moderation.
-3. **App-Shell:** Produktions-`index.html` trägt Google-Verifizierung und noindex,nofollow. Beides erhalten; neue JS-/CSS-Reihenfolge und Cache-Versionen gezielt integrieren. Preview-Counter-Skripte, Stylesheet, Footer-Container und Aufrufe bewusst ausschließen (keine Produktions-App-Counter-Funktion 1.4.1). Gleiches gilt für Staging-/QA-Routen und deren Links; notwendige Sicherheitslogik nicht versehentlich entfernen. Produktionsversion und Info-Link prüfen.
-4. **Info, SEO, Kontakte, Recht:** Produktions-`info.html`, `info-i18n.js`, `info-counter.js`, bestehende Kontakt-/Admin-Dateien, `contact-form.js`, `sitemap.xml`, Info-Counter-Function/Migration und `Bilder/logo.png` erhalten. Keine Preview-SEO-/Tracking-Konfiguration übernehmen. DE/EN/FR-App-Rechtsseiten samt aktuellen genehmigten Inhalten gezielt mit den produktiven autoritativen Seiten synchronisieren, Übersetzungsversionsprüfung erhalten; kein pauschales Überschreiben der produktiven Standalone-Seiten. Abweichenden Kontaktpfad separat prüfen. `cloud-config.js` und `registration-release-gate.js` sind identisch; produktive Fassung und Registrierungssperre unangetastet lassen.
-5. **Assets und Laufzeit:** drei bekannte Tafelnavigationsfehler in Preview bereits statisch korrigiert (Tafel 1/13/18); diese drei Änderungen gezielt prüfen und aufnehmen, übrige vorhandene identische Tafeln bewahren. Direkte JS-/CSS-Referenzen geprüft; dynamische Optionen, Assetinhalte, PDF.js/Worker, externe URLs, tatsächliche Browserfunktion und Sicherheitsregression müssen am späteren Integrationscommit bestätigt werden.
-6. **Datenbank/CI:** keine pauschale Übernahme von SQL, Staging-Projekten, Testkonten oder Build-/Deploy-Workflows. Versionierten Backend-Plan und einzelne genehmigte Änderungen separat prüfen; Entwicklungstests nur in isolierter Umgebung, nicht als öffentlich ausgelieferte Testoberflächen.
-
-## Freigabereihenfolge und Rückweg
-
-- [x] Vollständige rekursive Dateibäume und 42 direkte Abhängigkeiten dokumentiert; geprüfte Basis-Commits gepinnt.
-- [ ] Die offenen P0-Browserabnahmen, zwei Cloud-Konten, verifizierte Wiederherstellung und exklusiven atomaren Schreibweg abschließen.
-- [ ] Einen **separaten Integrationszweig** auf der dann aktuellen Produktionsbasis erstellen; nur einzeln bestätigte Kandidaten und erforderliche Integrationsänderungen übernehmen. Alle Bedingungen oben erfüllen; aktualisierte endgültige Allowlist des tatsächlichen Diffs mit neuen Blob-SHAs erstellen. Keine unkontrollierte Repo-Kopie, keine Produktions-Mutation bis zur ausdrücklichen Freigabe.
-- [ ] Am exakt festgelegten Integrationscommit: direkte/indirekte Links, Syntax, DE/EN/FR, responsive Shell, Registrierungs-/SEO- und Demo-Gates, echte Auth-/Storage-/Rollenprüfungen einschließlich PC/iPhone-Smoke-Test. Keine fremden oder echten privaten Inhalte als Tests verwenden.
-- [ ] Vor Deployment aktuellen Produktions-Commit, Konfiguration, Datenbank-Sicherungszustand und unabhängig geprüften Rückweg festhalten; zusätzliche Freigabe erforderlich. Code-Rückkehr zum vorigen geprüften Commit ersetzt keinen Datenrückweg. Bei Versionskonflikt, unbestätigter Speicherung, Abweichung von Baseline oder Rechtefehler stoppen. Keine Marker oder Benutzerdaten bei einem Code-Rollback automatisch umschalten.
-- [ ] Erst nach Betreiberabnahme gezieltes Produktionsdeployment, Live-Kurzprüfung und getrennte Entscheidung zur öffentlichen Registrierung.
 
 ## Vollständige Vergleichsliste nach Einstufung
 
@@ -395,4 +376,5 @@ Die SHA-Spalten sind Git-Blob-SHAs der oben festgehaltenen Stände. „—“ be
 | `tests/sql/mva-legacy-write-guard.test.sql` | 8ad91b90e0486dc184d1711a426391ef6656fe15 | — |
 | `tests/sql/mva-write-data.test.sql` | 4b36c4329a8ce2ab29389ae0111b8fc7aa22f366 | — |
 | `tests/storage-simulation.test.cjs` | 1fd7601027ae5b2ea9ba1f0e9c1e7e8cda5d4817 | — |
+
 
