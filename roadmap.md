@@ -209,8 +209,14 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 
 - [x] Automatisierte Musterprüfung des aktuellen öffentlichen Preview-Repositories und der erreichbaren Versionshistorie mit anschließender Kontextprüfung abgeschlossen. Keine bestätigten geheimen Zugangsdaten festgestellt; öffentlich vorgesehene Client-Konfigurationen und Testwerte getrennt bewertet.
 - [x] Öffentliche Roadmap bereinigt; Ergebnisse werden ohne persönliche Angaben und technische Einzelfunde dokumentiert.
-- [ ] Historische und verbleibende öffentliche Dokumentation datenschutzbezogen bewerten und notwendige Bereinigung mit ausdrücklicher Freigabe durchführen.
-- [ ] Produktions-Dateiumfang und Veröffentlichungsschutz, Repository-/Workflow-Härtung und browserseitige Schutzmaßnahmen überprüfen und erforderliche Änderungen abnehmen.
+- [x] Weitere aktuelle öffentliche technische Statusdokumente datenschutzbezogen überarbeitet; sachliche Funktions-, Prüf- und Freigabeergebnisse bleiben erhalten. Rechtstexte und Lizenzangaben bleiben unverändert.
+- [x] Historische personenbezogene Angaben bewertet und unnötige Angaben aus den bearbeiteten aktuellen Dokumentfassungen entfernt.
+- [x] Automatische Entwicklungsabläufe der Preview auf eingeschränkte Rechte und feste Abhängigkeiten umgestellt; automatisierte Prüfung der öffentlichen Statusdokumente und Workflow-Grundregeln ergänzt.
+- [ ] Neue Workflows und Release-Regression vollständig bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
+- [ ] Browserseitige Schutzmaßnahmen und tatsächlichen Produktions-Dateiumfang vor dem Release überprüfen und erforderliche Änderungen abnehmen.
+- [x] Sicherheitsstatus des gemeinsam genutzten Cloud-Dienstes erneut lesend geprüft.
+- [ ] Verbleibende Hinweise der Sicherheitsprüfung bewerten und erforderliche Schutzmaßnahmen im autorisierten Betreiberprozess bestätigen.
 - [ ] Live-Zugriffsschutz, Berechtigungen und abschließende Sicherheits-/Wiederherstellungsprüfung im Rahmen der Release-Pflichtpakete bestätigen.
 - Eine automatisierte Musterprüfung allein ist keine vollständige Sicherheitsfreigabe. Prüfung und Konfiguration der Produktionsversion erfolgen separat; keine automatische Produktionsfreigabe.
 
