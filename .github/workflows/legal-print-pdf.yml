@@ -2,7 +2,7 @@ name: Legal Documents Print PDF
 on:
   push:
     branches: [main]
-    paths: ['app.js', 'locales.js', 'app-legal.js', 'index.html', 'style.css', 'legal-translations.js', 'datenschutz.html', 'datensicherheit.html', 'agb.html', 'impressum.html', 'Bilder/mva-legal-logo.png', 'tests/legal-*.test.cjs', '.github/workflows/legal-print-pdf.yml']
+    paths: ['app.js', 'locales.js', 'app-legal.js', 'index.html', 'style.css', 'legal-translations.js', 'datenschutz.html', 'datensicherheit.html', 'agb.html', 'impressum.html', 'Bilder/mva-legal-logo.png', 'mva-print.js', 'mva-print.css', 'liquid-learning.js', 'Bilder/mva-education-logo.webp', 'Bilder/mva-print-pdf.svg', 'tests/legal-*.test.cjs', 'tests/education-print.test.cjs', '.github/workflows/legal-print-pdf.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,4 +24,4 @@ jobs:
       - name: Verify translations and isolated print/PDF output
         run: |
           mkdir -p /tmp/mva-legal-pdfs
-          LEGAL_PRINT_PDF_DIR=/tmp/mva-legal-pdfs node --test tests/legal-release.test.cjs tests/legal-print-browser.test.cjs
+          LEGAL_PRINT_PDF_DIR=/tmp/mva-legal-pdfs node --test tests/legal-release.test.cjs tests/legal-print-browser.test.cjs tests/legal-education-print-browser.test.cjs tests/education-print.test.cjs
