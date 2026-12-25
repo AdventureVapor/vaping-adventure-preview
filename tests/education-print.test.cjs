@@ -2,8 +2,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const source=fs.readFileSync(require('node:path').join(__dirname,'../mva-print.js'),'utf8');
 const env={window:{},document:{body:{},addEventListener(){}},MutationObserver:class{observe(){}},requestAnimationFrame(){}};
 vm.createContext(env);
-vm.runInContext(source.replace('window.MVAPrint=Object.freeze({refresh});','window.MVAPrint={refresh,booking,questionsOnly};'),env);
-const {booking,questionsOnly}=env.window.MVAPrint,c={id:'a'};
+vm.runInContext(source.replace('window.MVAPrint=Object.freeze({refresh});','window.MVAPrint={refresh,booking,questionsOnly,courseControls};'),env);
+const {booking,questionsOnly,courseControls}=env.window.MVAPrint,c={id:'a'};
+env.educationBookings=()=>({});env.educationBookingKey=()=> 'a@1';env.educationCourseVersion=()=> '1';
+let removed=0;const emptyHost={querySelector:()=>null,append(){throw Error('Unbooked course must be left unchanged')}};
+courseControls(emptyHost,c);
+courseControls({querySelector:()=>({remove(){removed++}}),append(){throw Error('Unbooked course must not receive controls')}},c);
+assert.equal(removed,1);
 assert.equal(booking(c,{},'a@1','1'),false);
 assert.equal(booking(c,{'a@1':{courseId:'b',version:'1'}},'a@1','1'),false);
 assert.equal(booking(c,{'a@1':{courseId:'a',version:'0'}},'a@1','1'),false);
