@@ -93,7 +93,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Eigener Education-Bereich mit Logo, Kursübersicht und „Meine Kurse“.
 - [x] Kursbuchung, Lernplanung, Prüfungstermin, Fortschrittsanzeige und Prüfungshistorie.
 - [x] App-interne Lernnachweise mit Zertifikatsansicht und Druck/PDF vorbereitet; keine externe Qualifikation oder Anerkennung.
-- [x] Kursinhalt und separater nicht ausgefüllter Prüfungsbogen mit Education-Logo als Druck/PDF vorbereitet; Freigabe bei passender persönlicher Kursbuchung der aktuellen Version. Lokale Modellprüfung bestanden (Buchung, Versionsbindung, Ausgabe ohne Lösungsschlüssel); echte Druckabnahme noch offen.
+- [x] Kursinhalt und separater nicht ausgefüllter Prüfungsbogen mit Education-Logo als Druck/PDF vorbereitet; Druckbuttons ausschließlich bei passender persönlicher Kursbuchung der aktuellen Version; ohne Buchung bleibt die Kursoberfläche vollständig unverändert, auch ohne gesperrte Buttons oder Hinweis. Lokale Modellprüfung bestanden; praktische Abnahme noch offen.
 - [ ] Gezielte Abnahme der neueren Kursfunktionen, Quiz, Wiederholungen, PDF-/Druckansicht, Sprachwechsel und Datenerhalt.
 - [ ] Größere Akademie-Erweiterung, Kursversionierung und weitere Lernfunktionen gemäß 1.4.2.
 
@@ -113,7 +113,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Info-Seite, Hilfe, Leitbild und Verweise in der App; Leitbild unter anderem mit Gleichberechtigung, Teilhabe, Solidarität, Schutz und Selbstbestimmung.
 - [x] Datenschutz, Datensicherheitsblatt, AGB und Impressum in der App verlinkt; Sprachwechsel der Rechtsseiten und des Leitbilds auf PC/iPhone bestätigt.
 - [x] Druck-/PDF-Funktion mit MVA-Logo für Datenschutz, Datensicherheit, AGB und Leitbild ergänzt.
-- [x] Einheitliche grüne Symbole für Druck, PDF und kombinierte Druck/PDF-Aktion erstellt; kombinierte Buttons mit lokalisierten erklärenden Maus-Hinweisen versehen. Visuelle Abnahme ausstehend.
+- [x] Einheitliche grüne Symbole für Druck, PDF und kombinierte Druck/PDF-Aktion erstellt; kombinierte Buttons mit lokalisierten erklärenden Maus-Hinweisen versehen. Nach Betreiberfeedback schärferes einteiliges Vektorsymbol mit größerer Darstellung ohne Unschärfefilter erstellt; visuelle Abnahme in der App noch offen.
 - [ ] Neue Druckansichten beim Betreiber praktisch prüfen.
 - [x] Kontaktbereich und mehrsprachiges Kontaktformular; isolierte und praktische Funktionsprüfungen durchgeführt.
 - [ ] Kontaktpostfach, Zustellung, Datenschutz sowie Lösch- und Aufbewahrungsregeln bei der finalen Abnahme prüfen.
@@ -223,7 +223,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Im vorangegangenen Preview-Prüflauf fünf automatisierte Prüfabläufe erfolgreich. Die Abweichung im Rechtstext-/Drucktest wurde auf die fehlende Aktualisierung der Übersetzungen zurückgeführt und korrigiert.
 - [x] Nach Aktualisierung der Übersetzungen alle sechs automatisierten Prüfabläufe des betreffenden Preview-App-Stands bestanden, einschließlich Rechtstext-/Drucktest in DE/EN/FR und isolierter Wiederherstellungsprüfung.
 - [x] Zusätzlichen isolierten Browser-/PDF-Regressionstest für Kursbuchung, leeren getrennten Prüfungsbogen, Wochenansicht sowie Druckisolation erstellt und in die automatischen Prüfabläufe aufgenommen; Syntaxprüfung bestanden.
-- [ ] Ergebnis des neuen isolierten Drucktests und praktische Druck-/PDF-Abnahme der Kurs- und Wochenfunktionen auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
+- [x] Erster isolierter Browser-/PDF-Drucktest erfolgreich abgeschlossen.
+- [ ] Erneuten Test der überarbeiteten Darstellung (keine Druckelemente bei ungebuchten Kursen) und praktische Druck-/PDF-Abnahme auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [ ] Erneuten isolierten Browser-Regressionstest und Übernahme des aktualisierten Teststands bestätigen; ältere Prüfergebnisse weiterhin berücksichtigen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
