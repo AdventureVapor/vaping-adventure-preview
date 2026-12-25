@@ -151,7 +151,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [ ] Sieben Lernlevel (Newbie, Anfänger, Fortgeschrittener Anfänger, Fortgeschritten, Experte, Profi, Master) mit aufeinander aufbauenden sachlichen Kursen.
 - [ ] Aufstieg über Kursfortschritt und Wissenstest; bestehendes Konzept: mindestens 75 % der Level-Kurse abgeschlossen und 80 % im Level-Test. Wiederholungen ermöglichen; bisherige Fortschritte erhalten.
 - [ ] Kurskatalog, Kursversionen, Archiv und Lernhistorie ausbauen; nachvollziehbare Prüfungen und Lernnachweise.
-- [ ] Hochwertige Druckausgabe mit Education-Logo, Erinnerungen, Lernplanung und zusätzliche Auszeichnungen.
+- [x] Grundfunktion für getrennte Kurs- und Prüfungsdrucke mit Education-Logo in 1.4.1 vorbereitet.
+- [ ] Drucklayout und Dokumentgestaltung weiter verfeinern; Erinnerungen, Lernplanung und zusätzliche Auszeichnungen ausbauen.
 - [ ] Fachliche Aktualität, ausgewogene Risikoinformationen, Sprachversionen und geräteübergreifenden Lernfortschritt prüfen.
 
 ### Speicher, Medien und Zuverlässigkeit
@@ -218,7 +219,9 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Lokale Konfigurations- und Dokumentationsprüfung, sieben durch den Preview-Stand ausgelöste automatische Prüfläufe sowie die Preview-Bereitstellung erfolgreich.
 - [x] Die weiteren isolierten GitHub-Prüfungen im Preview-Testzweig gestartet; erweiterte automatisierte Freigabeprüfung bestanden, ältere Testsimulationen überprüft und aktualisiert.
 - [x] Allgemeinverständliche deutsche Fassung des öffentlichen Datensicherheitsblatts bereinigt; notwendige Nutzerschutzhinweise und offene Prüfungen bleiben enthalten.
-- [ ] Entsprechende Übersetzungen und verbleibende öffentliche Dokumentfassungen nach gesonderter Prüfung aktualisieren.
+- [x] Englische und französische Fassung des bereinigten Datensicherheitsblatts am 25.12.2026 nach Freigabe aktualisiert; Abschnittsanzahl, passende Dokumentfassung und unveränderte übrige Rechtstexte verifiziert.
+- [x] Im vorangegangenen Preview-Prüflauf fünf automatisierte Prüfabläufe erfolgreich. Die Abweichung im Rechtstext-/Drucktest wurde auf die fehlende Aktualisierung der Übersetzungen zurückgeführt und korrigiert.
+- [ ] Erneuten Rechtstext-/Drucktest und die praktische Anzeige in DE/EN/FR bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
 - [ ] Erneuten vollständigen Prüflauf und Übernahme des Testzweigs bestätigen; ein isolierter Browser-Regressionstest ist nicht bestanden, daher keine Sicherheitsfreigabe; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
