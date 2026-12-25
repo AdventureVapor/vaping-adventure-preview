@@ -64,6 +64,26 @@ jobs:
           uri = re.compile(rb'(?i)(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis)://[^/\s:@]+:([^/\s@]+)@([^/\s:]+)')
           sensitive_file = re.compile(rb'(?i)(?:^|/)(?:\.env(?:\.[^/]+)?|id_rsa|id_ed25519|[^/]*\.(?:pem|p12|pfx|key|sqlite3?|db|bak)|(?:[^/]*(?:backup|export|credential|secret)[^/]*\.json))$')
           groups = {name: {'current':set(),'all':set(),'commit_messages':set(),'current_blobs':set(),'all_blobs':set()} for name in list(patterns)+['jwt_public_anon','jwt_privileged','jwt_other_review','quoted_credential_review','remote_database_uri_review','nonexample_email_review','account_context_email_review']}
+          context_review = collections.defaultdict(lambda: collections.defaultdict(lambda: {'paths':set(),'signals':set(),'occurrences':0}))
+          def context_mark(name, value, sha, surroundings):
+              key=hashlib.sha256(value).digest()
+              g=context_review[name][key]
+              path=history.get(sha,b'').lower()
+              if path.startswith((b'tests/',b'test/',b'fixtures/')): kind='test_fixture'
+              elif path.startswith((b'review/',b'account-stage/',b'community-staging/',b'operator-staging/',b'reports-staging/',b'invite-test/')) or b'staging' in path: kind='test_or_review_surface'
+              elif path.endswith((b'.md',b'.txt')): kind='documentation'
+              elif path.startswith(b'email-templates/'): kind='public_email_template'
+              elif path.startswith(b'.github/'): kind='workflow'
+              elif b'config' in path: kind='configuration'
+              else: kind='other_source_or_public_page'
+              g['paths'].add(kind);g['occurrences']+=1
+              if re.search(rb'(?i)(?:mock|fixture|synthetic|simulat|test-token|testpasswort|testpassword|example\.invalid|mock\.invalid|localhost|127\.0\.0\.1)',surroundings):g['signals'].add('synthetic_or_local_context')
+              if re.search(rb'(?i)(?:testkonto|pr.fkonto|test account|documentation account|dokumentationskonto|konto\s*[12]|testadresse)',surroundings):g['signals'].add('account_context')
+              if re.search(rb'(?i)(?:kontakt|contact|mailto:|support|impressum|datenschutz|privacy|footer)',surroundings):g['signals'].add('contact_or_legal_context')
+              if re.search(rb'(?i)(?:password|passwort|secret|token|key|schl.ssel)',surroundings):g['signals'].add('credential_word_context')
+              if re.search(rb'(?i)(?:test|demo|mock|fixture|session|password|local|alpha|beta|staging|sample|old|new|invalid|wrong|recovery|passphrase)',value):g['signals'].add('descriptive_testlike_value')
+              # No exact values, lengths, file names, hashes, positions or snippets leave this process.
+          
           def mark(name,value,sha,is_current,is_message=False):
               fingerprint = hashlib.sha256(value).digest()
               g=groups[name]
@@ -94,6 +114,7 @@ jobs:
                   if re.search(rb'(?i)(placeholder|changeme|example|dummy|fake|synthetic|testpassword|your[_-]|fixture|not[_-]?a[_-]?real)',value) or len(set(value))<5: continue
                   if value.startswith((b'sb_publishable_',b'eyJ')): continue
                   mark('quoted_credential_review',value,sha,is_current,is_message)
+                  if not is_message: context_mark('quoted_credential_review',value,sha,data[max(0,m.start()-250):min(len(data),m.end()+250)])
               for m in uri.finditer(data):
                   if m.group(2).lower() in (b'localhost',b'127.0.0.1',b'postgres',b'db',b'host.docker.internal'): continue
                   mark('remote_database_uri_review',m.group(),sha,is_current,is_message)
@@ -102,6 +123,7 @@ jobs:
                       if reserved_email(m.group()): continue
                       value=m.group().lower()
                       mark('nonexample_email_review',value,sha,is_current,is_message)
+                      if not is_message: context_mark('nonexample_email_review',value,sha,data[max(0,m.start()-250):min(len(data),m.end()+250)])
                       near=data[max(0,m.start()-120):min(len(data),m.end()+120)]
                       if re.search(rb'(?i)\b(?:testkonto|pr.fkonto|test account|documentation account|dokumentationskonto|konto\s*[12]|testadresse)\b',near):
                           mark('account_context_email_review',value,sha,is_current,is_message)
@@ -152,6 +174,13 @@ jobs:
            'workflows':current_workflows,
            'matches':{name:{'current_distinct':len(g['current']),'history_only_distinct':len(g['all']-g['current']),'current_blobs':len(g['current_blobs']),'all_blobs':len(g['all_blobs']),'commit_message_distinct':len(g['commit_messages'])} for name,g in groups.items()}
           }
+          result['historical_context_review']={}
+          for name, items in context_review.items():
+              records=[]
+              for fingerprint,g in items.items():
+                  if fingerprint not in groups[name]['current']:
+                      records.append({'broad_file_categories':sorted(g['paths']),'context_signals':sorted(g['signals'])})
+              result['historical_context_review'][name]=sorted(records,key=lambda item:json.dumps(item,sort_keys=True))
           # Aggregate statistics are intentional; never print any matched value, sample, path or identifier.
           print('MVA_AUDIT_RESULT '+json.dumps(result,sort_keys=True))
           PY
