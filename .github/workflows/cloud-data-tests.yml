@@ -9,9 +9,12 @@ on:
   pull_request:
     branches:
       - main
+permissions:
+  contents: read
 jobs:
   mock-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     services:
       postgres:
         image: postgres:16
@@ -26,10 +29,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Checkout production source for read-only compatibility check
         run: git clone --depth 1 https://github.com/AdventureVapor/vaping-adventure.git production
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
       - name: Install PostgreSQL client
@@ -41,7 +46,7 @@ jobs:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/sql/mva-write-data.test.sql -f tests/sql/mva-legacy-write-guard.test.sql -f tests/sql/mva-legacy-rollback.test.sql
       - name: Install Playwright
-        run: npm install --no-save playwright
+        run: npm install --no-save playwright@1.62.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start static server
