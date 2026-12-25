@@ -61,6 +61,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Lokaler Modus und Cloud-Modus klar getrennt; Gastmodus ohne Nachrichtenverkehr.
 - [x] Zentrale Einstellungen für Sprache, Design, Startanimation, Kategorien und Kontodaten.
 - [x] Zehn Designs, responsive Seitenleiste und mobile Navigation, farbige Navigationssymbole.
+- [x] 25.12.2026: Mobile Navigation in der Preview dauerhaft am unteren Bildschirmrand; weitere Ziele über Links-/Rechtspfeile oder horizontales Wischen. Bestehende 3D-Symbole, aktive Navigation und DE/EN/FR bleiben erhalten. Isolierter Funktions- und Markup-Test bestanden.
+- [ ] Praktische Sicht- und Bedienungsabnahme der neuen mobilen Navigation auf dem iPhone; Desktop-Darstellung gegenprüfen.
 - [x] Deutsch, Englisch und Französisch; zentrale Übersetzungen für wesentliche App-Bereiche.
 - [x] Freiwilliges Profilbild mit Sichtbarkeitseinstellungen, Größenanpassung und Entfernen.
 - [x] Profilbild am 25.12.2026 in die obere Profil-Schaltfläche integriert; ohne Bild bleibt der Anfangsbuchstabe. Isolierter Modelltest bestanden.
