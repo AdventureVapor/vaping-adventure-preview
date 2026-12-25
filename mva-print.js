@@ -32,17 +32,22 @@ const escapeContent=(html,base)=>{
 };
 let busy=false,activeReport=null;
 function decorate(b,description){
- if(!b.querySelector('.mva-print-icon')){const i=el('img',null,'mva-print-icon');i.src='Bilder/mva-print-pdf.svg';i.alt='';i.setAttribute('aria-hidden','true');b.prepend(i)}
+ if(!b.querySelector('.mva-print-icon')){const i=el('img',null,'mva-print-icon');i.src='Bilder/mva-print-pdf.svg?v=20261225-sharp';i.alt='';i.setAttribute('aria-hidden','true');b.prepend(i)}
  b.classList.add('mva-print-button');b.title=description||t().hint;
 }
 function makeButton(kind,label,action,locked=false){
  const b=el('button',label,'btn soft');b.type='button';b.dataset.mvaPrintKind=kind;b.disabled=locked;decorate(b,locked?t().locked:label+' – '+t().hint);b.onclick=action;return b;
 }
 function courseControls(host,c){
- if(host.querySelector(':scope > .mva-course-print-actions'))return;
+ const existing=host.querySelector(':scope > .mva-course-print-actions');
+ // Unbooked courses must keep their original layout: no controls, hint or empty space.
+ if(!booked(c)){existing?.remove();return}
+ const key=educationBookingKey(c);
+ if(existing?.dataset.mvaCourseKey===key&&existing.dataset.mvaCourseLang===lang())return;
+ existing?.remove();
  const box=el('div',null,'mva-course-print-actions');
- for(const kind of ['course','exam'])box.append(makeButton(kind,t()[kind]+' · '+t().print,()=>printCourse(c,kind),!booked(c)));
- if(!booked(c))box.append(el('small',t().locked,'mva-print-booking-hint'));
+ box.dataset.mvaCourseKey=key;box.dataset.mvaCourseLang=lang();
+ for(const kind of ['course','exam'])box.append(makeButton(kind,t()[kind]+' · '+t().print,()=>printCourse(c,kind)));
  host.append(box);
 }
 function report(title,subtitle,education){
@@ -66,7 +71,7 @@ async function printDocument(r,valid,landscape=false){
  try{window.print()}catch(e){clean();throw e}
 }
 async function printCourse(c,kind){
- if(busy)return;if(!booked(c)){alert(t().locked);return}
+ if(busy)return;if(!booked(c)){refresh();alert(t().locked);return}
  const game=db.game,valid=()=>db.game===game&&booked(c);busy=true;
  try{
   const labels=t(),r=report(labels[kind]+' – '+courseTitle(c),labels.version+' '+educationCourseVersion(c),true);
