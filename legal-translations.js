@@ -3,7 +3,7 @@ window.MVA_LEGAL_TRANSLATIONS = {
   "hashes": {
     "impressum": "fce59501",
     "datenschutz": "80c8376e",
-    "datensicherheit": "66dab153",
+    "datensicherheit": "11aa3446",
     "agb": "7371ac5b"
   },
   "en": {
@@ -39,51 +39,51 @@ window.MVA_LEGAL_TRANSLATIONS = {
       ],
       [
         "In brief",
-        "You choose between local storage and optional cloud storage. The private diary is separate from public community areas. The Preview is under development; no independent security audit has been carried out."
+        "You choose local storage or optional cloud storage. The private diary is separate from public community areas. The Preview is under development; no independent security audit has been carried out."
       ],
       [
         "Public source code and copies",
-        "MVA’s own source code is publicly available under the MIT licence. This facilitates inspection and independent review but is not itself a security audit or a guarantee that the software is error-free. The licence permits modified copies and forks; it does not grant write access to the official repository or access to diary or cloud data. Use only the official MVA site for sensitive entries and, for copies, check who operates them and what changes have been made. Third-party material is excluded from the MIT licence."
+        "MVA’s own source code is publicly available under the MIT licence. This supports independent review but does not guarantee freedom from defects. Copies do not gain access to official accounts or private data. Use the official MVA site for sensitive entries. Third-party material is excluded from the MIT licence."
       ],
       [
         "Local storage",
-        "Local Storage and IndexedDB store data in the browser. Larger saves may be in IndexedDB. Local diary data should not be assumed to be encrypted. Device locks, separate browser profiles and secure exports are important. Clearing browser data or losing a device can destroy data."
+        "Data may be stored in the browser and is not necessarily encrypted there. Use a device lock, separate browser profiles and secure exports. Clearing browser data or losing the device may destroy data."
       ],
       [
         "Cloud and encryption",
-        "The reviewed source code uses Web Crypto with AES-GCM (256-bit) and PBKDF2 with SHA-256 and 600,000 iterations for password-based key derivation. Random initialisation vectors are used for encryption. Depending on the storage format, encrypted key wrappers and recovery codes exist. The app encrypts private saves before upload. Authentication data, technical metadata and public contributions are not fully covered by this encryption. Absolute confidentiality from all parties is not guaranteed."
+        "Private cloud save data is encrypted before transmission. This protection does not cover all sign-in data, technical metadata or public posts. Absolute confidentiality is not guaranteed."
       ],
       [
         "New cloud storage",
-        "The Preview tests separate data groups: diary, devices, varieties, photos, Adventure progress, Controlled Vaping and settings. Media can be managed separately. Revision checks, read-back checks and recovery copies are designed to prevent data loss and overwriting. Full release for all accounts and the actual effectiveness of server-side access controls remain to be confirmed."
+        "The Preview is testing separate management of personal data and media. Protection against accidental overwriting and recovery are being checked. Full release and final security review remain pending."
       ],
       [
         "Signing in and out",
-        "Supabase Auth handles sign-in. The cloud uses HTTPS. Account association and server-side access restrictions are essential safeguards. Signing out is intended to terminate active cloud access; it does not automatically guarantee removal of all local copies. Do not use sensitive data on shared devices."
+        "Sign-in and cloud access are account-specific and use encrypted connections. Signing out is intended to end active cloud access but does not automatically remove every local copy. Avoid sensitive data on shared devices."
       ],
       [
         "Backups and recovery",
-        "Create JSON backups regularly and store them securely. CSV is for analysis and is not necessarily a complete backup. Exports may contain unencrypted personal information. Store recovery codes separately from passwords and never share them by email. Loss of key material may permanently prevent access to encrypted data."
+        "Create regular JSON backups and store them securely. CSV is not necessarily a complete backup. Exports can contain unencrypted personal information. Store recovery codes separately from passwords and never share them. Losing key material may permanently prevent access."
       ],
       [
         "Voluntary project support",
-        "The support button opens the external PayPal payment page. MVA does not embed a PayPal payment form or payment SDK or store card details or PayPal credentials through this link. The business account must be managed separately from diary data. Multi-factor authentication and restricted access to transaction data are recommended; their configuration remains to be confirmed."
+        "The support button opens PayPal’s external payment page. MVA does not store card details or PayPal credentials through this link. PayPal’s privacy information applies to its processing."
       ],
       [
         "Contact inbox and spam protection",
-        "The successfully tested contact forms of the Preview app and information site send messages via HTTPS to a separate message table in the production Supabase project. Server-side Cloudflare Turnstile verification, field validation and rate limits are intended to limit automated or abusive submissions. Public and ordinary signed-in accounts have no direct read access to the message table; the server checks operator authorisation. The administration page does not persist its session in the browser. Messages are not encrypted with the diary’s password-based end-to-end encryption. The operator can read and delete them for processing. The daily production deletion routine for completed messages without a retention hold after 90 days is configured. Six simulated cases succeeded; the first automatic run and final security review remain pending. The primary production database is in Ireland (eu-west-1), the test database in Stockholm (eu-north-1); other processing locations are not excluded. Please do not submit sensitive information."
+        "Contact requests use an encrypted connection. Safeguards are intended to limit spam and abuse. Messages are not end-to-end encrypted like the private diary; authorised persons may read them for handling. Retention and deletion are described in the privacy notice. Please do not send sensitive content."
       ],
       [
         "Community inbox and contact requests",
-        "The personal inbox is a separate community feature for authorised test accounts. Requests use an authenticated interface; account and contact association, blocks, server-side permissions and rate limits are intended to restrict unauthorised access and abuse. Messages are not protected by the diary’s password-based end-to-end encryption. A report may require authorised review of the reported content. Removing a message from one’s own inbox is distinct from final server-side deletion. Full review of access controls, deletion rules, logs and moderation permissions is required before general release."
+        "The personal inbox is available to eligible signed-in users in the Preview. Account permissions, blocking and reporting are intended to prevent abuse. Messages are not end-to-end encrypted like the diary. Reported content may be reviewed by authorised persons. Removing a message from your inbox is not necessarily permanent deletion. Final checks remain pending."
       ],
       [
         "Private and public experience reports",
-        "Private reports are stored within private settings of the respective local or encrypted cloud save. The publication preparation area creates a separate copy in working memory; actual private reports are not currently published there. The separate publication test is not the personal data store. For future release, public content must be stored separately and clear visibility, release, moderation and deletion rules must be implemented. Private reports can be part of personal backups; protect them accordingly."
+        "Private reports remain part of personal storage. Voluntary submission for moderation is a separate action; private reports are not automatically published. Public posts are not protected like private diary data. Visibility, withdrawal and deletion are subject to final review before production release. Protect personal backups."
       ],
       [
         "Security limitations and outstanding reviews",
-        "No protection against compromised devices, malicious browser extensions, malware or tampered delivered code can be guaranteed. Outstanding items include independent security review, production access controls, complete deletion, media and multi-device regression tests, outage and recovery procedures and documented organisational measures. No certification or complete GDPR compliance is claimed."
+        "Protection against compromised devices, malware or altered code cannot be guaranteed. Independent review, final access checks, deletion, recovery, multi-device and organisational checks remain pending. No certification or complete GDPR compliance is claimed."
       ],
       [
         "Report a security issue",
@@ -267,51 +267,51 @@ window.MVA_LEGAL_TRANSLATIONS = {
       ],
       [
         "En bref",
-        "Vous choisissez entre le stockage local et le cloud facultatif. Le journal privé est séparé des espaces communautaires publics. La Preview est en développement ; aucun audit de sécurité indépendant n’a été réalisé."
+        "Vous choisissez le stockage local ou le cloud facultatif. Le journal privé est séparé des espaces communautaires publics. La Preview est en développement ; aucun audit de sécurité indépendant n’a été réalisé."
       ],
       [
         "Code source public et copies",
-        "Le code source propre à MVA est public sous licence MIT. Cela facilite son examen et sa vérification indépendante, mais ne constitue ni un audit de sécurité ni une garantie d’absence d’erreurs. La licence autorise les copies modifiées et les forks ; elle ne confère aucun accès en écriture au dépôt officiel ni accès aux données du journal ou du cloud. Pour les entrées sensibles, utilisez uniquement le site officiel MVA ; pour une copie, vérifiez qui l’exploite et quelles modifications ont été apportées. Les contenus tiers sont exclus de la licence MIT."
+        "Le code propre à MVA est public sous licence MIT. Cela facilite les vérifications indépendantes sans garantir l’absence de défauts. Les copies n’obtiennent pas accès aux comptes officiels ni aux données privées. Utilisez le site officiel pour les données sensibles. Les contenus tiers sont exclus de la licence MIT."
       ],
       [
         "Stockage local",
-        "Local Storage et IndexedDB stockent les données dans le navigateur. Les sauvegardes volumineuses peuvent se trouver dans IndexedDB. Les données locales du journal ne doivent pas être considérées comme systématiquement chiffrées. Le verrouillage de l’appareil, des profils de navigateur distincts et des exports sécurisés sont importants. L’effacement des données du navigateur ou la perte de l’appareil peut détruire les données."
+        "Les données peuvent être stockées dans le navigateur sans être systématiquement chiffrées. Utilisez un verrouillage de l’appareil, des profils distincts et des exports sécurisés. L’effacement du navigateur ou la perte de l’appareil peut détruire les données."
       ],
       [
         "Cloud et chiffrement",
-        "Le code source examiné utilise Web Crypto avec AES-GCM (256 bits) et PBKDF2 avec SHA-256 et 600 000 itérations pour la dérivation de clé à partir du mot de passe. Des vecteurs d’initialisation aléatoires sont utilisés pour le chiffrement. Selon le format de stockage, des enveloppes de clés chiffrées et des codes de récupération existent. L’application chiffre les sauvegardes privées avant le téléversement. Les données d’authentification, les métadonnées techniques et les contributions publiques ne sont pas entièrement couvertes. La confidentialité absolue à l’égard de toutes les parties n’est pas garantie."
+        "Les sauvegardes cloud privées sont chiffrées avant transmission. Cette protection ne couvre pas toutes les données de connexion, métadonnées techniques ou publications. Une confidentialité absolue n’est pas garantie."
       ],
       [
         "Nouveau stockage cloud",
-        "La Preview expérimente des groupes de données distincts : journal, appareils, variétés, photos, progression Adventure, Vapotage contrôlé et paramètres. Les médias peuvent être gérés séparément. Les contrôles de révision, vérifications par relecture et copies de récupération visent à éviter la perte et l’écrasement des données. L’ouverture à tous les comptes et l’efficacité réelle des contrôles d’accès côté serveur restent à confirmer."
+        "La Preview teste la gestion séparée des données personnelles et des médias. La protection contre l’écrasement accidentel et la restauration sont vérifiées. La mise à disposition complète et la vérification finale restent à effectuer."
       ],
       [
         "Connexion et déconnexion",
-        "Supabase Auth gère la connexion. Le cloud utilise HTTPS. L’association au compte et les restrictions d’accès côté serveur sont des mesures de protection essentielles. La déconnexion vise à mettre fin à l’accès cloud actif ; elle ne garantit pas automatiquement la suppression de toutes les copies locales. N’utilisez pas de données sensibles sur des appareils partagés."
+        "La connexion et l’accès au cloud sont liés au compte et utilisent des connexions chiffrées. La déconnexion vise à mettre fin à l’accès actif sans supprimer automatiquement toutes les copies locales. Évitez les données sensibles sur les appareils partagés."
       ],
       [
         "Sauvegardes et récupération",
-        "Créez régulièrement des sauvegardes JSON et conservez-les en lieu sûr. CSV sert à l’analyse et ne constitue pas nécessairement une sauvegarde complète. Les exports peuvent contenir des informations personnelles non chiffrées. Conservez les codes de récupération séparément du mot de passe et ne les communiquez jamais par e-mail. La perte des éléments de clé peut rendre définitivement inaccessibles les données chiffrées."
+        "Créez régulièrement des sauvegardes JSON et conservez-les en lieu sûr. Le CSV n’est pas nécessairement une sauvegarde complète. Les exports peuvent contenir des données personnelles non chiffrées. Conservez les codes de récupération séparément du mot de passe et ne les communiquez jamais. La perte des clés peut rendre l’accès définitivement impossible."
       ],
       [
         "Soutien volontaire du projet",
-        "Le bouton de soutien ouvre la page de paiement externe PayPal. MVA n’intègre ni formulaire de paiement PayPal ni SDK de paiement et ne stocke pas de données de carte ou d’identifiants PayPal via ce lien. Le compte professionnel doit être géré séparément des données du journal. L’authentification multifacteur et l’accès restreint aux transactions sont recommandés ; leur configuration reste à confirmer."
+        "Le bouton de soutien ouvre la page de paiement externe de PayPal. MVA ne stocke pas de données de carte ou d’identifiants PayPal via ce lien. Les informations de confidentialité de PayPal s’appliquent à son traitement."
       ],
       [
         "Boîte de contact et protection antispam",
-        "Les formulaires de contact de l’application Preview et du site d’information, testés avec succès, transmettent les messages par HTTPS à une table distincte dans le projet Supabase de production. La vérification Cloudflare Turnstile côté serveur, la validation des champs et les limites de volume visent à réduire les envois automatisés et abusifs. Les comptes publics et les comptes ordinaires connectés n’ont pas d’accès direct en lecture à la table ; le serveur contrôle l’autorisation de l’exploitant. La page d’administration ne conserve pas durablement sa session dans le navigateur. Les messages ne sont pas chiffrés avec le chiffrement de bout en bout du journal fondé sur le mot de passe. L’exploitant peut les lire et les supprimer pour leur traitement. La suppression quotidienne en production des messages traités, sans mesure de conservation, après 90 jours est configurée. Six cas simulés ont réussi ; la première exécution automatique et la vérification finale de sécurité restent à effectuer. La base principale de production se trouve en Irlande (eu-west-1), celle de test à Stockholm (eu-north-1) ; d’autres lieux de traitement ne sont pas exclus. Ne transmettez pas de données sensibles."
+        "Les demandes de contact utilisent une connexion chiffrée. Des mesures visent à limiter les abus et le spam. Ces messages ne bénéficient pas du chiffrement de bout en bout du journal privé ; les personnes autorisées peuvent les lire pour les traiter. La conservation et la suppression sont décrites dans la politique de confidentialité. N’envoyez pas de contenu sensible."
       ],
       [
         "Messagerie communautaire et demandes de contact",
-        "La messagerie personnelle est une fonction communautaire distincte pour les comptes de test autorisés. Les demandes passent par une interface authentifiée ; l’association aux comptes et contacts, les blocages, les autorisations côté serveur et les limites de volume visent à restreindre les accès non autorisés et les abus. Les messages ne bénéficient pas du chiffrement de bout en bout du journal fondé sur le mot de passe. Un signalement peut nécessiter un examen autorisé du contenu signalé. La suppression d’un message de sa propre boîte se distingue de sa suppression définitive côté serveur. Un examen complet des contrôles d’accès, des règles de suppression, des journaux techniques et des droits de modération est nécessaire avant l’ouverture générale."
+        "La messagerie personnelle est accessible aux utilisateurs connectés autorisés dans la Preview. Les droits, blocages et signalements visent à prévenir les abus. Les messages ne sont pas chiffrés de bout en bout comme le journal. Les contenus signalés peuvent être examinés par les personnes autorisées. La suppression de sa boîte ne signifie pas nécessairement une suppression définitive. Les vérifications finales restent à effectuer."
       ],
       [
         "Témoignages privés et publics",
-        "Les témoignages privés sont stockés dans les paramètres privés de la sauvegarde locale ou cloud chiffrée correspondante. La préparation d’une publication crée une copie distincte en mémoire de travail ; les véritables témoignages privés n’y sont actuellement pas publiés. Le test de publication séparé ne correspond pas au stockage des données personnelles. Lors d’une ouverture ultérieure, les contenus publics devront être stockés séparément et des règles claires de visibilité, de validation, de modération et de suppression devront être mises en œuvre. Les témoignages privés peuvent faire partie des sauvegardes personnelles ; protégez-les en conséquence."
+        "Les récits privés restent dans le stockage personnel. La soumission volontaire à la modération est une action distincte ; les récits privés ne sont pas publiés automatiquement. Les publications publiques ne bénéficient pas de la protection du journal privé. La visibilité, le retrait et la suppression feront l’objet d’une vérification finale avant la production. Protégez vos sauvegardes personnelles."
       ],
       [
         "Limites de sécurité et vérifications en attente",
-        "Aucune protection contre les appareils compromis, les extensions malveillantes, les logiciels malveillants ou le code fourni manipulé ne peut être garantie. Restent notamment à vérifier : l’audit de sécurité indépendant, les contrôles d’accès de production, la suppression complète, les tests de régression des médias et multi-appareils, les procédures de panne et de récupération ainsi que les mesures organisationnelles documentées. Aucune certification ni conformité complète au RGPD n’est revendiquée."
+        "La protection contre les appareils compromis, les logiciels malveillants ou le code modifié ne peut être garantie. Un audit indépendant, les contrôles d’accès finaux, la suppression, la restauration, les contrôles multi-appareils et organisationnels restent à effectuer. Aucune certification ni conformité complète au RGPD n’est revendiquée."
       ],
       [
         "Signaler un problème de sécurité",
