@@ -42,6 +42,7 @@ function mvaCommunityFinishExit(handle){
  // A save failed before a remote logout was attempted. Keep previously blocked sessions blocked.
  if(!handle.started&&mvaCommunityBlockedSessions.get(handle.session)==='ending'){
   mvaCommunityBlockedSessions.delete(handle.session);mvaCommunityBadgeAt=0;
+  window.MVACommunityAccount?.refreshHeader?.(handle.session);
   if(page==='community'){const v=document.querySelector('#view');if(v){mvaCommunityReset();communityPage(v)}}
  }
 }
