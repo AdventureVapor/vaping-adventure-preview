@@ -222,7 +222,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Englische und französische Fassung des bereinigten Datensicherheitsblatts am 25.12.2026 nach Freigabe aktualisiert; Abschnittsanzahl, passende Dokumentfassung und unveränderte übrige Rechtstexte verifiziert.
 - [x] Im vorangegangenen Preview-Prüflauf fünf automatisierte Prüfabläufe erfolgreich. Die Abweichung im Rechtstext-/Drucktest wurde auf die fehlende Aktualisierung der Übersetzungen zurückgeführt und korrigiert.
 - [x] Nach Aktualisierung der Übersetzungen alle sechs automatisierten Prüfabläufe des betreffenden Preview-App-Stands bestanden, einschließlich Rechtstext-/Drucktest in DE/EN/FR und isolierter Wiederherstellungsprüfung.
-- [ ] Praktische Druck-/PDF-Abnahme der neuen Kurs- und Wochenfunktionen auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
+- [x] Zusätzlichen isolierten Browser-/PDF-Regressionstest für Kursbuchung, leeren getrennten Prüfungsbogen, Wochenansicht sowie Druckisolation erstellt und in die automatischen Prüfabläufe aufgenommen; Syntaxprüfung bestanden.
+- [ ] Ergebnis des neuen isolierten Drucktests und praktische Druck-/PDF-Abnahme der Kurs- und Wochenfunktionen auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [ ] Erneuten isolierten Browser-Regressionstest und Übernahme des aktualisierten Teststands bestätigen; ältere Prüfergebnisse weiterhin berücksichtigen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
