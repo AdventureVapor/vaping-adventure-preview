@@ -9,10 +9,10 @@ const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'..');
 const files=new Map([['mva-print.js','text/javascript'],['mva-print.css','text/css'],['Bilder/mva-education-logo.webp','image/webp'],['Bilder/mva-legal-logo.png','image/png'],['Bilder/mva-print-pdf.svg','image/svg+xml']]);
 const fixture=`<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="mva-print.css">
-<header>PRIVATE SYNTHETIC APP CHROME</header><main id="view"></main><footer>APP FOOTER</footer>
+<header>PRIVATE SYNTHETIC APP CHROME</header><main id="view"></main><footer>APP FOOTER</footer><div id="modal-root"></div>
 <script>
 let currentLang='de';window.MVA_LOCALES={getLanguage:()=>currentLang};
-const courses=[{id:'synthetic',version:'2',title:'Synthetic course',richLessons:[{title:'Synthetic chapter',html:'<p>COURSE CONTENT MARKER</p><form>DO NOT PRINT FORM</form>'}],questions:[['EXAM QUESTION MARKER',['Option A','Option B'],1]]}];
+const courses=[{id:'synthetic',version:'2',title:'Synthetic course',richLessons:[{title:'Synthetic chapter',html:'<p>COURSE CONTENT MARKER</p><form>DO NOT PRINT FORM</form>'}],questions:[['EXAM QUESTION MARKER',['Option A','Option B'],1]]},{id:'unbooked',version:'2',title:'Unbooked course',lessons:['OTHER COURSE'],questions:[]}];
 const db={game:{education:{bookings:{},results:[{score:9,private:'PRIVATE RESULT MARKER'}]}}};
 const educationBookings=()=>db.game.education.bookings;
 const educationCourseVersion=c=>c.version;
@@ -20,7 +20,9 @@ const educationBookingKey=c=>c.id+'@'+c.version;
 const courseTitle=c=>c.title;
 const courseQuestions=c=>c.questions;
 const courseLessons=c=>c.lessons;
-function showCourse(){document.querySelector('#view').innerHTML='<article class="card course"><button data-course="synthetic">Open course</button></article>'}
+function showCourse(){document.querySelector('#view').innerHTML='<article class="card course" id="bookable"><button data-course="synthetic">Open course</button></article><article class="card course" id="unbooked"><button data-course="unbooked">Other course</button></article>'}
+function showModal(id){document.querySelector('[data-course="'+id+'"]').click();document.querySelector('#modal-root').innerHTML='<div class="course-intro"><p>ORIGINAL COURSE VIEW</p></div>'}
+function hideModal(){document.querySelector('#modal-root').innerHTML=''}
 function showWeek(){document.querySelector('#view').innerHTML='<div class="cv-week-picker"><label><span>WEEK MARKER</span></label></div><button data-cv-tab="a" aria-selected="true">CATEGORY MARKER</button><div class="cv-table-card"><table class="cv-table"><thead><tr><th>Selected week</th></tr></thead><tbody><tr><td><button>COUNT MARKER 3</button></td></tr><tr hidden><td>HIDDEN CATEGORY MARKER</td></tr></tbody></table></div><p class="cv-note">NOTE MARKER</p>'}
 window.printCalls=0;window.print=()=>window.printCalls++;
 window.alerts=[];window.alert=s=>window.alerts.push(s);
@@ -43,22 +45,36 @@ test('Education and weekly PDF: version booking, separate blank exam, selected t
   await page.goto(base);
   const course=()=>page.locator('[data-mva-print-kind="course"]');
   const exam=()=>page.locator('[data-mva-print-kind="exam"]');
-  await course().waitFor();
-  assert.equal(await course().isDisabled(),true);
-  assert.equal(await exam().isDisabled(),true);
-  await page.evaluate(()=>{db.game.education.bookings={'synthetic@2':{courseId:'synthetic',version:'1'}};showCourse()});
-  await page.waitForFunction(()=>document.querySelector('[data-mva-print-kind="course"]')?.disabled===true);
-  assert.equal(await exam().isDisabled(),true);
+  await page.waitForFunction(()=>!!window.MVAPrint);
+  await page.evaluate(()=>window.MVAPrint.refresh());
+  const original=await page.locator('#bookable').innerHTML();
+  assert.equal(original,'<button data-course="synthetic">Open course</button>');
+  assert.equal(await course().count(),0);
+  assert.equal(await exam().count(),0);
+  await page.evaluate(()=>{db.game.education.bookings={'synthetic@2':{courseId:'synthetic',version:'1'}};showCourse();MVAPrint.refresh()});
+  assert.equal(await page.locator('#bookable').innerHTML(),original);
+  assert.equal(await course().count(),0);
+  assert.equal(await exam().count(),0);
   await page.evaluate(()=>{db.game.education.bookings={'synthetic@2':{courseId:'synthetic',version:'2'}};showCourse()});
   await page.waitForFunction(()=>document.querySelector('[data-mva-print-kind="course"]')?.disabled===false);
   assert.equal(await exam().isDisabled(),false);
   assert.match(await course().getAttribute('title'),/PDF/);
   assert.equal(await course().locator('img.mva-print-icon').count(),1);
+  await page.waitForFunction(()=>document.querySelector('img.mva-print-icon')?.naturalWidth>0);
+  assert.match(await course().locator('img.mva-print-icon').getAttribute('src'),/sharp/);
+  assert.equal(await page.locator('#unbooked').innerHTML(),'<button data-course="unbooked">Other course</button>');
+  await page.evaluate(()=>{showModal('unbooked');MVAPrint.refresh()});
+  assert.equal(await page.locator('#modal-root .course-intro').innerHTML(),'<p>ORIGINAL COURSE VIEW</p>');
+  await page.evaluate(()=>{hideModal();showModal('synthetic');MVAPrint.refresh()});
+  assert.equal(await page.locator('#modal-root [data-mva-print-kind]').count(),2);
+  await page.evaluate(()=>hideModal());
   // A stale enabled UI must not allow output after the booking disappears.
   await page.evaluate(()=>{db.game.education.bookings={}});
   await course().click();
   assert.equal(await page.evaluate(()=>printCalls),0);
   assert.equal(await page.evaluate(()=>alerts.length),1);
+  assert.equal(await page.locator('#bookable').innerHTML(),original);
+  assert.equal(await course().count(),0);
   await page.evaluate(()=>{db.game.education.bookings={'synthetic@2':{courseId:'synthetic',version:'2'}};showCourse()});
   await page.waitForFunction(()=>document.querySelector('[data-mva-print-kind="course"]')?.disabled===false);
   const report=page.locator('#mva-new-print-report');
