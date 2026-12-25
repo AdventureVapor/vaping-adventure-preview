@@ -39,6 +39,7 @@
     title: 'Liquid selber mischen – der Rechenkurs',
     level: 'Grundlagen',
     description: '12 Lerntafeln, ein Übungsrechner für Mengen und Verhältnisse und 15 Testfragen.',
+    printLessons: boards.map(board => board.slice()),
     lessons: boards.map(([title, body]) => title + ' – ' + body),
     questions,
     disclaimer: 'Werbefreier Rechenunterricht mit neutralen Beispielen. Keine Nikotindosierung oder Empfehlung zum Inhalieren.'
