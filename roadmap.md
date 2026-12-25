@@ -25,6 +25,7 @@ Ziel ist die kontrollierte Übernahme der stabilen Preview in die Produktions-Ap
 - [ ] Freigegebene Pilotübernahme kontrolliert durchführen und Daten einschließlich Medien unmittelbar verifizieren. Bei einem Konflikt nicht ungeprüft überschreiben.
 - [ ] Offiziellen MVA-Einzelversand mit dafür vorgesehenem Testempfänger praktisch abnehmen; Abgrenzung zu normalen Benutzerfunktionen bestätigen.
 - [ ] Erfahrungsbericht mit fiktivem Inhalt: vor Freigabe nicht für andere sichtbar, Moderationsentscheidung, danach Sichtbarkeit für Berechtigte, Schutz der privaten Originale, Rücknahme und Löschung. Veröffentlichung oder Löschung eines Testberichts nur nach jeweils ausdrücklicher Zustimmung.
+- [ ] Offene Datenschutz- und Veröffentlichungsschutzpunkte aus der Repository-Prüfung vor dem Release bewerten und erforderliche Schutzmaßnahmen bestätigen.
 - [ ] Endgültig freigegebenen Integrationsstand bestimmen; keine Testwerkzeuge oder unfreigegebenen Funktionen in die Produktion übernehmen.
 - [ ] Gebündelter Abschlusscheck: Anmeldung/Abmeldung, vorhandene Einträge, Geräte und Fotos, Speichern/Neuladen, Cloud-/Lokalspeicher, Backup/Wiederherstellung, Nachrichten, Erfahrungsberichte, Sprache und rechtliche Informationen.
 - [ ] Produktionsfreigabe ausdrücklich bestätigen, gezielt bereitstellen und Live-Kurzprüfung durchführen.
@@ -202,13 +203,22 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Wesentliche Anmelde-, Speicher-, Medien-, Import- und Wiederherstellungsprüfungen in der Preview bestätigt.
 - Die weitere Stabilisierung und Produktionsfreigabe erfolgt im jeweiligen aktuellen Release-Paket; ältere Detailprüfungen sind keine automatisch zusätzlichen Releaseblocker.
 
+## Repository-Sicherheitsprüfung – 25.12.2026
+
+- [x] Automatisierte Musterprüfung des aktuellen öffentlichen Preview-Repositories und der erreichbaren Versionshistorie mit anschließender Kontextprüfung abgeschlossen. Keine bestätigten geheimen Zugangsdaten festgestellt; öffentlich vorgesehene Client-Konfigurationen und Testwerte getrennt bewertet.
+- [x] Öffentliche Roadmap bereinigt; Ergebnisse werden ohne persönliche Angaben und technische Einzelfunde dokumentiert.
+- [ ] Historische und verbleibende öffentliche Dokumentation datenschutzbezogen bewerten und notwendige Bereinigung mit ausdrücklicher Freigabe durchführen.
+- [ ] Produktions-Dateiumfang und Veröffentlichungsschutz, Repository-/Workflow-Härtung und browserseitige Schutzmaßnahmen überprüfen und erforderliche Änderungen abnehmen.
+- [ ] Live-Zugriffsschutz, Berechtigungen und abschließende Sicherheits-/Wiederherstellungsprüfung im Rahmen der Release-Pflichtpakete bestätigen.
+- Eine automatisierte Musterprüfung allein ist keine vollständige Sicherheitsfreigabe. Prüfung und Konfiguration der Produktionsversion erfolgen separat; keine automatische Produktionsfreigabe.
+
 ## Dokumentations- und Sicherheitsgrundsätze
 
 Die öffentliche Roadmap wurde am 25.12.2026 auf eine funktions- und ergebnisorientierte Darstellung umgestellt. Detaillierte Betriebsprotokolle, Angaben zu Prüfkonten und Datenbeständen, konkrete interne Berechtigungsstrukturen und nicht öffentliche Sicherheitsbefunde gehören nicht in die öffentliche Roadmap. Die früheren Entwicklungsnachweise werden hier zusammengefasst, nicht als neue Freigabe gewertet.
 
 - Öffentliche Dokumentation darf keine Zugangsdaten, personenbezogenen Prüf- oder Kontoinformationen und unnötige interne Sicherheitsdetails enthalten.
 - Sicherheitsrelevante Einzelfunde und technische Diagnoseprotokolle separat und zugriffsgeschützt bearbeiten. Die öffentliche Roadmap hält nur den erforderlichen Status und das Abschlusskriterium fest.
-- Vor Produktionsfreigabe: automatisierte Sicherheits- und Geheimnisprüfung einschließlich Versionshistorie, Prüfung öffentlicher Dateien und Deployment-Einstellungen sowie Kontrolle der erforderlichen Datenschutz-/Zugriffsanforderungen.
+- Vor Produktionsfreigabe: offene Ergebnisse der Repository-Prüfung abarbeiten; öffentliche Dateien und Deployment-Einstellungen sowie die erforderlichen Datenschutz-/Zugriffsanforderungen verifizieren.
 - Sensible Daten und private Inhalte werden nicht veröffentlicht, nur freigegebene öffentliche Inhalte sind sichtbar.
 - Keine automatische Produktionsfreigabe oder Registrierungsöffnung. Jede Version benötigt eigene QA und ausdrückliche Freigabe.
 
