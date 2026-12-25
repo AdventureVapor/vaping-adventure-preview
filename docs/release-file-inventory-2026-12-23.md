@@ -1,15 +1,13 @@
 # Alpha 1.4.1 – aktualisierte statische Release-Dateiliste (23.12.2026)
 
-**Nicht freigegeben.** Nur lesender Abgleich der beiden Code-Stände; keine Datenbank-, Konto-, Registrierungs- oder Produktionsänderungen. Die vorläufige Liste vom 22.12. bleibt historisch erhalten ([Prüfbasis](release-candidate-1.4.1.md)).
+**Öffentliche historische Vergleichsliste, bereinigt am 25.12.2026.** Die damaligen statischen Datei- und Syntaxprüfungen sind dokumentiert; der Umsetzungs- und Prüfstand für die Produktionsfreigabe steht in der [Roadmap](../roadmap.md). Keine Produktionsfreigabe.
 
-## Exakte Prüfbasis
+## Freigabegrenzen und nächste Schritte
 
-- Preview: `f30c4a6c795e345b77d6bb4c48e485f275575944`, Shell `6a2c211ab98ebcda22b218f69265f93001dd32e9` (inklusive Leitbild); 34 direkt eingebundene JS/CSS-Dateien erfolgreich gelesen, 26/26 JavaScript-Syntaxprüfungen erfolgreich (Parsing, keine Ausführung).
-- Produktion: `2cd9fe435f99ec64b857d81ec72ddfea173abde9`, Shell `2ad14566482a68113305d2e5f0665dc466722009`; 6 direkt eingebundene Dateien. 28 weitere Preview-Pfade in dieser Produktionsfassung einzeln abgefragt, jeweils 404.
-- Von den sechs gemeinsamen Dateien sind zwei identisch (Cloud-Konfiguration, Registrierungssperre), vier verschieden (App, Stylesheet, Übersetzung, Hilfe).
-- 51 indirekte, abgeleitete lokale Abhängigkeiten in Preview vorhanden; zusätzlich drei fehlende Tafelnavigationsziele. Alle 51 vorhandenen Pfade gegen Produktion geprüft: 20 identisch, 5 verschieden (Info-/Rechtsseiten), 26 nicht vorhanden. Das statische Hauptlogo verweist auf die Produktion: `Bilder/logo.png` im fixierten Produktionsstand vorhanden, Blob `bca19c12c6ece3e8b9a3987d639add65c36a979f`; der Live-Link ist nicht an diesen Commit gepinnt.
-- Drei GitHub-Workflows am Preview-Code-Commit erfolgreich: Cloud release session guard, App overview counter, Private experience reports. Keine vollständige Release-Regression, kein Browser- oder visueller Assettest, keine Aussage zur Richtigkeit oder Freigabe der Kursinhalte.
-- Kein vollständiger rekursiver Git-Tree-Diff möglich: der direkte Git-Zugriff scheiterte zuvor an der TLS-Verbindung, der GitHub-Connector bietet keinen read-only Tree-List-Aufruf. Die Liste ist ein statisch abgeleitetes Inventar und **kein abschließendes Transfer-Manifest**.
+- Die historische Dateiliste ist eine Vergleichsbasis, kein ausführbares Transfer-Manifest. Sie muss unmittelbar vor dem Release gegen die dann aktuellen Dateistände und indirekten Abhängigkeiten aktualisiert werden.
+- Ausschließlich benötigte App-Dateien, öffentliche Inhalte und freigegebene Assets übernehmen. Test-/Betreiberseiten, technische Betriebsdokumente, Prüfdateien und Migrationswerkzeuge nicht in das öffentliche Produktionspaket aufnehmen.
+- Cloud-Schreibsicherheit, verifizierte Wiederherstellung, Kontentrennung, Nachrichten, Erfahrungsberichte, Datenschutz und die vollständige mobile/PC-Regression getrennt abnehmen.
+- Produktionskonfiguration und bestehende Nutzerdaten erhalten; gesonderter Integrationszweig, überprüfter Rückweg und ausdrückliche Betreiberfreigabe. Keine automatische Öffnung der Registrierung.
 
 ## Direkte App-Abhängigkeiten
 
@@ -111,22 +109,3 @@ Die 21 Howto-Screenshots wurden aus der aktuellen `guideScreenshots`-Struktur ab
 | `websitecang/Tafel9.html` | `85b490c4fd2496c61699d4108f35acf09f41393e` | `85b490c4fd2496c61699d4108f35acf09f41393e` | identisch |
 | `websitecang/index.html` | 404 | nicht abgefragt | Defekter Link |
 
-## Befunde und Freigabegrenzen
-
-1. **Drei defekte Links in bestehenden Kurstafeln:** Tafel 1 verlinkt auf fehlende `websitecang/index.html` (vorhandene Übersicht ist `Start.html`); Tafel 13 verlinkt auf `Tafe14.html` statt `Tafel14.html`; Tafel 18 verlinkt auf fehlende `Fazit.html`. Die ersten beiden sind eindeutige Pfadkorrekturen, für das Fazit ist eine inhaltliche Entscheidung nötig (vorhandenen Abschluss nutzen oder bereitgestellten Fazittext ergänzen). Keine Änderung an den Tafeln vorgenommen.
-2. **Cloud weiter Release-Blocker:** Pfad- und Kontomarker für neue Runtime sowie Legacy-Schreibsperre müssen zusammen mit atomarer Freigabe, Rückweg und Medien isoliert geprüft werden. Keine Übernahme von Preview-Konfiguration in Produktion.
-3. **Community:** Der Pilot-Schalter ist inzwischen nicht mehr pauschal false: `MVA_COMMUNITY_LIVE_ENABLED` hängt von isolierter Umgebung oder `MVACommunityAccount.enabled` ab. Preview-Pfad und Einladung sind zu berücksichtigen; Forum getrennt prüfen. Keine Pilotkonten/Community-Freigaben oder Testoberflächen in Produktion übernehmen.
-4. **App-Counter:** Fail-closed Preview-Pfadsperre liegt vor. Produktions-App-Counter bleibt aus; öffentliche Info-Seite samt bestehendem Info-Counter und SEO bleibt unverändert.
-5. Externe Laufzeitabhängigkeiten: Cloudflare Turnstile (Kontakt), PDF.js und sein Worker über jsDelivr (Version 4.10.38), Hauptlogo über raw.githubusercontent.com. Externe Erreichbarkeit, Caching, tatsächliche Browserfunktion und Sicherheits-/Datenschutzprüfung sind offen. Keine externen Zugriffe für diesen Abgleich ausgeführt.
-6. Rechts-/Infoseiten der Produktion sowie produktionsspezifische Metadaten erhalten; keine pauschale Kopie. Weitere statische/dynamische Referenzen, vollständige Repo-Dateibäume, CI-/Migrationsdateien und sensible Inhalte der Screenshots noch prüfen.
-
-## Nächster Schritt
-- [x] Drei Tafelnavigationsziele bereinigt, statische Regression durchgeführt (siehe Nachtrag unten); Browserkontrolle offen.
-- [ ] Atomare Cloud-Schreibfreigabe und Rückweg ausschließlich isoliert testen.
-- [ ] Danach minimalen Release-Kandidaten mit vollständiger Regression erstellen. Erst ausdrückliche Betreiberfreigabe ermöglicht eine gezielte Produktionsübernahme. Registrierung separat gesperrt halten.
-
-
-## Nachtrag – Tafelnavigation korrigiert (23.12.2026)
-- Zwei eindeutige Pfadfehler korrigiert: Tafel 1 → `Start.html` und Tafel 13 → `Tafel14.html`.
-- Tafel 18: Den nicht verfügbaren Fazit-Link durch den nicht verlinkten Hinweis „Ende der Ausstellung“ ersetzt. Die Rückkehr zur Übersicht und zur vorherigen Tafel bleiben erhalten. Kein Fazittext erfunden; eine spätere separate Fazitseite kann nach Vorlage ergänzt werden.
-- Statische Prüfung am geplanten Code-Stand: 19 HTML-Seiten, 71 lokale Link-/Assetreferenzen und die Vor-/Zurück-Navigationsfolge aller 18 Tafeln erfolgreich geprüft. Kein gehosteter Browser-Test. Nur Preview; Produktion bleibt unverändert.
