@@ -1182,3 +1182,42 @@ body[data-theme] .more-icon.more-mountain[data-art="backup"]{background-position
 .profile-trigger{padding:0;overflow:hidden}
 #profile-avatar{display:block;width:100%;height:100%;min-width:0;border-radius:50%;object-fit:cover}
 #profile-avatar[hidden],#profile-initial[hidden]{display:none}
+
+/* Normal Preview mobile navigation: fixed to the viewport, above the page but below dialogs. */
+@media(max-width:650px){
+ body>nav.mobile-nav[data-mobile-navigation]{
+  position:fixed!important;z-index:20!important;inset:auto 0 0 0;
+  display:flex;align-items:stretch;justify-content:initial;gap:0;
+  height:calc(68px + env(safe-area-inset-bottom));width:100%;
+  padding:4px max(3px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));
+  background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -4px 20px #00000012;
+ }
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-arrow{
+  flex:0 0 32px;width:32px;min-width:32px;max-width:32px;min-height:44px;
+  padding:0;border:0;border-radius:8px;color:var(--green);font-size:30px;font-weight:700;line-height:1;
+ }
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-arrow[disabled]{visibility:hidden;pointer-events:none}
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-arrow:focus-visible{outline-offset:-3px}
+ .mobile-nav-track{
+  --mva-nav-visible:4;
+  display:flex;flex:1 1 0;min-width:0;align-items:stretch;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+ }
+ .mobile-nav-track::-webkit-scrollbar{display:none}
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-track>button{
+  flex:0 0 calc(100% / var(--mva-nav-visible));min-width:0;max-width:none;
+  min-height:44px;gap:2px;padding:2px 1px;border-radius:8px;
+  scroll-snap-align:start;color:var(--muted);
+ }
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-track>button.active{background:var(--lime);color:var(--green)}
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-track>button:focus-visible{outline-offset:-3px}
+ body>nav.mobile-nav[data-mobile-navigation] .mobile-nav-track>button small{
+  display:block;max-width:100%;font-size:clamp(8px,2.4vw,10px);line-height:1.08;
+  white-space:normal;text-align:center;overflow-wrap:anywhere;font-weight:600;
+ }
+ .mobile-nav-more-icon{display:grid;place-items:center;height:33px;font-size:21px;font-weight:800;line-height:1}
+}
+@media(min-width:380px) and (max-width:650px){.mobile-nav-track{--mva-nav-visible:5}}
+@media(min-width:520px) and (max-width:650px){.mobile-nav-track{--mva-nav-visible:6}}
+@media(prefers-reduced-motion:reduce){.mobile-nav-track{scroll-behavior:auto!important}}
