@@ -93,6 +93,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Eigener Education-Bereich mit Logo, Kursübersicht und „Meine Kurse“.
 - [x] Kursbuchung, Lernplanung, Prüfungstermin, Fortschrittsanzeige und Prüfungshistorie.
 - [x] App-interne Lernnachweise mit Zertifikatsansicht und Druck/PDF vorbereitet; keine externe Qualifikation oder Anerkennung.
+- [x] Kursinhalt und separater nicht ausgefüllter Prüfungsbogen mit Education-Logo als Druck/PDF vorbereitet; Freigabe bei passender persönlicher Kursbuchung der aktuellen Version. Lokale Modellprüfung bestanden (Buchung, Versionsbindung, Ausgabe ohne Lösungsschlüssel); echte Druckabnahme noch offen.
 - [ ] Gezielte Abnahme der neueren Kursfunktionen, Quiz, Wiederholungen, PDF-/Druckansicht, Sprachwechsel und Datenerhalt.
 - [ ] Größere Akademie-Erweiterung, Kursversionierung und weitere Lernfunktionen gemäß 1.4.2.
 
@@ -103,6 +104,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Reflexions- und Zielseiten, unter anderem Pro/Kontra Veränderung, Bilanz, persönliche Ziele, Freizeitaktivitäten, Belastungen und Erfolge sichern.
 - [x] Auswertung nach individuell gewählten Kategorien und Wochen, mit persönlichen Zielen und Selbsteinschätzung.
 - [x] Einheitliche Druck-/PDF-Funktion in den Schritten; Änderungen und gespeicherte Inhalte nutzergebunden.
+- [x] Druck/PDF der angezeigten Wochentabelle einschließlich Wochenangabe und Kategorienansicht vorbereitet; tatsächliche Ausgabe auf PC/iPhone noch prüfen.
 - [ ] Neue Wochen- und Schrittauswertungen gezielt auf Berechnung, Speicherung, Wochenwechsel und mobile Darstellung prüfen.
 - [ ] Weitere Inhalte und Auswertungskomfort in 1.4.2 ergänzen. Keine pauschalen Dosierungsempfehlungen oder medizinischen Erfolgsversprechen.
 
@@ -111,6 +113,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Info-Seite, Hilfe, Leitbild und Verweise in der App; Leitbild unter anderem mit Gleichberechtigung, Teilhabe, Solidarität, Schutz und Selbstbestimmung.
 - [x] Datenschutz, Datensicherheitsblatt, AGB und Impressum in der App verlinkt; Sprachwechsel der Rechtsseiten und des Leitbilds auf PC/iPhone bestätigt.
 - [x] Druck-/PDF-Funktion mit MVA-Logo für Datenschutz, Datensicherheit, AGB und Leitbild ergänzt.
+- [x] Einheitliche grüne Symbole für Druck, PDF und kombinierte Druck/PDF-Aktion erstellt; kombinierte Buttons mit lokalisierten erklärenden Maus-Hinweisen versehen. Visuelle Abnahme ausstehend.
 - [ ] Neue Druckansichten beim Betreiber praktisch prüfen.
 - [x] Kontaktbereich und mehrsprachiges Kontaktformular; isolierte und praktische Funktionsprüfungen durchgeführt.
 - [ ] Kontaktpostfach, Zustellung, Datenschutz sowie Lösch- und Aufbewahrungsregeln bei der finalen Abnahme prüfen.
@@ -214,7 +217,9 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Automatische Entwicklungsabläufe der Preview auf eingeschränkte Rechte und feste Abhängigkeiten umgestellt; automatisierte Prüfung der öffentlichen Statusdokumente und Workflow-Grundregeln ergänzt.
 - [x] Lokale Konfigurations- und Dokumentationsprüfung, sieben durch den Preview-Stand ausgelöste automatische Prüfläufe sowie die Preview-Bereitstellung erfolgreich.
 - [x] Die weiteren isolierten GitHub-Prüfungen im Preview-Testzweig gestartet; erweiterte automatisierte Freigabeprüfung bestanden, ältere Testsimulationen überprüft und aktualisiert.
-- [ ] Erneuten vollständigen Prüflauf und Übernahme des Testzweigs bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Allgemeinverständliche deutsche Fassung des öffentlichen Datensicherheitsblatts bereinigt; notwendige Nutzerschutzhinweise und offene Prüfungen bleiben enthalten.
+- [ ] Entsprechende Übersetzungen und verbleibende öffentliche Dokumentfassungen nach gesonderter Prüfung aktualisieren.
+- [ ] Erneuten vollständigen Prüflauf und Übernahme des Testzweigs bestätigen; ein isolierter Browser-Regressionstest ist nicht bestanden, daher keine Sicherheitsfreigabe; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
