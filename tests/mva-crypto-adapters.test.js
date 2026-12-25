@@ -9,7 +9,7 @@ const compareBlock=appSource.slice(appSource.indexOf('function canonicalCloudVal
 if(!cryptoBlock||!compareBlock)throw Error('Could not extract MVA production crypto functions');
 
 const cryptoApi=new Function('crypto',
- 'let cloudKey=null,cloudSalt=null,cloudEnvelope=null,cloudSession=null;\n'+
+ 'const diaryQA=false; let cloudKey=null,cloudSalt=null,cloudEnvelope=null,cloudSession=null;\n'+
  cryptoBlock+'\n'+compareBlock+'\n'+
  'return {deriveCloudKey,encryptCloud,decryptCloud,createCloudEnvelope,'+
  'setContext({password="",key=null,salt=null,envelope=null,session=null}={}){cloudPassword=password;cloudKey=key;cloudSalt=salt;cloudEnvelope=envelope;cloudSession=session;},'+
