@@ -11,11 +11,46 @@ const normalPreview=backendReady&&here.origin==='https://adventurevapor.github.i
  ['/vaping-adventure-preview/','/vaping-adventure-preview/index.html'].includes(here.pathname)&&
  window.MVA_CLOUD?.url==='https://ujdygsdljidczyfkudox.supabase.co'&&!window.MVACombined;
 const enabled=invitedTest||normalPreview;
-let editor=null,host=null,generation=0;
+let editor=null,host=null,generation=0,headerState=null;
 const allowed=s=>enabled&&(s?.communityPreview===true||normalPreview&&generalReady&&s?.communityConfirmed===true);
 const current=s=>allowed(s)&&s===cloudSession&&mvaCommunityLiveSigned();
+// Only ever render the authenticated user's own confirmed thumbnail. The cache
+// is in memory and bound to the exact session object, not the user ID alone.
+const validHeaderJpeg=jpeg=>typeof jpeg==='string'&&jpeg.length<=65536&&/^\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(jpeg);
+function showHeaderImage(jpeg){
+ const image=document.getElementById?.('profile-avatar'),initial=document.getElementById?.('profile-initial');
+ if(!image||!initial)return;
+ if(!validHeaderJpeg(jpeg)){
+  image.onerror=null;image.hidden=true;image.removeAttribute('src');initial.hidden=false;return;
+ }
+ const src='data:image/jpeg;base64,'+jpeg;
+ if(image.getAttribute('src')!==src){
+  image.onerror=()=>{if(image.getAttribute('src')===src){if(headerState?.jpeg===jpeg)headerState={session:headerState.session,jpeg:null};showHeaderImage(null)}};
+  image.src=src;
+ }
+ image.hidden=false;initial.hidden=true;
+}
+function clearHeader(){headerState=null;showHeaderImage(null)}
+function acceptHeaderData(s,data){
+ if(!current(s)||!data||!['private','contacts','community'].includes(data.visibility)||!(validHeaderJpeg(data.jpeg)||(data.jpeg===null&&data.visibility==='private')))return false;
+ headerState={session:s,jpeg:data.jpeg};showHeaderImage(data.jpeg);return true;
+}
+function refreshHeader(s){
+ if(!document.getElementById?.('profile-avatar'))return;
+ if(!current(s)){clearHeader();return}
+ if(headerState?.session===s){showHeaderImage(headerState.jpeg);return}
+ const request={session:s,jpeg:null};headerState=request;showHeaderImage(null);
+ // Do not request avatar data for a member who has not activated their account.
+ (async()=>{
+  const status=await mvaCommunityRpc(s)('status');
+  if(headerState!==request||!current(s)||status?.active!==true)return;
+  const data=await pictures(s,'own');
+  if(headerState===request&&current(s)&&!acceptHeaderData(s,data))clearHeader();
+ })().catch(()=>{if(headerState===request)clearHeader()});
+}
 function reset(){
  generation++;editor?.destroy();editor=null;host?.remove();host=null;
+ if(headerState&&!current(headerState.session))clearHeader();
 }
 function assertCurrent(s){
  if(!current(s))throw Error('MVA_AUTH_REQUIRED');
@@ -113,6 +148,7 @@ async function settings(panel,s,lang){
   if(ticket!==generation||!host?.isConnected||action==='get')throw Error('MVA_AUTH_REQUIRED');
   const data=await pictures(s,action,payload);
   if(ticket!==generation||!host?.isConnected)throw Error('MVA_AUTH_REQUIRED');
+  if(action==='own'||action==='set'&&data?.jpeg===payload?.jpeg&&data?.visibility===payload?.visibility||action==='remove'&&data?.jpeg===null&&data?.visibility==='private')acceptHeaderData(s,data);
   return data;
  }});
 }
@@ -134,5 +170,5 @@ async function enrichAvatars(s,action,data){
   sender_avatar_jpeg:images.get(x.sender_id),recipient_avatar_jpeg:images.get(x.recipient_id)}));
  return Array.isArray(data)?rows:rows[0];
 }
-window.MVACommunityAccount=Object.freeze({enabled,allowed,reset,activation,settings,enrichAvatars});
+window.MVACommunityAccount=Object.freeze({enabled,allowed,reset,activation,settings,enrichAvatars,refreshHeader});
 })();
