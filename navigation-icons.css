@@ -44,3 +44,12 @@ body .more-link:is([data-page="home"],[data-page="diary"],[data-page="privateRep
   content:"";display:block;width:44px;height:33px;flex:none;background:transparent url("Bilder/mva-nav-icons.webp") var(--mva-nav-x) var(--mva-nav-y)/300% 600% no-repeat;
  }
 }
+
+/* Use the same sprite for all directly reachable mobile destinations. */
+@media(max-width:650px){
+ .mobile-nav-track>button[data-nav-icon]{font-size:0;gap:2px}
+ .mobile-nav-track>button[data-nav-icon]::before{
+  content:"";display:block;width:44px;height:33px;flex:none;
+  background:transparent url("Bilder/mva-nav-icons.webp") var(--mva-nav-x) var(--mva-nav-y)/300% 600% no-repeat;
+ }
+}
