@@ -212,8 +212,10 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Weitere aktuelle öffentliche technische Statusdokumente datenschutzbezogen überarbeitet; sachliche Funktions-, Prüf- und Freigabeergebnisse bleiben erhalten. Rechtstexte und Lizenzangaben bleiben unverändert.
 - [x] Historische personenbezogene Angaben bewertet und unnötige Angaben aus den bearbeiteten aktuellen Dokumentfassungen entfernt.
 - [x] Automatische Entwicklungsabläufe der Preview auf eingeschränkte Rechte und feste Abhängigkeiten umgestellt; automatisierte Prüfung der öffentlichen Statusdokumente und Workflow-Grundregeln ergänzt.
-- [ ] Neue Workflows und Release-Regression vollständig bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Lokale Konfigurations- und Dokumentationsprüfung, sieben durch den Preview-Stand ausgelöste automatische Prüfläufe sowie die Preview-Bereitstellung erfolgreich.
+- [ ] Weitere nur bei Pull Requests bzw. manueller Auslösung laufende Prüfungen und vollständige Release-Regression bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
+- [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [ ] Browserseitige Schutzmaßnahmen und tatsächlichen Produktions-Dateiumfang vor dem Release überprüfen und erforderliche Änderungen abnehmen.
 - [x] Sicherheitsstatus des gemeinsam genutzten Cloud-Dienstes erneut lesend geprüft.
 - [ ] Verbleibende Hinweise der Sicherheitsprüfung bewerten und erforderliche Schutzmaßnahmen im autorisierten Betreiberprozess bestätigen.
