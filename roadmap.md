@@ -213,12 +213,15 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Historische personenbezogene Angaben bewertet und unnötige Angaben aus den bearbeiteten aktuellen Dokumentfassungen entfernt.
 - [x] Automatische Entwicklungsabläufe der Preview auf eingeschränkte Rechte und feste Abhängigkeiten umgestellt; automatisierte Prüfung der öffentlichen Statusdokumente und Workflow-Grundregeln ergänzt.
 - [x] Lokale Konfigurations- und Dokumentationsprüfung, sieben durch den Preview-Stand ausgelöste automatische Prüfläufe sowie die Preview-Bereitstellung erfolgreich.
-- [ ] Weitere nur bei Pull Requests bzw. manueller Auslösung laufende Prüfungen und vollständige Release-Regression bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Die weiteren isolierten GitHub-Prüfungen im Preview-Testzweig gestartet; erweiterte automatisierte Freigabeprüfung bestanden, ältere Testsimulationen überprüft und aktualisiert.
+- [ ] Erneuten vollständigen Prüflauf und Übernahme des Testzweigs bestätigen; Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
-- [ ] Browserseitige Schutzmaßnahmen und tatsächlichen Produktions-Dateiumfang vor dem Release überprüfen und erforderliche Änderungen abnehmen.
+- [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
+- [ ] Zusätzlichen browserseitigen Basisschutz aus dem Testzweig nach erfolgreicher Regression abnehmen und verbleibende Seitentypen sowie den vollständigen Produktions-Dateiumfang prüfen.
 - [x] Sicherheitsstatus des gemeinsam genutzten Cloud-Dienstes erneut lesend geprüft.
-- [ ] Verbleibende Hinweise der Sicherheitsprüfung bewerten und erforderliche Schutzmaßnahmen im autorisierten Betreiberprozess bestätigen.
+- [x] Verbleibende Cloud-Sicherheitshinweise lesend kontextbezogen bewertet; ein ergänzendes Schutzmodell im isolierten Umfeld mit synthetischen Fällen erfolgreich geprüft.
+- [ ] Erforderliche Schutzmaßnahmen einschließlich praktischer Integration und Verwaltungseinstellungen im autorisierten Betreiberprozess bestätigen.
 - [ ] Live-Zugriffsschutz, Berechtigungen und abschließende Sicherheits-/Wiederherstellungsprüfung im Rahmen der Release-Pflichtpakete bestätigen.
 - Eine automatisierte Musterprüfung allein ist keine vollständige Sicherheitsfreigabe. Prüfung und Konfiguration der Produktionsversion erfolgen separat; keine automatische Produktionsfreigabe.
 
