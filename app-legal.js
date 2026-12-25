@@ -34,7 +34,7 @@ function translated(main,entries,lang,key,url){
  const sections=Array.from(main.querySelectorAll(':scope > section'));
  if(sections.length!==entries.length)throw Error('Translation section mismatch');
  const fragment=document.createDocumentFragment(),copyText=ui[lang];
- const date=key==='agb'?(lang==='en'?' · Version 0.2 · 23 December 2026':' · Version 0.2 · 23 décembre 2026'):key==='impressum'?'':' · 23.12.2026';
+ const date=key==='agb'?(lang==='en'?' · Version 0.2 · 23 December 2026':' · Version 0.2 · 23 décembre 2026'):key==='impressum'?'':key==='datensicherheit'?' · 25.12.2026':' · 23.12.2026';
  fragment.append(node('p','app-legal-status',copyText.draft+date));
  const warning=node('p','app-legal-status',copyText.notice);
  const original=node('a','btn',copyText.original);original.href=url.href;original.target='_blank';original.rel='noopener noreferrer';
