@@ -1,0 +1,157 @@
+name: Public repository security audit (aggregate only)
+on:
+  push:
+    branches: ['audit/public-repository-2026-12-25']
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan tracked files and all fetched branch/tag history without disclosing matches
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, collections, hashlib, json, os, re, subprocess
+          
+          def git(*args, input=None):
+              return subprocess.check_output(['git', *args], input=input, stderr=subprocess.DEVNULL)
+          
+          target = 'refs/remotes/origin/main'
+          assert git('rev-parse', '--is-shallow-repository').strip() == b'false', 'Shallow repository: incomplete coverage'
+          main = git('rev-parse', target).strip().decode()
+          refs = [r for r in git('for-each-ref', '--format=%(refname)', 'refs/remotes/origin', 'refs/tags').splitlines()
+                  if not r.endswith(b'/HEAD') and not r.endswith(b'/audit/public-repository-2026-12-25')]
+          assert target.encode() in refs, 'Main ref unavailable'
+          ref_input = b'\n'.join(refs)+b'\n'
+          current = collections.defaultdict(list)
+          for row in git('ls-tree', '-r', '-z', target).split(b'\0'):
+              if not row: continue
+              meta, path = row.split(b'\t', 1)
+              _, kind, sha = meta.split()
+              if kind == b'blob': current[sha].append(path)
+          history = {}
+          for row in git('rev-list', '--objects', '--stdin', input=ref_input).splitlines():
+              sha, _, path = row.partition(b' ')
+              history.setdefault(sha, path)
+          catalog = git('cat-file', '--batch-check=%(objectname) %(objecttype) %(objectsize)', input=b'\n'.join(history)+b'\n')
+          blobs = []
+          for row in catalog.splitlines():
+              sha, kind, size = row.split()
+              if kind == b'blob': blobs.append((sha,int(size)))
+          assert set(current).issubset({sha for sha,_ in blobs}), 'Current snapshot missing from history'
+          
+          patterns = {
+              'github_token': rb'(?<![A-Za-z0-9_])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,})(?![A-Za-z0-9_])',
+              'supabase_secret_key': rb'(?<![A-Za-z0-9_])sb_secret_[A-Za-z0-9_-]{20,}',
+              'aws_access_key_id': rb'(?<![A-Z0-9])(?:AKIA|ASIA)[A-Z0-9]{16}(?![A-Z0-9])',
+              'private_key_pem': rb'-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----',
+              'stripe_secret_key': rb'(?<![A-Za-z0-9_])(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}',
+              'openai_style_key': rb'(?<![A-Za-z0-9_-])sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{35,}',
+              'slack_token': rb'(?<![A-Za-z0-9])xox[baprs]-[A-Za-z0-9-]{20,}',
+              'google_api_key_review': rb'(?<![A-Za-z0-9_-])AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])',
+              'public_supabase_key': rb'(?<![A-Za-z0-9_])sb_publishable_[A-Za-z0-9_-]{10,}',
+          }
+          patterns = {k:re.compile(v) for k,v in patterns.items()}
+          jwt = re.compile(rb'(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{15,}(?![A-Za-z0-9_-])')
+          mail = re.compile(rb'(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}(?![A-Za-z0-9.-])')
+          assignment = re.compile(rb'''(?im)(?<![\w-])(?:password|passwd|secret|service[_-]?role[_-]?key|api[_-]?key|access[_-]?token|refresh[_-]?token|client[_-]?secret)\s*['"]?\s*[:=]\s*(['"])([A-Za-z0-9_./+=@!-]{12,})\1''')
+          uri = re.compile(rb'(?i)(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis)://[^/\s:@]+:([^/\s@]+)@([^/\s:]+)')
+          sensitive_file = re.compile(rb'(?i)(?:^|/)(?:\.env(?:\.[^/]+)?|id_rsa|id_ed25519|[^/]*\.(?:pem|p12|pfx|key|sqlite3?|db|bak)|(?:[^/]*(?:backup|export|credential|secret)[^/]*\.json))$')
+          groups = {name: {'current':set(),'all':set(),'commit_messages':set(),'current_blobs':set(),'all_blobs':set()} for name in list(patterns)+['jwt_public_anon','jwt_privileged','jwt_other_review','quoted_credential_review','remote_database_uri_review','nonexample_email_review','account_context_email_review']}
+          def mark(name,value,sha,is_current,is_message=False):
+              fingerprint = hashlib.sha256(value).digest()
+              g=groups[name]
+              if is_message: g['commit_messages'].add(fingerprint); return
+              g['all'].add(fingerprint);g['all_blobs'].add(sha)
+              if is_current: g['current'].add(fingerprint);g['current_blobs'].add(sha)
+          
+          def decode_payload(token):
+              payload = token.split(b'.')[1]
+              return json.loads(base64.urlsafe_b64decode(payload + b'='*(-len(payload)%4)))
+          
+          def reserved_email(value):
+              domain=value.split(b'@',1)[1].lower()
+              return domain in (b'example.com',b'example.org',b'example.net',b'localhost') or domain.endswith((b'.invalid',b'.test',b'.example',b'.localhost'))
+          
+          def scan(data,sha,is_current,is_message=False):
+              for name,p in patterns.items():
+                  for m in p.finditer(data): mark(name,m.group(),sha,is_current,is_message)
+              for m in jwt.finditer(data):
+                  try:
+                      payload=decode_payload(m.group())
+                      role=payload.get('role','') if isinstance(payload,dict) else ''
+                      name='jwt_public_anon' if role=='anon' else 'jwt_privileged' if role in ('service_role','supabase_admin','postgres') else 'jwt_other_review'
+                  except Exception: name='jwt_other_review'
+                  mark(name,m.group(),sha,is_current,is_message)
+              for m in assignment.finditer(data):
+                  value=m.group(2)
+                  if re.search(rb'(?i)(placeholder|changeme|example|dummy|fake|synthetic|testpassword|your[_-]|fixture|not[_-]?a[_-]?real)',value) or len(set(value))<5: continue
+                  if value.startswith((b'sb_publishable_',b'eyJ')): continue
+                  mark('quoted_credential_review',value,sha,is_current,is_message)
+              for m in uri.finditer(data):
+                  if m.group(2).lower() in (b'localhost',b'127.0.0.1',b'postgres',b'db',b'host.docker.internal'): continue
+                  mark('remote_database_uri_review',m.group(),sha,is_current,is_message)
+              if b'\0' not in data[:8192]:
+                  for m in mail.finditer(data):
+                      if reserved_email(m.group()): continue
+                      value=m.group().lower()
+                      mark('nonexample_email_review',value,sha,is_current,is_message)
+                      near=data[max(0,m.start()-120):min(len(data),m.end()+120)]
+                      if re.search(rb'(?i)\b(?:testkonto|pr.fkonto|test account|documentation account|dokumentationskonto|konto\s*[12]|testadresse)\b',near):
+                          mark('account_context_email_review',value,sha,is_current,is_message)
+          
+          current_workflows={'files':0,'explicit_permissions':0,'pull_request_target':0,'write_permissions_lines':0,'secret_reference_files':0,'unpinned_action_uses':0}
+          binary=0; current_binary=0; total_bytes=0
+          proc=subprocess.Popen(['git','cat-file','--batch'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+          for sha,size in blobs:
+              proc.stdin.write(sha+b'\n');proc.stdin.flush()
+              header=proc.stdout.readline().split()
+              if len(header)!=3 or header[0]!=sha or header[1]!=b'blob' or int(header[2])!=size: raise RuntimeError('Blob read failed')
+              data=proc.stdout.read(size)
+              if len(data)!=size or proc.stdout.read(1)!=b'\n': raise RuntimeError('Incomplete blob read')
+              is_current=sha in current
+              total_bytes+=size
+              if b'\0' in data[:8192]:
+                  binary+=1
+                  if is_current: current_binary+=1
+              scan(data,sha,is_current)
+              for path in current.get(sha,[]):
+                  if path.startswith(b'.github/workflows/') and path.endswith((b'.yml',b'.yaml')):
+                      current_workflows['files']+=1
+                      if re.search(rb'(?m)^\s*permissions\s*:',data): current_workflows['explicit_permissions']+=1
+                      if re.search(rb'\bpull_request_target\b',data): current_workflows['pull_request_target']+=1
+                      current_workflows['write_permissions_lines']+=len(re.findall(rb'(?m)^\s*(?:permissions:\s*write-all|\w+:\s*write)\s*(?:#.*)?$',data))
+                      if re.search(rb'\bsecrets\.',data): current_workflows['secret_reference_files']+=1
+                      for use in re.findall(rb'(?m)^\s*(?:-\s*)?uses:\s*([^\s#]+)',data):
+                          if b'@' in use and not re.fullmatch(rb'[A-Fa-f0-9]{40}',use.rsplit(b'@',1)[1]): current_workflows['unpinned_action_uses']+=1
+          proc.stdin.close()
+          if proc.wait()!=0: raise RuntimeError('Blob scan exited unsuccessfully')
+          message_count=0
+          for msg in git('log','--format=%B%x00','--stdin',input=ref_input).split(b'\0'):
+              if msg.strip():
+                  scan(msg,b'',False,True);message_count+=1
+          result={
+           'main_commit':main,
+           'remote_branch_refs':sum(r.startswith(b'refs/remotes/origin/') for r in refs),
+           'tag_refs':sum(r.startswith(b'refs/tags/') for r in refs),
+           'commit_messages_scanned':message_count,
+           'current_files':sum(map(len,current.values())),
+           'current_unique_blobs':len(current),
+           'current_binary_blobs':current_binary,
+           'all_unique_blobs':len(blobs),
+           'all_binary_blobs':binary,
+           'total_blob_bytes':total_bytes,
+           'sensitive_path_current':sum(bool(sensitive_file.search(p)) for ps in current.values() for p in ps),
+           'sensitive_path_history_candidates':sum(bool(sensitive_file.search(history[sha])) for sha,_ in blobs),
+           'workflows':current_workflows,
+           'matches':{name:{'current_distinct':len(g['current']),'history_only_distinct':len(g['all']-g['current']),'current_blobs':len(g['current_blobs']),'all_blobs':len(g['all_blobs']),'commit_message_distinct':len(g['commit_messages'])} for name,g in groups.items()}
+          }
+          # Aggregate statistics are intentional; never print any matched value, sample, path or identifier.
+          print('MVA_AUDIT_RESULT '+json.dumps(result,sort_keys=True))
+          PY
