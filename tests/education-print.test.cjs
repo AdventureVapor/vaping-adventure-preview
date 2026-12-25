@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../mva-print.js'),'utf8');
+const env={window:{},document:{body:{},addEventListener(){}},MutationObserver:class{observe(){}},requestAnimationFrame(){}};
+vm.createContext(env);
+vm.runInContext(source.replace('window.MVAPrint=Object.freeze({refresh});','window.MVAPrint={refresh,booking,questionsOnly};'),env);
+const {booking,questionsOnly}=env.window.MVAPrint,c={id:'a'};
+assert.equal(booking(c,{},'a@1','1'),false);
+assert.equal(booking(c,{'a@1':{courseId:'b',version:'1'}},'a@1','1'),false);
+assert.equal(booking(c,{'a@1':{courseId:'a',version:'0'}},'a@1','1'),false);
+assert.equal(booking(c,{'a@1':{courseId:'a',version:'1'}},'a@1','1'),true);
+const question=['Question',['A','B'],1];Object.defineProperty(question,2,{get(){throw Error('Exam answer key must not be accessed')}});
+assert.equal(JSON.stringify(questionsOnly([question])),JSON.stringify([{question:'Question',options:['A','B']}]));
+assert.match(source,/if\(kind==='exam'\)/);
+assert.match(source,/if\(!valid\(\)\)throw Error\('booking'\)/);
+assert.match(source,/table\.querySelectorAll\('tr\[hidden\]'\)/);
+console.log('PASS: version-specific booking, blank exam projection, print guard and weekly table selection');
