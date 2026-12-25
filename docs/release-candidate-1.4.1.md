@@ -1,12 +1,13 @@
 # Alpha 1.4.1 – Vorläufige Release-Dateiliste / Prüfbasis (22.12.2026)
 
-**Status: NICHT FREIGEGEBEN.** Keine Veröffentlichung, keine Datenbankmigration und keine Änderung der Registrierung. Ziel 24.12.2026, Sicherheit vor Termin.
+**Öffentliche historische Vergleichsliste, bereinigt am 25.12.2026.** Die damaligen statischen Datei- und Syntaxprüfungen sind dokumentiert; der Umsetzungs- und Prüfstand für die Produktionsfreigabe steht in der [Roadmap](../roadmap.md). Keine Produktionsfreigabe.
 
-## Reproduzierbare Basis
-- Preview: `91b12301770c72b6506e8e5314f2c91a8e81bb90` (letzter dokumentierter Stand, keine anschließenden UI-Codeänderungen in dieser Prüfung).
-- Produktion: `c92561ed224825c3fafc1090b9f305f6672b8456` (unverändert, inklusive live geprüfter öffentlicher SEO).
-- Repo-übergreifender GitHub-Compare lieferte 404. Daher kein vollständiger Tree-Diff verfügbar. Diese Liste wurde aus den zwei an die jeweiligen Commits gebundenen `index.html` ermittelt; **kein vollständiges Transfer-Manifest**. Indirekte Assets, andere HTML-Seiten, Workflows und Backend-Migrationen müssen noch einzeln abgeglichen werden.
-- 30 direkt eingebundene Preview-Dateien (24 JS, 6 CSS); alle 30 anhand der GitHub-Blob-SHA gelesen; 24/24 JS über JavaScript-Parser (`new Function`) ohne Syntaxfehler, nicht ausgeführt. Kein vollständiger Browser-, Cloud- oder Auth-Test. 24 der 30 Dateien sind in der produktiven index.html nicht direkt eingebunden; das beweist nicht, dass sie im Produktions-Repo fehlen.
+## Freigabegrenzen und nächste Schritte
+
+- Die historische Dateiliste ist eine Vergleichsbasis, kein ausführbares Transfer-Manifest. Sie muss unmittelbar vor dem Release gegen die dann aktuellen Dateistände und indirekten Abhängigkeiten aktualisiert werden.
+- Ausschließlich benötigte App-Dateien, öffentliche Inhalte und freigegebene Assets übernehmen. Test-/Betreiberseiten, technische Betriebsdokumente, Prüfdateien und Migrationswerkzeuge nicht in das öffentliche Produktionspaket aufnehmen.
+- Cloud-Schreibsicherheit, verifizierte Wiederherstellung, Kontentrennung, Nachrichten, Erfahrungsberichte, Datenschutz und die vollständige mobile/PC-Regression getrennt abnehmen.
+- Produktionskonfiguration und bestehende Nutzerdaten erhalten; gesonderter Integrationszweig, überprüfter Rückweg und ausdrückliche Betreiberfreigabe. Keine automatische Öffnung der Registrierung.
 
 ## Direkt eingebundene Dateien
 Die SHA-Werte identifizieren die geprüfte Fassung. Der Gedankenstrich bedeutet nicht direkt in der Produktions-Shell referenziert, nicht „Datei existiert nicht“.
@@ -44,13 +45,6 @@ Die SHA-Werte identifizieren die geprüfte Fassung. Der Gedankenstrich bedeutet 
 | `help.js` | `c9896643fd44affeb96a2bff0ae872d4beaf9df5` | `9a5ecd3602a1a593ccf1c507b0b45669978554ad` | Gezielt zusammenführen |
 | `registration-release-gate.js` | `5d136105c02d461d9376576f08dd787dfa6d7e30` | `5d136105c02d461d9376576f08dd787dfa6d7e30` | Produktion beibehalten |
 
-## Blockierende Befunde
-**Nachtrag 22.12.2026 (nach der oben fixierten Prüfbasis):** Der Preview-App-Counter hat jetzt zusätzlich eine Fail-closed-Origin-/Pfadsperre ([Code](https://github.com/AdventureVapor/vaping-adventure-preview/commit/3918e64d7750398334ee60c3e02043cf90335199)), Cache-Version 1.0.2 und erweiterte Browser-Regression. Acht simulierte Adressfälle und Syntax erfolgreich; CI/Live-Test noch offen. Bei Produktionsübernahme bleibt das Widget aus; ein eigener Produktions-App-Counter wäre separat zu integrieren. Die ursprüngliche Tabelle bleibt als historische SHA-Prüfbasis erhalten; finalen Kandidaten erneut pinnen.
-
-1. `app-overview-counter.js` ruft einen Preview-Zähler im isolierten Supabase-Projekt auf. Nicht in Produktion ausführen; App-Counter auslassen oder separat produktionsgerecht implementieren, erlaubte Endpunkte und Datenschutz prüfen. Bestehenden öffentlichen Info-Counter beibehalten.
-2. `app.js` schaltet den neuen Cloud-Runtime über produktionsfremden Pfad `/vaping-adventure-preview/` und Kontometadaten `mva_preview_runtime` frei. Gleichzeitig verweigert `requireCompatibleCloudStorage` bei gesperrtem Legacy-Schreiben und fehlendem Preview-Runtime den Zugriff. Nicht einfach Pfad/Metadaten ändern: erst Zielarchitektur, Konto-Freigabe, Rückweg und Medienmigration isoliert prüfen. Kein produktiver Cloud-Wartungszugriff im Rahmen dieses Checks.
-3. `community-app.js`: Live-Schalter `MVA_COMMUNITY_LIVE_ENABLED=false`. Abhängigkeiten im App-Code sind vorhanden; nicht blind entfernen. Forum benutzt weitere direkte Cloud-REST-Aufrufe; Schalter allein beweist daher nicht, dass alle Community-/Forum-Wege deaktiviert sind. Nachrichten, Kontakte, öffentliche Erfahrungsberichte und nicht separat genehmigte Forum-Änderungen bleiben bis zur Freigabe gesperrt. Kein `account-stage/`, `reports-staging/`, Community-/Operator-Testbereich oder Isolations-Konfiguration übernehmen.
-4. `cloud-config.js` und `registration-release-gate.js` sind in den beiden geprüften Fassungen byteidentisch. Produktive Konfiguration und Registrierungssperre bewusst beibehalten. Keine neue Registrierung vor ausdrücklicher Freigabe.
 
 ## Indirekte Abhängigkeiten (noch nicht umfassend überprüft)
 - `index.html`: produktive Google-Verifizierung und noindex-Status der App erhalten, Cache-Versionen der gezielt übernommenen Dateien anpassen. Nicht die Preview-Shell als Ganzes ersetzen.
@@ -76,14 +70,5 @@ Die SHA-Werte identifizieren die geprüfte Fassung. Der Gedankenstrich bedeutet 
 - `Bilder/education-howto/14-json-import.jpg`
 - `Bilder/education-howto/15-druck-pdf.jpg`
 - `Bilder/education-howto/16-hilfe.jpg`
-- Produktions-Infoseite, SEO-Texte, Canonical, Sitemap, Google-Verifizierung, Kontaktpostfach, Impressum/Datenschutz/AGB, Info-Counter und ihre produktive Konfiguration nicht durch Preview ersetzen. Rechts-/Datenschutzprüfung offen.
 - Test-/CI-Dateien und vollständige Migrationsliste gesondert inventarisieren. Keine Supabase-Migration pauschal übernehmen; jede mit unabhängiger Rückwegprüfung und ausdrücklicher Freigabe.
 
-## Freigabecheckliste (alles noch offen)
-- [ ] Vollständiger Dateibaum-Diff und statische Abhängigkeitsliste; finaler Umfang einschließlich Ausschluss aller Testoberflächen abgestimmt.
-- [ ] Vorläufige Blocker 1–3 beheben bzw. Funktionen sicher auslassen; Produktionskonfiguration getrennt halten.
-- [ ] Exakten Integrationscommit festlegen; gesamte Testsuite, Browser Regression, Auth, Offline-/Konflikt- und Medien-/Rückwegtest an genau diesem Commit nachweisen.
-- [ ] Testkonto-PC: Schritt 12 speichern, bei Reload erneut anmelden und bewusst Cloud laden; getrennte lokale Daten unangetastet lassen. Schritt 9, Backup, Druck/PDF, Sprach-/Designwechsel und ggf. Education entsprechend Betreiberfreigabe prüfen.
-- [ ] Account-/Community-Staging: tatsächliche Testanmeldung und Kontentrennung; nicht freigegebene Funktionen bleiben aus.
-- [ ] Datensicherung (prüfbarer Read-back), isolierter Rückweg einschließlich Medien und atomarer Rücksicherung erprobt, Stop-Kriterien definiert.
-- [ ] Betreiberfreigabe für konkrete Dateiliste und die Pflichtprüfungen, danach gezieltes Produktionsdeployment, Smoke-Test, erst anschließend separate Registrierungserlaubnis. Bei Konflikt, unbestätigter Speicherung oder fehlendem Rückweg stoppen.
