@@ -57,12 +57,12 @@ test('Legal print: four documents, three languages, actual logo, print isolation
     const original=await page.locator('#view > .app-mission').evaluate(el=>{const c=el.cloneNode(true);c.querySelector('.app-legal-print-toolbar').remove();return c.textContent});
     await button.click();
     assert.equal(await page.evaluate(()=>window.printCalls),1);
-    assert.equal(await page.evaluate(()=>window.logoAtPrint),1024);
+    assert.equal(await page.evaluate(()=>window.logoAtPrint),768);
     const report=page.locator('#mva-legal-print-report');
     assert.equal(await report.getAttribute('lang'),lang);
     assert.equal(await report.locator(':scope > section').textContent(),original);
     assert.equal(await report.locator('button').count(),0);
-    await page.waitForFunction(()=>document.querySelector('#mva-legal-print-report img')?.naturalWidth===1024);
+    await page.waitForFunction(()=>document.querySelector('#mva-legal-print-report img')?.naturalWidth===768);
     await page.emulateMedia({media:'print'});
     assert.equal(await report.isVisible(),true);
     if(key==='mission'){
@@ -85,7 +85,7 @@ test('Legal print: four documents, three languages, actual logo, print isolation
   await page.evaluate(async()=>MVAAppLegal.mount(document.querySelector('#view'),'impressum'));
   assert.equal(await page.locator('.app-legal-print-toolbar').count(),0);
   const warmed=await page.evaluate(async()=> (await MVAAppLegal.preloadPublic()).map(x=>x.status));
-  assert.equal(warmed.filter(x=>x==='fulfilled').length,5);
+  assert.equal(warmed.filter(x=>x==='fulfilled').length,4);
   await page.evaluate(async()=>{const keys=await caches.keys();if(!keys.some(k=>k.startsWith('mva-public-legal-v1:')))throw Error('Persistent public cache missing')});
   await page.context().setOffline(true);
   // Reinitialize the module so reading succeeds from persistent Cache Storage, not memory.
@@ -112,14 +112,16 @@ test('Legal print: four documents, three languages, actual logo, print isolation
   assert.ok(await page.locator('#mva-legal-print-report img').evaluate(i=>i.naturalWidth>0));
   await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
   await page.context().setOffline(false);
-  // Failure must not print an unbranded document.
+  // A missing standalone logo must not prevent branded printing.
   rejectLogo=true;
   const fresh=await browser.newPage();
   await fresh.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:')?route.continue():route.abort());
   await fresh.goto('http://127.0.0.1:'+server.address().port);
   await fresh.evaluate(async()=>{window.printCalls=0;window.print=()=>window.printCalls++;await MVAAppLegal.mount(document.querySelector('#view'),'agb')});
-  await fresh.getByRole('status').filter({hasText:'Das MVA-Logo konnte nicht geladen werden'}).waitFor();
+  await fresh.waitForFunction(()=>!document.querySelector('.app-legal-print-toolbar button').disabled);
   await fresh.getByRole('button',{name:items.de}).click();
-  assert.equal(await fresh.evaluate(()=>window.printCalls),0);
+  assert.equal(await fresh.evaluate(()=>window.printCalls),1);
+  assert.equal(await fresh.locator('#mva-legal-print-report img').evaluate(i=>i.naturalWidth),768);
+  assert.ok((await fresh.locator('#mva-legal-print-report img').getAttribute('src')).startsWith('data:image/webp;base64,'));
  }finally{await browser?.close();await new Promise(resolve=>server.close(resolve))}
 });
