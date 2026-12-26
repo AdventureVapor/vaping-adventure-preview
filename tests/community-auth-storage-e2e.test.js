@@ -83,10 +83,7 @@ async function login(p,u,{fresh=false}={}){
   assert.equal(await legal.locator('input[required][type="checkbox"]').count(),3,'Fresh account must acknowledge the three current documents');
   for(const name of ['terms','privacy','dataSecurity'])await legal.locator('input[name="'+name+'"]').check();
   await legal.locator('button[type="submit"]').click();await legal.waitFor({state:'detached'});
-  // Verify persistence using the actual local Auth account; no passwords or codes in logs.
-  const forUser=await required('/auth/v1/admin/users/'+u.id);
-  const acks=forUser.user_metadata?.mva_legal_v1||{};
-  ok(['terms','privacy','dataSecurity'].every(k=>acks[k]?.accepted===true&&typeof acks[k]?.version==='string'&&Number.isFinite(Date.parse(acks[k]?.acceptedAt))),'fresh synthetic account acknowledges current terms, privacy and security documents');
+
  }else{
   assert.equal(await legal.count(),0,'Previously confirmed account must not prompt again for unchanged documents');
  }
@@ -98,6 +95,14 @@ async function login(p,u,{fresh=false}={}){
   if(await choice.count()){await choice.check();await p.locator('#modal-save').click()}
  }
  await p.waitForFunction(()=>storageMode==='cloud'&&cloudSession!==null&&cloudSavedRevision===cloudSaveRevision,null,{timeout:40000});
+ if(fresh){
+  // The dialog closes before Auth writes the acknowledgments. Verify after the
+  // actual sign-in and encrypted save have completed, not while PUT is in flight.
+  const forUser=await required('/auth/v1/admin/users/'+u.id);
+  const acks=(forUser.user_metadata||forUser.user?.user_metadata)?.mva_legal_v1||{};
+  const expected=await p.evaluate(()=>accountDocuments.map(([key,,version])=>({key,version})));
+  ok(expected.length===3&&expected.every(({key,version})=>acks[key]?.accepted===true&&acks[key].version===version&&Number.isFinite(Date.parse(acks[key].acceptedAt))),'fresh synthetic account acknowledges current terms, privacy and security documents');
+ }
 }
 async function logout(p){await p.locator('#profile-trigger').click();await p.locator('[data-profile-action="logout"]').click();await p.waitForFunction(()=>storageMode==='local'&&cloudSession===null,null,{timeout:40000})}
 async function community(p){await go(p,'community');await settled(p)}
