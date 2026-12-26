@@ -83,6 +83,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Moderations- und Meldefunktionen sowie Rücknahme/Löschung in Preview bereitgestellt.
 - [x] Private Speicherung, Einreichung des fiktiven Prüfberichts und am 25.12.2026 Status „In Prüfung“ durch Betreiber bestätigt.
 - [ ] Praktische Abnahme von Moderation, Sichtbarkeit und Rücknahme/Löschung (siehe P0 – 3).
+- [x] Einheitliches scharfes grünes Auge als Sichtbarkeitshinweis in DE/EN/FR: Nickname, veröffentlichte bzw. zur Veröffentlichung eingereichte Beiträge und Berichte sowie je nach Freigabe Profilbild. Private Originalberichte und private Profilbilder bleiben ohne Augen-Symbol. Forum verwendet beim Einreichen nur den ausdrücklich gewählten Kontonickname.
+- [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen; Datenminimierung bei öffentlichen Community-Beiträgen vor Produktionsfreigabe abschließend prüfen.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
