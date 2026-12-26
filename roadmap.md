@@ -87,7 +87,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen.
 - [x] Ergänzende Datenminimierung für öffentliche Community-Beiträge vorbereitet; isolierte Positiv- und Negativprüfungen mit ausschließlich fiktiven Datensätzen erfolgreich (Lesen, Einreichen, Moderation und Zugriffstrennung). Keine bestehenden Daten verändert.
 - [x] Betreiberfreigabe erteilt, Datenminimierung am 26.12.2026 in der gemeinsamen Cloud-Konfiguration aktiviert und serverseitig positiv wie negativ verifiziert. Lese-, Einreichungs- und Verwaltungsfunktionen bleiben vorgesehen; vorhandene Inhalte unverändert.
-- [ ] Praktische Kompatibilitätsprüfung von Forum und Gästebuch auf PC/iPhone nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
+- [x] Öffentliche Preview nach Aktivierung im Desktop-Browser geprüft: freigegebener Gästebucheintrag mit Sichtbarkeitssymbol sichtbar, Forum-Kategorien ohne Ladefehler erreichbar.
+- [ ] Praktische Abnahme mit angemeldeten Testkonten (Einreichen und Moderation) und iPhone-Prüfung nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
