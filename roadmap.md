@@ -232,6 +232,7 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
 - [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
+- [x] Der isolierte Community-Browser erreicht die Rechtstextbestätigung; die zeitlich zu frühe Kontrolle der gespeicherten Bestätigungen im Testaufbau wurde korrigiert. Syntaxprüfung erfolgreich; neuer Prüfversuch gestartet.
 - [ ] Ergebnis der erneuten isolierten Community- und Cloud-Prüfläufe bestätigen; ältere fehlgeschlagene Läufe gelten nicht als bestanden. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
