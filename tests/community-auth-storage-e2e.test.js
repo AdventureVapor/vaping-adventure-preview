@@ -10,7 +10,18 @@ const anon=process.env.MVA_CI_ANON,service=process.env.MVA_CI_SERVICE;
 assert.ok(process.env.CI==='true'&&anon&&service,'Only an isolated CI stack may run this test');
 assert.ok(!/supabase\.co/i.test(api+staticServer));
 const bridge=fs.readFileSync('community-app.js','utf8');
-assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=false;/,'Public live gate must remain off');
+// The normal Preview now uses the account entitlement gate. This suite exercises
+// the older isolated backend contract, not the live account entitlements.
+// Fail closed if its integration or the real session checks change.
+const isolatedDeclaration=/^const MVA_COMMUNITY_ISOLATED=.*;$/m;
+assert.match(bridge,isolatedDeclaration,'Expected isolated runtime selector');
+assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.enabled===true;/,'Normal Preview must retain its entitlement gate');
+assert.match(bridge,/function mvaCommunityEligible\(session\)\{return MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.allowed\(session\)===true\}/,'Normal Preview must retain its per-session eligibility check');
+assert.match(bridge,/function mvaCommunityLiveSigned\(\)\{return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession\?\.userId&&!!cloudSession\?\.token&&mvaCommunityEligible\(cloudSession\)&&!mvaCommunityBlockedSessions\.has\(cloudSession\)\}/,'Cloud session and blocked-session guard must remain intact');
+// Override only the isolated selector in the fully intercepted virtual browser.
+// All application requests still route exclusively to disposable localhost.
+const isolatedBridge=bridge.replace(isolatedDeclaration,'const MVA_COMMUNITY_ISOLATED=true;');
+assert.notEqual(isolatedBridge,bridge);
 const marker='SYNTHETIC-E2E-'+randomUUID(),subject='Test message '+randomUUID(),official='Test MVA '+randomUUID();
 let checks=0;
 function ok(v,label){assert.ok(v,label);console.log('PASS '+(++checks)+': '+label)}
@@ -35,7 +46,7 @@ async function context(browser,mobile=false){
   const path=u.slice(origin.length);
   try{
    if(path.startsWith('/cloud-config.js'))return route.fulfill({contentType:'application/javascript',body:'window.MVA_CLOUD='+JSON.stringify({url:origin,apiKey:anon})+';'});
-   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:bridge.replace('const MVA_COMMUNITY_LIVE_ENABLED=false;','const MVA_COMMUNITY_LIVE_ENABLED=true;')});
+   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:isolatedBridge});
    if(/^\/(auth|rest|storage)\/v1\//.test(path)){
     if(path.startsWith('/auth/v1/logout')){network.logoutCalls++;if(network.cutOnLogout){network.cutOnLogout=false;network.offline=true}}
     if(network.offline)return route.abort('internetdisconnected');
@@ -63,6 +74,22 @@ async function settled(p){await root(p).locator('.mva-community-panel[aria-busy=
 async function go(p,t){await p.evaluate(t=>go(t),t)}
 async function login(p,u,{fresh=false}={}){
  await go(p,'backup');await p.locator('#cloud-email').fill(u.email);await p.locator('#cloud-pass').fill(u.password);await p.locator('#cloud-connect').click();
+ // The real app checks document acknowledgments before opening an encrypted save.
+ // Confirm only in this synthetic, isolated browser; never skip or preseed the check.
+ await p.waitForFunction(()=>!!document.querySelector('dialog.account-confirmations[open]')||!!document.querySelector('#recovery-code-value')||!!document.querySelector('[name="cloud-choice"]')||storageMode==='cloud',null,{timeout:40000});
+ const legal=p.locator('dialog.account-confirmations[open]');
+ if(fresh){
+  await legal.waitFor({timeout:10000});
+  assert.equal(await legal.locator('input[required][type="checkbox"]').count(),3,'Fresh account must acknowledge the three current documents');
+  for(const name of ['terms','privacy','dataSecurity'])await legal.locator('input[name="'+name+'"]').check();
+  await legal.locator('button[type="submit"]').click();await legal.waitFor({state:'detached'});
+  // Verify persistence using the actual local Auth account; no passwords or codes in logs.
+  const forUser=await required('/auth/v1/admin/users/'+u.id);
+  const acks=forUser.user_metadata?.mva_legal_v1||{};
+  ok(['terms','privacy','dataSecurity'].every(k=>acks[k]?.accepted===true&&typeof acks[k]?.version==='string'&&Number.isFinite(Date.parse(acks[k]?.acceptedAt))),'fresh synthetic account acknowledges current terms, privacy and security documents');
+ }else{
+  assert.equal(await legal.count(),0,'Previously confirmed account must not prompt again for unchanged documents');
+ }
  if(fresh){await p.locator('#recovery-code-value').waitFor({timeout:40000});await p.locator('#modal-save').click()}
  else{
   // Legacy accounts have a storage-choice modal; the grouped account must not.
