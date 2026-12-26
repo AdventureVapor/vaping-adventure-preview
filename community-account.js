@@ -88,7 +88,7 @@ function activation(root,lang,status,rpc,currentView,reload){
  }
  const card=document.createElement('section');card.className='card';
  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;card.append(el);return el};
- add('h2',t[0]);add('strong',nickname);add('p',t[1]);
+ add('h2',t[0]);add('strong',nickname);const visibility=window.MVAVisibility?.node('nickname',lang);if(visibility)card.querySelector('strong')?.append(visibility);add('p',t[1]);
  const options=add('div','');
  options.innerHTML=window.MVACommunity.registrationChoice(lang,true);
  const choice=options.querySelector('[name="accept_requests"]');
