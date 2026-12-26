@@ -67,7 +67,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Freiwilliges Profilbild mit Sichtbarkeitseinstellungen, Größenanpassung und Entfernen.
 - [x] Profilbild am 25.12.2026 in die obere Profil-Schaltfläche integriert; ohne Bild bleibt der Anfangsbuchstabe. Isolierter Modelltest bestanden.
 - [ ] Profilbild in der oberen Leiste und neue Zoomdarstellung praktisch abnehmen.
-- [x] Mehrsprachiger Registrierungshinweis; Registrierung vorerst geschlossen, bestehende Konten können sich anmelden.
+- [x] Mehrsprachiger Registrierungshinweis; Registrierung vorerst geschlossen, bestehende Konten können sich anmelden. Datumsgebundene Release-Ankündigung in Preview durch neutralen Hinweis auf die ausstehende Freigabe ersetzt; drei Sprachvarianten im Modelltest bestanden.
 - [ ] Vor Öffnung: Pflichtfelder, Alters- und Datenschutzanforderungen, Einwilligungen, E-Mail-Bestätigung und Fehlerfälle praktisch prüfen. Bestehende Konten und Daten erhalten.
 - [ ] Darstellung, Sprache und Login-Startanimation bei Gelegenheit gebündelt auf PC und iPhone prüfen.
 
@@ -89,6 +89,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Betreiberfreigabe erteilt, Datenminimierung am 26.12.2026 in der gemeinsamen Cloud-Konfiguration aktiviert und serverseitig positiv wie negativ verifiziert. Lese-, Einreichungs- und Verwaltungsfunktionen bleiben vorgesehen; vorhandene Inhalte unverändert.
 - [x] Öffentliche Preview nach Aktivierung im Desktop-Browser geprüft: freigegebener Gästebucheintrag mit Sichtbarkeitssymbol sichtbar, Forum-Kategorien ohne Ladefehler erreichbar.
 - [ ] Praktische Abnahme mit angemeldeten Testkonten (Einreichen und Moderation) und iPhone-Prüfung nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
+- [x] Betreiberwunsch bestätigt: Veröffentlichung in Forum/Gästebuch künftig mit vorher bestätigtem, eindeutigem Kontonickname. Server-Schutzmodell in vollständig fiktiver isolierter Umgebung positiv/negativ geprüft; keine Änderung bestehender Inhalte.
+- [ ] Benutzerführung und praktische Integration des bestätigten Nicknames in Forum/Gästebuch abschließen und vor Aktivierung der gemeinsamen Cloud-Konfiguration prüfen.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
@@ -241,7 +243,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
 - [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
 - [x] Der isolierte Community-Browser erreicht die Rechtstextbestätigung; die zeitlich zu frühe Kontrolle der gespeicherten Bestätigungen im Testaufbau wurde korrigiert. Syntaxprüfung erfolgreich; neuer Prüfversuch gestartet.
-- [ ] Ergebnis der erneuten isolierten Community- und Cloud-Prüfläufe bestätigen; ältere fehlgeschlagene Läufe gelten nicht als bestanden. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Aktualisierter isolierter Community-Prüflauf am 26.12.2026 bestanden: 62 reale Browser-/Auth-/Cloud-/Community-/Forum-/Offline-Prüfungen plus 13 Prüfungen der getrennten Testzugänge. Nur fiktive Konten; keine Änderung in der gemeinsamen Cloud.
+- [ ] Ergebnis des zusätzlich gestarteten Cloud-Regressionslaufs bestätigen; nicht abgeschlossene oder ältere fehlgeschlagene Läufe nicht als bestanden zählen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
