@@ -1486,11 +1486,13 @@ let forumViewGeneration=0;
 async function forumPage(v){
  if(diaryQA){v.textContent='Im QA-Test deaktiviert.';return}
  const t=forumText,forumSession=MVA_COMMUNITY_ISOLATED&&mvaCommunityLiveSigned()?cloudSession:null,signed=!!cloudSession&&storageMode==='cloud'&&(!MVA_COMMUNITY_ISOLATED||!!forumSession),ticket=++forumViewGeneration;
- let canPost=signed&&!forumSession;
- const current=()=>page==='forum'&&v.isConnected&&ticket===forumViewGeneration&&(!forumSession||(forumSession===cloudSession&&mvaCommunityLiveSigned()));
+ const postSession=forumSession||(!MVA_COMMUNITY_ISOLATED&&mvaCommunityLiveSigned()?cloudSession:null);
+ let canPost=false;
+ const current=()=>page==='forum'&&v.isConnected&&ticket===forumViewGeneration&&(!postSession||postSession===cloudSession);
+ const postingCurrent=()=>current()&&canPost&&postSession&&postSession===cloudSession&&mvaCommunityLiveSigned();
  const readOptions=forumSession?{session:forumSession,headers:{Authorization:'Bearer '+forumSession.token}}:{};
  const catName=id=>{const c=FORUM_CATEGORIES.find(x=>x.id===id);return c?(c[window.MVA_LOCALES?.getLanguage?.()||'de']||c.de):id};
- v.innerHTML=header('COMMUNITY',t('Forum','Forum','Forum'),t('Der Austausch rund um My Vaping Adventure.','The community space for My Vaping Adventure.','L’espace d’échange autour de My Vaping Adventure.'),'')+'<section class="forum-wrap"><div class="card forum-intro"><b>'+t('Willkommen im Forum','Welcome to the forum','Bienvenue sur le forum')+'</b><p class="subheading">'+t('Alle dürfen mitlesen. Zum Schreiben brauchst du ein angemeldetes Cloud-Konto. Neue Beiträge werden vor der Veröffentlichung geprüft.','Everyone can read. A cloud account is required to post. New contributions are reviewed before publication.','La lecture est ouverte à tous. Un compte cloud est nécessaire pour publier. Les contributions sont vérifiées avant publication.')+'</p></div>'+forumRulesHtml()+'<div class="row forum-toolbar"><div><h2>'+t('Themen','Topics','Sujets')+'</h2><p class="subheading">'+t('Drei Bereiche zum Start.','Three sections to get started.','Trois espaces pour commencer.')+'</p></div>'+(signed?'<button class="btn primary" id="forum-new-topic"'+(forumSession?' disabled':'')+'>＋ '+t('Neues Thema','New topic','Nouveau sujet')+'</button>':'')+'</div><div id="forum-content"><div class="card empty">'+t('Forum wird geladen …','Loading forum …','Chargement du forum …')+'</div></div></section>';
+ v.innerHTML=header('COMMUNITY',t('Forum','Forum','Forum'),t('Der Austausch rund um My Vaping Adventure.','The community space for My Vaping Adventure.','L’espace d’échange autour de My Vaping Adventure.'),'')+'<section class="forum-wrap"><div class="card forum-intro"><b>'+t('Willkommen im Forum','Welcome to the forum','Bienvenue sur le forum')+'</b><p class="subheading">'+t('Alle dürfen mitlesen. Zum Schreiben brauchst du ein angemeldetes Cloud-Konto mit bestätigtem Nickname. Neue Beiträge werden vor der Veröffentlichung geprüft.','Everyone can read. A signed-in cloud account with a confirmed nickname is required to post. New contributions are reviewed before publication.','La lecture est ouverte à tous. Un compte cloud connecté avec un pseudonyme confirmé est nécessaire pour publier. Les contributions sont vérifiées avant publication.')+'</p></div>'+forumRulesHtml()+'<div class="row forum-toolbar"><div><h2>'+t('Themen','Topics','Sujets')+'</h2><p class="subheading">'+t('Drei Bereiche zum Start.','Three sections to get started.','Trois espaces pour commencer.')+'</p></div>'+(signed?'<button class="btn primary" id="forum-new-topic"'+' disabled'+'>＋ '+t('Neues Thema','New topic','Nouveau sujet')+'</button>':'')+'</div><div id="forum-content"><div class="card empty">'+t('Forum wird geladen …','Loading forum …','Chargement du forum …')+'</div></div></section>';
  try{
   if(!cloudReady())throw Error('setup');
   if(forumSession){
@@ -1506,6 +1508,19 @@ async function forumPage(v){
      control.onclick=()=>go('communityPrivacy');
     }
    }
+  }else if(signed){
+   const status=postSession?await mvaCommunityRpc(postSession)('status').catch(()=>null):null;
+   if(!current())return;
+   canPost=!!(status?.active&&status?.nickname&&mvaCommunityLiveSigned());
+   const control=$('#forum-new-topic');
+   if(control){
+    control.disabled=false;
+    if(!canPost){
+     control.id='forum-profile-setup';
+     control.textContent=t('Nickname bestätigen','Confirm nickname','Confirmer le pseudonyme');
+     control.onclick=()=>go('community');
+    }
+   }
   }
   const communityAuthorField=forumSession?',author_id':'';
   const topics=await cloudFetch('/rest/v1/mva_forum_topics?select=id,category,title,body,display_name,created_at'+communityAuthorField+'&status=eq.approved&order=created_at.desc&limit=100',readOptions);
@@ -1518,47 +1533,55 @@ async function forumPage(v){
     if(!current())return;
     content.innerHTML='<button class="btn soft" id="forum-back">← '+t('Alle Themen','All topics','Tous les sujets')+'</button><article class="card forum-topic-detail"><div class="forum-category">'+esc(catName(topic.category))+'</div><h2>'+esc(topic.title)+'</h2><span class="forum-meta">' +mvaCommunityForumAuthorLabel(topic,'topic')+' · '+forumDate(topic.created_at)+(window.MVAVisibility?.html('public')||'')+'</span><p class="forum-body">'+esc(topic.body).replace(/\\n/g,'<br>')+'</p></article><h3 class="forum-reply-heading">'+t('Antworten','Replies','Réponses')+' ('+replies.length+')</h3>'+(replies.length?replies.map(r=>'<article class="card forum-reply"><span class="forum-meta">' +mvaCommunityForumAuthorLabel(r,'reply')+' · '+forumDate(r.created_at)+(window.MVAVisibility?.html('public')||'')+'</span><p>'+esc(r.body).replace(/\\n/g,'<br>')+'</p></article>').join(''):'<div class="forum-empty">'+t('Noch keine veröffentlichten Antworten.','No published replies yet.','Pas encore de réponses publiées.')+'</div>')+(canPost?'<form class="card forum-form" id="forum-reply-form"><label for="forum-reply-body">'+t('Deine Antwort','Your reply','Votre réponse')+(window.MVAVisibility?.html('publicPending')||'')+'</label><textarea class="field" id="forum-reply-body" rows="4" maxlength="3000" required></textarea><p class="tagline">'+esc(window.MVAVisibility?.text('publicPending')||'')+'</p><button class="btn primary" type="submit">'+t('Antwort einreichen','Submit reply','Envoyer la réponse')+'</button><p class="tagline" id="forum-reply-feedback" aria-live="polite"></p></form>':'');
     $('#forum-back').onclick=()=>{selectedForumTopic=null;forumPage(v)};
-    const replyForm=$('#forum-reply-form');if(replyForm)replyForm.onsubmit=async e=>{e.preventDefault();const body=$('#forum-reply-body').value.trim(),button=replyForm.querySelector('button');if(!body)return;button.disabled=true;try{await cloudFetch('/rest/v1/mva_forum_replies',{...(forumSession?{session:forumSession}:{}),method:'POST',headers:{Authorization:'Bearer '+cloudSession.token,Prefer:'return=minimal'},body:JSON.stringify({topic_id:topic.id,author_id:cloudSession.userId,display_name:await mvaCommunityForumDisplayName(),body,status:'pending'})});$('#forum-reply-feedback').textContent=t('Danke! Deine Antwort wartet auf Freigabe.','Thanks! Your reply is awaiting approval.','Merci ! Votre réponse attend sa validation.');replyForm.reset()}catch(err){$('#forum-reply-feedback').textContent=String(err?.message||err).includes('MVA_PROFILE_REQUIRED')?t('Bitte lege zuerst deinen Nickname in den Kontodaten fest.','Set your nickname in your account details first.','Choisis d’abord ton pseudonyme dans les données du compte.'):t('Antwort konnte nicht eingereicht werden.','Could not submit reply.','Impossible d’envoyer la réponse.')}finally{button.disabled=false}};
+    const replyForm=$('#forum-reply-form');if(replyForm)replyForm.onsubmit=async e=>{e.preventDefault();const body=$('#forum-reply-body').value.trim(),button=replyForm.querySelector('button');if(!body)return;button.disabled=true;try{if(!postingCurrent())throw Error('MVA_PROFILE_REQUIRED');const displayName=await mvaCommunityForumDisplayName(postSession);if(!postingCurrent())throw Error('MVA_PROFILE_REQUIRED');await cloudFetch('/rest/v1/mva_forum_replies',{session:postSession,method:'POST',headers:{Authorization:'Bearer '+postSession.token,Prefer:'return=minimal'},body:JSON.stringify({topic_id:topic.id,author_id:postSession.userId,display_name:displayName,body,status:'pending'})});$('#forum-reply-feedback').textContent=t('Danke! Deine Antwort wartet auf Freigabe.','Thanks! Your reply is awaiting approval.','Merci ! Votre réponse attend sa validation.');replyForm.reset()}catch(err){$('#forum-reply-feedback').textContent=String(err?.message||err).includes('MVA_PROFILE_REQUIRED')?t('Bitte lege zuerst deinen Nickname in den Kontodaten fest.','Set your nickname in your account details first.','Choisis d’abord ton pseudonyme dans les données du compte.'):t('Antwort konnte nicht eingereicht werden.','Could not submit reply.','Impossible d’envoyer la réponse.')}finally{button.disabled=false}};
     return;
    }
   }
   content.innerHTML=FORUM_CATEGORIES.map(c=>{const items=topics.filter(x=>x.category===c.id);return '<section class="forum-category-section"><div class="forum-category-head"><h3>'+esc(catName(c.id))+'</h3><span>'+items.length+'</span></div>'+(items.length?items.map(x=>'<button type="button" class="card forum-topic-row" data-forum-topic="'+esc(x.id)+'"><b>'+esc(x.title)+'</b><span class="forum-meta">'+esc(x.display_name)+' · '+forumDate(x.created_at)+(window.MVAVisibility?.html('public')||'')+'</span><p>'+esc(x.body.slice(0,160))+(x.body.length>160?'…':'')+'</p></button>').join(''):'<div class="forum-empty">'+t('Noch keine Themen in diesem Bereich.','No topics in this section yet.','Aucun sujet pour le moment.')+'</div>')+'</section>'}).join('');
   document.querySelectorAll('[data-forum-topic]').forEach(button=>button.onclick=()=>{selectedForumTopic=button.dataset.forumTopic;forumPage(v)});
   const create=$('#forum-new-topic');
-  if(create)create.onclick=()=>{const opts=FORUM_CATEGORIES.map(c=>'<option value="'+c.id+'">'+esc(catName(c.id))+'</option>').join('');openModal(t('Neues Thema erstellen','Create a topic','Créer un sujet'),'<form id="forum-topic-form"><div class="formrow"><label for="forum-category">'+t('Bereich','Section','Espace')+'</label><select class="field" id="forum-category">'+opts+'</select></div><div class="formrow"><label for="forum-title">'+t('Titel','Title','Titre')+(window.MVAVisibility?.html('publicPending')||'')+'</label><input class="field" id="forum-title" maxlength="120" required></div><div class="formrow"><label for="forum-body">'+t('Dein Beitrag','Your post','Votre message')+(window.MVAVisibility?.html('publicPending')||'')+'</label><textarea class="field" id="forum-body" rows="6" maxlength="5000" required></textarea></div><p class="tagline">'+t('Dein Beitrag wird vor der Veröffentlichung geprüft und ist danach auch für Gäste sichtbar.','Your post will be reviewed before publication and then visible to guests.','Votre message sera vérifié avant publication puis visible par les visiteurs.')+'</p></form>',t('Einreichen','Submit','Envoyer'),async()=>{const title=$('#forum-title').value.trim(),body=$('#forum-body').value.trim(),category=$('#forum-category').value;if(!title||!body)return;await cloudFetch('/rest/v1/mva_forum_topics',{...(forumSession?{session:forumSession}:{}),method:'POST',headers:{Authorization:'Bearer '+cloudSession.token,Prefer:'return=minimal'},body:JSON.stringify({author_id:cloudSession.userId,display_name:await mvaCommunityForumDisplayName(),category,title,body,status:'pending'})});$('#modal-root').innerHTML='';toast(t('Danke! Dein Thema wartet auf Freigabe.','Thanks! Your topic is awaiting approval.','Merci ! Votre sujet attend sa validation.'))})};
+  if(create)create.onclick=()=>{if(!postingCurrent())return;const opts=FORUM_CATEGORIES.map(c=>'<option value="'+c.id+'">'+esc(catName(c.id))+'</option>').join('');openModal(t('Neues Thema erstellen','Create a topic','Créer un sujet'),'<form id="forum-topic-form"><div class="formrow"><label for="forum-category">'+t('Bereich','Section','Espace')+'</label><select class="field" id="forum-category">'+opts+'</select></div><div class="formrow"><label for="forum-title">'+t('Titel','Title','Titre')+(window.MVAVisibility?.html('publicPending')||'')+'</label><input class="field" id="forum-title" maxlength="120" required></div><div class="formrow"><label for="forum-body">'+t('Dein Beitrag','Your post','Votre message')+(window.MVAVisibility?.html('publicPending')||'')+'</label><textarea class="field" id="forum-body" rows="6" maxlength="5000" required></textarea></div><p class="tagline">'+t('Dein Beitrag wird vor der Veröffentlichung geprüft und ist danach auch für Gäste sichtbar.','Your post will be reviewed before publication and then visible to guests.','Votre message sera vérifié avant publication puis visible par les visiteurs.')+'</p></form>',t('Einreichen','Submit','Envoyer'),async()=>{const title=$('#forum-title').value.trim(),body=$('#forum-body').value.trim(),category=$('#forum-category').value;if(!title||!body||!postingCurrent())return;const displayName=await mvaCommunityForumDisplayName(postSession);if(!postingCurrent())throw Error('MVA_PROFILE_REQUIRED');await cloudFetch('/rest/v1/mva_forum_topics',{session:postSession,method:'POST',headers:{Authorization:'Bearer '+postSession.token,Prefer:'return=minimal'},body:JSON.stringify({author_id:postSession.userId,display_name:displayName,category,title,body,status:'pending'})});$('#modal-root').innerHTML='';toast(t('Danke! Dein Thema wartet auf Freigabe.','Thanks! Your topic is awaiting approval.','Merci ! Votre sujet attend sa validation.'))})};
  }catch(error){if(!current())return;$('#forum-content').innerHTML='<div class="card empty">'+(error.message==='setup'?t('Die Cloud-Verbindung ist noch nicht eingerichtet.','Cloud connection is not configured yet.','La connexion cloud n’est pas configurée.'):t('Das Forum ist gerade nicht erreichbar. Bitte später erneut versuchen.','The forum is temporarily unavailable. Please try again later.','Le forum est temporairement indisponible. Réessayez plus tard.'))+'</div>';console.error('Forum load error',error)}
 }
 
 async function guestbook(v){
  if(diaryQA){v.textContent='Im QA-Test deaktiviert.';return}
  const signedIn=!!cloudSession&&storageMode==='cloud',t=localeText;
- let nickname=String(cloudSession?.registrationData?.nickname||'').trim();
- const nicknameMarkup=value=>value
-  ? '<span class="guestbook-profile-nickname"><strong>'+esc(value)+'</strong><input type="hidden" name="display_name" value="'+esc(value)+'"></span>'
-  : '<input class="field" id="guestbook-name" name="display_name" maxlength="40" required autocomplete="nickname" placeholder="'+esc(t('guestbook.name'))+'"><p class="tagline">'+t('guestbook.nicknameSaved')+'</p>';
+ const session=signedIn&&!MVA_COMMUNITY_ISOLATED&&mvaCommunityLiveSigned()?cloudSession:null;
+ let nickname='',canPost=false;
+ const nicknameMarkup=value=>'<span class="guestbook-profile-nickname"><strong>'+esc(value)+'</strong></span>';
+ const postingCurrent=()=>page==='guestbook'&&v.isConnected&&session&&session===cloudSession&&mvaCommunityLiveSigned()&&canPost;
  v.innerHTML=`${header(t('guestbook.eyebrow'),t('guestbook.title'),t('guestbook.subtitle'),'')}<section class="guestbook-wrap"><div class="card guestbook-intro"><p>${t('guestbook.rules')}</p><p class="tagline">${esc(window.MVAVisibility?.text('publicPending')||'')}</p></div>${signedIn?`<form class="card guestbook-form" id="guestbook-form"><div class="formrow" id="guestbook-name-row"><label>${t('guestbook.name')}${(window.MVAVisibility?.html('publicPending')||'')}</label>${nickname?nicknameMarkup(nickname):'<p class="tagline">'+t('guestbook.nicknameLoading')+'</p>'}</div><div class="formrow"><label for="guestbook-message">${t('guestbook.message')}${(window.MVAVisibility?.html('publicPending')||'')}</label><textarea class="field" id="guestbook-message" name="message" rows="4" maxlength="1000" required placeholder="${t('guestbook.message')}"></textarea></div><div class="guestbook-trap" aria-hidden="true"><label>${t('guestbook.website')}<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="btn primary" type="submit" disabled>${t('guestbook.submit')}</button><p class="tagline guestbook-feedback" id="guestbook-feedback" aria-live="polite"></p></form>`:`<div class="card guestbook-login"><p>${t('guestbook.login')}</p><button class="btn primary" data-page="backup">${t('guestbook.connect')}</button></div>`}<div class="guestbook-list" id="guestbook-list"><div class="card empty">${t('guestbook.loading')}</div></div></section>`;
  ensureSupportFooter(v);
  const list=$('#guestbook-list'),form=$('#guestbook-form'),nameRow=$('#guestbook-name-row');
- const profilePromise=signedIn?fetchAccountRegistrationData().catch(()=>({registration:cloudSession?.registrationData||{}})):Promise.resolve(null);
+ const profilePromise=session?mvaCommunityRpc(session)('status').catch(()=>null):Promise.resolve(null);
  const entriesPromise=(async()=>{try{if(!cloudReady())throw Error('setup');return {rows:await cloudFetch('/rest/v1/mva_guestbook?select=id,display_name,message,created_at&status=eq.approved&order=created_at.desc&limit=100')}}catch(error){return {error}}})();
  const [account,entries]=await Promise.all([profilePromise,entriesPromise]);
  if(page!=='guestbook'||!v.isConnected)return;
  if(signedIn){
-  nickname=String(account?.registration?.nickname||cloudSession?.registrationData?.nickname||'').trim();
-  if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+(window.MVAVisibility?.html('publicPending')||'')+'</label>'+nicknameMarkup(nickname);
-  const submitButton=form?.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=false;
+  nickname=String(account?.nickname||'').trim();
+  canPost=!!(account?.active&&nickname&&session===cloudSession&&mvaCommunityLiveSigned());
+  if(canPost){
+   if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+(window.MVAVisibility?.html('publicPending')||'')+'</label>'+nicknameMarkup(nickname);
+   const submitButton=form?.querySelector('button[type="submit"]');if(submitButton)submitButton.disabled=false;
+  }else if(form){
+   const prompt=forumText('Zum Schreiben brauchst du einen bestätigten Nickname.','A confirmed nickname is required to post.','Un pseudonyme confirmé est nécessaire pour publier.');
+   const label=forumText('Nickname bestätigen','Confirm nickname','Confirmer le pseudonyme');
+   form.innerHTML='<p class="subheading">'+esc(prompt)+'</p><button class="btn primary" type="button" data-page="community">'+esc(label)+'</button>';
+  }
  }
  if(entries.error){list.innerHTML=`<div class="card empty">${entries.error.message==='setup'?t('guestbook.setup'):t('guestbook.error')}</div>`;}
  else{const lang=window.MVA_LOCALES?.getLanguage()||'de';list.innerHTML=entries.rows.length?entries.rows.map(row=>`<article class="card guestbook-entry"><div class="guestbook-entry-head"><b>${esc(row.display_name)}${(window.MVAVisibility?.html('public')||'')}</b><time datetime="${esc(row.created_at)}">${new Date(row.created_at).toLocaleDateString(lang==='fr'?'fr-FR':lang==='en'?'en-GB':'de-DE')}</time></div><p>${esc(row.message).replace(/\n/g,'<br>')}</p></article>`).join(''):`<div class="card empty">${t('guestbook.empty')}</div>`;}
- if(form)form.addEventListener('submit',async event=>{
+ if(form&&canPost)form.addEventListener('submit',async event=>{
   event.preventDefault();
-  const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),enteredName=String(data.get('display_name')||'').trim(),message=String(data.get('message')||'').trim(),name=nickname||enteredName;
-  if(data.get('website')||!name||!message||name.length>40||message.length>1000)return;
+  const feedback=$('#guestbook-feedback'),button=form.querySelector('button[type="submit"]'),data=new FormData(form),message=String(data.get('message')||'').trim();
+  if(!postingCurrent()||data.get('website')||!message||message.length>1000)return;
   if(Date.now()-Number(localStorage.getItem('mva_guestbook_last_submit')||0)<60000){feedback.textContent=t('guestbook.limit');return}
   button.disabled=true;button.textContent=t('guestbook.submitting');
   try{
-   if(!nickname){await saveGuestbookNickname(name);nickname=name;if(nameRow)nameRow.innerHTML='<label>'+t('guestbook.name')+(window.MVAVisibility?.html('publicPending')||'')+'</label>'+nicknameMarkup(nickname);}
-   await cloudFetch('/rest/v1/mva_guestbook',{method:'POST',headers:{Authorization:`Bearer ${cloudSession.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:cloudSession.userId,display_name:name,message,status:'pending'})});
+   const name=await mvaCommunityForumDisplayName(session);
+   if(!postingCurrent())throw Error('MVA_PROFILE_REQUIRED');
+   await cloudFetch('/rest/v1/mva_guestbook',{session,method:'POST',headers:{Authorization:`Bearer ${session.token}`,Prefer:'return=minimal'},body:JSON.stringify({author_id:session.userId,display_name:name,message,status:'pending'})});
    localStorage.setItem('mva_guestbook_last_submit',String(Date.now()));form.reset();feedback.textContent=t('guestbook.pending');
   }catch(error){feedback.textContent=t('guestbook.submitError')}
   finally{button.disabled=false;button.textContent=t('guestbook.submit')}
