@@ -2,9 +2,9 @@
 (() => {
   'use strict';
   const copies = {
-    de: { title: 'Weihnachtsrelease 2026', body: 'My Vaping Adventure befindet sich in der letzten Testphase. Die Registrierung neuer Benutzerkonten wird mit dem offiziellen Weihnachtsrelease freigeschaltet.', existing: 'Bestehende Konten können sich weiterhin anmelden.', close: 'Schließen' },
-    en: { title: 'Christmas release 2026', body: 'My Vaping Adventure is in its final test phase. New account registration will open with the official Christmas release.', existing: 'Existing accounts can still sign in.', close: 'Close' },
-    fr: { title: 'Sortie de Noël 2026', body: 'My Vaping Adventure est dans sa dernière phase de test. La création de nouveaux comptes ouvrira lors de la sortie officielle de Noël.', existing: 'Les comptes existants peuvent toujours se connecter.', close: 'Fermer' }
+    de: { title: 'Registrierung noch geschlossen', body: 'My Vaping Adventure befindet sich in der abschließenden Testphase. Neue Benutzerkonten können erst nach der offiziellen Freigabe und den erforderlichen Prüfungen registriert werden.', existing: 'Bestehende Konten können sich weiterhin anmelden.', close: 'Schließen' },
+    en: { title: 'Registration still closed', body: 'My Vaping Adventure is in its final testing phase. New accounts can be registered only after the required checks and official release approval.', existing: 'Existing accounts can still sign in.', close: 'Close' },
+    fr: { title: 'Inscription encore fermée', body: 'My Vaping Adventure est dans sa dernière phase de test. La création de nouveaux comptes sera possible uniquement après les vérifications requises et la validation officielle de la version.', existing: 'Les comptes existants peuvent toujours se connecter.', close: 'Fermer' }
   };
   document.addEventListener('click', event => {
     const trigger = event.target?.closest?.('[data-action="cloud-signup"]');
