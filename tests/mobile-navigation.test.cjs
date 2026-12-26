@@ -11,7 +11,7 @@ const nav=html.match(/<nav class="mobile-nav"[\s\S]*?<\/nav>/)[0];
 const pages=[...nav.matchAll(/data-page="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(pages.length,18);
 assert.equal(new Set(pages).size,pages.length);
-assert.deepEqual(pages.slice(0,5),['home','diary','strains','quests','plantCatalog']);
+assert.deepEqual(pages,["home","diary","learn","controlledVaping","community","forum","privateReports","strains","devices","quests","gallery","plantCatalog","guestbook","settings","backup","links","contact","more"]);
 assert.match(html,/<script src="mobile-navigation\.js\?v=/);
 const css=read('style.css');
 assert.match(css,/body>nav\.mobile-nav\[data-mobile-navigation\]\s*\{\s*position:fixed!important;z-index:20!important/);
@@ -58,3 +58,6 @@ for(const visible of [4,5,6]){
 const m=setup(5,true);m.click('next');assert.equal(m.track.lastBehavior,'auto');
 const desktop=setup(5,false,true);assert.equal(desktop.next.disabled,true);desktop.activate(12);desktop.resize(320);assert.equal(desktop.next.disabled,false);assert.ok(desktop.track.scrollLeft>=8*64);
 console.log('PASS: navigation markup, 18 unique destinations, sprite keys, DE/EN/FR, fixed CSS, arrow bounds, swipe, active items, focus, reduced motion and responsive model.');
+
+// Run the focused release UI model in the existing navigation CI job.
+require('./release-ui-model.test.cjs');

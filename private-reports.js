@@ -22,10 +22,13 @@ function mount(root,ctx){
  };
  const host=el("section","private-reports");host.dataset.userContent="";root.replaceChildren(host);
  const title=el("h1","heading",t.title);host.append(title,el("p","subheading",t.sub));
+ const overview=ctx.overview===true,latest=el("section","pr-overview-section"),own=el("section","pr-overview-section");
+ const headings=ctx.lang==="fr"?["Derniers témoignages publics","Mes témoignages","Mes témoignages publiés","Connecte-toi avec un compte cloud confirmé pour accéder aux publications."]:ctx.lang==="en"?["Latest public reports","My experience reports","My published reports","Sign in with a confirmed cloud account to access publications."]:["Neueste öffentliche Erfahrungsberichte","Meine Erfahrungsberichte","Meine veröffentlichten Berichte","Melde dich mit einem bestätigten Cloud-Konto an, um Veröffentlichungen aufzurufen."];
+ if(overview){host.append(latest,el("h2","pr-own-heading",headings[1]));}
  const notice=el("div","card pr-notice");notice.append(el("strong","",ctx.mode==="cloud"?t.cloud:t.local),el("p","",t.backup));host.append(notice);
  const toolbar=el("div","pr-toolbar");toolbar.append(el("h2","",t.private));host.append(toolbar);
  const status=el("p","pr-status");status.setAttribute("role","status");host.append(status);
- const content=el("div","pr-content");host.append(content);
+ const content=el("div","pr-content");host.append(content);if(overview)host.append(own);
  let busy=false,publicController=null,viewGeneration=0;
  const pub=ctx.publication;
  const lang=ctx.lang;
@@ -37,7 +40,7 @@ function mount(root,ctx){
   viewGeneration++;publicController?.destroy();publicController=null;
   content.replaceChildren();toolbar.replaceChildren(el("h2","",t.private));
   let reports;try{reports=ctx.read();if(!validReports(reports))throw Error()}catch{status.textContent=t.corrupt;return}
-  toolbar.append(btn(t.add,()=>editor(null),true));if(pub)toolbar.append(btn(publicWords.browse,browse));
+  toolbar.append(btn(t.add,()=>editor(null),true));if(pub&&!overview)toolbar.append(btn(publicWords.browse,browse));if(overview)refreshOverview();
   const searchInput=el("input","field");searchInput.type="search";searchInput.placeholder=t.search;searchInput.setAttribute("aria-label",t.search);searchInput.value=search;content.append(searchInput);
   const items=el("div","pr-list");content.append(items);
   function show(){
@@ -58,13 +61,13 @@ function mount(root,ctx){
  async function mutate(fn,message,form=null){
   if(busy||!active())return;
   busy=true;status.textContent=t.saving;
-  const buttons=[...host.querySelectorAll("button,input,textarea,select")];buttons.forEach(b=>b.disabled=true);
+  const buttons=[...toolbar.querySelectorAll("button,input,textarea,select"),...content.querySelectorAll("button,input,textarea,select")];const disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
   try{
    const current=ctx.read();if(!validReports(current))throw Error();
    const next=fn(current);if(!validReports(next))throw Error();
    await ctx.commit(next);
    if(active()){status.textContent=message;list()}
-  }catch{if(active()){status.textContent=t.failed;buttons.forEach(b=>b.disabled=false)}}
+  }catch{if(active()){status.textContent=t.failed;buttons.forEach((b,i)=>b.disabled=disabled[i])}}
   finally{busy=false}
  }
  function editor(report){
@@ -83,6 +86,20 @@ function mount(root,ctx){
    if(!validReport(record)){status.textContent=t.invalid;return}
    mutate(all=>[...all.filter(x=>x.id!==record.id),record],t.saved,form);
   });
+ }
+ let overviewGeneration=0,overviewControllers=[];
+ async function refreshOverview(){
+  const g=++overviewGeneration;overviewControllers.forEach(c=>c.destroy());overviewControllers=[];
+  latest.replaceChildren(el('h2','',headings[0]));own.replaceChildren(el('h2','',headings[2]));
+  const top=el('div',''),bottom=el('div','');latest.append(top);own.append(el('p','subheading',lang==='fr'?'Les copies en attente, refusées ou retirées restent visibles ici avec leur statut.':lang==='en'?'Submitted, rejected or withdrawn copies also appear here with their status.':'Auch eingereichte, abgelehnte oder zurückgezogene Kopien erscheinen hier mit ihrem Status.'),bottom);
+  const current=()=>active()&&g===overviewGeneration;
+  if(!pub){top.append(el('p','subheading',headings[3]));bottom.append(el('p','subheading',headings[3]));return;}
+  top.textContent=bottom.textContent=publicWords.loading;
+  try{
+   const identity=await pub.rpc('status');if(!current())return;
+   const guardedRpc=async(a,p)=>{if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');const result=await pub.rpc(a,p);if(!current())throw Error('MVA_REPORTS_ACCESS_REQUIRED');return result;};
+   for(const [target,section] of [[top,'recent'],[bottom,'mine']])overviewControllers.push(window.MVAPublishedReports.mount(target,{lang,role:identity.role,nickname:identity.nickname,section,rpc:guardedRpc,onMutation:()=>{if(current())overviewControllers[section==='recent'?1:0]?.refresh()}}));
+  }catch{if(current())top.textContent=bottom.textContent=accessError;}
  }
  async function browse(){
   if(!pub||busy||!active())return;
