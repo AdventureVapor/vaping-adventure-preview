@@ -8,7 +8,7 @@ My Vaping Adventure ist ein persönliches Konsumtagebuch mit Geräteverwaltung, 
 
 ## Aktueller Release-Fokus: Alpha 1.4.1
 
-Ziel ist die kontrollierte Übernahme der stabilen Preview in die Produktions-App. Persönliche Nachrichten und private sowie freiwillig veröffentlichte Erfahrungsberichte sollen für berechtigte angemeldete Benutzer funktionieren. Sicherheit, Datenschutz, bestehende Daten und Zuverlässigkeit haben Vorrang. Kein festes Veröffentlichungsdatum.
+Ziel ist die kontrollierte Übernahme der stabilen Preview in die Produktions-App. Persönliche Nachrichten und private sowie freiwillig veröffentlichte Erfahrungsberichte sollen für berechtigte angemeldete Benutzer funktionieren. Sicherheit, Datenschutz, bestehende Daten und Zuverlässigkeit haben Vorrang. Angestrebter Veröffentlichungstermin: 26.12.2026. Produktionsfreigabe nur nach Abschluss der verbindlichen offenen Abnahme; das Datum ersetzt keine Sicherheitsprüfung.
 
 | Priorität | Pflichtpaket | Stand und nächster Schritt |
 |---|---|---|
@@ -32,7 +32,7 @@ Ziel ist die kontrollierte Übernahme der stabilen Preview in die Produktions-Ap
 - [ ] Öffentliche Registrierung erst nach separater Freigabe und abschließender Prüfung öffnen.
 - [ ] SEO-Grundausstattung der freigegebenen öffentlichen Informationsseiten prüfen; private Inhalte und Preview bleiben von der Indexierung ausgeschlossen.
 
-Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätigte Prüfungen werden nur wiederholt, wenn sich die betreffende Funktion wesentlich geändert hat. Größere optionale Erweiterungen gehören in 1.4.2 oder spätere Versionen.
+Nachtrag vom 26.12.2026: Die angeforderte mobile Reihenfolge, vollständige Mehr-Seite, Info-Link, Berichte-Übersicht und Wasserfilter-Dokumentation gehören zur Preview 1.4.1. Gezielter isolierter UI-Modelltest und Navigationstest bestanden; die praktische Abnahme dieser Änderungen ist offen. Weitere Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätigte Prüfungen werden nur wiederholt, wenn sich die betreffende Funktion wesentlich geändert hat. Größere optionale Erweiterungen gehören in 1.4.2 oder spätere Versionen.
 
 ## Preview 1.4.1 – aktueller Stand
 
@@ -43,6 +43,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Persönliche Ortsvorschläge aus eigenen Tagebucheinträgen ohne doppelte Orte; erste Fassung am 25.12.2026 vom Betreiber erfolgreich getestet.
 - [x] Auf Betreiberwunsch Ortsvorschläge direkt unter dem bestehenden Feld „Ort“: Antippen öffnet die Liste, Eingabe filtert nach Anfangsbuchstaben, freie Eingabe bleibt möglich. Isolierter Modelltest bestanden; neue Darstellung in Preview bereitgestellt.
 - [ ] Neue Ortsdarstellung auf iPhone/PC praktisch abnehmen.
+- [x] Wasserfilter-Checkbox bei Vaporizer-Sessions (medizinisches Cannabis und Kräuter), Anzeige im Tagebuch und CSV-Feld ergänzt; ohne Auswahl kein Wasserfilter.
+- [ ] Wasserfilter auf iPhone/PC, beim Bearbeiten, nach Neuladen und im Backup/CSV praktisch prüfen.
 - [x] Auswahl der Füllungsart, alphabetische Pflanzen-/Materialvorschläge und durchsuchbare Pflanzenliste.
 - [x] Pflanzenliste: gewünschter sichtbarer Danksatz am 25.12.2026 entfernt; übriger Inhalt unverändert.
 - [x] Gemeinsame Materialsammlung mit Kategorien und CSV-Import/-Export.
@@ -62,6 +64,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Zentrale Einstellungen für Sprache, Design, Startanimation, Kategorien und Kontodaten.
 - [x] Zehn Designs, responsive Seitenleiste und mobile Navigation, farbige Navigationssymbole.
 - [x] 25.12.2026: Mobile Navigation in der Preview dauerhaft am unteren Bildschirmrand; weitere Ziele über Links-/Rechtspfeile oder horizontales Wischen. Bestehende 3D-Symbole, aktive Navigation und DE/EN/FR bleiben erhalten. Isolierter Funktions- und Markup-Test bestanden.
+- [x] Mobile Navigation nach Betreiberwunsch neu geordnet; Mehr-Seite um alle 17 Ziele ergänzt; Produktions-Info-Seite als erster Link eingetragen.
 - [ ] Praktische Sicht- und Bedienungsabnahme der neuen mobilen Navigation auf dem iPhone; Desktop-Darstellung gegenprüfen.
 - [x] Deutsch, Englisch und Französisch; zentrale Übersetzungen für wesentliche App-Bereiche.
 - [x] Freiwilliges Profilbild mit Sichtbarkeitseinstellungen, Größenanpassung und Entfernen.
@@ -82,6 +85,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Persönliche Erfahrungsberichte: private Entwürfe, eigene Verwaltung, freiwilliges Einreichen einer separaten Veröffentlichungskopie nach Vorschau und Bestätigung.
 - [x] Moderations- und Meldefunktionen sowie Rücknahme/Löschung in Preview bereitgestellt.
 - [x] Private Speicherung, Einreichung des fiktiven Prüfberichts und am 25.12.2026 Status „In Prüfung“ durch Betreiber bestätigt.
+- [x] Berichte-Übersicht neu gegliedert: bis zu zehn neueste freigegebene Berichte in einer Tabelle, darunter private Originale und eigene Veröffentlichungskopien mit Status und Aktionen. Sichtbarkeit bleibt kontogebunden.
+- [ ] Praktische Abnahme der neuen Berichte-Übersicht einschließlich Kontentrennung.
 - [ ] Praktische Abnahme von Moderation, Sichtbarkeit und Rücknahme/Löschung (siehe P0 – 3).
 - [x] Einheitliches scharfes grünes Auge als Sichtbarkeitshinweis in DE/EN/FR: Nickname, veröffentlichte bzw. zur Veröffentlichung eingereichte Beiträge und Berichte sowie je nach Freigabe Profilbild. Private Originalberichte und private Profilbilder bleiben ohne Augen-Symbol. Forum verwendet beim Einreichen nur den ausdrücklich gewählten Kontonickname.
 - [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen.
