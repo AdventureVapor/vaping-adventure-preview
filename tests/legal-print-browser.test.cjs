@@ -84,6 +84,34 @@ test('Legal print: four documents, three languages, actual logo, print isolation
   }
   await page.evaluate(async()=>MVAAppLegal.mount(document.querySelector('#view'),'impressum'));
   assert.equal(await page.locator('.app-legal-print-toolbar').count(),0);
+  const warmed=await page.evaluate(async()=> (await MVAAppLegal.preloadPublic()).map(x=>x.status));
+  assert.equal(warmed.filter(x=>x==='fulfilled').length,5);
+  await page.evaluate(async()=>{const keys=await caches.keys();if(!keys.some(k=>k.startsWith('mva-public-legal-v1:')))throw Error('Persistent public cache missing')});
+  await page.context().setOffline(true);
+  // Reinitialize the module so reading succeeds from persistent Cache Storage, not memory.
+  await page.addScriptTag({content:await fs.readFile(path.join(root,'app-legal.js'),'utf8')});
+  for(const [lang,label] of Object.entries(items)){
+   for(const key of ['impressum','datenschutz','datensicherheit','agb']){
+    await page.evaluate(async({lang,key})=>{MVA_LOCALES.setLanguage(lang);window.printCalls=0;window.print=()=>window.printCalls++;await MVAAppLegal.mount(document.querySelector('#view'),key)},{lang,key});
+    const expected=lang==='de'?null:await page.evaluate(({lang,key})=>MVA_LEGAL_TRANSLATIONS[lang][key][0][0],{lang,key});
+    if(expected)assert.equal(await page.locator('.app-legal h1').textContent(),expected);
+    assert.ok(await page.locator('.app-legal h2').count()>0);
+    if(key!=='impressum'){
+     await page.getByRole('button',{name:label,exact:true}).waitFor();
+     await page.waitForFunction(()=>!document.querySelector('.app-legal-print-toolbar button').disabled);
+     await page.getByRole('button',{name:label,exact:true}).click();
+     assert.equal(await page.evaluate(()=>window.printCalls),1);
+     assert.ok(await page.locator('#mva-legal-print-report img').evaluate(i=>i.naturalWidth>0));
+     await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    }
+   }
+  }
+  await page.evaluate(()=>{missionPage(document.querySelector('#view'))});
+  await page.waitForFunction(()=>!document.querySelector('.app-legal-print-toolbar button').disabled);
+  await page.getByRole('button',{name:items.fr,exact:true}).click();
+  assert.ok(await page.locator('#mva-legal-print-report img').evaluate(i=>i.naturalWidth>0));
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+  await page.context().setOffline(false);
   // Failure must not print an unbranded document.
   rejectLogo=true;
   const fresh=await browser.newPage();
