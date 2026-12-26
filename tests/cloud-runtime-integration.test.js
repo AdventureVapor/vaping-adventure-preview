@@ -7,8 +7,10 @@ const { chromium } = require("playwright");
 (async () => {
  const browser = await chromium.launch({executablePath:process.env.MVA_CHROMIUM || undefined});
  const origin = "https://adventurevapor.github.io/vaping-adventure-preview/";
+ let watchdog;
  try {
   const page = await browser.newPage();
+  page.on("console",message=>{if(message.text().startsWith("[runtime fixture]"))console.log(message.text());});
   await page.route("**/*", async route => {
    const url = route.request().url();
    if (!url.startsWith(origin)) return route.abort();
@@ -21,9 +23,12 @@ const { chromium } = require("playwright");
   });
   await page.goto(origin);
 
-  const result = await page.evaluate(async () => {
+  const result = await Promise.race([page.evaluate(async () => {
    const password = "local-mock-password";
-   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true}};
+   // This is an intercepted synthetic fixture, not a real account.
+   // The separate registration tests exercise the actual confirmation dialog.
+   const acknowledgments = Object.fromEntries(accountDocuments.map(([key,,version])=>[key,{accepted:true,version,acceptedAt:"2026-01-01T00:00:00.000Z"}]));
+   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true},user_metadata:{mva_legal_v1:acknowledgments}};
    const rows = {};
    const writes = [];
    let legacyWrites = 0;
@@ -104,13 +109,14 @@ const { chromium } = require("playwright");
     document.querySelector("#cloud-pass").value = credential;
     await cloudLogin(false);
    };
-   const {settings:missingGroup} = rows;
+   console.log("[runtime fixture] initial login and compatibility gates");
+    const {settings:missingGroup} = rows;
    delete rows.settings;
    await login();
    const partialBlocked = storageMode === "local" && !cloudRuntime && !writes.length;
    rows.settings = missingGroup;
    user.app_metadata = {mva_preview_runtime:false};
-   user.user_metadata = {mva_preview_runtime:true};
+   user.user_metadata = {...user.user_metadata,mva_preview_runtime:true};
    groupReads = 0;
    await login();
    const unmarkedUsesLegacy = groupReads === 0 && !cloudRuntime && storageMode === "local";
@@ -130,7 +136,8 @@ const { chromium } = require("playwright");
    await login();
    const loaded = db.entries[0]?.id === "old" && !!cloudRuntime;
    const confirmationRemoved = !Array.from(document.querySelectorAll(".toast")).some(el=>el.textContent.includes("Preview-Cloud geladen"));
-   const guestBeforeLogout=JSON.stringify(localDb);
+   console.log("[runtime fixture] login and local snapshot");
+    const guestBeforeLogout=JSON.stringify(localDb);
    const diskBeforeLogout=await loadLocalSnapshot();
    await logoutProfile();
    const logoutPreservesLocal=storageMode==="local"&&!cloudSession&&!cloudRuntime&&!cloudKey&&!cloudEnvelope&&
@@ -149,7 +156,8 @@ const { chromium } = require("playwright");
    const recovery = await store.getById({id:copy.id,userId:user.id});
    await store.close();
    const recovered = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
-   const setPassword = async (current,next) => {
+   console.log("[runtime fixture] encrypted write and password checks");
+    const setPassword = async (current,next) => {
     go("backup");
     document.querySelector("#cloud-current-password").value = current;
     document.querySelector("#cloud-new-password").value = next;
@@ -180,7 +188,8 @@ const { chromium } = require("playwright");
    await login(finalPassword);
    const reloaded = db.entries.some(e => e.id === "new") && !!cloudRuntime;
    const earlierRecoveryReadable = (await decryptCloud(recovery.payload.targetSnapshot)).entries.some(e => e.id === "new");
-   history.replaceState(null,"",location.pathname+"#type=recovery&access_token=recovery-token");
+   console.log("[runtime fixture] password recovery checks");
+    history.replaceState(null,"",location.pathname+"#type=recovery&access_token=recovery-token");
    handlePasswordRecovery();
    const recoveryFormVisible=!!document.querySelector("#password-recovery-form")&&!!document.querySelector("#password-recovery-code");
    go("backup");
@@ -248,7 +257,7 @@ const { chromium } = require("playwright");
    try {await cloudWrite()} catch (error) {conflictBlocked = error.message.includes("Versionskonflikt")}
    return {actualRollbackVerified,guardOnlyLoginStopped,guardOnlyRecoveryStopped,staleSessionPasswordStopped,incompleteBackupStopped,staleBackupStopped,portableBackupVerified,partialBlocked,unmarkedUsesLegacy,loaded,confirmationRemoved,logoutPreservesLocal,logoutReloadsCloud,recovered,rejectedPasswordPreserved,updated,recoveredAfterTimeout,oldPasswordRejected,earlierRecoveryReadable,reloaded,conflictBlocked,legacyWrites,writes,recoveryFormVisible,recoveryFormPersistsOnError,recoveryCompleted,recoveryLoginPreservesGroups,recoveryRotated,rotatedCodeRejectsOldCode};
 
-  });
+  }),new Promise((_,reject)=>{watchdog=setTimeout(()=>reject(new Error('Cloud runtime test exceeded 240 seconds; see last fixture stage')),240000);})]);
   assert.equal(result.actualRollbackVerified,true,"real application v2 encryption and media adapters must preserve newest data without writes");
   assert.equal(result.guardOnlyLoginStopped,true,"guard-only account must not load a stale legacy save");
   assert.equal(result.guardOnlyRecoveryStopped,true,"guard-only account must not change its Auth password");
@@ -280,6 +289,7 @@ const { chromium } = require("playwright");
   assert.deepEqual(result.writes,[["entries","photos"],["entries"]]);
   console.log("Preview-Integration bestanden: Passwortwechsel, Recovery sowie lokaler Eintrags- und Medien-Readback unter simulierter Legacy-Schreibsperre.");
  } finally {
+  clearTimeout(watchdog);
   await browser.close();
  }
 })().catch(error => {
