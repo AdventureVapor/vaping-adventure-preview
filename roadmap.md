@@ -90,8 +90,9 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Öffentliche Preview nach Aktivierung im Desktop-Browser geprüft: freigegebener Gästebucheintrag mit Sichtbarkeitssymbol sichtbar, Forum-Kategorien ohne Ladefehler erreichbar.
 - [ ] Praktische Abnahme mit angemeldeten Testkonten (Einreichen und Moderation) und iPhone-Prüfung nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
 - [x] Betreiberwunsch bestätigt: Veröffentlichung in Forum/Gästebuch künftig mit vorher bestätigtem, eindeutigem Kontonickname. Server-Schutzmodell in vollständig fiktiver isolierter Umgebung positiv/negativ geprüft; keine Änderung bestehender Inhalte.
-- [x] Benutzerführung für bestätigten Nickname in Forum und Gästebuch separat vorbereitet (DE/EN/FR, öffentliche Lesefunktion unverändert, Syntax- und fokussierte Sessionprüfungen erfolgreich; Entwurf PR #224).
-- [ ] Gemeinsame praktische Integration, vollständige Browserprüfung und Betreiberfreigabe der serverseitigen Regel vor Aktivierung abschließen. Keine Änderung der bestehenden Beiträge oder Kontodaten; Produktionsoberfläche bleibt unverändert.
+- [x] Bestätigter, eindeutiger Kontonickname für das Schreiben im Forum und Gästebuch: Betreiberfreigabe erteilt, Bedienung in DE/EN/FR und serverseitige Regel am 26.12.2026 aktiviert; Preview-Integration über PR #225 erfolgreich. Gäste können weiterhin lesen, bestehende Beiträge und Kontodaten bleiben unverändert. Produktionsoberfläche unverändert.
+- [x] Automatisierte Abnahme der Nickname-Regel: 62 isolierte Auth-/Cloud-/Community-/Forum-/Offline-Browserprüfungen, 13 isolierte Zugriffsprüfungen und 10 zusätzliche Browserprüfungen mit fiktiven Daten bestanden. Aktivierung und Zugriffsabgrenzung serverseitig kontrolliert, keine realen Testbeiträge erstellt.
+- [ ] Praktische Abnahme mit angemeldeten Testkonten auf PC und iPhone: einmalige Bestätigung, Einreichung und Moderation, öffentliche Lesefunktion.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
@@ -246,7 +247,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Der isolierte Community-Browser erreicht die Rechtstextbestätigung; die zeitlich zu frühe Kontrolle der gespeicherten Bestätigungen im Testaufbau wurde korrigiert. Syntaxprüfung erfolgreich; neuer Prüfversuch gestartet.
 - [x] Aktualisierter isolierter Community-Prüflauf am 26.12.2026 bestanden: 62 reale Browser-/Auth-/Cloud-/Community-/Forum-/Offline-Prüfungen plus 13 Prüfungen der getrennten Testzugänge. Nur fiktive Konten; keine Änderung in der gemeinsamen Cloud.
 - [x] Im zusätzlich gestarteten Cloud-Regressionslauf die abgeschlossenen Datenbank-, simulierten Browser-, Legacy-Migrations-, Wiederherstellungs- und Verschlüsselungs-/Medienprüfungen erfolgreich bestätigt.
-- [ ] Vollständige Cloud-Regressionsreihe und integrierte Community-Nickname-Änderung abnehmen; nicht abgeschlossene Läufe nicht als bestanden zählen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Community-Nickname-Integration und automatisierte Prüfungen am 26.12.2026 erfolgreich; zusätzliche Prüfabläufe für sichere Sitzungen, private Erfahrungsberichte, Seitenaufrufe und Repository-Hygiene am geprüften Integrationsstand bestanden. Sicherheitsdiagnose nach der Aktivierung erneut geprüft; keine neuen Hinweise durch die Änderung.
+- [ ] Vollständige Cloud-Regressionsreihe und abschließende praktische Abnahme bestätigen; nicht abgeschlossene Läufe nicht als bestanden zählen. Verbleibende Betreiberprüfungen zu Kontosicherheit, Repository-Verwaltungseinstellungen und Veröffentlichungsumfang erledigen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
