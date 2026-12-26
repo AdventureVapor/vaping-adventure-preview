@@ -114,7 +114,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Datenschutz, Datensicherheitsblatt, AGB und Impressum in der App verlinkt; Sprachwechsel der Rechtsseiten und des Leitbilds auf PC/iPhone bestätigt.
 - [x] Druck-/PDF-Funktion mit MVA-Logo für Datenschutz, Datensicherheit, AGB und Leitbild ergänzt.
 - [x] Einheitliche grüne Symbole für Druck, PDF und kombinierte Druck/PDF-Aktion erstellt; kombinierte Buttons mit lokalisierten erklärenden Maus-Hinweisen versehen. Nach Betreiberfeedback schärferes einteiliges Vektorsymbol mit größerer Darstellung ohne Unschärfefilter erstellt; visuelle Abnahme in der App noch offen.
-- [x] Druck/PDF-Symbol direkt in der App eingebettet, ohne separate Bildanforderung; öffentliche Rechtstexte und MVA-Drucklogo für Offline-Nutzung nach einem Online-Aufruf vorbereitet. Gespeicherte Dokumentfassung wird kenntlich gemacht; keine Konten- oder Tagebuchdaten im Dokumentcache.
+- [x] Druck/PDF-Symbol direkt in der App eingebettet, ohne separate Bildanforderung; öffentliche Rechtstexte für Offline-Nutzung nach einem Online-Aufruf vorbereitet. Gespeicherte Dokumentfassung wird kenntlich gemacht; keine Konten- oder Tagebuchdaten im Dokumentcache.
 - [ ] Offline-Anzeige und Druck der Rechtstexte nach vorherigem Online-Laden sowie neue Druckansichten auf PC/iPhone praktisch prüfen; vollständige Offline-Installation bleibt für 1.4.2 vorgesehen.
 - [x] Kontaktbereich und mehrsprachiges Kontaktformular; isolierte und praktische Funktionsprüfungen durchgeführt.
 - [ ] Kontaktpostfach, Zustellung, Datenschutz sowie Lösch- und Aufbewahrungsregeln bei der finalen Abnahme prüfen.
@@ -228,7 +228,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Erster isolierter Browser-/PDF-Drucktest erfolgreich abgeschlossen.
 - [x] Fehler im Testaufbau für einen veralteten Druckbutton korrigiert; Offline-Browserprüfungen für Symbol, öffentliche Rechtstexte, Leitbild und Drucklogo ergänzt.
 - [x] Alle sechs automatisierten Prüfabläufe des Preview-Stands vom 26.12.2026 bestanden, einschließlich Browser-/PDF-Test für Offline-Anzeige, Rechtstexte, Drucklogo und Drucksymbol sowie Wiederherstellung und private Berichte.
-- [ ] Praktische Offline-/Druckabnahme auf PC/iPhone und verbleibende öffentliche Dokumentfassungen bestätigen.
+- [x] Nach iPhone-Rückmeldung am 26.12.2026 Drucklogo in Datenschutz, Datensicherheit, AGB und Leitbild direkt in das App-Modul eingebettet (bestehendes Logo als optimierte WebP-Version), ohne separate Bildanforderung. Originalgrafik und Rechtstexte unverändert.
+- [ ] Erneute automatisierte Prüfung des eingebetteten Logos und praktische Offline-/Druckabnahme auf PC/iPhone; verbleibende öffentliche Dokumentfassungen bestätigen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
 - [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
