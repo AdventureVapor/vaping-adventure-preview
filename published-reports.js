@@ -45,7 +45,7 @@ function mount(root,opts){
   content.replaceChildren();if(!rows.length)content.append(node('p','rep-empty',t.empty));
   rows.forEach(item=>{
    const card=node('article','card rep-story');const header=node('div','rep-story-head');const caption=node('div');caption.append(node('p','rep-category',t.cats[categories.indexOf(item.category)]||item.category),node('h2','',item.title),node('p','subheading',item.author+(item.mine?' · '+t.own:'')));
-   const badge=node('span','rep-status',t.states[item.status]||item.status);header.append(caption,badge);card.append(header);
+   const badge=node('span','rep-status',t.states[item.status]||item.status);if(item.status==='published'||item.status==='pending'){const scope=item.status==='published'?'members':'membersPending';const icon=window.MVAVisibility?.node(scope,opts.lang);if(icon)badge.append(icon);const note=window.MVAVisibility?.note(scope,opts.lang);if(note)caption.append(note)}header.append(caption,badge);card.append(header);
    const detail=node('details','rep-detail');detail.append(node('summary','',t.read),node('p','rep-body',item.body));if(tab!=='list')detail.open=true;card.append(detail);
    const rating=node('p','rep-rating',item.rating_count?('★ '+Number(item.rating_avg).toLocaleString(opts.lang,{maximumFractionDigits:1})+' / 5 · '+item.rating_count+' '+t.ratings):t.none);card.append(rating);
    const p={id:item.id,revision:item.revision}, actions=node('div','rep-actions');
