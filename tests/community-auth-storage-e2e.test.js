@@ -10,7 +10,18 @@ const anon=process.env.MVA_CI_ANON,service=process.env.MVA_CI_SERVICE;
 assert.ok(process.env.CI==='true'&&anon&&service,'Only an isolated CI stack may run this test');
 assert.ok(!/supabase\.co/i.test(api+staticServer));
 const bridge=fs.readFileSync('community-app.js','utf8');
-assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=false;/,'Public live gate must remain off');
+// The normal Preview now uses the account entitlement gate. This suite exercises
+// the older isolated backend contract, not the live account entitlements.
+// Fail closed if its integration or the real session checks change.
+const isolatedDeclaration=/^const MVA_COMMUNITY_ISOLATED=.*;$/m;
+assert.match(bridge,isolatedDeclaration,'Expected isolated runtime selector');
+assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.enabled===true;/,'Normal Preview must retain its entitlement gate');
+assert.match(bridge,/function mvaCommunityEligible\(session\)\{return MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.allowed\(session\)===true\}/,'Normal Preview must retain its per-session eligibility check');
+assert.match(bridge,/function mvaCommunityLiveSigned\(\)\{return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession\?\.userId&&!!cloudSession\?\.token&&mvaCommunityEligible\(cloudSession\)&&!mvaCommunityBlockedSessions\.has\(cloudSession\)\}/,'Cloud session and blocked-session guard must remain intact');
+// Override only the isolated selector in the fully intercepted virtual browser.
+// All application requests still route exclusively to disposable localhost.
+const isolatedBridge=bridge.replace(isolatedDeclaration,'const MVA_COMMUNITY_ISOLATED=true;');
+assert.notEqual(isolatedBridge,bridge);
 const marker='SYNTHETIC-E2E-'+randomUUID(),subject='Test message '+randomUUID(),official='Test MVA '+randomUUID();
 let checks=0;
 function ok(v,label){assert.ok(v,label);console.log('PASS '+(++checks)+': '+label)}
@@ -35,7 +46,7 @@ async function context(browser,mobile=false){
   const path=u.slice(origin.length);
   try{
    if(path.startsWith('/cloud-config.js'))return route.fulfill({contentType:'application/javascript',body:'window.MVA_CLOUD='+JSON.stringify({url:origin,apiKey:anon})+';'});
-   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:bridge.replace('const MVA_COMMUNITY_LIVE_ENABLED=false;','const MVA_COMMUNITY_LIVE_ENABLED=true;')});
+   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:isolatedBridge});
    if(/^\/(auth|rest|storage)\/v1\//.test(path)){
     if(path.startsWith('/auth/v1/logout')){network.logoutCalls++;if(network.cutOnLogout){network.cutOnLogout=false;network.offline=true}}
     if(network.offline)return route.abort('internetdisconnected');
@@ -63,6 +74,19 @@ async function settled(p){await root(p).locator('.mva-community-panel[aria-busy=
 async function go(p,t){await p.evaluate(t=>go(t),t)}
 async function login(p,u,{fresh=false}={}){
  await go(p,'backup');await p.locator('#cloud-email').fill(u.email);await p.locator('#cloud-pass').fill(u.password);await p.locator('#cloud-connect').click();
+ // The real app checks document acknowledgments before opening an encrypted save.
+ // Confirm only in this synthetic, isolated browser; never skip or preseed the check.
+ await p.waitForFunction(()=>!!document.querySelector('dialog.account-confirmations[open]')||!!document.querySelector('#recovery-code-value')||!!document.querySelector('[name="cloud-choice"]')||storageMode==='cloud',null,{timeout:40000});
+ const legal=p.locator('dialog.account-confirmations[open]');
+ if(fresh){
+  await legal.waitFor({timeout:10000});
+  assert.equal(await legal.locator('input[required][type="checkbox"]').count(),3,'Fresh account must acknowledge the three current documents');
+  for(const name of ['terms','privacy','dataSecurity'])await legal.locator('input[name="'+name+'"]').check();
+  await legal.locator('button[type="submit"]').click();await legal.waitFor({state:'detached'});
+
+ }else{
+  assert.equal(await legal.count(),0,'Previously confirmed account must not prompt again for unchanged documents');
+ }
  if(fresh){await p.locator('#recovery-code-value').waitFor({timeout:40000});await p.locator('#modal-save').click()}
  else{
   // Legacy accounts have a storage-choice modal; the grouped account must not.
@@ -71,13 +95,37 @@ async function login(p,u,{fresh=false}={}){
   if(await choice.count()){await choice.check();await p.locator('#modal-save').click()}
  }
  await p.waitForFunction(()=>storageMode==='cloud'&&cloudSession!==null&&cloudSavedRevision===cloudSaveRevision,null,{timeout:40000});
+ if(fresh){
+  // The dialog closes before Auth writes the acknowledgments. Verify after the
+  // actual sign-in and encrypted save have completed, not while PUT is in flight.
+  const forUser=await required('/auth/v1/admin/users/'+u.id);
+  const acks=(forUser.user_metadata||forUser.user?.user_metadata)?.mva_legal_v1||{};
+  const expected=await p.evaluate(()=>accountDocuments.map(([key,,version])=>({key,version})));
+  ok(expected.length===3&&expected.every(({key,version})=>acks[key]?.accepted===true&&acks[key].version===version&&Number.isFinite(Date.parse(acks[key].acceptedAt))),'fresh synthetic account acknowledges current terms, privacy and security documents');
+ }
 }
 async function logout(p){await p.locator('#profile-trigger').click();await p.locator('[data-profile-action="logout"]').click();await p.waitForFunction(()=>storageMode==='local'&&cloudSession===null,null,{timeout:40000})}
 async function community(p){await go(p,'community');await settled(p)}
 async function privacy(p,u,pref){
+ // The current client binds the nickname to the account and must not edit it
+ // in the mailbox. Only this disposable legacy backend has a profile_set
+ // nickname operation; use the synthetic user's JWT to provision/change
+ // the older fixture, never a service key or an interception of the UI guard.
+ const token=await p.evaluate(()=>cloudSession.token);
+ const existing=await rpc(token,'profile');
+ assert.ok(existing.ok,'Isolated profile lookup failed');
+ if(existing.data?.nickname!==u.name){
+  const setup=await rpc(token,'profile_set',{nickname:u.name});
+  assert.ok(setup.ok&&setup.data?.nickname===u.name,'Isolated legacy nickname fixture not confirmed');
+ }
  await tab(p,'privacy').click();await settled(p);
- const f=root(p).locator('#mva-community-privacy');await f.locator('[name=nickname]').fill(u.name);await f.locator('[name=accept_requests]').selectOption(String(pref));
+ const f=root(p).locator('#mva-community-privacy'),nickname=f.locator('[name=nickname]');
+ assert.equal(await nickname.getAttribute('readonly'),'', 'Live nickname must remain read-only in the mailbox');
+ assert.equal(await nickname.inputValue(),u.name,'Mailbox must reflect the confirmed nickname');
+ await f.locator('[name=accept_requests]').selectOption(String(pref));
  await f.locator('button[type=submit]').click();await settled(p);
+ const saved=await rpc(token,'profile');
+ assert.ok(saved.ok&&saved.data?.nickname===u.name&&saved.data.accept_requests===pref,'Privacy save must preserve nickname and persist requests preference');
 }
 async function search(p,name){await tab(p,'search').click();await settled(p);const f=root(p).locator('#mva-community-search');await f.locator('input').fill(name);await f.locator('button[type=submit]').click();await settled(p)}
 async function refresh(p){await act(p,'refresh').click();await settled(p)}
@@ -106,6 +154,28 @@ async function mobileLayout(p){
  });
 }
 async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_community',{token,method:'POST',body:{p_action:action,p_payload:payload}})}
+async function checkPublicNicknameUi(browser){
+ let n=0;
+ const app=fs.readFileSync('app.js','utf8'),community=fs.readFileSync('community-app.js','utf8');
+ const start=app.indexOf('async function forumPage'),end=app.indexOf('\nfunction contact',start),helperStart=community.indexOf('async function mvaCommunityForumDisplayName'),helperEnd=community.indexOf('\ndocument.addEventListener',helperStart);
+ assert.ok(start>=0&&end>start&&helperStart>=0&&helperEnd>helperStart);
+ const fixtureSource="\nlet cloudSession={userId:\"synthetic-A\",token:\"fixture-token\"},storageMode='cloud',MVA_COMMUNITY_ISOLATED=false,diaryQA=false,page='forum',forumViewGeneration=0,selectedForumTopic=null;\nlet fixture={active:true,nickname:'FixtureNick',calls:[],go:null,profileError:false,statusError:false,live:true,switchDuringProfile:false};\nconst $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>\"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[x]));\nconst mvaCommunityLiveSigned=()=>fixture.live&&!!cloudSession&&storageMode==='cloud';\nconst mvaCommunityRpc=session=>async action=>{if(action==='status'){if(fixture.statusError)throw Error('offline');return{active:fixture.active,nickname:fixture.nickname}}if(action==='profile'){if(fixture.profileError)throw Error('offline');if(fixture.switchDuringProfile)cloudSession={userId:\"synthetic-B\",token:\"fixture-token-B\"};return{nickname:fixture.active?fixture.nickname:null}}throw Error('unexpected RPC')};\nconst cloudReady=()=>true,forumText=(de,en,fr)=>({de,en,fr}[fixture.lang||'de']||de),localeText=k=>k,header=()=>'',forumRulesHtml=()=>'',forumDate=()=>'',ensureSupportFooter=()=>{},mvaCommunityForumAuthorLabel=x=>esc(x.display_name);\nconst FORUM_CATEGORIES=[{id:'one',de:'Test',en:'Test',fr:'Test'}];\nconst cloudFetch=async(path,opt={})=>{fixture.calls.push({path,method:opt.method||'GET',body:opt.body?JSON.parse(opt.body):null});if(opt.method==='POST')return {};if(path.includes('mva_forum_topics'))return[{id:'t1',category:'one',title:'Fiktives Thema',body:'Test',display_name:'FixtureOther',created_at:'2026-12-26'}];if(path.includes('mva_forum_replies'))return [];if(path.includes('mva_guestbook'))return [{id:'g1',display_name:'FixtureOther',created_at:'2026-12-26',message:'Fiktiver Eintrag'}];throw Error('unexpected fetch')};\nconst go=p=>fixture.go=p;\nconst openModal=(title,body,label,fn)=>{$('#modal-root').innerHTML=body+'<button id=\"modal-confirm\" type=\"button\">Confirm</button>';$('#modal-confirm').onclick=()=>Promise.resolve(fn()).catch(e=>{fixture.error=e.message})};\nconst toast=()=>{};\nwindow.MVAVisibility={html:()=>'',text:()=>''};window.MVA_LOCALES={getLanguage:()=>fixture.lang||'de'};\nwindow.setup=async (route,config={})=>{Object.assign(fixture,config);page=route;if(config.guest)cloudSession=null;await (route==='forum'?forumPage:guestbook)($('#root'));};\ndocument.addEventListener('click',e=>{const el=e.target.closest('[data-page]');if(el)go(el.dataset.page)});\nwindow.fixture=fixture;\n"+'\n'+app.slice(start,end)+'\n'+community.slice(helperStart,helperEnd);
+async function test(name,fn){const p=await browser.newPage();await p.route('**/*',r=>r.fulfill({status:200,contentType:'text/html',body:'<main id="root"></main><div id="modal-root"></div>'}));await p.goto('https://fixture.invalid');await p.addScriptTag({content:fixtureSource});try{await fn(p);console.log('PASS',name);n++}finally{await p.close()}}
+const count=(p,s)=>p.locator(s).count(),calls=p=>p.evaluate(()=>fixture.calls.filter(x=>x.method==='POST')),setup=(p,route,cfg)=>p.evaluate(([r,c])=>setup(r,c),[route,cfg]);
+await test('guest public forum reading, no writing',async p=>{await setup(p,'forum',{guest:true});assert.equal(await count(p,'[data-forum-topic]'),1);assert.equal(await count(p,'#forum-new-topic'),0);await p.locator('[data-forum-topic]').click();await p.waitForSelector('#forum-back');assert.equal(await count(p,'#forum-reply-form'),0)});
+await test('registered without nickname: forum links to confirmation',async p=>{await setup(p,'forum',{active:false,nickname:''});assert.equal(await count(p,'[data-forum-topic]'),1);assert.equal(await count(p,'#forum-new-topic'),0);await p.locator('#forum-profile-setup').click();assert.equal(await p.evaluate(()=>fixture.go),'community');await p.locator('[data-forum-topic]').click();await p.waitForSelector('#forum-back');assert.equal(await count(p,'#forum-reply-form'),0)});
+await test('confirmed forum topic uses current verified nickname',async p=>{await setup(p,'forum',{});await p.locator('#forum-new-topic').click();await p.locator('#forum-title').fill('Fiktives Thema');await p.locator('#forum-body').fill('Fiktiver Inhalt');await p.locator('#modal-confirm').click();await p.waitForFunction(()=>fixture.calls.some(x=>x.method==='POST'));let [req]=await calls(p);assert.equal(req.body.display_name,'FixtureNick');assert.equal(req.body.status,'pending');assert.equal(req.body.author_id,'synthetic-A')});
+await test('confirmed forum reply uses verified nickname',async p=>{await setup(p,'forum',{});await p.locator('[data-forum-topic]').click();await p.locator('#forum-reply-body').fill('Fiktive Antwort');await p.locator('#forum-reply-form button').click();await p.waitForFunction(()=>fixture.calls.some(x=>x.method==='POST'));const [req]=await calls(p);assert.equal(req.body.display_name,'FixtureNick');assert.equal(req.body.topic_id,'t1');assert.equal(req.body.status,'pending')});
+await test('guestbook guest reading, no writing',async p=>{await setup(p,'guestbook',{guest:true});assert.equal(await count(p,'.guestbook-entry'),1);assert.equal(await count(p,'#guestbook-form'),0)});
+await test('guestbook inactive account gets confirmation button, no free-name input',async p=>{await setup(p,'guestbook',{active:false,nickname:''});assert.equal(await count(p,'.guestbook-entry'),1);assert.equal(await count(p,'#guestbook-message'),0);assert.equal(await count(p,'#guestbook-name'),0);await p.locator('#guestbook-form [data-page="community"]').click();assert.equal(await p.evaluate(()=>fixture.go),'community')});
+await test('guestbook confirmed account posts verified nickname',async p=>{await setup(p,'guestbook',{});assert.equal(await p.locator('.guestbook-profile-nickname').innerText(),'FixtureNick');assert.equal(await count(p,'#guestbook-name'),0);await p.locator('#guestbook-message').fill('Fiktiver Eintrag');await p.locator('#guestbook-form button[type=submit]').click();await p.waitForFunction(()=>fixture.calls.some(x=>x.method==='POST'));const [req]=await calls(p);assert.equal(req.body.display_name,'FixtureNick');assert.equal(req.body.status,'pending')});
+await test('forum profile lookup error does not send',async p=>{await setup(p,'forum',{profileError:true});await p.locator('#forum-new-topic').click();await p.locator('#forum-title').fill('Fiktiv');await p.locator('#forum-body').fill('Fiktiv');await p.locator('#modal-confirm').click();await p.waitForFunction(()=>fixture.error==='offline');assert.equal((await calls(p)).length,0)});
+await test('guestbook account switch during lookup does not send',async p=>{await setup(p,'guestbook',{switchDuringProfile:true});await p.locator('#guestbook-message').fill('Fiktiv');await p.locator('#guestbook-form button[type=submit]').click();await p.waitForFunction(()=>document.querySelector('#guestbook-feedback').textContent==='guestbook.submitError');assert.equal((await calls(p)).length,0)});
+await test('unavailable status leaves public content accessible but no posting',async p=>{await setup(p,'forum',{statusError:true});assert.equal(await count(p,'[data-forum-topic]'),1);assert.equal(await count(p,'#forum-new-topic'),0);await setup(p,'guestbook',{statusError:true});assert.equal(await count(p,'.guestbook-entry'),1);assert.equal(await count(p,'#guestbook-message'),0)});
+
+ console.log('RESULT: '+n+' mock public nickname browser checks passed');
+}
+
 (async()=>{
  const A=await user('Browser-Test-A'),B=await user('Browser-Test-B'),C=await user('Browser-Test-C');
  const browser=await chromium.launch({headless:true});const a=await context(browser),b=await context(browser,true),guest=await context(browser,true),p=a.page,q=b.page,g=guest.page;
@@ -199,7 +269,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const pendingReply=await rpc(groupedToken,'forum_author',{post_type:'reply',post_id:reply.id});
   ok(pendingReply.ok&&pendingReply.data.length===0,'pending reply cannot disclose contact');
   await required('/rest/v1/mva_forum_replies?id=eq.'+reply.id,{method:'PATCH',body:{status:'approved'}});
-  // A published old nickname must still resolve to the original author, even after a rename.
+  // In the disposable legacy contract only: a published old nickname must still resolve to the original author after a fixture rename.
   const oldName=B.name;B.name='Browser-Renamed-B';await community(q);await privacy(q,B,true);
   await openTopic(p,topic.id);
   ok(await p.locator('.forum-topic-detail [data-community-forum-post]').count()===0,'own forum author is not a contact action');
@@ -220,7 +290,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const missingProfile=await request('/rest/v1/mva_forum_topics',{token:cToken,method:'POST',body:{author_id:C.id,display_name:'Made up name',category:'general',title:'No profile',body:'Synthetic',status:'pending'}});
   ok(!missingProfile.ok&&String(missingProfile.data?.message||'').includes('MVA_PROFILE_REQUIRED'),'direct forum submission without verified profile is denied');
   await g.locator('#forum-profile-setup').click();await settled(g);
-  ok(await root(g).locator('#mva-community-privacy').isVisible(),'nickname setup opens actual Community privacy form');
+  ok(await root(g).locator('#mva-community-privacy').isVisible(),'isolated missing-profile setup opens Community privacy form (read-only account nickname)');
   await privacy(g,C,false);
   // A stale moderator JWT must not grant privileges after server-side role removal.
   await required('/auth/v1/admin/users/'+C.id,{method:'PUT',body:{app_metadata:{forum_role:'moderator'}}});
@@ -311,5 +381,6 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const revokedWrite=await request('/rest/v1/mva_forum_topics',{token:oldB,method:'POST',body:{author_id:B.id,display_name:B.name,category:'general',title:'Revoked',body:'Synthetic',status:'pending'}});
   ok(!revokedWrite.ok&&String(revokedWrite.data?.message||'').includes('MVA_AUTH_REQUIRED'),'revoked but not yet expired Auth JWT cannot write to Forum');
   console.log('RESULT: '+checks+' true Auth / encrypted storage / Community / Forum / offline browser checks passed');
+  await checkPublicNicknameUi(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message);process.exit(1)});

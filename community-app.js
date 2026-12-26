@@ -161,11 +161,11 @@ function mvaCommunityForumAuthorLabel(row,postType){
  if(!MVA_COMMUNITY_ISOLATED||!mvaCommunityLiveSigned()||!row?.id||!row.author_id||row.author_id===cloudSession.userId||!['topic','reply'].includes(postType))return esc(row?.display_name||'');
  return '<button class="mva-community-forum-user" type="button" data-community-forum-post="'+esc(row.id)+'" data-community-forum-type="'+postType+'" data-community-forum-name="'+esc(row.display_name||'')+'">'+esc(row.display_name||'')+'</button>';
 }
-async function mvaCommunityForumDisplayName(){
- if(!MVA_COMMUNITY_ISOLATED||!mvaCommunityEligible(cloudSession))return forumAuthor();
- if(!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
- const p=await mvaCommunityRpc(cloudSession)('profile');
- if(!p?.nickname)throw Error('MVA_PROFILE_REQUIRED');
+async function mvaCommunityForumDisplayName(session=cloudSession){
+ if(!session||session!==cloudSession||!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
+ const p=await mvaCommunityRpc(session)('profile');
+ if(session!==cloudSession||!mvaCommunityLiveSigned())throw Error('MVA_AUTH_REQUIRED');
+ if(typeof p?.nickname!=='string'||!p.nickname.trim())throw Error('MVA_PROFILE_REQUIRED');
  return p.nickname;
 }
 document.addEventListener('click',event=>{
