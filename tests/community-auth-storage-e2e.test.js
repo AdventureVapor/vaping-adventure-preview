@@ -107,9 +107,25 @@ async function login(p,u,{fresh=false}={}){
 async function logout(p){await p.locator('#profile-trigger').click();await p.locator('[data-profile-action="logout"]').click();await p.waitForFunction(()=>storageMode==='local'&&cloudSession===null,null,{timeout:40000})}
 async function community(p){await go(p,'community');await settled(p)}
 async function privacy(p,u,pref){
+ // The current client binds the nickname to the account and must not edit it
+ // in the mailbox. Only this disposable legacy backend has a profile_set
+ // nickname operation; use the synthetic user's JWT to provision/change
+ // the older fixture, never a service key or an interception of the UI guard.
+ const token=await p.evaluate(()=>cloudSession.token);
+ const existing=await rpc(token,'profile');
+ assert.ok(existing.ok,'Isolated profile lookup failed');
+ if(existing.data?.nickname!==u.name){
+  const setup=await rpc(token,'profile_set',{nickname:u.name});
+  assert.ok(setup.ok&&setup.data?.nickname===u.name,'Isolated legacy nickname fixture not confirmed');
+ }
  await tab(p,'privacy').click();await settled(p);
- const f=root(p).locator('#mva-community-privacy');await f.locator('[name=nickname]').fill(u.name);await f.locator('[name=accept_requests]').selectOption(String(pref));
+ const f=root(p).locator('#mva-community-privacy'),nickname=f.locator('[name=nickname]');
+ assert.equal(await nickname.getAttribute('readonly'),'', 'Live nickname must remain read-only in the mailbox');
+ assert.equal(await nickname.inputValue(),u.name,'Mailbox must reflect the confirmed nickname');
+ await f.locator('[name=accept_requests]').selectOption(String(pref));
  await f.locator('button[type=submit]').click();await settled(p);
+ const saved=await rpc(token,'profile');
+ assert.ok(saved.ok&&saved.data?.nickname===u.name&&saved.data.accept_requests===pref,'Privacy save must preserve nickname and persist requests preference');
 }
 async function search(p,name){await tab(p,'search').click();await settled(p);const f=root(p).locator('#mva-community-search');await f.locator('input').fill(name);await f.locator('button[type=submit]').click();await settled(p)}
 async function refresh(p){await act(p,'refresh').click();await settled(p)}
@@ -231,7 +247,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const pendingReply=await rpc(groupedToken,'forum_author',{post_type:'reply',post_id:reply.id});
   ok(pendingReply.ok&&pendingReply.data.length===0,'pending reply cannot disclose contact');
   await required('/rest/v1/mva_forum_replies?id=eq.'+reply.id,{method:'PATCH',body:{status:'approved'}});
-  // A published old nickname must still resolve to the original author, even after a rename.
+  // In the disposable legacy contract only: a published old nickname must still resolve to the original author after a fixture rename.
   const oldName=B.name;B.name='Browser-Renamed-B';await community(q);await privacy(q,B,true);
   await openTopic(p,topic.id);
   ok(await p.locator('.forum-topic-detail [data-community-forum-post]').count()===0,'own forum author is not a contact action');
@@ -252,7 +268,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const missingProfile=await request('/rest/v1/mva_forum_topics',{token:cToken,method:'POST',body:{author_id:C.id,display_name:'Made up name',category:'general',title:'No profile',body:'Synthetic',status:'pending'}});
   ok(!missingProfile.ok&&String(missingProfile.data?.message||'').includes('MVA_PROFILE_REQUIRED'),'direct forum submission without verified profile is denied');
   await g.locator('#forum-profile-setup').click();await settled(g);
-  ok(await root(g).locator('#mva-community-privacy').isVisible(),'nickname setup opens actual Community privacy form');
+  ok(await root(g).locator('#mva-community-privacy').isVisible(),'isolated missing-profile setup opens Community privacy form (read-only account nickname)');
   await privacy(g,C,false);
   // A stale moderator JWT must not grant privileges after server-side role removal.
   await required('/auth/v1/admin/users/'+C.id,{method:'PUT',body:{app_metadata:{forum_role:'moderator'}}});
