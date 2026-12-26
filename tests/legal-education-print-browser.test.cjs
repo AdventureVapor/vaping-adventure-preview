@@ -61,7 +61,7 @@ test('Education and weekly PDF: version booking, separate blank exam, selected t
   assert.match(await course().getAttribute('title'),/PDF/);
   assert.equal(await course().locator('img.mva-print-icon').count(),1);
   await page.waitForFunction(()=>document.querySelector('img.mva-print-icon')?.naturalWidth>0);
-  assert.match(await course().locator('img.mva-print-icon').getAttribute('src'),/sharp/);
+  assert.match(await course().locator('img.mva-print-icon').getAttribute('src'),/^data:image\/svg\+xml/);
   assert.equal(await page.locator('#unbooked').innerHTML(),'<button data-course="unbooked">Other course</button>');
   await page.evaluate(()=>{showModal('unbooked');MVAPrint.refresh()});
   assert.equal(await page.locator('#modal-root .course-intro').innerHTML(),'<p>ORIGINAL COURSE VIEW</p>');
@@ -69,8 +69,7 @@ test('Education and weekly PDF: version booking, separate blank exam, selected t
   assert.equal(await page.locator('#modal-root [data-mva-print-kind]').count(),2);
   await page.evaluate(()=>hideModal());
   // A stale enabled UI must not allow output after the booking disappears.
-  await page.evaluate(()=>{db.game.education.bookings={}});
-  await course().click();
+  await page.evaluate(()=>{const stale=document.querySelector('[data-mva-print-kind="course"]');db.game.education.bookings={};stale.click()});
   assert.equal(await page.evaluate(()=>printCalls),0);
   assert.equal(await page.evaluate(()=>alerts.length),1);
   assert.equal(await page.locator('#bookable').innerHTML(),original);
@@ -100,9 +99,12 @@ test('Education and weekly PDF: version booking, separate blank exam, selected t
   await exam().click();
   await verifyReport(['EXAM QUESTION MARKER','Option A','Option B','□'],['COURSE CONTENT MARKER','PRIVATE RESULT MARKER'],2);
   assert.equal(await page.evaluate(()=>db.game.education.results[0].score),9);
+  await page.context().setOffline(true);
   await page.evaluate(()=>{currentLang='fr';showWeek()});
   const week=page.locator('[data-mva-print-kind="week"]');await week.waitFor();
   assert.match(await week.textContent(),/Imprimer/);
+  await page.waitForFunction(()=>document.querySelector('[data-mva-print-kind="week"] img')?.naturalWidth>0);
+  await page.context().setOffline(false);
   await week.click();
   await verifyReport(['WEEK MARKER','CATEGORY MARKER','COUNT MARKER 3','NOTE MARKER'],['HIDDEN CATEGORY MARKER','PRIVATE RESULT MARKER'],3,true);
  }finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve))}
