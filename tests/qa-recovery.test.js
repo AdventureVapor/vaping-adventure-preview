@@ -41,7 +41,7 @@ vm.runInContext('let cloudKey,cloudEnvelope;'+part('function b64(','async functi
 
 {
  const elements={},dialog={style:{},setAttribute(){},querySelector:k=>elements[k]??={},showModal(){this.open=true},close(){this.open=false},remove(){}};
- const ui={localeText:k=>k,document:{createElement:()=>dialog,body:{append(){}}},window:{addEventListener(){},removeEventListener(){}},render(){}};
+ const ui={diaryQA:true,localeText:k=>k,document:{createElement:()=>dialog,body:{append(){}}},window:{addEventListener(){},removeEventListener(){}},render(){}};
  vm.runInNewContext(part('function showQaRecovery','function showRecoveryCode'),ui);
  ui.showQaRecovery('dummy',true);
  let prevented=false;

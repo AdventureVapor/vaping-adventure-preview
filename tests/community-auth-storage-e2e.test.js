@@ -87,7 +87,17 @@ async function login(p,u,{fresh=false}={}){
  }else{
   assert.equal(await legal.count(),0,'Previously confirmed account must not prompt again for unchanged documents');
  }
- if(fresh){await p.locator('#recovery-code-value').waitFor({timeout:40000});await p.locator('#modal-save').click()}
+ if(fresh){
+  const recovery=p.locator('dialog[open]').filter({has:p.locator('#recovery-code-value')});
+  await recovery.waitFor({timeout:40000});
+  const done=recovery.locator('button.primary');
+  assert.equal(await done.isEnabled(),false,'Recovery dialog must require storage confirmation');
+  await p.keyboard.press('Escape');
+  assert.ok(await recovery.isVisible(),'Escape must not dismiss the only recovery-code display');
+  await recovery.locator('input[type="checkbox"]').check();
+  await done.click();
+  await recovery.waitFor({state:'detached'});
+ }
  else{
   // Legacy accounts have a storage-choice modal; the grouped account must not.
   const choice=p.locator('[name="cloud-choice"][value="cloud"]');
