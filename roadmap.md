@@ -120,6 +120,7 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [ ] Kontaktpostfach, Zustellung, Datenschutz sowie Lösch- und Aufbewahrungsregeln bei der finalen Abnahme prüfen.
 - [x] Deutsche E-Mail-Gestaltung mit MVA-Logo vorbereitet und gespeichert.
 - [x] SEO-Grundausstattung der öffentlichen Info-Seiten vorbereitet; bestehende Produktionskonfiguration erhalten.
+- [x] Quellstand der Veröffentlichungseinstellungen am 26.12.2026 erneut geprüft: Preview-App, Informations- und Rechtstextseiten sowie untersuchte Testoberflächen mit Indexierungsausschluss; Produktions-App von Indexierung ausgeschlossen, öffentliche Registrierung weiterhin gesperrt, öffentliche Produktions-Info-Seite separat vorgesehen. Keine Indexierungsänderung. Tatsächlichen Indexierungsstatus nach Freigabe prüfen.
 - [x] Freiwillige Projektunterstützung über einen externen Zahlungslink eingebunden; Zahlungsabwicklung außerhalb der App.
 - [ ] Projektunterstützung, Anbietervorgaben, Zahlungsstatus und rechtliche/steuerliche Rahmenbedingungen vor einer allgemeinen Bewerbung abschließend klären.
 - [x] Open-Source-Lizenz für MVA-eigene Inhalte dokumentiert; Drittmaterialien sind davon ausgenommen.
@@ -226,10 +227,12 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Zusätzlichen isolierten Browser-/PDF-Regressionstest für Kursbuchung, leeren getrennten Prüfungsbogen, Wochenansicht sowie Druckisolation erstellt und in die automatischen Prüfabläufe aufgenommen; Syntaxprüfung bestanden.
 - [x] Erster isolierter Browser-/PDF-Drucktest erfolgreich abgeschlossen.
 - [x] Fehler im Testaufbau für einen veralteten Druckbutton korrigiert; Offline-Browserprüfungen für Symbol, öffentliche Rechtstexte, Leitbild und Drucklogo ergänzt.
-- [ ] Erneuten Browser-/PDF-Test einschließlich Offline-Verfügbarkeit und praktische Abnahme auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
+- [x] Alle sechs automatisierten Prüfabläufe des Preview-Stands vom 26.12.2026 bestanden, einschließlich Browser-/PDF-Test für Offline-Anzeige, Rechtstexte, Drucklogo und Drucksymbol sowie Wiederherstellung und private Berichte.
+- [ ] Praktische Offline-/Druckabnahme auf PC/iPhone und verbleibende öffentliche Dokumentfassungen bestätigen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
-- [ ] Erneuten isolierten Community-Browser-Regressionstest bestätigen; der bisherige Lauf ist noch nicht bestanden. Erneuten automatisierten Cloud-Prüflauf bestätigen; ältere Prüfergebnisse weiterhin berücksichtigen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
+- [ ] Ergebnis der erneuten isolierten Community- und Cloud-Prüfläufe bestätigen; ältere fehlgeschlagene Läufe gelten nicht als bestanden. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
