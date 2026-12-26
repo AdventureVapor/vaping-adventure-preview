@@ -188,7 +188,12 @@ const { chromium } = require("playwright");
    await rotatePreviewRecoveryCode();
    const rotatedCode=document.querySelector("#recovery-code-value")?.value;
    const recoveryRotated=!!rotatedCode&&rotatedCode!==recoveryCode&&!!user.user_metadata[previewRecoveryWrapField]&&legacyWrites===0;
-   document.querySelector("#modal-root").innerHTML="";
+   const rotatedDialog=document.querySelector('#recovery-code-dialog[open]');
+   if(!rotatedDialog||!rotatedDialog.querySelector('button.primary').disabled)throw Error('Recovery display must require explicit confirmation');
+   const confirmation=rotatedDialog.querySelector('input[type=checkbox]');
+   confirmation.checked=true;confirmation.dispatchEvent(new Event('change'));
+   rotatedDialog.querySelector('button.primary').click();
+   if(rotatedDialog.isConnected)throw Error('Recovery display did not close after confirmation');
    showPasswordRecoveryForm("recovery-token");
    const submitRecovery=async code=>{
     document.querySelector("#password-recovery-code").value=code;
