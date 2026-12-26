@@ -1,6 +1,6 @@
 # My Vaping Adventure – öffentliche Roadmap
 
-**Stand: 25.12.2026 · Alpha 1.4.1 in Preview**
+**Stand: 26.12.2026 · Alpha 1.4.1 in Preview**
 
 My Vaping Adventure ist ein persönliches Konsumtagebuch mit Geräteverwaltung, Lernangeboten und Community-Funktionen für Erwachsene. Die öffentliche Roadmap beschreibt Funktionen, bestätigte Fortschritte und die nächsten Entwicklungsschritte. Sie ist kein Sicherheits- oder Betriebsprotokoll.
 
@@ -114,7 +114,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Datenschutz, Datensicherheitsblatt, AGB und Impressum in der App verlinkt; Sprachwechsel der Rechtsseiten und des Leitbilds auf PC/iPhone bestätigt.
 - [x] Druck-/PDF-Funktion mit MVA-Logo für Datenschutz, Datensicherheit, AGB und Leitbild ergänzt.
 - [x] Einheitliche grüne Symbole für Druck, PDF und kombinierte Druck/PDF-Aktion erstellt; kombinierte Buttons mit lokalisierten erklärenden Maus-Hinweisen versehen. Nach Betreiberfeedback schärferes einteiliges Vektorsymbol mit größerer Darstellung ohne Unschärfefilter erstellt; visuelle Abnahme in der App noch offen.
-- [ ] Neue Druckansichten beim Betreiber praktisch prüfen.
+- [x] Druck/PDF-Symbol direkt in der App eingebettet, ohne separate Bildanforderung; öffentliche Rechtstexte und MVA-Drucklogo für Offline-Nutzung nach einem Online-Aufruf vorbereitet. Gespeicherte Dokumentfassung wird kenntlich gemacht; keine Konten- oder Tagebuchdaten im Dokumentcache.
+- [ ] Offline-Anzeige und Druck der Rechtstexte nach vorherigem Online-Laden sowie neue Druckansichten auf PC/iPhone praktisch prüfen; vollständige Offline-Installation bleibt für 1.4.2 vorgesehen.
 - [x] Kontaktbereich und mehrsprachiges Kontaktformular; isolierte und praktische Funktionsprüfungen durchgeführt.
 - [ ] Kontaktpostfach, Zustellung, Datenschutz sowie Lösch- und Aufbewahrungsregeln bei der finalen Abnahme prüfen.
 - [x] Deutsche E-Mail-Gestaltung mit MVA-Logo vorbereitet und gespeichert.
@@ -224,9 +225,11 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Nach Aktualisierung der Übersetzungen alle sechs automatisierten Prüfabläufe des betreffenden Preview-App-Stands bestanden, einschließlich Rechtstext-/Drucktest in DE/EN/FR und isolierter Wiederherstellungsprüfung.
 - [x] Zusätzlichen isolierten Browser-/PDF-Regressionstest für Kursbuchung, leeren getrennten Prüfungsbogen, Wochenansicht sowie Druckisolation erstellt und in die automatischen Prüfabläufe aufgenommen; Syntaxprüfung bestanden.
 - [x] Erster isolierter Browser-/PDF-Drucktest erfolgreich abgeschlossen.
-- [ ] Erneuten Test der überarbeiteten Darstellung (keine Druckelemente bei ungebuchten Kursen) und praktische Druck-/PDF-Abnahme auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
+- [x] Fehler im Testaufbau für einen veralteten Druckbutton korrigiert; Offline-Browserprüfungen für Symbol, öffentliche Rechtstexte, Leitbild und Drucklogo ergänzt.
+- [ ] Erneuten Browser-/PDF-Test einschließlich Offline-Verfügbarkeit und praktische Abnahme auf PC/iPhone bestätigen; verbleibende öffentliche Dokumentfassungen weiterhin prüfen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
-- [ ] Erneuten isolierten Browser-Regressionstest und Übernahme des aktualisierten Teststands bestätigen; ältere Prüfergebnisse weiterhin berücksichtigen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
+- [ ] Erneuten isolierten Community-Browser-Regressionstest bestätigen; der bisherige Lauf ist noch nicht bestanden. Erneuten automatisierten Cloud-Prüflauf bestätigen; ältere Prüfergebnisse weiterhin berücksichtigen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
