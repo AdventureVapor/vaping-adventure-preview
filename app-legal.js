@@ -2,6 +2,51 @@
 (function(){
 'use strict';
 const pages=Object.freeze({impressum:['impressum.html','Impressum'],datenschutz:['datenschutz.html','Datenschutzerklärung'],datensicherheit:['datensicherheit.html','Datensicherheitsblatt'],agb:['agb.html','Allgemeine Geschäftsbedingungen']});
+// Cache only fixed public documents and the public print logo, scoped to this app path.
+// No account, diary, API response or authenticated request enters this cache.
+const publicCacheName='mva-public-legal-v1:'+new URL('./',document.baseURI).pathname;
+const publicLogoPath='Bilder/mva-legal-logo.png';
+const publicMemory=new Map(),publicPending=new Map();
+const publicFiles=new Map([...Object.values(pages).map(([file])=>[new URL(file,document.baseURI).href,'html']),[new URL(publicLogoPath,document.baseURI).href,'logo']]);
+const savedNotice={de:'Gespeicherte Fassung (offline). Die Aktualität kann erst bei erneuter Internetverbindung geprüft werden.',en:'Saved version (offline). Its currency can be checked when online again.',fr:'Version enregistrée (hors ligne). Son actualité pourra être vérifiée après reconnexion.'};
+async function publicCache(){try{return await window.caches?.open(publicCacheName)}catch{return null}}
+async function validPublic(response,kind){
+ if(!response?.ok)return false;
+ const mime=(response.headers.get('content-type')||'').split(';')[0].trim();
+ if(kind==='logo'){if(mime!=='image/png')return false;const b=await response.blob();return b.size>0&&b.size<=4*1024*1024}
+ if(mime!=='text/html')return false;
+ const raw=await response.text();
+ return raw.length<=512*1024&&!!new DOMParser().parseFromString(raw,'text/html').querySelector('main#main h1');
+}
+async function publicAsset(url){
+ const href=String(url),kind=publicFiles.get(href);
+ if(!kind)throw Error('Not a public legal asset');
+ if(publicPending.has(href)){const x=await publicPending.get(href);return {response:x.response.clone(),cached:x.cached}}
+ const pending=(async()=>{
+  if(navigator.onLine!==false){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+   try{
+    const res=await fetch(href,{cache:'no-cache',credentials:'omit',redirect:'error',signal:controller.signal});
+    if(res.url!==href||!await validPublic(res.clone(),kind))throw Error('Invalid public asset');
+    publicMemory.set(href,res.clone());
+    try{const cache=await publicCache();if(cache)await cache.put(href,res.clone())}catch{}
+    return {response:res,cached:false};
+   }catch{}finally{clearTimeout(timer)}
+  }
+  let saved=publicMemory.get(href)?.clone();
+  if(!saved)try{const cache=await publicCache();saved=await cache?.match(href)}catch{}
+  if(saved&&await validPublic(saved.clone(),kind))return {response:saved,cached:true};
+  throw Error('Public asset unavailable');
+ })();
+ publicPending.set(href,pending);
+ try{const x=await pending;return {response:x.response.clone(),cached:x.cached}}finally{publicPending.delete(href)}
+}
+function preloadPublic(){return Promise.allSettled([...publicFiles.keys()].map(publicAsset))}
+async function publicLogo(){
+ const {response}=await publicAsset(new URL(publicLogoPath,document.baseURI).href);
+ const blob=await response.blob();
+ return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)});
+}
 const ui={
  de:{loading:'Rechtstext wird geladen …',error:'Der Rechtstext konnte nicht geladen werden.',separate:'Rechtstext separat öffnen (Deutsch)',notice:'Deutsche Arbeitsfassung',draft:'Preview · Arbeitsentwurf',original:'Deutsches Original öffnen',stale:'Die Übersetzung ist für diese Fassung noch nicht verfügbar. Das deutsche Original wird angezeigt.'},
  en:{loading:'Loading legal document …',error:'The legal document could not be loaded.',separate:'Open the German document separately',notice:'English translation for orientation only. The German working draft is the reference; this translation has not been legally reviewed.',draft:'Preview · Working draft',original:'Open the German original',stale:'A translation of this revision is not yet available. The German original is displayed.'},
@@ -93,12 +138,10 @@ function addPrintAction(host,key,lang){
  toolbar.append(button,status);host.prepend(toolbar);
  const logo=new Image();
  logo.alt='My Vaping Adventure';
- const logoUrl=new URL('Bilder/mva-legal-logo.png',document.baseURI).href;
  const ready=()=>logo.complete&&logo.naturalWidth>0;
- function loadLogo(){
+ async function loadLogo(){
   button.disabled=true;status.textContent=labels.loading;
-  logo.src=logoUrl;
-  if(ready()){button.disabled=false;status.textContent=''}
+  try{logo.src=await publicLogo();if(ready()){button.disabled=false;status.textContent=''}}catch{button.disabled=false;status.textContent=labels.error}
  }
  logo.addEventListener('load',()=>{button.disabled=false;status.textContent=''});
  logo.addEventListener('error',()=>{button.disabled=false;status.textContent=labels.error});
@@ -157,14 +200,13 @@ async function mount(view,key){
  host.append(node('h1','heading',entries?.[0]?.[0]||germanTitle),loading);view.replaceChildren(host);
  const url=new URL(file,document.baseURI);
  try{
-  const response=await fetch(url.href,{cache:'no-cache',credentials:'same-origin'});
-  if(!response.ok||new URL(response.url).origin!==url.origin)throw Error('Document unavailable');
+  const {response,cached}=await publicAsset(url.href);
   const raw=await response.text(),mainMarkup=raw.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   const doc=new DOMParser().parseFromString(raw,'text/html'),main=doc.querySelector('main#main');
   if(!main||!main.querySelector('h1'))throw Error('Document missing');
   if(!host.isConnected||!view.contains(host))return;
   if(lang!=='de'&&entries&&mainMarkup&&fingerprint(mainMarkup)===data.hashes[key]){
-   host.replaceChildren(translated(main,entries,lang,key,url));addPrintAction(host,key,lang);return;
+   host.replaceChildren(translated(main,entries,lang,key,url));if(cached)host.append(node('p','app-legal-status',savedNotice[lang]||savedNotice.de));addPrintAction(host,key,lang);return;
   }
   const fragment=document.createDocumentFragment();
   for(const child of main.childNodes){const item=copy(child,url);if(item)fragment.append(item)}
@@ -172,6 +214,7 @@ async function mount(view,key){
    const message=node('p','card app-legal-card app-legal-alert',copyText.stale);
    const original=node('div','');original.lang='de';original.append(fragment);host.replaceChildren(message,original);
   }else{host.replaceChildren(fragment)}
+  if(cached)host.append(node('p','app-legal-status',savedNotice[lang]||savedNotice.de));
   addPrintAction(host,key,lang);
  }catch{
   if(!host.isConnected||!view.contains(host))return;
@@ -179,5 +222,6 @@ async function mount(view,key){
   const link=node('a','btn',copyText.separate);link.href=url.href;host.append(link);
  }
 }
-window.MVAAppLegal=Object.freeze({mount,attachMission(host){addPrintAction(host,'mission',window.MVA_LOCALES?.getLanguage?.()||'de')}});
+window.MVAAppLegal=Object.freeze({mount,preloadPublic,attachMission(host){addPrintAction(host,'mission',window.MVA_LOCALES?.getLanguage?.()||'de')}});
+void preloadPublic();window.addEventListener('online',()=>{void preloadPublic()});
 })();
