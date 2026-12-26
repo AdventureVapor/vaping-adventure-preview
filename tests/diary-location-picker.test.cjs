@@ -6,10 +6,10 @@ const esc=source.split('\n').find(l=>l.startsWith('const $=s=>document.querySele
 const run=new Function(esc+'\n'+`
 let db={entries:[{id:'one',location:'Daheim'},{id:'two',location:'  DAHEIM  '},{location:'Arbeit'},{location:'Arbeitszimmer'},{location:'Zug'},{location:'Café'},{location:'Cafe\\u0301'},{location:'  '},{location:'<img src=x onerror=alert(1)>'},{location:null}],devices:[],strains:[],game:{xp:0}};
 let storageMode='local',diaryCurrentPage=1,save,markup='',fields={};
-const window={MVA_LOCALES:{getLanguage:()=> 'de'}};
-const names={vaporizer:'Vaporizer'},localeText=x=>x,selectDevice=()=>'',id=()=>String(Math.random()),now=()=> '2026-12-25',orderedCategoryEntries=x=>x,isCategoryEnabled=()=>true,strainLabel=(x)=>x,strainMatches=()=>false,put=()=>{},render=()=>{},toast=()=>{};
+const window={MVA_LOCALES:{getLanguage:()=> 'de'},MVA_PLANT_CATALOG:[['Kamille'],['Lavendel'],['Kamille']]};
+const names={vaporizer:'Vaporizer'},localeText=x=>x,selectDevice=()=>'',id=()=>String(Math.random()),now=()=> '2026-12-25',orderedCategoryEntries=x=>x,isCategoryEnabled=()=>true,strainLabel=(x)=>x,strainMatches=(s,cat,fill)=>(!s.category||s.category===cat||(['joint','bong'].includes(cat)&&['joint','bong'].includes(s.category)))&&(cat!=='vaporizer'||(s.vaporizerFill||'medical')===fill),put=()=>{},render=()=>{},toast=()=>{};
 const document={querySelector:s=>fields[s]||null,activeElement:null};
-function element(){return {value:'',checked:false,hidden:false,style:{},handlers:{},attrs:{},options:[],addEventListener(e,fn){this.handlers[e]=fn},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},contains(n){return n===this||this.options.includes(n)},querySelectorAll(){return this.options},querySelector(s){return this.options.find(o=>'#'+o.id===s)},set innerHTML(html){this.html=html;this.options=[...html.matchAll(/data-location-index="(\\d+)"[^>]*>([^<]*)<\\/button>/g)].map(m=>({id:'f-location-option-'+m[1],dataset:{locationIndex:m[1]},text:m[2],attrs:{},setAttribute(k,v){this.attrs[k]=v},closest(){return this}}))},get innerHTML(){return this.html||''}}}
+function element(){return {value:'',checked:false,hidden:false,style:{},handlers:{},attrs:{},options:[],addEventListener(e,fn){const previous=this.handlers[e];this.handlers[e]=previous?(...args)=>{previous(...args);fn(...args)}:fn},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},contains(n){return n===this||this.options.includes(n)},querySelectorAll(){return this.options},querySelector(s){return this.options.find(o=>'#'+o.id===s)},set innerHTML(html){this.html=html;this.options=[...html.matchAll(/id="([^"]+)" data-location-index="(\\d+)"[^>]*>([^<]*)<\\/button>/g)].map(m=>({id:m[1],dataset:{locationIndex:m[2]},text:m[3],attrs:{},setAttribute(k,v){this.attrs[k]=v},closest(){return this}}))},get innerHTML(){return this.html||''}}}
 function openModal(title,content,label,fn){
  markup=content;save=fn;fields={};
  for(const m of content.matchAll(/id="([^"]+)"/g))fields['#'+m[1]]=element();
@@ -59,5 +59,28 @@ return {places:(...args)=>previousDiaryLocations(...args),open:entryForm,get fie
  run.db.entries=[];run.open();input=run.fields['#f-location'];list=run.fields['#f-location-history'];input.handlers.focus();assert.equal(list.hidden,true);
  assert.ok(run.fields['#f-location']);
  assert.ok(!source.includes('<p class="plant-credit">'));
+ // New brand/manufacturer and category-specific material suggestions share the same picker.
+ run.db.entries=[{category:'cigarette',brand:'Eigene Marke',manufacturer:'Eigener Hersteller',strain:'Eigene Sorte'},{category:'cigarette',brand:'Camel',manufacturer:'Japan Tobacco International',strain:'Alte Sorte'},{category:'ecig',strain:'Eigene Flüssigkeit'}];
+ run.db.strains=[{name:'Gespeicherte Sorte',category:'cigarette'},{name:'Medizinische Sorte',category:'vaporizer',vaporizerFill:'medical'},{name:'Eigene Kräuter',category:'vaporizer',vaporizerFill:'herbs'},{name:'Liquid Test',category:'ecig'}];
+ run.lang('de');run.open();
+ const f=run.fields,material=f['#f-strain'],materials=f['#f-material-options'],brand=f['#f-brand'],brands=f['#f-brand-options'],maker=f['#f-manufacturer'],makers=f['#f-manufacturer-options'];
+ assert.match(run.markup,/id="f-strain" autocomplete="off" role="combobox"/);
+ assert.ok(!run.markup.includes('list="strains-list"'));
+ material.handlers.focus();assert.deepEqual(materials.options.map(x=>x.text),['Medizinische Sorte']);
+ f['#f-vaporizer-fill'].value='herbs';material.handlers.focus();assert.deepEqual(materials.options.map(x=>x.text),['Eigene Kräuter','Kamille','Lavendel']);
+ f['#f-cat'].value='ecig';f['#f-cat'].onchange();material.handlers.focus();assert.deepEqual(materials.options.map(x=>x.text),['Eigene Flüssigkeit','Liquid Test']);
+ f['#f-cat'].value='cigarette';f['#f-cat'].onchange();
+ maker.handlers.focus();assert.equal(makers.options.length,5);
+ maker.value='Japan';maker.handlers.input();assert.equal(makers.options.length,1);makers.handlers.click({target:makers.options[0]});
+ assert.equal(maker.value,'Japan Tobacco International');
+ brand.handlers.focus();assert.equal(brands.options.length,5);assert.ok(brands.options.some(x=>x.text==='Camel'));assert.ok(!brands.options.some(x=>x.text==='Marlboro'));
+ brand.value='ca';brand.handlers.input();assert.equal(brands.options.length,1);brands.handlers.click({target:brands.options[0]});assert.equal(brand.value,'Camel');
+ material.handlers.focus();assert.deepEqual(materials.options.map(x=>x.text),['Alte Sorte','Gespeicherte Sorte']);
+ material.value='Andere Sorte';material.handlers.input();assert.equal(materials.hidden,true);
+ maker.value='';brand.value='';brand.handlers.focus();assert.equal(brands.options.length,23);brand.value='l&';brand.handlers.input();assert.equal(brands.options.length,1);brands.handlers.click({target:brands.options[0]});assert.equal(brand.value,'L&M');assert.equal(maker.value,'Philip Morris');
+ maker.value='Eigener Hersteller';brand.value='Eigene';brand.handlers.input();assert.equal(brands.options.length,1);brands.handlers.click({target:brands.options[0]});assert.equal(brand.value,'Eigene Marke');assert.equal(maker.value,'Eigener Hersteller');
+ material.value='';material.handlers.focus();assert.ok(materials.options.some(x=>x.text==='Eigene Sorte'));assert.ok(!materials.options.some(x=>x.text==='Alte Sorte'));
+ assert.equal(run.db.entries.length,3);assert.equal(run.db.strains.length,4);
+ console.log('PASS: diary brand/manufacturer catalog, filtering, custom values, category and fill-specific material lists, no data mutation');
  console.log('PASS: diary autocomplete: single input, deduplication, prefix, escaping, tap, keyboard, free input, save/reopen, edit, separate saves, DE/EN/FR, empty history; plant credit not rendered');
 })().catch(err=>{console.error(err);process.exit(1)});
