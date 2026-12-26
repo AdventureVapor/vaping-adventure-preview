@@ -61,13 +61,13 @@ function mount(root,ctx){
  async function mutate(fn,message,form=null){
   if(busy||!active())return;
   busy=true;status.textContent=t.saving;
-  const buttons=[...host.querySelectorAll("button,input,textarea,select")];buttons.forEach(b=>b.disabled=true);
+  const buttons=[...toolbar.querySelectorAll("button,input,textarea,select"),...content.querySelectorAll("button,input,textarea,select")];const disabled=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);
   try{
    const current=ctx.read();if(!validReports(current))throw Error();
    const next=fn(current);if(!validReports(next))throw Error();
    await ctx.commit(next);
    if(active()){status.textContent=message;list()}
-  }catch{if(active()){status.textContent=t.failed;buttons.forEach(b=>b.disabled=false)}}
+  }catch{if(active()){status.textContent=t.failed;buttons.forEach((b,i)=>b.disabled=disabled[i])}}
   finally{busy=false}
  }
  function editor(report){
