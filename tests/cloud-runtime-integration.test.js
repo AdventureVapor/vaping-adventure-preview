@@ -23,7 +23,10 @@ const { chromium } = require("playwright");
 
   const result = await page.evaluate(async () => {
    const password = "local-mock-password";
-   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true}};
+   // Synthetic, previously confirmed account. The separate real-Auth browser suite
+   // exercises first-time consent interactively; this test targets storage/recovery.
+   const legalFixture=Object.fromEntries(accountDocuments.map(([key,,version])=>[key,{accepted:true,version,acceptedAt:"2026-01-01T00:00:00Z"}]));
+   const user = {id:"test-account",email:"test@example.invalid",app_metadata:{mva_preview_runtime:true},user_metadata:{mva_legal_v1:legalFixture}};
    const rows = {};
    const writes = [];
    let legacyWrites = 0;
@@ -110,7 +113,7 @@ const { chromium } = require("playwright");
    const partialBlocked = storageMode === "local" && !cloudRuntime && !writes.length;
    rows.settings = missingGroup;
    user.app_metadata = {mva_preview_runtime:false};
-   user.user_metadata = {mva_preview_runtime:true};
+   user.user_metadata = {mva_preview_runtime:true,mva_legal_v1:legalFixture};
    groupReads = 0;
    await login();
    const unmarkedUsesLegacy = groupReads === 0 && !cloudRuntime && storageMode === "local";
