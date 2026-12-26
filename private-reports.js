@@ -15,8 +15,8 @@ function mount(root,ctx){
  const t=copy[ctx.lang]||copy.de;
  const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
  const btn=(txt,fn,primary=false)=>{const b=el("button",primary?"btn primary":"btn",txt);b.type="button";b.addEventListener("click",fn);return b};
- const field=(parent,label,tag,value,options={})=>{
-  const wrap=el("label","pr-field");wrap.append(el("span","",label));
+ const field=(parent,label,tag,value,options={},visibility)=>{
+  const wrap=el("label","pr-field");const caption=el("span","",label);const icon=visibility&&window.MVAVisibility?.node(visibility,ctx.lang);if(icon)caption.append(icon);wrap.append(caption);
   const n=el(tag,"field");if(tag==="select"){categories.forEach((v,i)=>{const o=el("option","",t.cats[i]);o.value=v;n.append(o)})}
   Object.assign(n,options);n.value=value;wrap.append(n);parent.append(wrap);return n;
  };
@@ -101,10 +101,11 @@ function mount(root,ctx){
   if(busy||!active())return;
   status.textContent="";toolbar.replaceChildren(el("h2","",t.publication));content.replaceChildren();
   const panel=el("div","card pr-editor");panel.append(el("p","",t.explain),el("p","pr-warning",t.warning));
+  const scope=pub?"membersPending":null,note=scope&&window.MVAVisibility?.note(scope,lang);if(note)panel.append(note);
   const draft=publicationCopy(report);
-  const title=field(panel,t.publicTitle,"input",draft.title,{maxLength:160});
-  const category=field(panel,t.category,"select",draft.category);
-  const body=field(panel,t.publicText,"textarea",draft.body,{rows:10,maxLength:20000});
+  const title=field(panel,t.publicTitle,"input",draft.title,{maxLength:160},scope);
+  const category=field(panel,t.category,"select",draft.category,{},scope);
+  const body=field(panel,t.publicText,"textarea",draft.body,{rows:10,maxLength:20000},scope);
   const label=el("label","pr-check");const ack=el("input");ack.type="checkbox";label.append(ack,el("span","",t.ack));panel.append(label);
   const reviewed=el("p","pr-status");reviewed.setAttribute("role","status");
   function reset(){ack.checked=false;reviewed.textContent=""}
