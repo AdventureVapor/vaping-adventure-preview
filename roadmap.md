@@ -92,7 +92,9 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Betreiberwunsch bestätigt: Veröffentlichung in Forum/Gästebuch künftig mit vorher bestätigtem, eindeutigem Kontonickname. Server-Schutzmodell in vollständig fiktiver isolierter Umgebung positiv/negativ geprüft; keine Änderung bestehender Inhalte.
 - [x] Bestätigter, eindeutiger Kontonickname für das Schreiben im Forum und Gästebuch: Betreiberfreigabe erteilt, Bedienung in DE/EN/FR und serverseitige Regel am 26.12.2026 aktiviert; Preview-Integration über PR #225 erfolgreich. Gäste können weiterhin lesen, bestehende Beiträge und Kontodaten bleiben unverändert. Produktionsoberfläche unverändert.
 - [x] Automatisierte Abnahme der Nickname-Regel: 62 isolierte Auth-/Cloud-/Community-/Forum-/Offline-Browserprüfungen, 13 isolierte Zugriffsprüfungen und 10 zusätzliche Browserprüfungen mit fiktiven Daten bestanden. Aktivierung und Zugriffsabgrenzung serverseitig kontrolliert, keine realen Testbeiträge erstellt.
-- [ ] Praktische Abnahme mit angemeldeten Testkonten auf PC und iPhone: einmalige Bestätigung, Einreichung und Moderation, öffentliche Lesefunktion.
+- [x] Praktische Abnahme am 26.12.2026: Betreiber bestätigt beim angemeldeten Testkonto mit bestätigtem Nickname die Anzeige „Neues Thema“ in der normalen Preview. Gäste können Forum und Gästebuch lesen, aber nicht schreiben.
+- [x] Praktischer Browser-Abgleich des Demonstrationspostfachs: lokaler fiktiver Versand erscheint im Demo-Postausgang; nach Beenden und erneutem Öffnen nicht mehr vorhanden. Keine echte Nachricht gesendet.
+- [ ] Weitere praktische Abnahme mit angemeldeten Testkonten: Einreichung, vorzeitige Fremdsichtbarkeit ausschließen, Moderation nach ausdrücklicher Freigabe und iPhone-Abgleich.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
@@ -249,6 +251,7 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Im zusätzlich gestarteten Cloud-Regressionslauf die abgeschlossenen Datenbank-, simulierten Browser-, Legacy-Migrations-, Wiederherstellungs- und Verschlüsselungs-/Medienprüfungen erfolgreich bestätigt.
 - [x] Community-Nickname-Integration und automatisierte Prüfungen am 26.12.2026 erfolgreich; sechs nachfolgende Prüfabläufe im Preview-Hauptzweig (Sitzungsschutz, private Erfahrungsberichte, Seitenaufrufe, Repository-Hygiene, isolierte Wiederherstellung und Rechtstext-/PDF-Browserprüfung) bestanden. Sicherheitsdiagnose nach Aktivierung erneut geprüft; keine neuen Hinweise durch die Änderung.
 - [x] Bereitstellung im öffentlichen Preview-Browser bestätigt (Forum und Gästebuch als Gast lesbar, keine Schreibmöglichkeit ohne Anmeldung, neuer Nickname-Hinweis sichtbar). Die Produktionsoberfläche wurde nicht geändert.
+- [x] Einen veralteten isolierten Cloud-Testaufbau an die aktuellen versionierten Kontobestätigungen angepasst; Syntaxprüfung bestanden, Folgelauf im getrennten Prüfzweig angestoßen (PR #226). Keine Änderung am App-Code, an Live-Konten oder Bestätigungsregeln.
 - [ ] Vollständige Cloud-Regressionsreihe und abschließende praktische Abnahme bestätigen; nicht abgeschlossene Läufe nicht als bestanden zählen. Verbleibende Betreiberprüfungen zu Kontosicherheit, Repository-Verwaltungseinstellungen und Veröffentlichungsumfang erledigen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
