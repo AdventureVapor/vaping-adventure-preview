@@ -2709,7 +2709,7 @@ function printControlledStep(view,lang,title){
   });
   copy.removeAttribute('id');
   copy.querySelectorAll('[class]').forEach(el=>{
-   if(!el.matches('.mark,.answer,.cv9-scale,.cv12-options,.cv12-endpoints,.cv-leisure-grid'))el.removeAttribute('class');
+   if(!el.matches('.mark,.answer,.cv9-scale,.cv12-options,.cv12-endpoints,.cv-leisure-grid,.cv10-top,.cv10-area,.cv10-plan'))el.removeAttribute('class');
   });
   copy.removeAttribute('class');
   report.append(copy);
@@ -2742,6 +2742,9 @@ function printControlledStep(view,lang,title){
   #mva-step-print .cv12-options label{white-space:nowrap;display:inline}
   #mva-step-print .cv9-scale{display:grid;grid-template-columns:repeat(5,1fr);gap:4pt;font-size:9pt}
   #mva-step-print .cv-leisure-grid{display:grid;grid-template-columns:repeat(2,1fr)}
+  #mva-step-print .cv10-top{display:grid;grid-template-columns:minmax(0,1fr) 100pt;gap:8pt;align-items:start}
+  #mva-step-print .cv10-area{margin:12pt 0;break-inside:auto}
+  #mva-step-print .cv10-plan th{width:33.333%}
   #mva-step-print fieldset{break-inside:avoid}
  }`;
  report.append(style);
@@ -2969,6 +2972,9 @@ function controlledVapingStep(v,n){
  if(n===9){
   balance=window.MVAControlledVapingStep9.render(db.controlledVaping?.step9Stressors,lang);
  }
+ if(n===10){
+  balance=window.MVAControlledVapingStep10.render(db.controlledVaping?.step10StressReduction,lang);
+ }
  if(n===12){
   balance=window.MVAControlledVapingStep12.render(db.controlledVaping?.step12Achievements,lang,categoryOrder().filter(isCategoryEnabled));
  }
@@ -3105,6 +3111,13 @@ function controlledVapingStep(v,n){
   },notify:toast});
   // The standalone worksheet has its own action. In the app use the shared header.
   v.querySelector('#cv9-print')?.remove();
+ }
+ if(n===10){
+  window.MVAControlledVapingStep10.bind(v,{lang,onSave:answers=>{
+   db.controlledVaping ||= {};
+   db.controlledVaping.step10StressReduction=answers;
+   put();
+  },notify:toast});
  }
  if(n===12){
   window.MVAControlledVapingStep12.bind(v,{lang,keys:categoryOrder().filter(isCategoryEnabled),previous:db.controlledVaping?.step12Achievements,onSave:answers=>{
