@@ -90,7 +90,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Öffentliche Preview nach Aktivierung im Desktop-Browser geprüft: freigegebener Gästebucheintrag mit Sichtbarkeitssymbol sichtbar, Forum-Kategorien ohne Ladefehler erreichbar.
 - [ ] Praktische Abnahme mit angemeldeten Testkonten (Einreichen und Moderation) und iPhone-Prüfung nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
 - [x] Betreiberwunsch bestätigt: Veröffentlichung in Forum/Gästebuch künftig mit vorher bestätigtem, eindeutigem Kontonickname. Server-Schutzmodell in vollständig fiktiver isolierter Umgebung positiv/negativ geprüft; keine Änderung bestehender Inhalte.
-- [ ] Benutzerführung und praktische Integration des bestätigten Nicknames in Forum/Gästebuch abschließen und vor Aktivierung der gemeinsamen Cloud-Konfiguration prüfen.
+- [x] Benutzerführung für bestätigten Nickname in Forum und Gästebuch separat vorbereitet (DE/EN/FR, öffentliche Lesefunktion unverändert, Syntax- und fokussierte Sessionprüfungen erfolgreich; Entwurf PR #224).
+- [ ] Gemeinsame praktische Integration, vollständige Browserprüfung und Betreiberfreigabe der serverseitigen Regel vor Aktivierung abschließen. Keine Änderung der bestehenden Beiträge oder Kontodaten; Produktionsoberfläche bleibt unverändert.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
@@ -244,7 +245,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
 - [x] Der isolierte Community-Browser erreicht die Rechtstextbestätigung; die zeitlich zu frühe Kontrolle der gespeicherten Bestätigungen im Testaufbau wurde korrigiert. Syntaxprüfung erfolgreich; neuer Prüfversuch gestartet.
 - [x] Aktualisierter isolierter Community-Prüflauf am 26.12.2026 bestanden: 62 reale Browser-/Auth-/Cloud-/Community-/Forum-/Offline-Prüfungen plus 13 Prüfungen der getrennten Testzugänge. Nur fiktive Konten; keine Änderung in der gemeinsamen Cloud.
-- [ ] Ergebnis des zusätzlich gestarteten Cloud-Regressionslaufs bestätigen; nicht abgeschlossene oder ältere fehlgeschlagene Läufe nicht als bestanden zählen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
+- [x] Im zusätzlich gestarteten Cloud-Regressionslauf die abgeschlossenen Datenbank-, simulierten Browser-, Legacy-Migrations-, Wiederherstellungs- und Verschlüsselungs-/Medienprüfungen erfolgreich bestätigt.
+- [ ] Vollständige Cloud-Regressionsreihe und integrierte Community-Nickname-Änderung abnehmen; nicht abgeschlossene Läufe nicht als bestanden zählen. Repository-Verwaltungseinstellungen und Veröffentlichungsumfang im Betreiberkonto prüfen.
 - [ ] Umgang mit historisch weiterhin erreichbaren Angaben gesondert entscheiden und gegebenenfalls koordiniert bereinigen; keine automatische Änderung der Versionshistorie.
 - [x] Statische Prüfung der Preview-Veröffentlichungseinstellungen und vorhandenen Registrierungssperre durchgeführt; tatsächlicher serverseitiger Zugriff wird gesondert geprüft.
 - [x] Aktuellen Stand aller direkt eingebundenen App-Abhängigkeiten mit der Produktionsbasis abgeglichen; alle sind in Preview vorhanden.
