@@ -86,7 +86,8 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Einheitliches scharfes grünes Auge als Sichtbarkeitshinweis in DE/EN/FR: Nickname, veröffentlichte bzw. zur Veröffentlichung eingereichte Beiträge und Berichte sowie je nach Freigabe Profilbild. Private Originalberichte und private Profilbilder bleiben ohne Augen-Symbol. Forum verwendet beim Einreichen nur den ausdrücklich gewählten Kontonickname.
 - [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen.
 - [x] Ergänzende Datenminimierung für öffentliche Community-Beiträge vorbereitet; isolierte Positiv- und Negativprüfungen mit ausschließlich fiktiven Datensätzen erfolgreich (Lesen, Einreichen, Moderation und Zugriffstrennung). Keine bestehenden Daten verändert.
-- [ ] Betreiberfreigabe für die gemeinsame Cloud-Konfiguration einholen; Schutzmaßnahme anschließend gezielt aktivieren und Live-Kompatibilität bestätigen.
+- [x] Betreiberfreigabe erteilt, Datenminimierung am 26.12.2026 in der gemeinsamen Cloud-Konfiguration aktiviert und serverseitig positiv wie negativ verifiziert. Lese-, Einreichungs- und Verwaltungsfunktionen bleiben vorgesehen; vorhandene Inhalte unverändert.
+- [ ] Praktische Kompatibilitätsprüfung von Forum und Gästebuch auf PC/iPhone nach der Datenschutzkorrektur; keine Änderung der Produktionsoberfläche vorgenommen.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
