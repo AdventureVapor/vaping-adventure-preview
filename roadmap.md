@@ -84,7 +84,9 @@ Neue Komfortfunktionen sind kein zusätzlicher Releaseblocker. Bereits bestätig
 - [x] Private Speicherung, Einreichung des fiktiven Prüfberichts und am 25.12.2026 Status „In Prüfung“ durch Betreiber bestätigt.
 - [ ] Praktische Abnahme von Moderation, Sichtbarkeit und Rücknahme/Löschung (siehe P0 – 3).
 - [x] Einheitliches scharfes grünes Auge als Sichtbarkeitshinweis in DE/EN/FR: Nickname, veröffentlichte bzw. zur Veröffentlichung eingereichte Beiträge und Berichte sowie je nach Freigabe Profilbild. Private Originalberichte und private Profilbilder bleiben ohne Augen-Symbol. Forum verwendet beim Einreichen nur den ausdrücklich gewählten Kontonickname.
-- [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen; Datenminimierung bei öffentlichen Community-Beiträgen vor Produktionsfreigabe abschließend prüfen.
+- [ ] Sichtbarkeitshinweise am PC/iPhone praktisch abnehmen.
+- [x] Ergänzende Datenminimierung für öffentliche Community-Beiträge vorbereitet; isolierte Positiv- und Negativprüfungen mit ausschließlich fiktiven Datensätzen erfolgreich (Lesen, Einreichen, Moderation und Zugriffstrennung). Keine bestehenden Daten verändert.
+- [ ] Betreiberfreigabe für die gemeinsame Cloud-Konfiguration einholen; Schutzmaßnahme anschließend gezielt aktivieren und Live-Kompatibilität bestätigen.
 - [ ] Forum- und Gästebuch-Moderation sowie Sichtbarkeit bei weiteren Änderungen prüfen.
 
 ### My Vaping Education
@@ -231,7 +233,8 @@ Nach 1.4.1 bearbeiten; bereits umgesetzte Preview-Funktionen bleiben erhalten. N
 - [x] Fehler im Testaufbau für einen veralteten Druckbutton korrigiert; Offline-Browserprüfungen für Symbol, öffentliche Rechtstexte, Leitbild und Drucklogo ergänzt.
 - [x] Alle sechs automatisierten Prüfabläufe des Preview-Stands vom 26.12.2026 bestanden, einschließlich Browser-/PDF-Test für Offline-Anzeige, Rechtstexte, Drucklogo und Drucksymbol sowie Wiederherstellung und private Berichte.
 - [x] Nach iPhone-Rückmeldung am 26.12.2026 Drucklogo in Datenschutz, Datensicherheit, AGB und Leitbild direkt in das App-Modul eingebettet (bestehendes Logo als optimierte WebP-Version), ohne separate Bildanforderung. Originalgrafik und Rechtstexte unverändert.
-- [ ] Erneute automatisierte Prüfung des eingebetteten Logos und praktische Offline-/Druckabnahme auf PC/iPhone; verbleibende öffentliche Dokumentfassungen bestätigen.
+- [x] Alle sechs automatisierten Prüfabläufe des Preview-Stands nach der Sichtbarkeitserweiterung am 26.12.2026 erfolgreich; der Browser-/PDF-Test der Rechtstexte einschließlich eingebettetem Drucklogo ist bestanden.
+- [ ] Praktische Offline-/Druckabnahme auf PC/iPhone; verbleibende öffentliche Dokumentfassungen bestätigen.
 - [x] Überholte Annahme eines isolierten Community-Browser-Regressionstests identifiziert und den Testaufbau auf die aktuelle Zugriffstrennung abgestimmt; lokale Strukturprüfung bestanden. Keine Änderung der Live-Zugriffsregeln.
 - [x] Testaufbau der isolierten Cloud-Krypto-/Medienprüfung korrigiert; lokale Prüfung von verschlüsselten Daten, Medien, Wiederherstellung, Kompatibilität zum Produktionsformat sowie Fehlerfällen bestanden. Keine Änderungen an echten Cloud-Daten.
 - [x] Isolierten Community-Testaufbau an die erforderliche Rechtstextbestätigung bei der Anmeldung angepasst; Syntaxprüfung bestanden, erneute Prüfung mit vollständig fiktiven Konten angestoßen.
