@@ -65,10 +65,13 @@ function mount(root,{lang,rpc}){
   pending=fromCurrent?null:thumbnail(source,100);
  }
  file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label',t[0]);select.className='field';
+ const visibilityNote=make('div');visibilityNote.className='avatar-visibility-note';
+ function renderVisibility(){visibilityNote.replaceChildren();const scope=select.value==='community'?'avatarMembers':select.value==='contacts'?'contacts':null;const note=scope&&window.MVAVisibility?.note(scope,lang);if(note){visibilityNote.append(note);visibilityNote.hidden=false}else visibilityNote.hidden=true}
+ select.addEventListener('change',renderVisibility);
  visibilityValues.forEach((value,i)=>{const opt=make('option',t[3+i]);opt.value=value;select.append(opt)});label.append(select);
  save.type='submit';save.className='btn primary';remove.type='button';remove.className='btn soft';reload.type='button';reload.className='btn soft';status.setAttribute('role','status');
- form.append(file,adjust,zoomPanel,label,save,remove,reload);section.append(heading,hint,preview,form,status);root.replaceChildren(section);root.hidden=false;
- function render(){if(!active)return;const x=pending||current;image.hidden=!valid(x);empty.hidden=valid(x);if(valid(x))image.src='data:image/jpeg;base64,'+x;else image.removeAttribute('src');file.disabled=select.disabled=busy||!ready;save.disabled=busy||!ready||!valid(x);remove.disabled=busy||!ready||!current;reload.hidden=ready;reload.disabled=busy;adjust.hidden=!current||!!source;adjust.disabled=busy||!ready;zoomPanel.hidden=!source;zoomHint.hidden=!sourceIsCurrent;zoom.disabled=busy||!ready;zoomValue.textContent=zoom.value+'%'}
+ form.append(file,adjust,zoomPanel,label,visibilityNote,save,remove,reload);section.append(heading,hint,preview,form,status);root.replaceChildren(section);root.hidden=false;
+ function render(){if(!active)return;renderVisibility();const x=pending||current;image.hidden=!valid(x);empty.hidden=valid(x);if(valid(x))image.src='data:image/jpeg;base64,'+x;else image.removeAttribute('src');file.disabled=select.disabled=busy||!ready;save.disabled=busy||!ready||!valid(x);remove.disabled=busy||!ready||!current;reload.hidden=ready;reload.disabled=busy;adjust.hidden=!current||!!source;adjust.disabled=busy||!ready;zoomPanel.hidden=!source;zoomHint.hidden=!sourceIsCurrent;zoom.disabled=busy||!ready;zoomValue.textContent=zoom.value+'%'}
  function result(data){
   if(!data||!visibilityValues.includes(data.visibility)||!(valid(data.jpeg)||(data.jpeg===null&&data.visibility==='private')))throw Error('unconfirmed avatar');
   clearSource();current=data.jpeg;pending=null;select.value=data.visibility;file.value='';ready=true;render();
