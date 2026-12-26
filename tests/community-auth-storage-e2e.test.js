@@ -10,7 +10,18 @@ const anon=process.env.MVA_CI_ANON,service=process.env.MVA_CI_SERVICE;
 assert.ok(process.env.CI==='true'&&anon&&service,'Only an isolated CI stack may run this test');
 assert.ok(!/supabase\.co/i.test(api+staticServer));
 const bridge=fs.readFileSync('community-app.js','utf8');
-assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=false;/,'Public live gate must remain off');
+// The normal Preview now uses the account entitlement gate. This suite exercises
+// the older isolated backend contract, not the live account entitlements.
+// Fail closed if its integration or the real session checks change.
+const isolatedDeclaration=/^const MVA_COMMUNITY_ISOLATED=.*;$/m;
+assert.match(bridge,isolatedDeclaration,'Expected isolated runtime selector');
+assert.match(bridge,/const MVA_COMMUNITY_LIVE_ENABLED=MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.enabled===true;/,'Normal Preview must retain its entitlement gate');
+assert.match(bridge,/function mvaCommunityEligible\(session\)\{return MVA_COMMUNITY_ISOLATED\|\|window\.MVACommunityAccount\?\.allowed\(session\)===true\}/,'Normal Preview must retain its per-session eligibility check');
+assert.match(bridge,/function mvaCommunityLiveSigned\(\)\{return MVA_COMMUNITY_LIVE_ENABLED&&storageMode==='cloud'&&!!cloudSession\?\.userId&&!!cloudSession\?\.token&&mvaCommunityEligible\(cloudSession\)&&!mvaCommunityBlockedSessions\.has\(cloudSession\)\}/,'Cloud session and blocked-session guard must remain intact');
+// Override only the isolated selector in the fully intercepted virtual browser.
+// All application requests still route exclusively to disposable localhost.
+const isolatedBridge=bridge.replace(isolatedDeclaration,'const MVA_COMMUNITY_ISOLATED=true;');
+assert.notEqual(isolatedBridge,bridge);
 const marker='SYNTHETIC-E2E-'+randomUUID(),subject='Test message '+randomUUID(),official='Test MVA '+randomUUID();
 let checks=0;
 function ok(v,label){assert.ok(v,label);console.log('PASS '+(++checks)+': '+label)}
@@ -35,7 +46,7 @@ async function context(browser,mobile=false){
   const path=u.slice(origin.length);
   try{
    if(path.startsWith('/cloud-config.js'))return route.fulfill({contentType:'application/javascript',body:'window.MVA_CLOUD='+JSON.stringify({url:origin,apiKey:anon})+';'});
-   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:bridge.replace('const MVA_COMMUNITY_LIVE_ENABLED=false;','const MVA_COMMUNITY_LIVE_ENABLED=true;')});
+   if(path.startsWith('/community-app.js'))return route.fulfill({contentType:'application/javascript',body:isolatedBridge});
    if(/^\/(auth|rest|storage)\/v1\//.test(path)){
     if(path.startsWith('/auth/v1/logout')){network.logoutCalls++;if(network.cutOnLogout){network.cutOnLogout=false;network.offline=true}}
     if(network.offline)return route.abort('internetdisconnected');
@@ -63,6 +74,19 @@ async function settled(p){await root(p).locator('.mva-community-panel[aria-busy=
 async function go(p,t){await p.evaluate(t=>go(t),t)}
 async function login(p,u,{fresh=false}={}){
  await go(p,'backup');await p.locator('#cloud-email').fill(u.email);await p.locator('#cloud-pass').fill(u.password);await p.locator('#cloud-connect').click();
+ // The real app checks document acknowledgments before opening an encrypted save.
+ // Confirm only in this synthetic, isolated browser; never skip or preseed the check.
+ await p.waitForFunction(()=>!!document.querySelector('dialog.account-confirmations[open]')||!!document.querySelector('#recovery-code-value')||!!document.querySelector('[name="cloud-choice"]')||storageMode==='cloud',null,{timeout:40000});
+ const legal=p.locator('dialog.account-confirmations[open]');
+ if(fresh){
+  await legal.waitFor({timeout:10000});
+  assert.equal(await legal.locator('input[required][type="checkbox"]').count(),3,'Fresh account must acknowledge the three current documents');
+  for(const name of ['terms','privacy','dataSecurity'])await legal.locator('input[name="'+name+'"]').check();
+  await legal.locator('button[type="submit"]').click();await legal.waitFor({state:'detached'});
+
+ }else{
+  assert.equal(await legal.count(),0,'Previously confirmed account must not prompt again for unchanged documents');
+ }
  if(fresh){await p.locator('#recovery-code-value').waitFor({timeout:40000});await p.locator('#modal-save').click()}
  else{
   // Legacy accounts have a storage-choice modal; the grouped account must not.
@@ -71,13 +95,37 @@ async function login(p,u,{fresh=false}={}){
   if(await choice.count()){await choice.check();await p.locator('#modal-save').click()}
  }
  await p.waitForFunction(()=>storageMode==='cloud'&&cloudSession!==null&&cloudSavedRevision===cloudSaveRevision,null,{timeout:40000});
+ if(fresh){
+  // The dialog closes before Auth writes the acknowledgments. Verify after the
+  // actual sign-in and encrypted save have completed, not while PUT is in flight.
+  const forUser=await required('/auth/v1/admin/users/'+u.id);
+  const acks=(forUser.user_metadata||forUser.user?.user_metadata)?.mva_legal_v1||{};
+  const expected=await p.evaluate(()=>accountDocuments.map(([key,,version])=>({key,version})));
+  ok(expected.length===3&&expected.every(({key,version})=>acks[key]?.accepted===true&&acks[key].version===version&&Number.isFinite(Date.parse(acks[key].acceptedAt))),'fresh synthetic account acknowledges current terms, privacy and security documents');
+ }
 }
 async function logout(p){await p.locator('#profile-trigger').click();await p.locator('[data-profile-action="logout"]').click();await p.waitForFunction(()=>storageMode==='local'&&cloudSession===null,null,{timeout:40000})}
 async function community(p){await go(p,'community');await settled(p)}
 async function privacy(p,u,pref){
+ // The current client binds the nickname to the account and must not edit it
+ // in the mailbox. Only this disposable legacy backend has a profile_set
+ // nickname operation; use the synthetic user's JWT to provision/change
+ // the older fixture, never a service key or an interception of the UI guard.
+ const token=await p.evaluate(()=>cloudSession.token);
+ const existing=await rpc(token,'profile');
+ assert.ok(existing.ok,'Isolated profile lookup failed');
+ if(existing.data?.nickname!==u.name){
+  const setup=await rpc(token,'profile_set',{nickname:u.name});
+  assert.ok(setup.ok&&setup.data?.nickname===u.name,'Isolated legacy nickname fixture not confirmed');
+ }
  await tab(p,'privacy').click();await settled(p);
- const f=root(p).locator('#mva-community-privacy');await f.locator('[name=nickname]').fill(u.name);await f.locator('[name=accept_requests]').selectOption(String(pref));
+ const f=root(p).locator('#mva-community-privacy'),nickname=f.locator('[name=nickname]');
+ assert.equal(await nickname.getAttribute('readonly'),'', 'Live nickname must remain read-only in the mailbox');
+ assert.equal(await nickname.inputValue(),u.name,'Mailbox must reflect the confirmed nickname');
+ await f.locator('[name=accept_requests]').selectOption(String(pref));
  await f.locator('button[type=submit]').click();await settled(p);
+ const saved=await rpc(token,'profile');
+ assert.ok(saved.ok&&saved.data?.nickname===u.name&&saved.data.accept_requests===pref,'Privacy save must preserve nickname and persist requests preference');
 }
 async function search(p,name){await tab(p,'search').click();await settled(p);const f=root(p).locator('#mva-community-search');await f.locator('input').fill(name);await f.locator('button[type=submit]').click();await settled(p)}
 async function refresh(p){await act(p,'refresh').click();await settled(p)}
@@ -199,7 +247,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const pendingReply=await rpc(groupedToken,'forum_author',{post_type:'reply',post_id:reply.id});
   ok(pendingReply.ok&&pendingReply.data.length===0,'pending reply cannot disclose contact');
   await required('/rest/v1/mva_forum_replies?id=eq.'+reply.id,{method:'PATCH',body:{status:'approved'}});
-  // A published old nickname must still resolve to the original author, even after a rename.
+  // In the disposable legacy contract only: a published old nickname must still resolve to the original author after a fixture rename.
   const oldName=B.name;B.name='Browser-Renamed-B';await community(q);await privacy(q,B,true);
   await openTopic(p,topic.id);
   ok(await p.locator('.forum-topic-detail [data-community-forum-post]').count()===0,'own forum author is not a contact action');
@@ -220,7 +268,7 @@ async function rpc(token,action,payload={}){return request('/rest/v1/rpc/mva_com
   const missingProfile=await request('/rest/v1/mva_forum_topics',{token:cToken,method:'POST',body:{author_id:C.id,display_name:'Made up name',category:'general',title:'No profile',body:'Synthetic',status:'pending'}});
   ok(!missingProfile.ok&&String(missingProfile.data?.message||'').includes('MVA_PROFILE_REQUIRED'),'direct forum submission without verified profile is denied');
   await g.locator('#forum-profile-setup').click();await settled(g);
-  ok(await root(g).locator('#mva-community-privacy').isVisible(),'nickname setup opens actual Community privacy form');
+  ok(await root(g).locator('#mva-community-privacy').isVisible(),'isolated missing-profile setup opens Community privacy form (read-only account nickname)');
   await privacy(g,C,false);
   // A stale moderator JWT must not grant privileges after server-side role removal.
   await required('/auth/v1/admin/users/'+C.id,{method:'PUT',body:{app_metadata:{forum_role:'moderator'}}});
