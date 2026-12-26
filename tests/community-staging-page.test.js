@@ -27,6 +27,12 @@ try{
    return reply(200,{access_token:'token-'+a,refresh_token:'refresh-'+a,user:{id:a}});
   }
   if(u.pathname==='/auth/v1/logout'){assert.equal(u.searchParams.get('scope'),'local');return logoutFail?reply(503,{message:'failure'}):reply(204,null)}
+  if(u.pathname==='/rest/v1/rpc/mva_staging_avatar'){
+   assert.equal(data.p_action,'own','Only the current account avatar may be read by this test');
+   assert.ok(account&&account!=='undefined','Avatar read must carry the active session');
+   if(account==='denied'||revoked)return reply(403,{message:'MVA_STAGING_ACCESS_REQUIRED'});
+   return reply(200,{jpeg:null,visibility:'private'});
+  }
   assert.equal(u.pathname,'/rest/v1/rpc/mva_community');
   if(account==='denied'||revoked)return reply(403,{message:'MVA_STAGING_ACCESS_REQUIRED'});
   if(data.p_action==='profile')return reply(200,{nickname:'Test '+account,accept_requests:true,read_receipts:false});
@@ -51,6 +57,7 @@ try{
  logoutFail=false;await page.locator('#logout').click();await page.getByText('Server-Abmeldung bestätigt.').waitFor();
  assert.deepEqual(await page.evaluate(()=>({local:Object.keys(localStorage),session:Object.keys(sessionStorage),value:localStorage.getItem('mva-existing-sentinel')})),{local:['mva-existing-sentinel'],session:['mva-existing-sentinel'],value:'unchanged'});
  assert.equal(requests.filter(x=>x.path.includes('/rpc/')).every(x=>x.account&&x.data.p_action),true);
+ assert.ok(requests.some(x=>x.path.includes('/rpc/mva_staging_avatar')&&x.account==='alpha'&&x.data.p_action==='own'),'Avatar read remains on the isolated endpoint and uses its own session');
  console.log('PASS: isolated endpoint, guest, denied invite, account separation, mobile, French, revocation, uncertain logout/retry, unchanged browser storage');
 }finally{await browser?.close();server.kill()}
 })().catch(err=>{console.error(err);process.exitCode=1});

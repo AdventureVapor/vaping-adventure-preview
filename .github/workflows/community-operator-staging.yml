@@ -9,6 +9,9 @@ on:
       - 'tests/community-operator-ui.test.js'
       - '.github/workflows/community-operator-staging.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

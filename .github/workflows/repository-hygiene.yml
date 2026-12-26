@@ -22,3 +22,5 @@ jobs:
         run: node tests/repository-hygiene.test.cjs
       - name: Validate mobile navigation
         run: node tests/mobile-navigation.test.cjs
+      - name: Validate Preview release safeguards
+        run: node tests/release-preflight.test.cjs
